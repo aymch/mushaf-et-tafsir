@@ -1,0 +1,21 @@
+# Checks that the iOS app compiles (simulator, no signing). Start it from the "Actions" tab.
+# Publishing needs an Apple developer account and signing, to be added later.
+name: iOS
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v5
+        with: { path: public/data, key: "data-${{ hashFiles('scripts/build_data.py') }}" }
+      - run: npm ci
+      - run: test -f public/data/core.json || npm run data
+      - run: npm run build
+      - run: test -d ios || npx cap add ios
+      - run: npx cap sync ios
+      - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build

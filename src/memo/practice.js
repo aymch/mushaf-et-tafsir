@@ -1,0 +1,158 @@
+// Practice on the mushaf page: words of the passage are masked then uncovered.
+import { markActive } from '../today/store.js';
+import { core, getTr, surah, verseIndex } from '../data.js';
+import { $, el } from '../dom.js';
+import { toggleRange } from '../listen/player.js';
+import { STEPS, day, fillForm, label, niceDay, openMemo, pageRange, refreshMemo } from './dashboard.js';
+import { hifz, store } from './store.js';
+import { current, fit } from '../reader/leaf.js';
+import { page, setMode, show } from '../reader/pages.js';
+import { closeTafsir } from '../reader/tafsir.js';
+import { prefs } from '../state.js';
+import { RTL, leafWrap, stage } from '../ui/elements.js';
+
+export let practice = null;
+export function startPractice(id) {
+  const r = hifz.items[id];
+  if (!r) return;
+  $('memoDlg').close(); closeTafsir();
+  const pages = [...new Set(core.vp[r.s - 1].slice(r.a - 1, r.b))];
+  practice = { id, pages, level: r.lvl >= 3 ? 3 : r.lvl >= 1 ? 2 : 0, seed: 1, over: {}, reps: 0, sense: false };
+  document.body.classList.add('practising');
+  $('memoBar').hidden = false;
+  stage.dataset.mode = 'memo';
+  show(pages[0]);
+}
+export function stopPractice() {
+  if (!practice) return;
+  practice = null;
+  document.body.classList.remove('practising');
+  $('memoBar').hidden = true;
+  setMode(prefs.mode);
+}
+// the words of the passage on the displayed page, in reading order
+export function passageWords() {
+  const r = hifz.items[practice.id], out = [], seen = new Set();
+  leafWrap.querySelectorAll('.ln .g').forEach(n => {
+    const [s, a] = n.dataset.v.split(':').map(Number);
+    const inside = r && s === r.s && a >= r.a && a <= r.b;
+    n.classList.toggle('dim', !inside);
+    if (!inside || !n.querySelector('.wd')) return;
+    const i = out.length;
+    out.push({ n, a, id: current.n + ':' + i, i, first: !seen.has(a) });
+    seen.add(a);
+  });
+  return out;
+}
+export function isHidden(w) {
+  if (w.id in practice.over) return practice.over[w.id];
+  if (practice.level === 1) return ((Math.imul(w.i + practice.seed * 31 + current.n, 2654435761) >>> 0) >>> 16) % 100 < 45;
+  if (practice.level === 2) return !w.first;
+  return practice.level === 3;
+}
+export function paintMask() {
+  if (!practice || !current) return;
+  const r = hifz.items[practice.id];
+  if (!r) return stopPractice(); // removed on another device
+  if (!practice.pages.includes(current.n)) return;
+  const words = passageWords();
+  words.forEach(w => {
+    const h = isHidden(w);
+    w.n.classList.toggle('hid', h);
+    w.n.setAttribute('aria-label', h ? 'Mot masqué' : 'Mot visible');
+  });
+  const left = words.filter(isHidden).length, idx = practice.pages.indexOf(current.n);
+  $('memoTitle').textContent = label(r);
+  $('memoSub').textContent = `Page ${current.n}${practice.pages.length > 1 ? ` (${idx + 1}/${practice.pages.length})` : ''} · ${left} mot${left > 1 ? 's' : ''} masqué${left > 1 ? 's' : ''} · ${practice.reps} répétition${practice.reps > 1 ? 's' : ''}`;
+  $('memoNextPage').hidden = $('memoPrevPage').hidden = practice.pages.length < 2;
+  $('memoNextPage').disabled = idx >= practice.pages.length - 1;
+  $('memoPrevPage').disabled = idx <= 0;
+  $('memoWord').textContent = !left && idx < practice.pages.length - 1 ? 'Page suivante' : 'Mot suivant';
+  $('memoWord').disabled = !left && idx >= practice.pages.length - 1;
+  $('memoVerse').disabled = !left;
+  document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.level === practice.level));
+  paintSense(words);
+}
+async function paintSense(words) {
+  const box = $('memoHint'), r = hifz.items[practice.id];
+  $('memoSense').setAttribute('aria-pressed', practice.sense);
+  if (!practice.sense) { box.hidden = true; return; }
+  const w = words.find(isHidden) || words[0];
+  if (!w) return;
+  const tr = await getTr();
+  if (!practice || !practice.sense) return;
+  const info = core.tr.find(t => t.id === prefs.tr);
+  box.lang = info.lang; box.dir = RTL.has(info.lang) ? 'rtl' : 'ltr';
+  box.textContent = `${w.a}. ${tr[verseIndex(r.s, w.a)]}`;
+  box.hidden = false;
+}
+export function turnPractice(d) {
+  const next = practice.pages[practice.pages.indexOf(page) + d];
+  if (next) show(next);
+}
+export function reveal(wholeVerse) {
+  if (!practice || !current) return;
+  const hidden = passageWords().filter(isHidden);
+  if (!hidden.length) return wholeVerse ? null : turnPractice(1);
+  const chosen = wholeVerse ? hidden.filter(w => w.a === hidden[0].a) : [hidden[0]];
+  chosen.forEach(w => { practice.over[w.id] = false; });
+  paintMask();
+  chosen[chosen.length - 1].n.scrollIntoView({ block: 'nearest' });
+}
+function rate(kind) {
+  const r = hifz.items[practice.id];
+  if (!r) return stopPractice();
+  const lvl = kind === 'good' ? Math.min(STEPS.length, r.lvl + 1) : kind === 'again' ? 0 : r.lvl;
+  const wait = kind === 'good' ? STEPS[lvl - 1] : kind === 'hard' ? 1 : 0;
+  const next = { ...r, lvl, due: day(wait), last: day(), n: (r.n || 0) + 1 };
+  const id = practice.id;
+  stopPractice();
+  store(id, next);
+  markActive();
+  openMemo(`${label(next)} : prochaine révision ${niceDay(next.due)}.`);
+}
+export function wireMemo() {
+  core.surahs.forEach((x, i) => { const o = el('option', '', `${i + 1}. ${x[1]}`); o.value = i + 1; $('mS').append(o); });
+  $('memoBtn').onclick = () => openMemo();
+  $('mS').onchange = () => { const s = +$('mS').value; fillForm(s, 1, Math.min(5, surah(s)[3])); };
+  $('mPage').onclick = () => {
+    let s = +$('mS').value, range = pageRange(s);
+    if (!range) { s = core.first[page - 1][0]; range = pageRange(s); }
+    fillForm(s, ...range);
+  };
+  $('memoForm').onsubmit = e => {
+    e.preventDefault();
+    const s = +$('mS').value, a = +$('mA').value, b = +$('mB').value;
+    if (!(Number.isInteger(a) && Number.isInteger(b) && a >= 1 && a <= b && b <= surah(s)[3])) {
+      $('memoNote').hidden = false;
+      $('memoNote').textContent = `Choisissez des versets entre 1 et ${surah(s)[3]}, le premier avant le dernier.`;
+      $('memoNote').scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    const id = `${s}-${a}-${b}`;
+    if (!hifz.items[id]) store(id, { s, a, b, lvl: 0, due: day(), last: '', n: 0, reps: 0 });
+    startPractice(id);
+  };
+  $('memoQuit').onclick = stopPractice;
+  $('memoNextPage').onclick = () => turnPractice(1);
+  $('memoPrevPage').onclick = () => turnPractice(-1);
+  $('memoWord').onclick = () => reveal(false);
+  $('memoVerse').onclick = () => reveal(true);
+  $('memoAgain').onclick = () => { practice.over = {}; practice.seed++; paintMask(); };
+  $('memoSense').onclick = () => { practice.sense = !practice.sense; paintMask(); fit(); };
+  $('memoRep').onclick = () => {
+    const r = hifz.items[practice.id];
+    if (!r) return stopPractice();
+    practice.reps++; practice.over = {}; practice.seed++;
+    store(practice.id, { ...r, reps: (r.reps || 0) + 1 });
+    paintMask();
+  };
+  document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => { practice.level = +b.dataset.level; practice.over = {}; paintMask(); });
+  document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => rate(b.dataset.rate));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMemo(); });
+  refreshMemo();
+  $('memoListen').onclick = () => {
+    const r = hifz.items[practice.id];
+    if (r) toggleRange(r.s, r.a, r.b);
+  };
+}

@@ -1,0 +1,152 @@
+// The "Écouter" section, the small player and the highlighting of the recited verse.
+import { $, el } from '../dom.js';
+import { core, surah, getPage, getTr, pageVerses, verseIndex } from '../data.js';
+import { prefs, save } from '../state.js';
+import { arabicBlock, stage } from '../ui/elements.js';
+import { page, show } from '../reader/pages.js';
+import { translation } from '../reader/study.js';
+import { selected, closeTafsir } from '../reader/tafsir.js';
+import { pageRange } from '../memo/dashboard.js';
+import { practice, stopPractice } from '../memo/practice.js';
+import { RECITERS } from './reciters.js';
+import { player, onPlayer, reciter, playRange, toggle, skip, stop, reload, setSpeed } from './player.js';
+
+const key = () => player.status === 'idle' ? '' : `${player.s}:${player.a}`;
+const reading = () => document.body.dataset.screen === 'read' && !document.querySelector('dialog[open]');
+
+export function showScreen(name) {
+  document.body.dataset.screen = name;
+  $('listen').hidden = name !== 'listen';
+  $('today').hidden = name !== 'today';
+  document.querySelectorAll('[data-screen]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-current', b.dataset.screen === name ? 'page' : 'false'); });
+  if (name !== 'read') { stopPractice(); closeTafsir(); }
+  if (name === 'listen' && player.status === 'idle') defaultRange();
+  document.dispatchEvent(new CustomEvent('screen', { detail: name }));
+}
+
+export function paintPlaying() {
+  const k = key();
+  stage.querySelectorAll('.playing').forEach(n => n.classList.remove('playing'));
+  if (k) stage.querySelectorAll(`[data-v="${k}"]`).forEach(n => n.classList.add('playing'));
+}
+
+function fill(s, a, b) {
+  $('lS').value = s; $('lA').max = $('lB').max = surah(s)[3];
+  $('lA').value = a; $('lB').value = b;
+}
+function defaultRange() {
+  const s = core.first[page - 1][0];
+  fill(s, 1, surah(s)[3]);
+}
+
+// follow the recitation: bring the recited verse onto the screen
+let seen = '';
+async function follow() {
+  const k = key();
+  if (!prefs.follow || !reading() || !$('tafsir').hidden) return;
+  const p = core.vp[player.s - 1][player.a - 1];
+  if (practice && !practice.pages.includes(p)) return;
+  if (p !== page) await show(p);
+  if (k !== key()) return;
+  paintPlaying();
+  stage.querySelector(`.card[data-v="${k}"]`)?.scrollIntoView({ block: 'nearest' });
+  stage.querySelector(`.ln .g[data-v="${k}"]`)?.scrollIntoView({ block: 'nearest' });
+}
+
+let drawn = '';
+async function drawNow() {
+  const k = key();
+  $('now').hidden = !k;
+  if (!k) { drawn = ''; return; }
+  $('nowTitle').textContent = `${surah(player.s)[1]}, verset ${player.a}`;
+  if (drawn === k + prefs.tr) return;
+  drawn = k + prefs.tr;
+  const { s, a } = player, p = core.vp[s - 1][a - 1];
+  try {
+    const [d, tr] = await Promise.all([getPage(p), getTr()]);
+    if (drawn !== k + prefs.tr) return;
+    const v = pageVerses(d).find(x => x.s === s && x.a === a);
+    $('nowVerse').replaceChildren(arabicBlock(v, p), translation(tr[verseIndex(s, a)], core.tr.find(t => t.id === prefs.tr)));
+  } catch (e) { console.warn(e); drawn = ''; }
+}
+
+function render() {
+  const idle = player.status === 'idle', busy = ['loading', 'playing', 'gap'].includes(player.status);
+  $('mini').hidden = idle;
+  const memo = practice && player.status !== 'idle';
+  $('memoListen').textContent = memo && busy ? 'Pause' : 'Écouter';
+  drawNow();
+  if (idle) { seen = ''; paintPlaying(); return; }
+  const parts = [reciter().name];
+  if (+prefs.verseRepeat > 1) parts.push(`verset ${player.verseRound}/${prefs.verseRepeat}`);
+  if (+prefs.rangeRepeat !== 1) parts.push(`passage ${player.rangeRound}/${+prefs.rangeRepeat || '∞'}`);
+  $('miniTitle').textContent = `${surah(player.s)[1]} ${player.s}:${player.a}`;
+  $('miniSub').textContent = {
+    loading: 'Chargement…', error: 'Audio indisponible. Vérifiez la connexion, puis relancez.', paused: 'En pause · ' + parts.join(' · '),
+    gap: 'À vous · ' + parts.join(' · '), playing: parts.join(' · '),
+  }[player.status];
+  $('miniPlay').dataset.playing = busy;
+  $('miniPlay').setAttribute('aria-label', busy ? 'Pause' : 'Lecture');
+  $('miniPrev').disabled = player.a <= player.from;
+  $('miniNext').disabled = player.a >= player.to;
+  paintPlaying();
+  if (seen !== key()) { seen = key(); follow(); }
+}
+
+export function wireListen() {
+  core.surahs.forEach((x, i) => { const o = el('option', '', `${i + 1}. ${x[1]}`); o.value = i + 1; $('lS').append(o); });
+  defaultRange();
+  $('lS').onchange = () => { const s = +$('lS').value; fill(s, 1, surah(s)[3]); };
+  $('lPage').onclick = () => {
+    let s = +$('lS').value, range = pageRange(s);
+    if (!range) { s = core.first[page - 1][0]; range = pageRange(s); }
+    fill(s, ...range);
+  };
+  $('listenForm').onsubmit = e => {
+    e.preventDefault();
+    const s = +$('lS').value, a = +$('lA').value, b = +$('lB').value;
+    const ok = Number.isInteger(a) && Number.isInteger(b) && a >= 1 && a <= b && b <= surah(s)[3];
+    $('listenMsg').hidden = ok;
+    if (!ok) { $('listenMsg').textContent = `Choisissez des versets entre 1 et ${surah(s)[3]}, le premier avant le dernier.`; return; }
+    playRange(s, a, b);
+    $('listen').scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  for (const select of document.querySelectorAll('[data-pref]')) {
+    const k = select.dataset.pref;
+    select.value = prefs[k];
+    select.onchange = () => { prefs[k] = +select.value; save(); if (k === 'speed') setSpeed(); render(); };
+  }
+  $('lFollow').checked = prefs.follow;
+  $('lFollow').onchange = e => { prefs.follow = e.target.checked; save(); };
+
+  $('reciters').replaceChildren(...RECITERS.map(r => {
+    const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.id = r.id;
+    const arabic = el('small', '', `${r.ar} · ${r.style}`);
+    b.append(el('b', '', r.name), arabic);
+    b.onclick = () => { prefs.reciter = r.id; save(); markReciter(); reload(); };
+    return b;
+  }));
+  const markReciter = () => $('reciters').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.id === reciter().id));
+  markReciter();
+
+  document.querySelectorAll('button[data-screen]').forEach(b => b.onclick = () => showScreen(b.dataset.screen));
+  $('tabs').addEventListener('click', e => { if (e.target.id === 'memoBtn') showScreen('read'); }, true);
+  const toVerse = async () => {
+    const { s, a } = player;
+    showScreen('read');
+    const p = core.vp[s - 1][a - 1];
+    if (practice && !practice.pages.includes(p)) stopPractice();
+    if (p !== page) await show(p);
+    paintPlaying();
+    stage.querySelector(`.card[data-v="${s}:${a}"]`)?.scrollIntoView({ block: 'center' });
+  };
+  $('miniInfo').onclick = toVerse;
+  $('nowPage').onclick = toVerse;
+  $('miniPlay').onclick = toggle;
+  $('miniPrev').onclick = () => skip(-1);
+  $('miniNext').onclick = () => skip(1);
+  $('miniStop').onclick = stop;
+  $('tfListen').onclick = () => { if (selected) playRange(selected.s, selected.a, surah(selected.s)[3]); };
+  onPlayer(render);
+  showScreen('read');
+}

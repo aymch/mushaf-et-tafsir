@@ -1,0 +1,81 @@
+# Mushaf et Tafsir : consignes pour Claude Code
+
+Répondre en français. Application de lecture du Coran, destinée à Google Play et à l'App Store.
+
+## Règles à ne jamais enfreindre
+
+- Le texte coranique, les traductions et les tafsirs ne sont **jamais** modifiés, reformulés, complétés
+  ou générés par une IA. Tout vient des sources épinglées dans `scripts/build_data.py`.
+  Les seuls traitements autorisés sont ceux du script ; tout nouveau traitement doit être signalé à l'utilisateur.
+- Après un changement du script de données, comparer l'ancienne et la nouvelle sortie et montrer les différences.
+- Ne pas ajouter de source de texte ou d'audio sans noter sa licence dans `docs/DROITS.md`.
+- Ni publicité ni traceur sans accord explicite (conditions de certaines sources, politique de confidentialité).
+- Les quiz ne composent aucun texte : chaque choix est un verset réel ou sa traduction réelle (`src/quiz/`).
+  Dans « quel verset vient après », les numéros de verset restent masqués (ils donneraient la réponse).
+- Aucune clé de signature ni secret dans le dépôt.
+
+## Commandes
+
+`npm run dev`, `npm run lint`, `npm test`, `npm run data`, `npm run check:audio`.
+Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
+
+## Architecture
+
+- `index.html` : structure de tous les écrans. `src/styles/app.css` : styles, thèmes clair et sombre.
+- `src/main.js` : démarrage et branchement des évènements.
+- `src/data.js` : chargement des données et des polices. `src/state.js`, `src/storage.js` : réglages (Capacitor Preferences).
+- `src/reader/` : page du mushaf (`leaf.js`), cartes de versets (`study.js`), changement de page (`pages.js`),
+  panneau tafsir (`tafsir.js`), navigation (`nav.js`).
+- `src/memo/` : suivi (`store.js`), calendrier de révision (`dashboard.js`), séance avec mots masqués (`practice.js`).
+- `src/listen/` : récitateurs (`reciters.js`), lecteur sans interface (`player.js`), écran et mini-lecteur (`screen.js`).
+- `src/today/` : écran « Aujourd’hui » (`screen.js`), parcours en 5 étapes (`session.js`), règles de dates
+  sans interface (`logic.js`, testé par `tests/logic.mjs`), suivi (`store.js`), notes (`journal.js`),
+  rappel local (`reminder.js`).
+- `src/quiz/` : tirage des questions (`questions.js`) et affichage (`view.js`).
+- `src/backup.js` : export et import des données personnelles. Toute nouvelle donnée enregistrée doit y être
+  ajoutée, avec sa validation.
+- Clés de stockage : `mushaf-prefs-v1`, `mushaf-hifz-v1`, `mushaf-journey-v1`. Changer leur format demande
+  une reprise des anciennes données.
+
+Les modules partagent leur état par des `export let` (liaisons vivantes) : seul le module propriétaire
+réaffecte la variable. Les imports circulaires existants sont sans effet tant qu'aucun module n'appelle
+une fonction importée au niveau racine.
+
+## Données (`public/data`, générées, non versionnées)
+
+- `core.json` : sourates, page de chaque verset, juz’, catalogues, polices communes.
+- `p/N.json` : 4 pages par fichier, lignes et glyphes, avec la police QPC V1 de chaque page (base64).
+  Le texte arabe est affiché par glyphes propres à chaque page : ne pas le remplacer par du texte Unicode
+  sans changer de police.
+- `ph.json` : translittération. `t/<id>.json` : 6236 versets par traduction.
+- `f/<id>/N.json` : tafsirs en blocs gzip + base64, repérés par `core.tf[].starts`.
+- Un verset est identifié par `sourate:verset` ; son rang de 1 à 6236 sert au serveur audio.
+- Lecture : Hafs ‘an ‘Asim. Un récitateur d'une autre riwaya ne correspondrait pas au texte affiché.
+- Défaut constaté dans la source : 26 des 6212 entrées d'Al-Mukhtasar en français contiennent « ( ) » vide
+  (par exemple au verset 1:1). Un signe a pu se perdre : comparer avec l'édition d'origine et le signaler
+  à la source, ne rien compléter à la main.
+
+## Récitations
+
+Un fichier MP3 par verset : `https://cdn.islamic.network/quran/audio/<kbps>/<édition>/<1..6236>.mp3`.
+Les tests simulent ce serveur. **La liste des récitateurs n'a pas été vérifiée contre le vrai serveur** :
+lancer `npm run check:audio` en premier et corriger `reciters.js`.
+Vérifier aussi à l'oreille la basmala au début des sourates, selon le récitateur.
+
+## Feuille de route
+
+1. `npm run check:audio`, écoute réelle sur un téléphone Android et un iPhone.
+   Essayer aussi le rappel quotidien (autorisation, heure, après redémarrage du téléphone) : il n'a jamais
+   tourné sur un appareil.
+2. Choisir `appId`, générer `android/` et `ios/`, les versionner. Icône et écran de démarrage (`@capacitor/assets`).
+3. Audio en arrière-plan : iOS (`UIBackgroundModes` = `audio`, session audio) ; Android (service au premier plan).
+   Les pauses programmées en JavaScript peuvent être ralenties écran éteint : prévoir un plugin natif.
+4. Téléchargement des récitations pour l'écoute hors ligne (`@capacitor/filesystem`) ; islamic.network
+   demande aux applications de garder les fichiers chez elles plutôt que de les redemander.
+5. Bouton retour Android (fermer tafsir, dialogues, séance) avec `@capacitor/app`.
+6. Garder l'écran allumé pendant la lecture ; zones sûres sur appareils réels.
+7. Taille de l'app : envisager le téléchargement des tafsirs à la demande.
+8. Politique de confidentialité en ligne, fiches des stores, signature, tests fermés Google Play.
+9. Option : comptes et synchronisation de la mémorisation (`src/memo/store.js`).
+10. Idées non faites : mot à mot, couleurs de tajwid et versets semblables (demandent des données sous
+    licence), s'enregistrer et se réécouter (micro), détection des erreurs à la voix.

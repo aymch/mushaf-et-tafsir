@@ -1,0 +1,28 @@
+# Droits sur les contenus (état au 28 novembre 2026)
+
+Notes de travail, pas un avis juridique. À revérifier avant publication.
+
+| Contenu | Ce qui a été trouvé | À faire |
+|---|---|---|
+| Traductions issues de Tanzil (dont Hamidullah) | Usage non commercial, sinon autorisation ; lien demandé si plus de 3 traductions. https://tanzil.net/trans/ | App gratuite sans publicité, ou autorisations ; ajouter le lien |
+| Traductions QuranEnc | Republication sans modification, avec éditeur, source et numéro de version, à tenir à jour, sans publicité inappropriée. https://quranenc.com/ur/browse/afar_hamza | Vérifier la provenance de chaque édition |
+| Traduction de Rashid Maash | `build_data.py` retire les appels de notes `[n]`, ce qui serait contraire à « sans modification » si QuranEnc en est la source | Rétablir le texte d'origine et ses notes |
+| Mise en page et polices du mushaf (KFGQPC) | Licence indiquée : usage et diffusion libres, sans vente ni modification. https://openhub.net/licenses/KFGQPC | Conserver le crédit |
+| Police des noms de sourates (Ahmed Alaa Elgharib) | Licence inconnue | Demander ou remplacer |
+| Tafsirs et traductions modernes (Mukhtasar, Ibn Kathir abrégé, Ma‘ariful Quran, notes d'éditeurs) | Probablement protégés (déduction, non vérifié) | Autorisation écrite ou retrait |
+| Translittération (fawazahmed0/quran-api) | Origine et licence non établies | Vérifier |
+| Récitations (islamic.network) | Écoute, intégration et téléchargement pour un usage personnel et éducatif ; les récitations restent la propriété des récitateurs, qui peuvent demander le retrait d'un produit commercial ; contacter le service pour une grande application. https://alquran.cloud/terms-and-conditions | Contacter le service avant publication ; ne rien faire payer |
+
+Autres conditions utiles : https://api-docs.quran.foundation/legal/developer-terms/ (si l'API Quran Foundation est adoptée).
+
+## Modèle de demande d'autorisation
+
+> Objet : demande d'autorisation, application gratuite de lecture du Coran
+>
+> Bonjour,
+> Je développe une application mobile gratuite et sans publicité de lecture et de mémorisation du Coran.
+> Je souhaite y intégrer [titre, auteur, édition], sans aucune modification, avec mention de la source.
+> M'autorisez-vous cet usage sur Google Play et l'App Store ? Quelles conditions et quel crédit souhaitez-vous ?
+> Pourriez-vous m'indiquer la version de référence à utiliser ?
+> Avec mes remerciements,
+> [nom, contact]

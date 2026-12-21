@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mushaf et Tafsir</string>
+    <string name="title_activity_main">Mushaf et Tafsir</string>
+    <string name="package_name">com.mushaftafsir.app</string>
+    <string name="custom_url_scheme">com.mushaftafsir.app</string>
+</resources>

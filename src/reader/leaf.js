@@ -1,0 +1,67 @@
+import { core, juzOf, surah, wordCut } from '../data.js';
+import { el } from '../dom.js';
+import { paintPlaying } from '../listen/screen.js';
+import { paintMask, practice } from '../memo/practice.js';
+import { paintSelection } from './tafsir.js';
+import { prefs } from '../state.js';
+import { glyph, leafWrap, sname, stage } from '../ui/elements.js';
+
+/* ---------- mushaf leaf ---------- */
+export let current = null;
+export function drawLeaf(d) {
+  const leaf = el('div', 'leaf'), head = el('div', 'leaf-head'), box = el('div', 'lines');
+  const [s, a] = core.first[d.n - 1];
+  head.append(el('span', '', `${s}. ${surah(s)[1]}`), el('span', '', `Juz’ ${juzOf(s, a)}`));
+  for (const line of d.l) {
+    const row = el('div', 'ln');
+    if (line[0] === 'h') { row.classList.add('title'); row.append(sname(line[1])); }
+    else if (line[0] === 'b') { row.classList.add('mid'); row.append(el('span', 'bsm', line[1])); }
+    else line[1].forEach(([ws, wa, g, t]) => {
+      // keep the verse-number ornament apart from the word, so it stays visible when words are masked
+      const w = glyph('', ws + ':' + wa); w.style.fontFamily = 'qpc' + d.n;
+      const cut = wordCut(g, t);
+      if (cut) w.append(el('span', 'wd', g.slice(0, cut)));
+      if (cut < g.length) w.append(el('span', 'mk', g.slice(cut)));
+      row.append(w);
+    });
+    box.append(row);
+  }
+  leaf.append(head, box, el('div', 'leaf-foot', d.n));
+  leafWrap.replaceChildren(leaf);
+  current = d;
+  fit();
+  paintSelection();
+  paintMask();
+  paintPlaying();
+}
+
+const ctx = document.createElement('canvas').getContext('2d');
+export function fit() {
+  const view = practice ? 'page' : prefs.mode;
+  if (!current || view === 'verses') return;
+  const box = leafWrap.querySelector('.lines');
+  if (!box) return;
+  const narrow = matchMedia('(max-width:899px)').matches;
+  ctx.font = `100px qpc${current.n}`;
+  const widths = current.l.map(l => l[0] === 't' ? ctx.measureText(l[1].map(w => w[2]).join('')).width : 0);
+  const widest = Math.max(...widths);
+  const style = getComputedStyle(stage);
+  const sideRoom = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const roomW = (view === 'split' && !narrow ? (sideRoom - 20) / 2 : Math.min(sideRoom, 820)) - 32;
+  const roomH = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 98;
+  const opening = current.n <= 2; // the two framed opening pages have 8 centred lines
+  let size = (roomW / widest) * 100 * (opening ? .8 : .985);
+  // on phones the page uses the full width and scrolls; on larger screens it fits the height
+  if (!narrow) size = Math.min(size, roomH / (15 * 1.72));
+  size = Math.max(size, 12);
+  const width = opening ? Math.min(roomW, size * 15.5) : Math.min(roomW, widest * size / 100 * 1.012);
+  box.style.width = width + 'px';
+  box.style.fontSize = size + 'px';
+  [...box.children].forEach((row, i) => {
+    const l = current.l[i];
+    row.style.height = size * 1.72 + 'px';
+    row.style.lineHeight = size * 1.72 + 'px';
+    if (l[0] === 't') row.classList.toggle('mid', opening || widths[i] < widest * .82);
+    if (l[0] === 'h') row.firstChild.style.fontSize = size * 2 + 'px';
+  });
+}

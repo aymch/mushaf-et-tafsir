@@ -1,0 +1,150 @@
+import '@fontsource/figtree/400.css';
+import '@fontsource/figtree/500.css';
+import '@fontsource/figtree/600.css';
+import '@fontsource/source-serif-4/400.css';
+import '@fontsource/source-serif-4/400-italic.css';
+import '@fontsource/source-serif-4/600.css';
+import '@fontsource/amiri/400.css';
+import '@fontsource/amiri/700.css';
+import './styles/app.css';
+import { makeBackup, restoreBackup } from './backup.js';
+import { loadJourney } from './today/store.js';
+import { openNote } from './today/journal.js';
+import { wireToday } from './today/screen.js';
+import { clearCache, core, loadCore, surah } from './data.js';
+import { $, el } from './dom.js';
+import { playRange } from './listen/player.js';
+import { wireListen } from './listen/screen.js';
+import { isHidden, paintMask, passageWords, practice, reveal, stopPractice, turnPractice, wireMemo } from './memo/practice.js';
+import { loadHifz } from './memo/store.js';
+import { fit } from './reader/leaf.js';
+import { wireNav } from './reader/nav.js';
+import { chrome, page, redraw, setMode, setPage, show } from './reader/pages.js';
+import { closeTafsir, openTafsir, selected, stepVerse } from './reader/tafsir.js';
+import { loadPrefs, prefs, save } from './state.js';
+import { fail, leafWrap, stage } from './ui/elements.js';
+
+/* ---------- wiring ---------- */
+function wire() {
+  const turn = d => { if (practice) return turnPractice(d); const p = page + d; if (p >= 1 && p <= 604) show(p); };
+  $('next').onclick = () => turn(1);
+  $('prev').onclick = () => turn(-1);
+  $('slider').oninput = e => { $('pageNum').value = e.target.value; };
+  $('slider').onchange = e => show(+e.target.value);
+  $('pageNum').onchange = e => show(+e.target.value);
+  document.querySelectorAll('button[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  $('markBtn').onclick = () => { const i = prefs.marks.indexOf(page); i < 0 ? prefs.marks.push(page) : prefs.marks.splice(i, 1); save(); chrome(); };
+
+  const groups = (select, list, label, text) => {
+    const g = new Map();
+    list.forEach(t => { const k = label(t); if (!g.has(k)) { const og = el('optgroup'); og.label = k; g.set(k, og); select.append(og); } const o = el('option', '', text(t)); o.value = t.id; g.get(k).append(o); });
+  };
+  groups($('trSel'), core.tr, t => t.language, t => `${t.language} — ${t.by}`);
+  groups($('tfSel'), [...core.tf].sort((a, b) => ['fr', 'ar', 'en'].indexOf(a.lang) - ['fr', 'ar', 'en'].indexOf(b.lang)),
+    t => ({ fr: 'Français', ar: 'العربية — arabe', en: 'English' })[t.lang], t => `${t.name} — ${t.ar}`);
+  $('trSel').value = prefs.tr;
+  $('trSel').onchange = e => { prefs.tr = e.target.value; save(); redraw(); };
+  for (const k of ['showAr', 'showPh', 'showTr']) { $(k).checked = prefs[k]; $(k).onchange = e => { prefs[k] = e.target.checked; save(); redraw(); }; }
+  for (const [k, v] of [['arSize', '--ar-size'], ['txtSize', '--txt-size']]) {
+    const apply = () => document.documentElement.style.setProperty(v, prefs[k] + 'px');
+    $(k).value = prefs[k]; apply(); $(k).oninput = e => { prefs[k] = +e.target.value; apply(); save(); };
+  }
+
+  const scale = d => { prefs.tfScale = Math.min(1.8, Math.max(.8, +(prefs.tfScale + d).toFixed(2))); document.documentElement.style.setProperty('--tf-scale', prefs.tfScale); save(); };
+  scale(0);
+  $('tfSmall').onclick = () => scale(-.1);
+  $('tfBig').onclick = () => scale(.1);
+  $('tfClose').onclick = closeTafsir;
+  $('tfSel').onchange = e => { prefs.tf = e.target.value; save(); if (selected) openTafsir(selected.s, selected.a); };
+  $('tfNote').onclick = () => { if (selected) openNote(selected.s, selected.a); };
+  $('tfNext').onclick = () => stepVerse(1);
+  $('tfPrev').onclick = () => stepVerse(-1);
+
+  stage.addEventListener('click', e => {
+    const listen = e.target.closest('[data-listen]');
+    if (listen) { const [s, a] = listen.dataset.listen.split(':').map(Number); return playRange(s, a, surah(s)[3]); }
+    const t = e.target.closest('[data-v]');
+    if (!t || String(getSelection())) return;
+    if (practice) { // a tap uncovers or covers a word of the passage
+      const w = passageWords().find(x => x.n === t);
+      if (w) { practice.over[w.id] = !isHidden(w); paintMask(); }
+      return;
+    }
+    const [s, a] = t.dataset.v.split(':').map(Number);
+    openTafsir(s, a);
+  });
+  let hovered = '';
+  const hover = k => {
+    if (k === hovered) return; hovered = k;
+    leafWrap.querySelectorAll('.hv').forEach(n => n.classList.remove('hv'));
+    if (k) leafWrap.querySelectorAll(`[data-v="${k}"]`).forEach(n => n.classList.add('hv'));
+  };
+  leafWrap.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && !practice) hover(e.target.closest('[data-v]')?.dataset.v || ''); });
+  leafWrap.addEventListener('pointerleave', () => hover(''));
+
+  // swiping rightwards turns to the next page, as in an Arabic book
+  let start = null;
+  stage.addEventListener('touchstart', e => { start = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start[0], dy = e.changedTouches[0].clientY - start[1];
+    start = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2 && (window.visualViewport?.scale || 1) < 1.05) turn(dx > 0 ? 1 : -1);
+  }, { passive: true });
+
+  addEventListener('keydown', e => {
+    if (e.target.closest('input,select,textarea') || document.body.dataset.screen !== 'read' || document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') turn(1);
+    else if (e.key === 'ArrowRight') turn(-1);
+    else if (e.key === 'Escape' && practice) stopPractice();
+    else if (e.key === 'Escape' && !$('tafsir').hidden) closeTafsir();
+    else if (e.key === ' ' && practice && !e.target.closest('button')) { e.preventDefault(); reveal(false); }
+  });
+  wireMemo();
+
+  $('setBtn').onclick = () => $('setDlg').showModal();
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+  document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+  let frame = 0;
+  new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); }).observe(stage);
+  addEventListener('hashchange', () => { const m = location.hash.match(/^#page-(\d+)$/); if (m && +m[1] !== page) { stopPractice(); show(+m[1]); } });
+}
+
+function wireBackup() {
+  const text = $('backupText'), msg = $('backupMsg'), load = $('backupLoad');
+  $('backupMake').onclick = () => { text.value = makeBackup(); text.select(); msg.textContent = 'Copie ce texte et garde-le en lieu sûr.'; };
+  $('backupCopy').onclick = () => {
+    if (!text.value) $('backupMake').onclick();
+    navigator.clipboard.writeText(text.value).then(() => { msg.textContent = 'Copié.'; }, () => { text.select(); msg.textContent = 'Sélectionné : utilise « Copier » de ton appareil.'; });
+  };
+  text.oninput = () => { delete load.dataset.sure; load.textContent = 'Restaurer ce texte'; };
+  load.onclick = async () => {
+    if (!load.dataset.sure) { load.dataset.sure = '1'; load.textContent = 'Confirmer : remplacer mes données'; return; }
+    text.oninput();
+    try { await restoreBackup(text.value); location.reload(); }
+    catch (e) { console.warn(e); msg.textContent = 'Ce texte n’est pas une sauvegarde valide. Rien n’a été modifié.'; }
+  };
+}
+
+async function boot() {
+  try {
+    await Promise.all([loadPrefs(), loadHifz(), loadJourney()]);
+    await loadCore();
+    if (!core.tr.some(t => t.id === prefs.tr)) prefs.tr = 'fr1';
+    if (!core.tf.some(t => t.id === prefs.tf)) prefs.tf = 'mukhtasar-fr';
+    prefs.marks = (Array.isArray(prefs.marks) ? prefs.marks : []).filter(p => p >= 1 && p <= 604);
+    const m = location.hash.match(/^#page-(\d+)$/);
+    setPage(m ? +m[1] : prefs.page);
+    wire();
+    wireNav();
+    wireListen();
+    wireToday();
+    wireBackup();
+    setMode(prefs.mode || (innerWidth >= 900 ? 'split' : 'verses'));
+  } catch (e) {
+    console.error(e);
+    stage.dataset.mode = 'page';
+    fail(leafWrap, () => { clearCache(); location.reload(); });
+  }
+}
+boot();
