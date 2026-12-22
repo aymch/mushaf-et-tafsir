@@ -125,6 +125,30 @@ footer button{white-space:nowrap}
 .tr .note{font-family:var(--read);line-height:1.55;background:var(--desk)}
 .tr-credit{margin:12px 2px 4px;overflow-wrap:anywhere}
 .tr-credit a{color:var(--green)}
+
+/* tajweed colors (Dar al-Maarifah inspired, light & dark safe) */
+.tj-ar{font-family:var(--arab);display:block;text-align:right;line-height:2.25;letter-spacing:0}
+.tj-legend{display:flex;flex-wrap:wrap;gap:6px 10px;padding:8px 12px;margin-bottom:10px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;font-size:12px;color:var(--muted)}
+.tj-chip{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tj-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor}
+.tj-ghunnah,.tj-idghaam_ghunnah,.tj-idghaam_shafawi{color:#15803d}
+.tj-ikhfa,.tj-ikhfa_shafawi,.tj-idghaam_mutajanisayn,.tj-idghaam_mutaqaribayn{color:#0f766e}
+.tj-iqlab{color:#0369a1}
+.tj-qalqalah{color:#1d4ed8}
+.tj-madd_2{color:#b45309}
+.tj-madd_246{color:#c2410c}
+.tj-madd_muttasil,.tj-madd_munfasil{color:#be123c}
+.tj-madd_6{color:#9f1239}
+.tj-hamzat_wasl,.tj-lam_shamsiyyah,.tj-silent,.tj-idghaam_no_ghunnah{color:#8b9a92}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tj-ghunnah,:root:not([data-theme="light"]) .tj-idghaam_ghunnah,:root:not([data-theme="light"]) .tj-idghaam_shafawi{color:#4ade80}
+:root:not([data-theme="light"]) .tj-ikhfa,:root:not([data-theme="light"]) .tj-ikhfa_shafawi,:root:not([data-theme="light"]) .tj-idghaam_mutajanisayn,:root:not([data-theme="light"]) .tj-idghaam_mutaqaribayn{color:#2dd4bf}
+:root:not([data-theme="light"]) .tj-iqlab{color:#38bdf8}
+:root:not([data-theme="light"]) .tj-qalqalah{color:#60a5fa}
+:root:not([data-theme="light"]) .tj-madd_2{color:#fbbf24}
+:root:not([data-theme="light"]) .tj-madd_246{color:#fb923c}
+:root:not([data-theme="light"]) .tj-madd_muttasil,:root:not([data-theme="light"]) .tj-madd_munfasil{color:#fb7185}
+:root:not([data-theme="light"]) .tj-madd_6{color:#f43f5e}
+:root:not([data-theme="light"]) .tj-hamzat_wasl,:root:not([data-theme="light"]) .tj-lam_shamsiyyah,:root:not([data-theme="light"]) .tj-silent,:root:not([data-theme="light"]) .tj-idghaam_no_ghunnah{color:#6f8378}}
 #tafsir .bottom{display:flex;justify-content:space-between;gap:10px;padding-block:8px;border-top:1px solid var(--rule)}
 @media (max-width:899px){#tafsir{width:100%;border:0}#tfVerse .ar{font-size:calc(var(--ar-size)*.8);line-height:1.95}#tfVerse .tr{font-size:calc(var(--txt-size)*.92)}}
 

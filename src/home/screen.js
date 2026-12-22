@@ -8,9 +8,9 @@ import { openMemo, refreshMemo } from '../memo/dashboard.js';
 import { prefs, save } from '../state.js';
 
 function syncReadCheckboxes() {
-  for (const k of ['showPh', 'showTr']) {
+  for (const k of ['showPh', 'showTr', 'showTajweed']) {
     const inp = $(k);
-    if (inp) inp.checked = prefs[k];
+    if (inp) inp.checked = Boolean(prefs[k]);
   }
   if ($('trSel')) $('trSel').value = prefs.tr;
   if ($('tfSel')) $('tfSel').value = prefs.tf;

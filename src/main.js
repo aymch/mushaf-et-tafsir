@@ -48,8 +48,8 @@ function wire() {
     t => ({ fr: 'Français', ar: 'العربية — arabe', en: 'English' })[t.lang], t => `${t.name} — ${t.ar}`);
   $('trSel').value = prefs.tr;
   $('trSel').onchange = e => { prefs.tr = e.target.value; save(); redraw(); };
-  for (const k of ['showPh', 'showTr']) {
-    $(k).checked = prefs[k];
+  for (const k of ['showPh', 'showTr', 'showTajweed']) {
+    $(k).checked = Boolean(prefs[k]);
     $(k).onchange = e => { prefs[k] = e.target.checked; save(); syncStudyMode(); redraw(); };
   }
   for (const [k, v] of [['arSize', '--ar-size'], ['txtSize', '--txt-size']]) {

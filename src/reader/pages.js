@@ -43,7 +43,7 @@ export async function show(p, { top = true } = {}) {
 export const redraw = () => show(page, { top: false });
 
 export function syncStudyMode() {
-  const hasStudy = !practice && (prefs.showPh || prefs.showTr);
+  const hasStudy = !practice && (prefs.showPh || prefs.showTr || prefs.showTajweed);
   const mode = hasStudy ? 'verses' : 'page';
   prefs.mode = mode; save();
   stage.dataset.mode = mode;

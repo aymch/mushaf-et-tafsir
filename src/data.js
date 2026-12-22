@@ -29,6 +29,11 @@ export const verseIndex = (s, a) => core.offsets[s - 1] + a - 1;
 export const getTr = () => json(`data/t/${prefs.tr}.json`);
 export const getTrNotes = id => json(`data/t/${id}.notes.json`);
 export const getPh = () => json('data/ph.json');
+export const getTajweed = () => once('tajweed', async () => {
+  const { z } = await json('data/tajweed.json');
+  const stream = new Blob([bytes(z)]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return JSON.parse(await new Response(stream).text());
+});
 
 export async function getTafsir(id, s, a) {
   const meta = core.tf.find(t => t.id === id), key = s * 1000 + a;

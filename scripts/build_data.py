@@ -24,6 +24,8 @@ NPM = {  # folder name -> tarball
     'muslims-community-quran-1.1.0': 'https://registry.npmjs.org/@muslims-community/quran/-/quran-1.1.0.tgz',
     'quran-json-3.1.2': 'https://registry.npmjs.org/quran-json/-/quran-json-3.1.2.tgz',
 }
+TAJWEED_TEXT_URL = 'https://github.com/cpfair/quran-tajweed/files/7281388/quran-uthmani.txt'
+TAJWEED_JSON_URL = 'https://raw.githubusercontent.com/cpfair/quran-tajweed/496f71cd191da00fa2a37ded79dbbddb033bb0ad/output/tajweed.hafs.uthmani-pause-sajdah.json'
 
 
 TRANSLATIONS = [
@@ -144,6 +146,8 @@ def fetch_sources():
         list(pool.map(lambda n: save_file(f'{EDITIONS}/{n}.json', f'{SP}/ed/{n}.json'), names))
     for _, key, ver, url, *_ in QURANENC_FR:
         save_file(url, f'{CACHE}/quranenc/{key}_v{ver}.csv')
+    save_file(TAJWEED_TEXT_URL, f'{CACHE}/tajweed/quran-uthmani.txt')
+    save_file(TAJWEED_JSON_URL, f'{CACHE}/tajweed/tajweed.json')
     checkout(MUSHAF_REPO, MUSHAF, ['/mushaf/QPC1/', '/fonts/QPC1/', '/fonts/Surahs.ttf'])
     checkout(TAFSIR_REPO, CACHE / 'tafsir_api', [f'/tafsir/{t[1]}/' for t in TAFSIRS if t[1]])
 
@@ -233,6 +237,23 @@ for a, b in zip(la3, ref):
     phon.append(t.replace('AA', '‘').replace('/', '’'))
 print('transliteration verses taken from reference edition:', fallback)
 dump(f'{OUT}/ph.json', phon)
+
+# ---------- tajweed (cpfair/quran-tajweed CC BY 4.0 + matching Tanzil Uthmani text) ----------
+tj_lines = [ln for ln in (CACHE / 'tajweed/quran-uthmani.txt').read_text(encoding='utf-8').splitlines() if ln and not ln.startswith('#')]
+tj_verses = [(int(s), int(a), t) for s, a, t in (ln.split('|', 2) for ln in tj_lines)]
+assert [(s, a) for s, a, _ in tj_verses] == ORDER, 'tajweed text order'
+tj_ann = load(CACHE / 'tajweed/tajweed.json')
+assert [(x['surah'], x['ayah']) for x in tj_ann] == ORDER, 'tajweed annotation order'
+tj_rules = sorted({an['rule'] for e in tj_ann for an in e['annotations']})
+tj_ridx = {r: i for i, r in enumerate(tj_rules)}
+tj_rows = []
+for (_, _, t), e in zip(tj_verses, tj_ann):
+    spans = [[an['start'], an['end'], tj_ridx[an['rule']]] for an in e['annotations']]
+    assert all(0 <= st < en <= len(t) for st, en, _ in spans), 'tajweed bounds'
+    tj_rows.append([t, spans])
+tj_raw = json.dumps({'rules': tj_rules, 'v': tj_rows}, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+dump(f'{OUT}/tajweed.json', {'z': base64.b64encode(gzip.compress(tj_raw, 9, mtime=0)).decode()})
+print(f'tajweed        verses={len(tj_rows)} rules={len(tj_rules)} raw={len(tj_raw)/1e6:.2f} MB')
 
 # ---------- translations ----------
 for code, name, *_ in TRANSLATIONS:

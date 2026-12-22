@@ -14,6 +14,7 @@ Notes de travail, pas un avis juridique. À revérifier avant publication.
 | Translittération (fawazahmed0/quran-api) | Origine et licence non établies | Vérifier |
 | Récitations (islamic.network) | Écoute, intégration et téléchargement pour un usage personnel et éducatif ; les récitations restent la propriété des récitateurs, qui peuvent demander le retrait d'un produit commercial ; contacter le service pour une grande application. https://alquran.cloud/terms-and-conditions | Contacter le service avant publication ; ne rien faire payer |
 | Récitations (everyayah.com — Yasser Al-Dosari) | Pas de licence formelle publiée ; dépôt communautaire utilisé en streaming gratuit/éducatif, les droits restant la propriété du récitateur / éditeur d'origine. Crédit affiché dans l'app. | Rester gratuit sans pub ; retirer en cas de demande de l'ayant droit ; vérifier avant toute publication commerciale |
+| Annotations de tajwid (`cpfair/quran-tajweed` + texte Tanzil Uthmani 2017) | Données de règles de tajwid sous licence **CC BY 4.0** (`https://github.com/cpfair/quran-tajweed`, commit `496f71cd`). Texte arabe Uthmani issu de Tanzil (usage non commercial avec attribution). | Conserver le crédit CC BY 4.0 et Tanzil dans l’app |
 
 Autres conditions utiles : https://api-docs.quran.foundation/legal/developer-terms/ (si l'API Quran Foundation est adoptée).
 
