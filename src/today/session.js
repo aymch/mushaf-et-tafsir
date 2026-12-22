@@ -49,9 +49,15 @@ async function draw() {
       listen.onclick = () => toggleRange(s, a, b);
       out.push(listen, ...list.flatMap(x => [arabicBlock(x.v, x.p), el('p', 'ph', ph[verseIndex(s, x.n)])]));
     } else if (step === 1) {
+      const isAr = document.documentElement.lang === 'ar';
       const info = core.tr.find(t => t.id === prefs.tr);
-      const [list, tr, trNotes] = await Promise.all([verses(), getTr(), info.notes ? getTrNotes(info.id) : null]);
-      out.push(el('p', 'hint', `Traduction : ${info.by}${info.version ? ` (QuranEnc v${info.version})` : ''}`), ...list.flatMap(x => [arabicBlock(x.v, x.p), translation(tr[verseIndex(s, x.n)], info, trNotes?.[x.v.k] || null)]));
+      const [list, tr, trNotes] = await Promise.all([
+        verses(),
+        isAr ? null : getTr(),
+        !isAr && info.notes ? getTrNotes(info.id) : null,
+      ]);
+      if (isAr) out.push(...list.map(x => arabicBlock(x.v, x.p)));
+      else out.push(el('p', 'hint', `Traduction : ${info.by}${info.version ? ` (QuranEnc v${info.version})` : ''}`), ...list.flatMap(x => [arabicBlock(x.v, x.p), translation(tr[verseIndex(s, x.n)], info, trNotes?.[x.v.k] || null)]));
     } else if (step === 2) {
       const info = core.tf.find(t => t.id === prefs.tf), pick = el('select');
       pick.setAttribute('aria-label', 'Choisir le mufassir'); pick.append(...[...$('tfSel').children].map(g => g.cloneNode(true)));

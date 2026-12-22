@@ -60,11 +60,16 @@ export async function openTafsir(s, a) {
   $('tfNext').disabled = s === 114 && a === surah(114)[3];
   try {
     const p = core.vp[s - 1][a - 1];
+    const isAr = document.documentElement.lang === 'ar';
     const trInfo = core.tr.find(t => t.id === prefs.tr);
-    const [d, tr, trNotes] = await Promise.all([getPage(p), getTr(), trInfo.notes ? getTrNotes(trInfo.id) : null]);
+    const [d, tr, trNotes] = await Promise.all([
+      getPage(p),
+      isAr ? null : getTr(),
+      !isAr && trInfo.notes ? getTrNotes(trInfo.id) : null,
+    ]);
     if (mine !== tfToken) return;
     const v = pageVerses(d).find(x => x.s === s && x.a === a);
-    $('tfVerse').replaceChildren(arabicBlock(v, p), translation(tr[verseIndex(s, a)], trInfo, trNotes?.[v.k] || null));
+    $('tfVerse').replaceChildren(...(isAr ? [arabicBlock(v, p)] : [arabicBlock(v, p), translation(tr[verseIndex(s, a)], trInfo, trNotes?.[v.k] || null)]));
     const { hit, before } = await getTafsir(info.id, s, a);
     if (mine !== tfToken) return;
     const range = $('tfRange');

@@ -67,11 +67,16 @@ async function drawNow() {
   drawn = k + prefs.tr;
   const { s, a } = player, p = core.vp[s - 1][a - 1];
   try {
+    const isAr = document.documentElement.lang === 'ar';
     const trInfo = core.tr.find(t => t.id === prefs.tr);
-    const [d, tr, trNotes] = await Promise.all([getPage(p), getTr(), trInfo.notes ? getTrNotes(trInfo.id) : null]);
+    const [d, tr, trNotes] = await Promise.all([
+      getPage(p),
+      isAr ? null : getTr(),
+      !isAr && trInfo.notes ? getTrNotes(trInfo.id) : null,
+    ]);
     if (drawn !== k + prefs.tr) return;
     const v = pageVerses(d).find(x => x.s === s && x.a === a);
-    $('nowVerse').replaceChildren(arabicBlock(v, p), translation(tr[verseIndex(s, a)], trInfo, trNotes?.[v.k] || null));
+    $('nowVerse').replaceChildren(...(isAr ? [arabicBlock(v, p)] : [arabicBlock(v, p), translation(tr[verseIndex(s, a)], trInfo, trNotes?.[v.k] || null)]));
   } catch (e) { console.warn(e); drawn = ''; }
 }
 

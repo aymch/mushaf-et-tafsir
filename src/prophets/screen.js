@@ -103,15 +103,19 @@ async function togglePreview(card, btn, s, a, to) {
   btn.textContent = '…';
   try {
     const box = el('div', 'p-preview');
+    const isAr = currentLang() === 'ar';
     const info = core.tr.find(x => x.id === prefs.tr);
-    const [tr, trNotes] = await Promise.all([getTr(), info.notes ? getTrNotes(info.id) : null]);
+    const [tr, trNotes] = await Promise.all([
+      isAr ? null : getTr(),
+      !isAr && info.notes ? getTrNotes(info.id) : null,
+    ]);
     const end = Math.min(to, a + 2);
     for (let vNum = a; vNum <= end; vNum++) {
       const pg = core.vp[s - 1][vNum - 1];
       const d = await getPage(pg);
       const v = pageVerses(d).find(x => x.s === s && x.a === vNum);
       if (!v) continue;
-      box.append(arabicBlock(v, pg), translation(tr[verseIndex(s, vNum)], info, trNotes?.[v.k] || null));
+      box.append(...(isAr ? [arabicBlock(v, pg)] : [arabicBlock(v, pg), translation(tr[verseIndex(s, vNum)], info, trNotes?.[v.k] || null)]));
     }
     card.append(box);
     btn.setAttribute('aria-expanded', 'true');

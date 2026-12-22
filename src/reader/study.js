@@ -45,12 +45,15 @@ function tajweedLegend() {
 
 /* ---------- study column ---------- */
 export async function drawCards(d, mine) {
-  if (!prefs.showPh && !prefs.showTr && !prefs.showTajweed) { cards.replaceChildren(); return; }
+  const isAr = document.documentElement.lang === 'ar';
+  const showPh = !isAr && prefs.showPh;
+  const showTr = !isAr && prefs.showTr;
+  if (!showPh && !showTr && !prefs.showTajweed) { cards.replaceChildren(); return; }
   const info = core.tr.find(x => x.id === prefs.tr);
   const [tr, trNotes, ph, tj] = await Promise.all([
-    prefs.showTr ? getTr() : null,
-    prefs.showTr && info.notes ? getTrNotes(info.id) : null,
-    prefs.showPh ? getPh() : null,
+    showTr ? getTr() : null,
+    showTr && info.notes ? getTrNotes(info.id) : null,
+    showPh ? getPh() : null,
     prefs.showTajweed ? getTajweed() : null,
   ]);
   if (mine !== token) return;
@@ -72,8 +75,8 @@ export async function drawCards(d, mine) {
     card.append(head);
     const i = verseIndex(v.s, v.a);
     card.append(prefs.showTajweed && tj ? tajweedBlock(tj.v[i], tj.rules) : arabicBlock(v, d.n));
-    if (prefs.showPh) { const p = el('p', 'ph', ph[i]); p.lang = 'ar-Latn'; card.append(p); }
-    if (prefs.showTr) card.append(translation(tr[i], info, trNotes?.[v.k] || null));
+    if (showPh) { const p = el('p', 'ph', ph[i]); p.lang = 'ar-Latn'; card.append(p); }
+    if (showTr) card.append(translation(tr[i], info, trNotes?.[v.k] || null));
     out.append(card);
   }
   cards.replaceChildren(out);

@@ -79,6 +79,7 @@ main[data-ctx=read] .g.hv{background:transparent}
 .bsm{font-family:'bsml',var(--arab);direction:ltr;unicode-bidi:bidi-override}
 .leaf-foot{text-align:center;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);border-top:1px solid var(--rule);padding-top:6px}
 
+html[lang=ar] #trSel,html[lang=ar] .opts label:has(#showPh),html[lang=ar] .opts label:has(#showTr){display:none}
 /* study column */
 .opts{position:sticky;top:0;z-index:2;background:var(--desk);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-bottom:10px}
 .opts select{flex:1 1 220px;min-width:0}

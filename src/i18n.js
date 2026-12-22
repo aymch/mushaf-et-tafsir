@@ -384,17 +384,13 @@ export function applyLangDefaults(code) {
     prefs.showPh = false;
     prefs.showTr = false;
   } else if (code === 'en') {
-    prefs.tr = 'en1';
-    prefs.tf = 'mukhtasar-en';
+    if (!prefs.tr || !prefs.tr.startsWith('en')) prefs.tr = 'en1';
+    if (!prefs.tf || !prefs.tf.endsWith('-en')) prefs.tf = 'mukhtasar-en';
     prefs.showAr = true;
-    prefs.showPh = false;
-    prefs.showTr = false;
   } else {
-    prefs.tr = 'fr2';
-    prefs.tf = 'mukhtasar-fr';
+    if (!prefs.tr || !prefs.tr.startsWith('fr')) prefs.tr = 'fr2';
+    if (!prefs.tf || prefs.tf !== 'mukhtasar-fr') prefs.tf = 'mukhtasar-fr';
     prefs.showAr = true;
-    prefs.showPh = false;
-    prefs.showTr = false;
   }
   save();
   applyLang(code);
