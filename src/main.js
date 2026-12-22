@@ -11,6 +11,7 @@ import { makeBackup, restoreBackup } from './backup.js';
 import { loadJourney } from './today/store.js';
 import { openNote } from './today/journal.js';
 import { wireToday } from './today/screen.js';
+import { wireProphets } from './prophets/screen.js';
 import { clearCache, core, loadCore, surah } from './data.js';
 import { $, el } from './dom.js';
 import { playRange } from './listen/player.js';
@@ -140,6 +141,7 @@ async function boot() {
     wireNav();
     wireListen();
     wireToday();
+    wireProphets();
     wireBackup();
     setMode(prefs.mode || (innerWidth >= 900 ? 'split' : 'verses'));
   } catch (e) {

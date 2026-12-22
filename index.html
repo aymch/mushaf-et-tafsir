@@ -162,9 +162,35 @@
   <button id="miniStop" aria-label="Arrêter l’écoute"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
 </div>
 
+<section id="prophets" class="gutter screen" hidden aria-label="Prophètes">
+  <div class="wrap">
+    <h1>Les Prophètes dans le Coran</h1>
+    <p class="hint">Frise chronologique des 25 prophètes nommés dans le Coran. Chaque fiche renvoie directement aux versets authentiques, au tafsir et à la récitation.</p>
+    <div class="p-controls">
+      <div class="seg" role="group" aria-label="Filtrer les prophètes">
+        <button type="button" data-pf="all" aria-pressed="true">Tous (25)</button>
+        <button type="button" data-pf="featured" aria-pressed="false">Principaux</button>
+        <button type="button" data-pf="ulul" aria-pressed="false">Ulul ‘Azm</button>
+      </div>
+      <input type="text" id="prophetSearch" placeholder="Rechercher un prophète…" aria-label="Rechercher un prophète" autocomplete="off">
+    </div>
+    <div id="prophetList" class="p-timeline"></div>
+  </div>
+</section>
+
+<dialog id="prophetDlg" class="tall" aria-label="Fiche prophète">
+  <div class="dhead">
+    <div class="row"><h2 id="prophetTitle"></h2><button type="button" data-close>Fermer</button></div>
+    <div id="prophetHero" class="p-hero"></div>
+  </div>
+  <div class="dbody" id="prophetBody"></div>
+  <div class="dfoot"><button type="button" id="prophetPrev">‹ Précédent</button><button type="button" id="prophetNext" class="primary">Suivant ›</button></div>
+</dialog>
+
 <nav id="tabs" class="gutter" aria-label="Sections">
   <button data-screen="read" aria-current="page">Lire</button>
   <button data-screen="today">Aujourd’hui</button>
+  <button data-screen="prophets">Prophètes</button>
   <button data-screen="listen">Écouter</button>
   <button id="memoBtn" aria-haspopup="dialog">Mémoriser</button>
 </nav>
