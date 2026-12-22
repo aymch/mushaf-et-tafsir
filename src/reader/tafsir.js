@@ -1,4 +1,4 @@
-import { core, getPage, getTafsir, getTr, pageVerses, surah, verseIndex } from '../data.js';
+import { core, getPage, getTafsir, getTr, getTrNotes, pageVerses, surah, verseIndex } from '../data.js';
 import { $, el } from '../dom.js';
 import { page, show } from './pages.js';
 import { translation } from './study.js';
@@ -60,10 +60,11 @@ export async function openTafsir(s, a) {
   $('tfNext').disabled = s === 114 && a === surah(114)[3];
   try {
     const p = core.vp[s - 1][a - 1];
-    const [d, tr] = await Promise.all([getPage(p), getTr()]);
+    const trInfo = core.tr.find(t => t.id === prefs.tr);
+    const [d, tr, trNotes] = await Promise.all([getPage(p), getTr(), trInfo.notes ? getTrNotes(trInfo.id) : null]);
     if (mine !== tfToken) return;
     const v = pageVerses(d).find(x => x.s === s && x.a === a);
-    $('tfVerse').replaceChildren(arabicBlock(v, p), translation(tr[verseIndex(s, a)], core.tr.find(t => t.id === prefs.tr)));
+    $('tfVerse').replaceChildren(arabicBlock(v, p), translation(tr[verseIndex(s, a)], trInfo, trNotes?.[v.k] || null));
     const { hit, before } = await getTafsir(info.id, s, a);
     if (mine !== tfToken) return;
     const range = $('tfRange');

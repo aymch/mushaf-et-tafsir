@@ -27,6 +27,7 @@ export const getPage = p => once('page' + p, async () => {
 });
 export const verseIndex = (s, a) => core.offsets[s - 1] + a - 1;
 export const getTr = () => json(`data/t/${prefs.tr}.json`);
+export const getTrNotes = id => json(`data/t/${id}.notes.json`);
 export const getPh = () => json('data/ph.json');
 
 export async function getTafsir(id, s, a) {

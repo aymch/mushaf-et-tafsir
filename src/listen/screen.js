@@ -1,6 +1,6 @@
 // The "Écouter" section, the small player and the highlighting of the recited verse.
 import { $, el } from '../dom.js';
-import { core, surah, getPage, getTr, pageVerses, verseIndex } from '../data.js';
+import { core, surah, getPage, getTr, getTrNotes, pageVerses, verseIndex } from '../data.js';
 import { prefs, save } from '../state.js';
 import { arabicBlock, stage } from '../ui/elements.js';
 import { page, show } from '../reader/pages.js';
@@ -63,10 +63,11 @@ async function drawNow() {
   drawn = k + prefs.tr;
   const { s, a } = player, p = core.vp[s - 1][a - 1];
   try {
-    const [d, tr] = await Promise.all([getPage(p), getTr()]);
+    const trInfo = core.tr.find(t => t.id === prefs.tr);
+    const [d, tr, trNotes] = await Promise.all([getPage(p), getTr(), trInfo.notes ? getTrNotes(trInfo.id) : null]);
     if (drawn !== k + prefs.tr) return;
     const v = pageVerses(d).find(x => x.s === s && x.a === a);
-    $('nowVerse').replaceChildren(arabicBlock(v, p), translation(tr[verseIndex(s, a)], core.tr.find(t => t.id === prefs.tr)));
+    $('nowVerse').replaceChildren(arabicBlock(v, p), translation(tr[verseIndex(s, a)], trInfo, trNotes?.[v.k] || null));
   } catch (e) { console.warn(e); drawn = ''; }
 }
 

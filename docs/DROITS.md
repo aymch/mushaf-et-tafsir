@@ -5,13 +5,15 @@ Notes de travail, pas un avis juridique. À revérifier avant publication.
 | Contenu | Ce qui a été trouvé | À faire |
 |---|---|---|
 | Traductions issues de Tanzil (dont Hamidullah) | Usage non commercial, sinon autorisation ; lien demandé si plus de 3 traductions. https://tanzil.net/trans/ | App gratuite sans publicité, ou autorisations ; ajouter le lien |
-| Traductions QuranEnc | Republication sans modification, avec éditeur, source et numéro de version, à tenir à jour, sans publicité inappropriée. https://quranenc.com/ur/browse/afar_hamza | Vérifier la provenance de chaque édition |
-| Traduction de Rashid Maash | `build_data.py` retire les appels de notes `[n]`, ce qui serait contraire à « sans modification » si QuranEnc en est la source | Rétablir le texte d'origine et ses notes |
+| Traductions QuranEnc | Republication sans modification, avec éditeur, source et numéro de version, à tenir à jour, sans publicité inappropriée. https://quranenc.com/ur/browse/afar_hamza | Tenir les numéros de version à jour lors des reconstructions |
+| Traduction de Rashid Maash (`fr2`, QuranEnc `french_rashid` v1.0.6) | Source officielle CSV versionnée (`https://quranenc.com/en/browse/french_rashid`). Texte intégral conservé sans modification, avec ponctuation et 1 633 notes explicatives (1 330 versets). Éditeur, source et version affichés dans l’app. | Vérifier périodiquement les mises à jour (`v1.0.6`) |
+| Traduction du Centre International Nûr (`fr3`, QuranEnc `french_montada` v1.0.0) | Traduite par Dr. Nabîl Ridwân, publiée par le Centre International Nûr (`https://quranenc.com/en/browse/french_montada`). Texte intégral conservé sans modification (y compris le numéro de verset préfixé de la source) et 610 notes explicatives (570 versets). | Vérifier périodiquement les mises à jour (`v1.0.0`) |
 | Mise en page et polices du mushaf (KFGQPC) | Licence indiquée : usage et diffusion libres, sans vente ni modification. https://openhub.net/licenses/KFGQPC | Conserver le crédit |
 | Police des noms de sourates (Ahmed Alaa Elgharib) | Licence inconnue | Demander ou remplacer |
 | Tafsirs et traductions modernes (Mukhtasar, Ibn Kathir abrégé, Ma‘ariful Quran, notes d'éditeurs) | Probablement protégés (déduction, non vérifié) | Autorisation écrite ou retrait |
 | Translittération (fawazahmed0/quran-api) | Origine et licence non établies | Vérifier |
 | Récitations (islamic.network) | Écoute, intégration et téléchargement pour un usage personnel et éducatif ; les récitations restent la propriété des récitateurs, qui peuvent demander le retrait d'un produit commercial ; contacter le service pour une grande application. https://alquran.cloud/terms-and-conditions | Contacter le service avant publication ; ne rien faire payer |
+| Récitations (everyayah.com — Yasser Al-Dosari) | Pas de licence formelle publiée ; dépôt communautaire utilisé en streaming gratuit/éducatif, les droits restant la propriété du récitateur / éditeur d'origine. Crédit affiché dans l'app. | Rester gratuit sans pub ; retirer en cas de demande de l'ayant droit ; vérifier avant toute publication commerciale |
 
 Autres conditions utiles : https://api-docs.quran.foundation/legal/developer-terms/ (si l'API Quran Foundation est adoptée).
 

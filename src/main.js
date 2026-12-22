@@ -61,6 +61,7 @@ function wire() {
   $('tfPrev').onclick = () => stepVerse(-1);
 
   stage.addEventListener('click', e => {
+    if (e.target.closest('.fn, .note, .tr-credit a')) return;
     const listen = e.target.closest('[data-listen]');
     if (listen) { const [s, a] = listen.dataset.listen.split(':').map(Number); return playRange(s, a, surah(s)[3]); }
     const t = e.target.closest('[data-v]');

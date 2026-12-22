@@ -3,7 +3,7 @@
 Needs Python 3.10+, git, and an internet connection. Standard library only.
 Downloads are kept in .data-cache/ so that a second run works offline.
 """
-import base64, gzip, io, json, os, re, shutil, subprocess, tarfile, time, urllib.request
+import base64, csv, gzip, io, json, os, re, shutil, subprocess, tarfile, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -28,7 +28,6 @@ NPM = {  # folder name -> tarball
 
 TRANSLATIONS = [
     ('fr1', 'fra-muhammadhamidul', 'Français', 'Muhammad Hamidullah', 'fr'),
-    ('fr2', 'fra-rashidmaash', 'Français', 'Rashid Maash', 'fr'),
     ('en1', 'eng-ummmuhammad', 'English', 'Saheeh International', 'en'),
     ('en2', 'eng-muhammadtaqiudd', 'English', 'Hilali & Khan', 'en'),
     ('nl', 'nld-sofianssiregar', 'Nederlands', 'Sofian S. Siregar', 'nl'),
@@ -43,6 +42,23 @@ TRANSLATIONS = [
     ('id', 'ind-indonesianislam', 'Bahasa Indonesia', 'Kementerian Agama', 'id'),
     ('ur', 'urd-fatehmuhammadja', 'اردو', 'فتح محمد جالندھری', 'ur'),
     ('fa', 'fas-islamhousecompe', 'فارسی', 'IslamHouse', 'fa'),
+]
+
+# Official versioned QuranEnc CSV editions (kept verbatim, including footnotes).
+# id, key, version, csv_url, language, label, lang_code, publisher, page_url
+QURANENC_FR = [
+    (
+        'fr2', 'french_rashid', '1.0.6',
+        'https://quranenc.com/downloads/csv/french_rashid_v1.0.6-csv.1.csv',
+        'Français', 'Rashid Maach', 'fr', 'QuranEnc',
+        'https://quranenc.com/en/browse/french_rashid',
+    ),
+    (
+        'fr3', 'french_montada', '1.0.0',
+        'https://quranenc.com/downloads/csv/french_montada_v1.0.0-csv.1.csv',
+        'Français', 'Centre International Nûr (Dr. Nabîl Ridwân)', 'fr', 'QuranEnc',
+        'https://quranenc.com/en/browse/french_montada',
+    ),
 ]
 
 # id, source folder, language, short name, Arabic name, author line, description
@@ -125,6 +141,8 @@ def fetch_sources():
     print(f'Fetching {len(names)} text editions')
     with ThreadPoolExecutor(6) as pool:
         list(pool.map(lambda n: save_file(f'{EDITIONS}/{n}.json', f'{SP}/ed/{n}.json'), names))
+    for _, key, ver, url, *_ in QURANENC_FR:
+        save_file(url, f'{CACHE}/quranenc/{key}_v{ver}.csv')
     checkout(MUSHAF_REPO, MUSHAF, ['/mushaf/QPC1/', '/fonts/QPC1/', '/fonts/Surahs.ttf'])
     checkout(TAFSIR_REPO, CACHE / 'tafsir_api', [f'/tafsir/{t[1]}/' for t in TAFSIRS if t[1]])
 
@@ -221,6 +239,31 @@ for code, name, *_ in TRANSLATIONS:
     assert all(texts), name
     dump(f'{OUT}/t/{code}.json', texts)
 
+qe_meta = []
+for code, key, ver, _, la, by, lg, publisher, page_url in QURANENC_FR:
+    path = CACHE / 'quranenc' / f'{key}_v{ver}.csv'
+    rows = []
+    with open(path, encoding='utf-8-sig', newline='') as f:
+        for r in csv.reader(f):
+            if len(r) == 5 and r[1].isdigit() and r[2].isdigit():
+                rows.append((int(r[1]), int(r[2]), r[3].strip(), r[4].replace('\r', '').strip()))
+    assert [(s, a) for s, a, _, _ in rows] == ORDER, key
+    texts = [t for _, _, t, _ in rows]
+    assert all(texts), key
+    notes = {}
+    for s, a, t, fn in rows:
+        if not fn:
+            continue
+        parts = re.split(r'(?m)^\[(\d+)\]\s*', fn)
+        assert not parts[0].strip(), (key, s, a, 'unexpected leading footnote text')
+        d = {parts[i]: parts[i + 1].strip() for i in range(1, len(parts), 2)}
+        assert set(re.findall(r'\[(\d+)\]', t)) == set(d.keys()), (key, s, a, 'footnote mismatch')
+        notes[f'{s}:{a}'] = d
+    dump(f'{OUT}/t/{code}.json', texts)
+    dump(f'{OUT}/t/{code}.notes.json', notes)
+    print(f'{code:14s} {key} v{ver} notes_verses={len(notes)} total_notes={sum(len(v) for v in notes.values())}')
+    qe_meta.append({'id': code, 'lang': lg, 'language': la, 'by': by, 'notes': True, 'version': ver, 'source': publisher, 'url': page_url})
+
 # ---------- tafsirs ----------
 
 
@@ -281,12 +324,15 @@ for s, f in zip(meta['surahs'], names_fr):
     assert s['id'] == f['id']
     surahs.append([s['name'], f['transliteration'], f['translation'], len(s['ayat']), s['revelationType'][:3] == 'Mec'])
 
+tr_catalog = [{'id': c, 'lang': lg, 'language': la, 'by': by} for c, _, la, by, lg in TRANSLATIONS]
+tr_catalog[1:1] = qe_meta  # keep all French editions grouped first
+
 dump(f'{OUT}/core.json', {
     'surahs': surahs,
     'vp': verse_page,
     'first': page_first,
     'juz': juz,
-    'tr': [{'id': c, 'lang': lg, 'language': la, 'by': by} for c, _, la, by, lg in TRANSLATIONS],
+    'tr': tr_catalog,
     'tf': catalog,
     'perChunk': PAGES_PER_CHUNK,
     'bsml': b64(f'{MUSHAF}/fonts/QPC1/QPC1BSML.ttf'),

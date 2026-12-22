@@ -1,7 +1,7 @@
 // Plays a range of verses of one surah, one file per verse. No page elements here.
 import { surah, verseIndex } from '../data.js';
 import { prefs } from '../state.js';
-import { RECITERS, BITRATES, audioUrl } from './reciters.js';
+import { RECITERS, BITRATES, reciterUrl } from './reciters.js';
 
 const audio = new Audio(), ahead = new Audio(); // `ahead` warms the cache for the next verse
 audio.preload = ahead.preload = 'auto';
@@ -15,7 +15,7 @@ export const reciter = () => RECITERS.find(r => r.id === prefs.reciter) || RECIT
 
 const worked = {}; // reciter id -> quality that answered
 let qualities = [], timer = 0;
-const url = (a, kbps) => audioUrl(reciter().id, kbps, verseIndex(player.s, a) + 1);
+const url = (a, kbps) => reciterUrl(reciter(), kbps, verseIndex(player.s, a) + 1, player.s, a);
 
 export function playRange(s, from, to) {
   Object.assign(player, { s, from, to, a: from, verseRound: 1, rangeRound: 1 });
@@ -30,7 +30,7 @@ export function toggleRange(s, from, to) {
 function load() {
   clearTimeout(timer);
   const r = reciter();
-  qualities = [...new Set([worked[r.id], ...r.kbps, ...BITRATES].filter(Boolean))];
+  qualities = r.everyayah ? [...r.kbps] : [...new Set([worked[r.id], ...r.kbps, ...BITRATES].filter(Boolean))];
   mediaSession();
   attempt();
 }

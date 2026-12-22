@@ -113,6 +113,9 @@ footer button{white-space:nowrap}
 .q{color:var(--green)}
 .fn{min-height:0;padding:0 6px;font:600 11px/1.6 var(--ui);vertical-align:super;border-radius:10px;margin:0 2px}
 .note{display:block;font-size:.82em;color:var(--muted);border:1px solid var(--rule);border-radius:8px;padding:6px 12px;margin:6px 0}
+.tr .note{font-family:var(--read);line-height:1.55;background:var(--desk)}
+.tr-credit{margin:12px 2px 4px;overflow-wrap:anywhere}
+.tr-credit a{color:var(--green)}
 #tafsir .bottom{display:flex;justify-content:space-between;gap:10px;padding-block:8px;border-top:1px solid var(--rule)}
 @media (max-width:899px){#tafsir{width:100%;border:0}#tfVerse .ar{font-size:calc(var(--ar-size)*.8);line-height:1.95}#tfVerse .tr{font-size:calc(var(--txt-size)*.92)}}
 

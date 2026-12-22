@@ -1,6 +1,6 @@
 // The daily path: listen and read, understand, go deeper, test yourself, reflect.
 import { $, el } from '../dom.js';
-import { core, surah, getPage, getTafsir, getTr, getPh, pageVerses, verseIndex } from '../data.js';
+import { core, surah, getPage, getTafsir, getTr, getTrNotes, getPh, pageVerses, verseIndex } from '../data.js';
 import { prefs, save } from '../state.js';
 import { arabicBlock } from '../ui/elements.js';
 import { translation } from '../reader/study.js';
@@ -49,9 +49,9 @@ async function draw() {
       listen.onclick = () => toggleRange(s, a, b);
       out.push(listen, ...list.flatMap(x => [arabicBlock(x.v, x.p), el('p', 'ph', ph[verseIndex(s, x.n)])]));
     } else if (step === 1) {
-      const [list, tr] = await Promise.all([verses(), getTr()]);
       const info = core.tr.find(t => t.id === prefs.tr);
-      out.push(el('p', 'hint', `Traduction : ${info.by}`), ...list.flatMap(x => [arabicBlock(x.v, x.p), translation(tr[verseIndex(s, x.n)], info)]));
+      const [list, tr, trNotes] = await Promise.all([verses(), getTr(), info.notes ? getTrNotes(info.id) : null]);
+      out.push(el('p', 'hint', `Traduction : ${info.by}${info.version ? ` (QuranEnc v${info.version})` : ''}`), ...list.flatMap(x => [arabicBlock(x.v, x.p), translation(tr[verseIndex(s, x.n)], info, trNotes?.[x.v.k] || null)]));
     } else if (step === 2) {
       const info = core.tf.find(t => t.id === prefs.tf), pick = el('select');
       pick.setAttribute('aria-label', 'Choisir le mufassir'); pick.append(...[...$('tfSel').children].map(g => g.cloneNode(true)));
