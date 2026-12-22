@@ -60,8 +60,9 @@ export function fit() {
   let size = (roomW / widest) * 100 * (opening ? .8 : .985);
   // on phones the page uses the full width and scrolls; on larger screens it fits the height
   if (!narrow) size = Math.min(size, roomH / (15 * 1.72));
-  size = Math.max(size, 12);
-  const width = opening ? Math.min(roomW, size * 15.5) : Math.min(roomW, widest * size / 100 * 1.012);
+  const zoom = Math.max(0.75, Math.min(1.75, (prefs.arSize || 30) / 30));
+  size = Math.max(size * zoom, 12);
+  const width = opening ? Math.min(roomW * zoom, size * 15.5) : Math.min(roomW * zoom, widest * size / 100 * 1.012);
   box.style.width = width + 'px';
   box.style.fontSize = size + 'px';
   [...box.children].forEach((row, i) => {

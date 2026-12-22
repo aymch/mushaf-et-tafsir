@@ -5,7 +5,7 @@ import { paintBookmarks } from './leaf.js';
 import { token } from './pages.js';
 import { paintSelection } from './tafsir.js';
 import { prefs } from '../state.js';
-import { RTL, cards, sname } from '../ui/elements.js';
+import { RTL, arabicBlock, cards, sname } from '../ui/elements.js';
 
 /* ---------- study column ---------- */
 export async function drawCards(d, mine) {
@@ -22,6 +22,7 @@ export async function drawCards(d, mine) {
     if (v.a === 1) {
       const c = el('div', 'chapter');
       c.append(sname(v.s), el('small', '', `${surah(v.s)[1]} — ${surah(v.s)[2]} · ${surah(v.s)[3]} versets · ${surah(v.s)[4] ? 'mecquoise' : 'médinoise'}`));
+      if (v.s !== 1 && v.s !== 9) { const b = basmalaFor(d, v.s); if (b) c.append(el('span', 'bsm', b)); }
       out.append(c);
     }
     const card = el('article', 'card'); card.dataset.v = v.k;
@@ -31,6 +32,7 @@ export async function drawCards(d, mine) {
     btn.setAttribute('aria-label', 'Tafsir du verset ' + v.k);
     head.append(el('span', 'ref', `${surah(v.s)[1]} ${v.k}`), listen, btn);
     card.append(head);
+    card.append(arabicBlock(v, d.n));
     const i = verseIndex(v.s, v.a);
     if (prefs.showPh) { const p = el('p', 'ph', ph[i]); p.lang = 'ar-Latn'; card.append(p); }
     if (prefs.showTr) card.append(translation(tr[i], info, trNotes?.[v.k] || null));
@@ -40,6 +42,10 @@ export async function drawCards(d, mine) {
   paintSelection();
   paintPlaying();
   paintBookmarks();
+}
+function basmalaFor(d, s) {
+  for (let i = 0; i < d.l.length; i++) if (d.l[i][0] === 'h' && d.l[i][1] === s && d.l[i + 1] && d.l[i + 1][0] === 'b') return d.l[i + 1][1];
+  return d.l.find(l => l[0] === 'b')?.[1];
 }
 export function translation(text, info, notes = null) {
   const p = el('p', 'tr'); p.lang = info.lang; p.dir = RTL.has(info.lang) ? 'rtl' : 'ltr';

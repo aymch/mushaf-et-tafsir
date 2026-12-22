@@ -51,15 +51,16 @@ main[data-mode=page]{flex-direction:column;align-items:center;gap:8px}
 main[data-mode=page] #study{flex:0 0 auto;width:100%;max-width:760px;overflow:visible}
 main[data-mode=page] #study .opts{padding-bottom:0;justify-content:center}
 main[data-mode=page] #cards{display:none}
-main[data-mode=split] #leafWrap{order:2}
-main[data-ctx=read] #study{display:none}
+main[data-mode=verses] #leafWrap{display:none}
+main[data-mode=verses] #study{flex:1 1 100%;max-width:760px}
+main[data-ctx=read] .card-head button{display:none}
 @media (max-width:899px){
   main[data-mode=split]{display:block;overflow:auto}
   main[data-mode=split] #leafWrap,main[data-mode=split] #study{overflow:visible;margin:0 auto 16px}
 }
 
 /* the leaf */
-.leaf{background:var(--leaf);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-6px;border-radius:4px;padding:14px 14px 10px;margin:auto;max-width:100%}
+.leaf{background:var(--leaf);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-6px;border-radius:4px;padding:14px 14px 10px;margin:auto;max-width:none}
 .leaf-head{display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--muted);padding:0 4px 6px;border-bottom:1px solid var(--rule)}
 .lines{direction:rtl;margin:4px auto}
 .ln{display:flex;justify-content:space-between;align-items:center;white-space:nowrap}

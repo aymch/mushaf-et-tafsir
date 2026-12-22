@@ -44,7 +44,7 @@ export const redraw = () => show(page, { top: false });
 
 export function syncStudyMode() {
   const hasStudy = !practice && (prefs.showPh || prefs.showTr);
-  const mode = hasStudy ? 'split' : 'page';
+  const mode = hasStudy ? 'verses' : 'page';
   prefs.mode = mode; save();
   stage.dataset.mode = mode;
   stage.dataset.ctx = prefs.readCtx || 'tafsir';
