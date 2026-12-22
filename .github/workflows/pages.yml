@@ -1,0 +1,36 @@
+# Deploys the web app (for iPhone Safari testing) and privacy policy to GitHub Pages.
+# Enable once on GitHub: Settings -> Pages -> Source: GitHub Actions.
+name: Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v5
+        with: { path: public/data, key: "data-${{ hashFiles('scripts/build_data.py') }}" }
+      - run: npm ci
+      - run: test -f public/data/core.json || npm run data
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: deployment
+        uses: actions/deploy-pages@v4

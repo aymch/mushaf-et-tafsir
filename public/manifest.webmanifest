@@ -1,0 +1,17 @@
+{
+  "name": "Mushaf et Tafsir",
+  "short_name": "Mushaf",
+  "description": "Coran page par page, traductions avec notes, tafsirs, mémorisation, récitateurs et histoire des prophètes.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0a5442",
+  "theme_color": "#0d6650",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
