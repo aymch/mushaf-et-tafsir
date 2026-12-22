@@ -12,6 +12,7 @@ import { loadJourney } from './today/store.js';
 import { openNote } from './today/journal.js';
 import { wireToday } from './today/screen.js';
 import { wireProphets } from './prophets/screen.js';
+import { wireNative } from './native.js';
 import { clearCache, core, loadCore, surah } from './data.js';
 import { $, el } from './dom.js';
 import { playRange } from './listen/player.js';
@@ -143,6 +144,7 @@ async function boot() {
     wireToday();
     wireProphets();
     wireBackup();
+    wireNative();
     setMode(prefs.mode || (innerWidth >= 900 ? 'split' : 'verses'));
   } catch (e) {
     console.error(e);
