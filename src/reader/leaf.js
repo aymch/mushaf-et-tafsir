@@ -8,6 +8,12 @@ import { glyph, leafWrap, sname, stage } from '../ui/elements.js';
 
 /* ---------- mushaf leaf ---------- */
 export let current = null;
+export function paintBookmarks() {
+  const set = new Set(Array.isArray(prefs.verseMarks) ? prefs.verseMarks : []);
+  document.querySelectorAll('main .bmk').forEach(n => n.classList.remove('bmk'));
+  for (const k of set) document.querySelectorAll(`main [data-v="${k}"]`).forEach(n => n.classList.add('bmk'));
+}
+
 export function drawLeaf(d) {
   const leaf = el('div', 'leaf'), head = el('div', 'leaf-head'), box = el('div', 'lines');
   const [s, a] = core.first[d.n - 1];
@@ -33,12 +39,13 @@ export function drawLeaf(d) {
   paintSelection();
   paintMask();
   paintPlaying();
+  paintBookmarks();
 }
 
 const ctx = document.createElement('canvas').getContext('2d');
 export function fit() {
-  const view = practice ? 'page' : prefs.mode;
-  if (!current || view === 'verses') return;
+  const view = practice ? 'page' : (prefs.showPh || prefs.showTr ? 'split' : 'page');
+  if (!current) return;
   const box = leafWrap.querySelector('.lines');
   if (!box) return;
   const narrow = matchMedia('(max-width:899px)').matches;

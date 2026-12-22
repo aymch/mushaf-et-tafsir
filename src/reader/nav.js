@@ -32,9 +32,17 @@ function drawNav() {
   } else if (tab === 'search') {
     search(host);
   } else {
-    if (!prefs.marks.length) return host.replaceChildren(el('p', '', 'Aucune page marquée. Le bouton « Marquer » ajoute la page affichée ici. La dernière page lue se rouvre automatiquement.'));
+    const vMarks = Array.isArray(prefs.verseMarks) ? prefs.verseMarks : [];
+    const pMarks = Array.isArray(prefs.marks) ? prefs.marks : [];
+    if (!vMarks.length && !pMarks.length) return host.replaceChildren(el('p', '', 'Aucun verset marqué. Maintenez un appui long sur un verset pour le marquer et y revenir facilement.'));
     const list = el('div', 'list');
-    [...prefs.marks].sort((a, b) => a - b).forEach(p => {
+    [...vMarks].reverse().forEach(k => {
+      const [s, a] = k.split(':').map(Number);
+      const p = core.vp[s - 1]?.[a - 1];
+      if (!p) return;
+      list.append(item(k, surah(s)[1], `Page ${p} · Juz’ ${juzOf(s, a)}`, surah(s)[0], () => go(s, a)));
+    });
+    [...pMarks].sort((a, b) => a - b).forEach(p => {
       const [s, a] = core.first[p - 1];
       list.append(item(p, surah(s)[1], `à partir du verset ${a} · Juz’ ${juzOf(s, a)}`, surah(s)[0], () => show(p)));
     });

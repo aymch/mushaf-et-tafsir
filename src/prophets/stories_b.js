@@ -48,6 +48,21 @@ export const STORIES_B = {
         p: 'دخل خصمان على داود في مسألة النعاج، فتعجّل في الحكم قبل سماع الطرف الآخر كاملًا، ثم أدرك أنه ابتلاء فاستغفر ربه وخرّ راكعًا وأناب. فذكّره الله بواجب الحكم بين الناس بالحق دون اتباع الهوى.',
       },
     },
+    {
+      refs: [[38, 24, 26], [34, 13, 13]],
+      fr: {
+        t: '4. Leçons pour notre quotidien',
+        p: 'Dawud nous enseigne à ne jamais juger un conflit avant d’avoir écouté les deux parties, à corriger vite ses erreurs avec humilité, à garder une vie active et honnête même en position d’aisance, et à cultiver la gratitude par les actes (« Œuvrez avec reconnaissance »).',
+      },
+      en: {
+        t: '4. Lessons for Daily Life',
+        p: 'Dawud teaches us never to judge a dispute before hearing both sides, to correct mistakes swiftly with humility, to honor honest work regardless of status, and to express gratitude through action (“Work in gratitude”).',
+      },
+      ar: {
+        t: '٤. دروس لحياتنا اليومية',
+        p: 'يعلّمنا داود ألّا نحكم في خلاف قبل سماع الطرفين، وأن نبادر لتصحيح الخطأ بتواضع، وأن نعتزّ بالعمل الحلال، وأن نترجم الشكر عملًا صالحًا («اعملوا آل داود شكرًا»).',
+      },
+    },
   ],
   sulayman: [
     {
@@ -93,6 +108,36 @@ export const STORIES_B = {
       ar: {
         t: '٣. تسخير الريح وعلم الغيب لله وحده',
         p: 'سخّر الله الريح لسليمان وأسال له عين القطر وآتاه ملكًا لا ينبغي لأحد من بعده. وتختم قصته بعبرة عظيمة تؤكد أن الغيب لا يعلمه إلا الله: فقد توفي متكئًا على منسأته ولم يُدرَ بموته حتى أكلت دابة الأرض منسأته.',
+      },
+    },
+    {
+      refs: [[21, 78, 79]],
+      fr: {
+        t: '4. La sagesse de jugement : les deux femmes et le loup (hadith authentique)',
+        p: 'En écho au verset où Allah loue le discernement accordé à Sulayman (21:78–79), un hadith authentique (Sahih al-Bukhari 3427 · Sahih Muslim 1720) rapporte que deux femmes avaient chacune un enfant lorsqu’un loup emporta l’un d’eux. Devant Dawud, l’affaire pencha d’abord vers la plus âgée. Sulayman eut alors une idée géniale pour révéler la vérité : il demanda un couteau afin de partager l’enfant vivant en deux. La plus jeune s’écria aussitôt « Non ! Ne le fais pas, il est à elle ! » — préférant renoncer à son droit pour sauver son fils. Sulayman reconnut ainsi la véritable mère et lui rendit l’enfant.',
+      },
+      en: {
+        t: '4. Wise Judgment: The Two Mothers and the Wolf (Authentic Hadith)',
+        p: 'Reflecting the Quran’s praise of Sulayman’s insight (21:78–79), an authentic hadith (Sahih al-Bukhari 3427 · Sahih Muslim 1720) relates that two women each had a child when a wolf took one away. Dawud initially ruled in favor of the older woman. Sulayman then asked for a knife to divide the surviving child in two. At once the younger cried out, “Do not do it—he is hers!” preferring to lose her claim rather than see the child harmed. By that compassion, Sulayman identified the true mother and returned the child to her.',
+      },
+      ar: {
+        t: '٤. حكمة القضاء: قصة المرأتين والذئب (حديث صحيح)',
+        p: 'في ضوء ما ذكره القرآن من فهم سليمان للحكم (21:78–79)، يروي حديث صحيح (صحيح البخاري 3427 · صحيح مسلم 1720) أن امرأتين كان معهما صبيّان فذهب الذئب بابن إحداهما، فتنازعتا الباقي. فقضى به داود للكبرى، ثم قال سليمان: ائتوني بالسكين أشقّه بينهما. فصاحت الصغرى: لا تفعل يرحمك الله، هو ابنها! فعرف سليمان بحنانها أنها الأم الحقيقية فقضى به لها.',
+      },
+    },
+    {
+      refs: [[27, 19, 19], [27, 40, 40]],
+      fr: {
+        t: '5. Leçons pour notre quotidien',
+        p: 'Sulayman nous apprend à rester attentif aux plus faibles (même une fourmi !), à voir chaque réussite comme une épreuve de gratitude plutôt qu’un mérite personnel (« Cela fait partie de la grâce de mon Seigneur pour m’éprouver »), et à faire preuve de finesse et de compassion dans nos décisions.',
+      },
+      en: {
+        t: '5. Lessons for Daily Life',
+        p: 'Sulayman teaches us to stay considerate of even the smallest creatures, to view every blessing as a test of gratitude (“This is from the favor of my Lord to test me”), and to pair sharp judgment with mercy.',
+      },
+      ar: {
+        t: '٥. دروس لحياتنا اليومية',
+        p: 'يعلّمنا سليمان الرفق بأضعف المخلوقات، ورؤية كل نعمة اختبارًا للشكر («هذا من فضل ربي ليبلوني أأشكر أم أكفر»)، والجمع بين الذكاء والرحمة عند الحكم.',
       },
     },
   ],
@@ -142,6 +187,21 @@ export const STORIES_B = {
         p: 'نُبذ يونس بالعراء وهو سقيم فأنبت الله عليه شجرة من يقطين تظلله وتشفيه. ثم أرسله إلى مئة ألف أو يزيدون، وقد آمنوا جميعًا وصدقوا فكشف الله عنهم العذاب. وفي قصته نور أمل ورحمة وصبر.',
       },
     },
+    {
+      refs: [[21, 87, 88], [68, 48, 48]],
+      fr: {
+        t: '4. Leçons pour notre quotidien',
+        p: 'Dans les moments d’angoisse ou d’impasse, l’invocation de Yunus enseigne à reconnaître humblement ses limites devant Allah sans jamais désespérer. Elle rappelle aussi de ne pas agir sous le coup de la colère ou de la précipitation : la patience et le dhikr transforment l’épreuve en délivrance.',
+      },
+      en: {
+        t: '4. Lessons for Daily Life',
+        p: 'In moments of distress, Yunus’s prayer teaches humble self-reflection without ever losing hope. It also warns against acting in anger or haste—patience and remembrance open the way out of darkness.',
+      },
+      ar: {
+        t: '٤. دروس لحياتنا اليومية',
+        p: 'في أوقات الضيق يعلّمنا دعاء يونس الاعتراف بالتقصير مع حسن الظن بالله وعدم اليأس، ويحذّرنا من التسرع والغضب، فالصبر والذكر مفتاح الفرج.',
+      },
+    },
   ],
   isa: [
     {
@@ -187,6 +247,21 @@ export const STORIES_B = {
       ar: {
         t: '٣. الرفع والبشارة بالرسول الخاتم',
         p: 'يبيّن القرآن بوضوح أن عيسى لم يدعُ إلا إلى عبادة الله ربه ورب الناس. وقد نجّاه الله من مكر أعدائه ورفعه إليه. كما بشّر في سورة الصف برسول يأتي من بعده اسمه أحمد ﷺ.',
+      },
+    },
+    {
+      refs: [[19, 30, 32], [5, 116, 117]],
+      fr: {
+        t: '4. Leçons pour notre quotidien',
+        p: 'Le parcours de ‘Isa souligne la piété filiale (être bon envers sa mère), la fidélité à la prière et à l’entraide toute sa vie, la douceur sans arrogance, et l’attachement pur au Créateur unique.',
+      },
+      en: {
+        t: '4. Lessons for Daily Life',
+        p: '‘Isa’s example highlights deep kindness toward one’s mother, lifelong devotion to prayer and charity, gentle humility free of arrogance, and pure devotion to the One Creator.',
+      },
+      ar: {
+        t: '٤. دروس لحياتنا اليومية',
+        p: 'تبرز سيرة عيسى برّ الأم، والمحافظة على الصلاة والزكاة ما دام الإنسان حيًّا، والتواضع بعيدًا عن الكبر والتجبر، وإخلاص العبادة لله وحده.',
       },
     },
   ],
@@ -249,6 +324,21 @@ export const STORIES_B = {
       ar: {
         t: '٤. خاتم النبيين وتمام الرسالة',
         p: 'محمد ﷺ هو خاتم النبيين، أُرسل للناس كافة شاهدًا ومبشرًا ونذيرًا وداعيًا إلى الله بإذنه وسراجًا منيرًا. وختم القرآن مسيرة الأنبياء الممتدة منذ آدم بقوله تعالى: «اليوم أكملت لكم دينكم وأتممت عليكم نعمتي».',
+      },
+    },
+    {
+      refs: [[68, 4, 4], [3, 159, 159], [21, 107, 107]],
+      fr: {
+        t: '5. Leçons pour notre quotidien',
+        p: 'La vie du Prophète Muhammad ﷺ est le modèle concret du Coran vécu : être miséricordieux et doux envers sa famille et son entourage, pardonner et consulter avec bienveillance, garder confiance dans les heures sombres (« Allah est avec nous »), et chercher l’excellence du caractère dans chaque geste quotidien.',
+      },
+      en: {
+        t: '5. Lessons for Daily Life',
+        p: 'The Prophet Muhammad ﷺ embodies the Quran lived in daily life: mercy and gentleness with family and community, forgiving and consulting others warmly, calm trust in hardship (“Allah is with us”), and striving for excellence of character in every small deed.',
+      },
+      ar: {
+        t: '٥. دروس لحياتنا اليومية',
+        p: 'تمثل سيرة النبي محمد ﷺ القرآن مطبقًا في الحياة اليومية: الرحمة واللين مع الأهل والناس، والعفو والشورى، والثبات عند الشدائد («إن الله معنا»)، والارتقاء بمكارم الأخلاق في كل تعامل.',
       },
     },
   ],

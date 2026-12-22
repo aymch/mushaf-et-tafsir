@@ -2,12 +2,11 @@
 import { core, getPage, juzOf, surah } from '../data.js';
 import { $ } from '../dom.js';
 import { practice } from '../memo/practice.js';
-import { drawLeaf } from './leaf.js';
+import { drawLeaf, paintBookmarks } from './leaf.js';
 import { drawCards } from './study.js';
-import { t } from '../i18n.js';
 import { prefs, save } from '../state.js';
 import { syncFullscreen } from '../native.js';
-import { cards, fail, leafWrap, stage } from '../ui/elements.js';
+import { fail, leafWrap, stage } from '../ui/elements.js';
 
 export let page = 1, token = 0;
 export const setPage = p => { page = Math.min(604, Math.max(1, Math.round(p) || 1)); };
@@ -19,9 +18,7 @@ export function chrome() {
   $('navSub').textContent = `Page ${page} · Juz’ ${juzOf(s, a)} ▾`;
   $('slider').value = page; $('pageNum').value = page;
   $('next').disabled = page >= 604; $('prev').disabled = page <= 1;
-  const marked = prefs.marks.includes(page);
-  $('markBtn').setAttribute('aria-pressed', marked);
-  $('markBtn').textContent = t('mark');
+  paintBookmarks();
 }
 export async function show(p, { top = true } = {}) {
   page = Math.min(604, Math.max(1, Math.round(p) || 1));
@@ -40,16 +37,29 @@ export async function show(p, { top = true } = {}) {
     for (const q of [page + 1, page - 1]) if (q >= 1 && q <= 604) getPage(q).catch(() => {});
   } catch (e) {
     console.error(e);
-    if (mine === token) fail(!practice && prefs.mode === 'verses' ? cards : leafWrap, () => show(page));
+    if (mine === token) fail(leafWrap, () => show(page));
   }
 }
 export const redraw = () => show(page, { top: false });
 
-export function setMode(mode) {
+export function syncStudyMode() {
+  const hasStudy = !practice && (prefs.showPh || prefs.showTr);
+  const mode = hasStudy ? 'split' : 'page';
   prefs.mode = mode; save();
   stage.dataset.mode = mode;
-  document.querySelectorAll('[data-mode]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', b.dataset.mode === mode); });
-  $('arWrap').hidden = mode !== 'verses';
+  stage.dataset.ctx = prefs.readCtx || 'tafsir';
+  stage.dataset.hasStudy = hasStudy ? 'true' : 'false';
   syncFullscreen();
+  requestAnimationFrame(() => dispatchEvent(new Event('resize')));
+}
+
+export function setMode(mode) {
+  if (mode === 'page') {
+    prefs.showPh = false;
+    prefs.showTr = false;
+    if ($('showPh')) $('showPh').checked = false;
+    if ($('showTr')) $('showTr').checked = false;
+  }
+  syncStudyMode();
   redraw();
 }

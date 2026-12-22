@@ -58,59 +58,50 @@
       <button type="button" id="hubRead" class="hub-card primary-card">
         <span class="hub-ico" aria-hidden="true">📖</span>
         <b data-i18n="hubRead">Lecture</b>
-        <small data-i18n="hubReadSub">Mushaf plein écran, sans heure ni notifications</small>
       </button>
       <button type="button" id="hubTafsir" class="hub-card">
         <span class="hub-ico" aria-hidden="true">📜</span>
         <b data-i18n="hubTafsir">Lecture avec Tafsir</b>
-        <small data-i18n="hubTafsirSub">Arabe, phonétique, traduction avec notes et exégèse</small>
       </button>
       <button type="button" id="hubMemo" class="hub-card">
         <span class="hub-ico" aria-hidden="true">🧠</span>
         <b data-i18n="hubMemo">Mémorisation</b>
-        <small data-i18n="hubMemoSub">Masquage progressif et révision espacée</small>
       </button>
       <button type="button" id="hubProphets" class="hub-card gold-card">
         <span class="hub-ico" aria-hidden="true">🕌</span>
         <b data-i18n="hubProphets">Histoire des prophètes</b>
-        <small data-i18n="hubProphetsSub">Récits sourcés sur le Coran et accès direct aux versets</small>
       </button>
-      <button type="button" id="hubListen" class="hub-card wide-card">
+      <button type="button" id="hubListen" class="hub-card">
         <span class="hub-ico" aria-hidden="true">🎧</span>
         <b data-i18n="hubListen">Écouter</b>
-        <small data-i18n="hubListenSub">18 récitateurs dont Yasser Al-Dosari</small>
+      </button>
+      <button type="button" id="hubFiqh" class="hub-card">
+        <span class="hub-ico" aria-hidden="true">⚖️</span>
+        <b data-i18n="hubFiqh">Fiqh al-‘Ibadat</b>
       </button>
     </div>
     <div class="hub-sub single">
-      <button type="button" id="hubToday" class="hub-mini"><b data-i18n="hubToday">Aujourd’hui</b><small data-i18n="hubTodaySub">Parcours du jour, khatma, journal et rappel</small></button>
+      <button type="button" id="hubToday" class="hub-mini"><b data-i18n="hubToday">Aujourd’hui</b></button>
     </div>
   </div>
 </section>
 
 <button type="button" id="showChromeBtn" hidden data-i18n="showMenus">Menus</button>
+<div id="toast" hidden role="status" aria-live="polite"></div>
 
 <header class="gutter">
   <button id="navBtn" aria-haspopup="dialog"><b id="navTitle">Mushaf et Tafsir</b><small id="navSub">Sourates, juz’, versets</small></button>
-  <div class="views">
-    <div class="seg" role="group" aria-label="Affichage">
-      <button data-mode="page" data-i18n="modePage">Page</button>
-      <button data-mode="split"><span class="long" data-i18n="modeSplitLong">Page + texte</span><span class="short" data-i18n="modeSplitShort">Mixte</span></button>
-      <button data-mode="verses"><span class="long" data-i18n="modeVersesLong">Verset par verset</span><span class="short" data-i18n="modeVersesShort">Versets</span></button>
-    </div>
-  </div>
   <div class="tools">
     <button id="fsBtn" data-i18n-aria="fullscreen" title="Plein écran">⛶</button>
-    <button id="markBtn" aria-pressed="false" title="Marquer cette page" data-i18n="mark">Marquer</button>
     <button id="setBtn" aria-haspopup="dialog" data-i18n="settings">Réglages</button>
   </div>
 </header>
 
-<main class="gutter" id="stage" data-mode="verses">
+<main class="gutter" id="stage" data-mode="page" data-has-study="false">
   <section id="leafWrap" aria-label="Page du mushaf"><p class="msg">Ouverture du mushaf…</p></section>
-  <section id="study" aria-label="Versets de la page">
+  <section id="study" aria-label="Aide à la lecture">
     <div class="opts">
       <select id="trSel" aria-label="Langue de traduction"></select>
-      <label class="chk" id="arWrap"><input type="checkbox" id="showAr"> <span data-i18n="showAr">Arabe</span></label>
       <label class="chk"><input type="checkbox" id="showPh"> <span data-i18n="showPh">Phonétique</span></label>
       <label class="chk"><input type="checkbox" id="showTr"> <span data-i18n="showTr">Traduction</span></label>
     </div>
@@ -274,6 +265,15 @@
   <div class="dbody" id="prophetBody"></div>
   <div class="dfoot"><button type="button" id="prophetPrev">‹ <span data-i18n="pPrev">Précédent</span></button><button type="button" id="prophetNext" class="primary"><span data-i18n="pNext">Suivant</span> ›</button></div>
 </dialog>
+
+<section id="fiqh" class="gutter screen" hidden aria-label="Fiqh al-‘Ibadat">
+  <div class="wrap">
+    <h1 data-i18n="fiqhTitle">Fiqh al-‘Ibadat</h1>
+    <p class="hint" data-i18n="fiqhSub">Choisissez une école juridique sunnite pour consulter les repères essentiels de la pratique.</p>
+    <div id="fiqhSchools" class="fq-schools" role="group" aria-label="École juridique"></div>
+    <div id="fiqhContent"></div>
+  </div>
+</section>
 
 <nav id="tabs" class="gutter" aria-label="Sections">
   <button data-screen="home" data-i18n="tabHome">Accueil</button>

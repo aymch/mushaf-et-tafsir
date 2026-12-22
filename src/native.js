@@ -21,7 +21,7 @@ async function requestWake() {
 }
 
 export function syncFullscreen() {
-  const readingPage = document.body.dataset.screen === 'read' && prefs.mode === 'page' && !practice;
+  const readingPage = document.body.dataset.screen === 'read' && prefs.readCtx === 'read' && !practice;
   const fs = readingPage || document.body.classList.contains('chrome-hidden');
   document.body.classList.toggle('immersive', fs);
   if (!fs) document.body.classList.remove('chrome-hidden');
@@ -64,7 +64,7 @@ export function wireNative() {
     if (!$('tafsir').hidden) return closeTafsir();
     if (practice) return stopPractice();
     const scr = document.body.dataset.screen;
-    if (scr === 'read' || scr === 'today' || scr === 'prophets' || scr === 'listen') return showScreen('home');
+    if (scr === 'read' || scr === 'today' || scr === 'prophets' || scr === 'listen' || scr === 'fiqh') return showScreen('home');
     App.exitApp();
   });
 }

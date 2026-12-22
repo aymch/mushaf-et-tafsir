@@ -12,6 +12,7 @@ import { loadJourney } from './today/store.js';
 import { openNote } from './today/journal.js';
 import { wireToday } from './today/screen.js';
 import { wireProphets } from './prophets/screen.js';
+import { wireFiqh } from './fiqh/screen.js';
 import { wireHome } from './home/screen.js';
 import { toggleChrome, wireNative } from './native.js';
 import { clearCache, core, loadCore, surah } from './data.js';
@@ -22,7 +23,9 @@ import { isHidden, paintMask, passageWords, practice, reveal, stopPractice, turn
 import { loadHifz } from './memo/store.js';
 import { fit } from './reader/leaf.js';
 import { wireNav } from './reader/nav.js';
-import { chrome, page, redraw, setMode, setPage, show } from './reader/pages.js';
+import { chrome, page, redraw, setPage, show, syncStudyMode } from './reader/pages.js';
+import { paintBookmarks } from './reader/leaf.js';
+import { t as trText } from './i18n.js';
 import { closeTafsir, openTafsir, selected, stepVerse } from './reader/tafsir.js';
 import { loadPrefs, prefs, save } from './state.js';
 import { fail, leafWrap, stage } from './ui/elements.js';
@@ -35,8 +38,6 @@ function wire() {
   $('slider').oninput = e => { $('pageNum').value = e.target.value; };
   $('slider').onchange = e => show(+e.target.value);
   $('pageNum').onchange = e => show(+e.target.value);
-  document.querySelectorAll('button[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
-  $('markBtn').onclick = () => { const i = prefs.marks.indexOf(page); i < 0 ? prefs.marks.push(page) : prefs.marks.splice(i, 1); save(); chrome(); };
 
   const groups = (select, list, label, text) => {
     const g = new Map();
@@ -47,7 +48,10 @@ function wire() {
     t => ({ fr: 'Français', ar: 'العربية — arabe', en: 'English' })[t.lang], t => `${t.name} — ${t.ar}`);
   $('trSel').value = prefs.tr;
   $('trSel').onchange = e => { prefs.tr = e.target.value; save(); redraw(); };
-  for (const k of ['showAr', 'showPh', 'showTr']) { $(k).checked = prefs[k]; $(k).onchange = e => { prefs[k] = e.target.checked; save(); redraw(); }; }
+  for (const k of ['showPh', 'showTr']) {
+    $(k).checked = prefs[k];
+    $(k).onchange = e => { prefs[k] = e.target.checked; save(); syncStudyMode(); redraw(); };
+  }
   for (const [k, v] of [['arSize', '--ar-size'], ['txtSize', '--txt-size']]) {
     const apply = () => document.documentElement.style.setProperty(v, prefs[k] + 'px');
     $(k).value = prefs[k]; apply(); $(k).oninput = e => { prefs[k] = +e.target.value; apply(); save(); };
@@ -63,7 +67,39 @@ function wire() {
   $('tfNext').onclick = () => stepVerse(1);
   $('tfPrev').onclick = () => stepVerse(-1);
 
+  let toastTimer = 0;
+  const toast = msg => {
+    const n = $('toast'); if (!n) return;
+    n.textContent = msg; n.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { n.hidden = true; }, 2200);
+  };
+  let pressTimer = 0, pressOrigin = null, didLongPress = false;
+  const cancelPress = () => { clearTimeout(pressTimer); pressTimer = 0; pressOrigin = null; };
+  stage.addEventListener('pointerdown', e => {
+    const vEl = e.target.closest('[data-v]');
+    if (!vEl || practice || e.target.closest('button, a, .fn, .note')) return;
+    const k = vEl.dataset.v;
+    pressOrigin = [e.clientX, e.clientY]; didLongPress = false;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {
+      didLongPress = true;
+      if (!Array.isArray(prefs.verseMarks)) prefs.verseMarks = [];
+      const i = prefs.verseMarks.indexOf(k);
+      if (i < 0) { prefs.verseMarks.push(k); toast(`${trText('toastMarked')} ${k}`); }
+      else { prefs.verseMarks.splice(i, 1); toast(`${trText('toastUnmarked')} ${k}`); }
+      navigator.vibrate?.(25);
+      save(); paintBookmarks(); chrome();
+    }, 520);
+  });
+  stage.addEventListener('pointermove', e => {
+    if (pressOrigin && Math.hypot(e.clientX - pressOrigin[0], e.clientY - pressOrigin[1]) > 14) cancelPress();
+  });
+  stage.addEventListener('pointerup', cancelPress);
+  stage.addEventListener('pointercancel', cancelPress);
+  stage.addEventListener('contextmenu', e => { if (e.target.closest('[data-v]') && !practice) e.preventDefault(); });
+
   stage.addEventListener('click', e => {
+    if (didLongPress) { didLongPress = false; return; }
     if (e.target.closest('.fn, .note, .tr-credit a')) return;
     const listen = e.target.closest('[data-listen]');
     if (listen) { const [s, a] = listen.dataset.listen.split(':').map(Number); return playRange(s, a, surah(s)[3]); }
@@ -74,7 +110,7 @@ function wire() {
       if (w) { practice.over[w.id] = !isHidden(w); paintMask(); }
       return;
     }
-    if (prefs.mode === 'page') { // pure Mushaf reading mode: tap toggles menus, never pops Tafsir
+    if (prefs.readCtx === 'read') { // pure Mushaf reading mode: tap toggles menus, never pops Tafsir
       if (!String(getSelection())) toggleChrome();
       return;
     }
@@ -89,7 +125,7 @@ function wire() {
     leafWrap.querySelectorAll('.hv').forEach(n => n.classList.remove('hv'));
     if (k) leafWrap.querySelectorAll(`[data-v="${k}"]`).forEach(n => n.classList.add('hv'));
   };
-  leafWrap.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && !practice && prefs.mode !== 'page') hover(e.target.closest('[data-v]')?.dataset.v || ''); });
+  leafWrap.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && !practice && prefs.readCtx !== 'read') hover(e.target.closest('[data-v]')?.dataset.v || ''); });
   leafWrap.addEventListener('pointerleave', () => hover(''));
 
   // swiping rightwards turns to the next page, as in an Arabic book
@@ -143,6 +179,7 @@ async function boot() {
     if (!core.tr.some(t => t.id === prefs.tr)) prefs.tr = 'fr1';
     if (!core.tf.some(t => t.id === prefs.tf)) prefs.tf = 'mukhtasar-fr';
     prefs.marks = (Array.isArray(prefs.marks) ? prefs.marks : []).filter(p => p >= 1 && p <= 604);
+    prefs.verseMarks = (Array.isArray(prefs.verseMarks) ? prefs.verseMarks : []).filter(k => /^\d{1,3}:\d{1,3}$/.test(k));
     const m = location.hash.match(/^#page-(\d+)$/);
     setPage(m ? +m[1] : prefs.page);
     wire();
@@ -150,10 +187,12 @@ async function boot() {
     wireListen();
     wireToday();
     wireProphets();
+    wireFiqh();
     wireHome();
     wireBackup();
     wireNative();
-    setMode(prefs.mode || (innerWidth >= 900 ? 'split' : 'verses'));
+    syncStudyMode();
+    redraw();
   } catch (e) {
     console.error(e);
     stage.dataset.mode = 'page';

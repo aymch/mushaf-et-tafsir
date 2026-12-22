@@ -28,6 +28,14 @@ export const STRINGS = {
     hubListenSub: '18 récitateurs dont Yasser Al-Dosari',
     hubToday: 'Aujourd’hui',
     hubTodaySub: 'Parcours du jour, khatma, journal et rappel',
+    hubFiqh: 'Fiqh al-‘Ibadat',
+    fiqhTitle: 'Fiqh al-‘Ibadat',
+    fiqhSub: 'Choisissez une école juridique sunnite pour consulter les repères essentiels de la pratique.',
+    fiqhNote: 'Repères généraux de révision — ne remplace ni un enseignant ni un ouvrage de référence de l’école choisie. À relire et valider avant publication.',
+    fiqhConsensus: 'Consensus :',
+    fiqhSchoolTitle: 'Selon l’école',
+    toastMarked: 'Verset marqué :',
+    toastUnmarked: 'Marque retirée :',
     changeLang: 'Langue',
     navSub: 'Sourates, juz’, versets',
     modePage: 'Page',
@@ -127,6 +135,14 @@ export const STRINGS = {
     hubListenSub: '18 reciters including Yasser Al-Dosari',
     hubToday: 'Today',
     hubTodaySub: 'Daily path, khatma, journal, and reminder',
+    hubFiqh: 'Fiqh al-‘Ibadat',
+    fiqhTitle: 'Fiqh al-‘Ibadat',
+    fiqhSub: 'Choose a Sunni legal school to view essential worship rulings.',
+    fiqhNote: 'General study summary — does not replace a qualified teacher or primary reference book of the chosen school.',
+    fiqhConsensus: 'Consensus:',
+    fiqhSchoolTitle: 'According to the school:',
+    toastMarked: 'Verse bookmarked:',
+    toastUnmarked: 'Bookmark removed:',
     changeLang: 'Language',
     navSub: 'Surahs, juz’, verses',
     modePage: 'Page',
@@ -226,6 +242,14 @@ export const STRINGS = {
     hubListenSub: '18 قارئًا من بينهم ياسر الدوسري',
     hubToday: 'اليوم',
     hubTodaySub: 'ورد اليوم، الختمة، الدفتر والتذكير',
+    hubFiqh: 'فقه العبادات',
+    fiqhTitle: 'فقه العبادات',
+    fiqhSub: 'اختر أحد المذاهب الأربعة للاطلاع على أهم أحكام العبادات.',
+    fiqhNote: 'ملخص تعليمي عام لا يغني عن أهل العلم ولا عن الكتب المعتمدة في المذهب المختار. يُنصح بمراجعته قبل النشر.',
+    fiqhConsensus: 'المتفق عليه:',
+    fiqhSchoolTitle: 'في المذهب',
+    toastMarked: 'تم تعليم الآية:',
+    toastUnmarked: 'أُزيلت العلامة:',
     changeLang: 'اللغة',
     navSub: 'السور، الأجزاء، الآيات',
     modePage: 'صفحة',
@@ -342,14 +366,14 @@ export function applyLangDefaults(code) {
     prefs.tr = 'en1';
     prefs.tf = 'mukhtasar-en';
     prefs.showAr = true;
-    prefs.showPh = true;
-    prefs.showTr = true;
+    prefs.showPh = false;
+    prefs.showTr = false;
   } else {
     prefs.tr = 'fr2';
     prefs.tf = 'mukhtasar-fr';
     prefs.showAr = true;
-    prefs.showPh = true;
-    prefs.showTr = true;
+    prefs.showPh = false;
+    prefs.showTr = false;
   }
   save();
   applyLang(code);

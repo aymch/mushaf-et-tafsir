@@ -1,13 +1,14 @@
 // Welcome language picker and main Home Hub screen.
+import { core } from '../data.js';
 import { $ } from '../dom.js';
 import { applyLang, applyLangDefaults, currentLang } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
-import { chrome, redraw, setMode } from '../reader/pages.js';
+import { chrome, redraw, show, syncStudyMode } from '../reader/pages.js';
 import { openMemo, refreshMemo } from '../memo/dashboard.js';
-import { prefs } from '../state.js';
+import { prefs, save } from '../state.js';
 
 function syncReadCheckboxes() {
-  for (const k of ['showAr', 'showPh', 'showTr']) {
+  for (const k of ['showPh', 'showTr']) {
     const inp = $(k);
     if (inp) inp.checked = prefs[k];
   }
@@ -21,6 +22,7 @@ function chooseLang(code) {
   syncReadCheckboxes();
   chrome();
   refreshMemo();
+  syncStudyMode();
   redraw();
   showScreen('home');
 }
@@ -37,25 +39,39 @@ export function wireHome() {
       syncReadCheckboxes();
       chrome();
       refreshMemo();
+      syncStudyMode();
       redraw();
     };
   }
-  // 4 primary cards
+  // Pure Mushaf reading: resume at the latest bookmarked verse if any
   $('hubRead').onclick = () => {
+    prefs.readCtx = 'read';
+    save();
     showScreen('read');
-    setMode('page');
+    syncStudyMode();
+    const last = Array.isArray(prefs.verseMarks) ? prefs.verseMarks.at(-1) : '';
+    if (last) {
+      const [s, a] = last.split(':').map(Number);
+      const p = core.vp[s - 1]?.[a - 1];
+      if (p) return show(p);
+    }
+    redraw();
   };
+  // Reading with Tafsir: tapping any verse opens tafsir; phonetic/translation toggle freely on real page
   $('hubTafsir').onclick = () => {
+    prefs.readCtx = 'tafsir';
+    save();
     showScreen('read');
-    setMode(innerWidth >= 900 ? 'split' : 'verses');
+    syncStudyMode();
+    redraw();
   };
   $('hubMemo').onclick = () => {
     showScreen('read');
     openMemo();
   };
   $('hubProphets').onclick = () => showScreen('prophets');
-  // 2 secondary cards
   $('hubListen').onclick = () => showScreen('listen');
+  $('hubFiqh').onclick = () => showScreen('fiqh');
   $('hubToday').onclick = () => showScreen('today');
 
   if (prefs.lang) applyLang(prefs.lang);

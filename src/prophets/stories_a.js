@@ -64,6 +64,21 @@ export const STORIES_A = {
         p: 'يذكر القرآن قصة ابني آدم حين قدّما قربانًا فتُقبّل من أحدهما ولم يُتقبّل من الآخر، فدفع الحسد أحدهما إلى قتل أخيه. فبعث الله غرابًا يبحث في الأرض ليريه كيف يواري سوءة أخيه. وفي ذلك تذكير بخطورة الحسد وعظمة حرمة النفس البشرية وضرورة الحذر من نزغات الشيطان.',
       },
     },
+    {
+      refs: [[2, 37, 38], [7, 23, 23], [5, 32, 32]],
+      fr: {
+        t: '5. Leçons pour notre quotidien',
+        p: 'De l’histoire d’Adam, les savants soulignent trois repères essentiels : reconnaître ses erreurs et revenir aussitôt vers Allah avec humilité (tawba) plutôt que de les justifier par orgueil ; protéger son cœur de la jalousie qui brise les liens fraternels ; et préserver la dignité de toute vie humaine. Chaque chute suivie d’un repentir sincère ouvre la porte de la miséricorde.',
+      },
+      en: {
+        t: '5. Lessons for Daily Life',
+        p: 'Scholars draw three enduring lessons from Adam’s story: admit mistakes swiftly and turn back to Allah in humility (tawbah) instead of defending pride; guard the heart against envy that ruins brotherhood; and honor the sanctity of human life. Every stumble followed by sincere repentance opens the door of mercy.',
+      },
+      ar: {
+        t: '٥. دروس لحياتنا اليومية',
+        p: 'يستخلص العلماء من قصة آدم ثلاث قواعد عملية: المبادرة إلى التوبة والاعتراف بالخطأ بتواضع دون تبريرٍ أو كبر، وحماية القلب من الحسد الذي يقطع الأرحام، وتعظيم حرمة النفس الإنسانية. فكل زلةٍ يتبعها رجوع صادق تفتح باب الرحمة.',
+      },
+    },
   ],
   nuh: [
     {
@@ -124,6 +139,21 @@ export const STORIES_A = {
       ar: {
         t: '٤. ابتلاء الابن والسلام الدائم',
         p: 'نادى نوح ابنه وهو في معزل ليركب معهم، لكنه اختار اللجوء إلى جبل يعصمه من الماء. وتوجّه نوح إلى ربه برحمة الأبوة، فعلّمه الله أن القرابة الحقيقية تقوم على الإيمان والعمل الصالح، فاستغفر نوح فورًا ونزل من السفينة بسلام وبركات من الله.',
+      },
+    },
+    {
+      refs: [[71, 10, 12], [11, 29, 31]],
+      fr: {
+        t: '5. Leçons pour notre quotidien',
+        p: 'Le parcours de Nuh enseigne la constance dans le bien sans céder au découragement face aux résultats lents, l’importance de l’istighfar (demande de pardon) comme source d’apaisement et de bénédiction, et le fait de ne jamais juger les gens à leur statut social mais à leur sincérité et leurs actes.',
+      },
+      en: {
+        t: '5. Lessons for Daily Life',
+        p: 'Nuh’s life teaches steady perseverance even when results come slowly, turning regularly to istighfar (seeking forgiveness) as a source of peace and blessing, and valuing people by their sincerity and deeds rather than social status.',
+      },
+      ar: {
+        t: '٥. دروس لحياتنا اليومية',
+        p: 'تعلّمنا قصة نوح الثبات على الخير رغم بطء الثمار، والمواظبة على الاستغفار بوصفه بابًا للطمأنينة والبركة، وعدم وزن الناس بمكانتهم الدنيوية بل بصدق قلوبهم وأعمالهم.',
       },
     },
   ],
@@ -188,6 +218,21 @@ export const STORIES_A = {
         p: 'حين رأى إبراهيم في المنام ما يدل على ابتلاء عظيم في ابنه، شاوره برفق فأجابه الابن بثبات وإيمان: «افعل ما تؤمر». فلما أسلما وأظهرا صدق الطاعة، فداه الله بذبح عظيم، وبارك عليه وبشّره بإسحاق ومن وراء إسحاق يعقوب.',
       },
     },
+    {
+      refs: [[2, 127, 128], [14, 40, 41], [19, 41, 47]],
+      fr: {
+        t: '5. Leçons pour notre quotidien',
+        p: 'Ibrahim nous laisse un modèle d’équilibre rare : la douceur respectueuse dans le dialogue même en cas de désaccord profond (comme avec son père), l’humilité après chaque bonne action (« Seigneur, accepte-le de nous »), et le tawakkul (confiance apaisée en Allah) au cœur de chaque épreuve.',
+      },
+      en: {
+        t: '5. Lessons for Daily Life',
+        p: 'Ibrahim models a rare balance: gentle respect in dialogue even amid deep disagreement, humility after doing good (“Our Lord, accept this from us”), and calm trust in Allah (tawakkul) through every test.',
+      },
+      ar: {
+        t: '٥. دروس لحياتنا اليومية',
+        p: 'يقدّم إبراهيم قدوةً في التوازن: لين الخطاب واحترام الأب عند الخلاف، والتواضع بعد العمل الصالح وطلب القبول من الله («ربنا تقبّل منا»)، وصدق التوكل والطمأنينة في كل ابتلاء.',
+      },
+    },
   ],
   yusuf: [
     {
@@ -250,66 +295,111 @@ export const STORIES_A = {
         p: 'عندما جاء إخوته إلى مصر بسبب القحط عرفهم يوسف ولم يكشف عن نفسه فورًا. وبعد أن استقدم أخاه ثم أبويه، عرّفهم بنفسه واختار العفو الجميل قائلًا: «لا تثريب عليكم اليوم». واجتمع الشمل وتحقق تأويل رؤياه القديمة.',
       },
     },
+    {
+      refs: [[12, 90, 92], [12, 100, 101]],
+      fr: {
+        t: '5. Leçons pour notre quotidien',
+        p: 'Sourate Yusuf est appelée « le plus beau récit » car elle parle directement à notre vie : résister aux tentations même loin du regard des autres, rester digne et utile dans l’épreuve (comme en prison), prévoir avec sagesse les moments difficiles, et choisir le pardon lorsque l’on a enfin le pouvoir de se venger.',
+      },
+      en: {
+        t: '5. Lessons for Daily Life',
+        p: 'Surah Yusuf speaks straight to everyday life: stay faithful when tempted out of sight, remain useful and dignified even during hardship, plan wisely for difficult seasons, and choose forgiveness when you finally hold the power to retaliate.',
+      },
+      ar: {
+        t: '٥. دروس لحياتنا اليومية',
+        p: 'تخاطب سورة يوسف واقعنا مباشرة: الثبات عند الفتنة في الخلوة، وبذل الخير والاحتساب في الشدة، وحسن التخطيط لمواجهة الأزمات، واختيار العفو الكريم عند المقدرة.',
+      },
+    },
   ],
   musa: [
     {
-      refs: [[28, 3, 14]],
+      refs: [[28, 3, 13], [20, 38, 40]],
       fr: {
-        t: '1. La protection divine dès le berceau',
-        p: 'À une époque où Pharaon opprimait les enfants d’Israël et faisait périr les nouveau-nés garçons, Allah inspira à la mère de Musa de le déposer dans un coffret sur le fleuve avec une promesse claire : Il le lui rendrait et en ferait un messager. Recueilli par la famille même de Pharaon, Musa grandit sous la protection d’Allah et fut restitué à sa mère comme nourrice.',
+        t: '1. Le fleuve, la sœur de Musa et le retour vers sa mère',
+        p: 'À une époque où Pharaon opprimait les enfants d’Israël et faisait périr les nouveau-nés garçons, Allah inspira à la mère de Musa de le déposer dans un coffret sur le fleuve, lui promettant de le lui rendre. Recueilli par le palais de Pharaon, le bébé refusa toutes les nourrices que l’on lui présenta. Alors sa sœur, qui le suivait discrètement sur l’ordre de sa mère, s’avança avec sagesse et proposa une famille qui prendrait soin de lui avec dévouement : ainsi Musa fut rendu à sa propre mère pour être nourri et rassuré sous la protection d’Allah.',
       },
       en: {
-        t: '1. Divine Protection from Infancy',
-        p: 'At a time when Pharaoh oppressed the Children of Israel and ordered newborn boys killed, Allah inspired Musa’s mother to place him in a chest upon the river with a promise to return him and make him a messenger. Taken into Pharaoh’s own household, Musa grew under divine care and was reunited with his mother as his nurse.',
+        t: '1. The River, His Sister, and Returning to His Mother',
+        p: 'When Pharaoh oppressed the Children of Israel and killed newborn boys, Allah inspired Musa’s mother to place him in a chest upon the river with a promise to return him. Taken into Pharaoh’s palace, the infant refused every wet nurse offered to him. His sister—quietly watching from afar—stepped forward wisely and offered a caring household to nurse him, reuniting Musa with his own mother under Allah’s protection.',
       },
       ar: {
-        t: '١. الرعاية الإلهية منذ المهد',
-        p: 'في زمن كان فرعون فيه يستضعف بني إسرائيل ويذبح أبناءهم، أوحى الله إلى أم موسى أن تضعه في اليم ووعدها بردّه إليها وجعله من المرسلين. فالتقطه آل فرعون وتربى في بيتهم ثم ردّه الله إلى أمه كي تقر عينها ولا تحزن.',
+        t: '١. اليمّ وأخت موسى وردّه إلى أمه',
+        p: 'حين كان فرعون يستضعف بني إسرائيل ويذبح أبناءهم، أوحى الله إلى أم موسى أن تضعه في التابوت وتلقيه في اليم ووعدها بردّه إليها. التقطه آل فرعون، وحرّم الله عليه المراضع فلم يقبل ثدي أي امرأة. وكانت أخته تتبعه عن بُعد بحذر، فأقبلت بحكمة واقترحت أهل بيت يكفلونه وينصحون له، فُرِدّ موسى إلى أمه كي تقرّ عينها ولا تحزن.',
       },
     },
     {
-      refs: [[20, 9, 48], [28, 29, 35]],
+      refs: [[20, 9, 48], [28, 15, 35]],
       fr: {
-        t: '2. La vallée sacrée de Tuwa et la mission',
-        p: 'Après des années passées à Madyan, Musa aperçut un feu du côté du mont. S’en approchant, il entendit la parole d’Allah dans la vallée sacrée de Tuwa : il était choisi comme prophète pour inviter Pharaon avec douceur et fermeté à libérer les enfants d’Israël. Musa pria Allah de lui élargir la poitrine et de lui adjoindre son frère Harun comme soutien.',
+        t: '2. Madyan, la vallée sacrée de Tuwa et la mission',
+        p: 'Devenu adulte, Musa défendit un homme opprimé et quitta l’Égypte vers Madyan, où il fit preuve de générosité envers deux jeunes femmes et fonda un foyer. Des années plus tard, apercevant un feu près du mont, il entendit la parole d’Allah dans la vallée sacrée de Tuwa : il reçut la mission d’aller parler à Pharaon « avec douceur ». Musa pria Allah de lui élargir la poitrine, de délier sa langue et de lui adjoindre son frère Harun.',
       },
       en: {
-        t: '2. The Sacred Valley of Tuwa',
-        p: 'After years in Madyan, Musa noticed a fire upon the mountainside. Drawing near, he was directly addressed by Allah in the sacred valley of Tuwa and chosen as a messenger to speak to Pharaoh with gentle, truthful words. Musa prayed for an expanded heart, ease in speech, and the support of his brother Harun.',
+        t: '2. Madyan, the Sacred Valley, and the Mission',
+        p: 'After defending an oppressed man, Musa left Egypt for Madyan, where he generously helped two women water their flock and started a family. Years later, drawn toward a fire on the mountainside, Allah spoke directly to him in the sacred valley of Tuwa and sent him to address Pharaoh gently. Musa prayed for an expanded heart, clarity of speech, and the help of his brother Harun.',
       },
       ar: {
-        t: '٢. الوادي المقدس طوى وبداية الرسالة',
-        p: 'بعد سنوات في مدين أبصر موسى نارًا فتوجه نحوها، فكلّمه الله في الوادي المقدس طوى واصطفاه رسولًا ليخاطب فرعون بقول ليّن ويدعوه إلى الحق. ودعا موسى ربه أن يشرح صدره وييسّر أمره ويجعل أخاه هارون وزيرًا له.',
+        t: '٢. مدين والوادي المقدس وبداية الرسالة',
+        p: 'بعد سنوات في مدين أحسن فيها موسى إلى المرأتين وتزوّج وأقام، أبصر نارًا جانب الطور فكلّمه الله في الوادي المقدس طوى، وأرسله إلى فرعون ليخاطبه بقولٍ ليّن. فدعا موسى ربه أن يشرح صدره ويحلل عقدة من لسانه ويجعل أخاه هارون وزيرًا له.',
       },
     },
     {
       refs: [[26, 34, 68], [7, 136, 145]],
       fr: {
         t: '3. Les signes, la mer ouverte et les Tablettes',
-        p: 'Devant l’arrogance de Pharaon, les signes clairs manifestèrent la vérité, au point que les magiciens eux-mêmes se prosternèrent en croyants. Lorsque Musa quitta l’Égypte de nuit avec son peuple, la mer s’ouvrit miraculeusement devant eux tandis que Pharaon et son armée furent engloutis. Plus tard, sur le mont, Musa reçut les Tablettes contenant guidance et lumière.',
+        p: 'Devant l’arrogance de Pharaon, les signes clairs manifestèrent la vérité, au point que les magiciens eux-mêmes se prosternèrent en croyants. Lorsque Musa quitta l’Égypte de nuit avec son peuple, la mer s’ouvrit miraculeusement devant eux tandis que Pharaon et son armée furent engloutis. Plus tard, au rendez-vous de quarante nuits sur le mont, Musa reçut les Tablettes contenant guidance et lumière.',
       },
       en: {
         t: '3. Clear Signs, the Parted Sea, and the Tablets',
-        p: 'Faced with Pharaoh’s arrogance, clear signs unveiled the truth until even Pharaoh’s own magicians fell in prostration believing. When Musa led his people out of Egypt by night, the sea parted to save them while Pharaoh’s army was drowned. Later at the mountain, Musa received the Tablets bearing guidance and mercy.',
+        p: 'Faced with Pharaoh’s arrogance, clear signs unveiled the truth until even Pharaoh’s own magicians fell in prostration believing. When Musa led his people out of Egypt by night, the sea parted to save them while Pharaoh’s army was drowned. Later, after forty nights at the mountain, Musa received the Tablets bearing guidance and mercy.',
       },
       ar: {
         t: '٣. الآيات وانشقاق البحر والألواح',
-        p: 'أمام طغيان فرعون أظهر الله الآيات البيّنات حتى خرّ السحرة ساجدين مؤمنين. ولما خرج موسى بقومه ليلًا انفلق لهم البحر فنجوا، بينما غرق فرعون وجنوده. وبعد ذلك واعد الله موسى عند الطور وآتاه الألواح فيها هدى وموعظة.',
+        p: 'أمام طغيان فرعون أظهر الله الآيات البيّنات حتى خرّ السحرة ساجدين مؤمنين. ولما خرج موسى بقومه ليلًا انفلق لهم البحر فنجوا، بينما غرق فرعون وجنوده. وبعد ميقات أربعين ليلة عند الطور آتاه الله الألواح فيها هدى وموعظة.',
+      },
+    },
+    {
+      refs: [[20, 83, 98], [7, 148, 154]],
+      fr: {
+        t: '4. L’épreuve du veau d’or et As-Samiri',
+        p: 'Pendant que Musa séjournait sur le mont, un homme nommé As-Samiri profita de son absence pour fondre les bijoux du peuple et façonner la statue d’un veau qui émettait un mugissement. Malgré les avertissements fermes de Harun, une grande partie du peuple se laissa égarer. De retour bouleversé, Musa reprocha leur faiblesse, écouta les explications de Harun avec lucidité, puis pria pour le pardon des repentants et mit fin à l’idole.',
+      },
+      en: {
+        t: '4. The Trial of the Golden Calf and As-Samiri',
+        p: 'While Musa was away at the mountain, As-Samiri collected the people’s ornaments and fashioned a golden calf that produced a lowing sound, leading many astray despite Harun’s urgent warnings. Returning in deep grief, Musa confronted the error, listened to Harun’s explanation, prayed for forgiveness for the repentant, and put an end to the idol.',
+      },
+      ar: {
+        t: '٤. فتنة العجل والسامري',
+        p: 'في أثناء غياب موسى عند الميقات، صنع السامري لهم عجلًا من الحليّ له خوار وفتنهم به رغم تحذير هارون المتكرر. فلما رجع موسى غضبان أسِفًا واجه قومه بخطئهم، وسمع عذر أخيه هارون، ثم دعا بالمغفرة للتائبين وأحرق العجل ونسفه في اليم.',
       },
     },
     {
       refs: [[18, 60, 82]],
       fr: {
-        t: '4. La quête d’humilité et de savoir',
-        p: 'Sourate Al-Kahf rapporte aussi le voyage de Musa à la rencontre d’un serviteur d’Allah doté d’une science particulière. À travers trois événements qui parurent d’abord incompréhensibles, Musa apprit la patience et l’humilité face à la sagesse divine : ce que nous voyons comme une épreuve immédiate cache parfois une protection profonde que seul Allah embrasse.',
+        t: '5. Le voyage en quête de savoir (Al-Khidr)',
+        p: 'Sourate Al-Kahf rapporte le voyage de Musa à la rencontre d’un serviteur d’Allah doté d’une science particulière. À travers trois événements qui parurent d’abord incompréhensibles, Musa apprit la patience et l’humilité face à la sagesse divine : ce que nous voyons comme une épreuve immédiate cache parfois une protection profonde que seul Allah embrasse.',
       },
       en: {
-        t: '4. A Journey of Humility and Wisdom',
+        t: '5. A Journey of Humility and Wisdom',
         p: 'Surah Al-Kahf recounts Musa’s journey to meet a righteous servant endowed with special knowledge. Through three events that initially seemed baffling, Musa learned patience and humility before divine wisdom: what appears troubling at first sight may conceal a deeper mercy known fully only to Allah.',
       },
       ar: {
-        t: '٤. رحلة التواضع وطلب العلم',
+        t: '٥. رحلة التواضع وطلب العلم',
         p: 'تحكي سورة الكهف رحلة موسى للقاء عبدٍ صالح آتاه الله علمًا من لدنه. ومن خلال ثلاثة مواقف بدت في ظاهرها غريبة، تعلّم موسى الصبر والتواضع أمام حكمة الله التي قد تخفى في اللحظة الأولى ثم تظهر رحمتها لاحقًا.',
+      },
+    },
+    {
+      refs: [[20, 25, 28], [20, 44, 46], [28, 24, 24]],
+      fr: {
+        t: '6. Leçons pour notre quotidien',
+        p: 'La vie de Musa nous rappelle d’unir courage et douceur dans la parole (comme face à Pharaon), de multiplier les invocations simples dans le besoin (« Seigneur, j’ai grand besoin de tout bien que Tu feras descendre vers moi »), de ne jamais suivre aveuglément la foule face aux illusions (le veau d’or), et de garder l’humilité de continuer à apprendre toute sa vie.',
+      },
+      en: {
+        t: '6. Lessons for Daily Life',
+        p: 'Musa’s journey reminds us to pair courage with gentle speech, make sincere prayers in times of need (“My Lord, I am in need of whatever good You send down to me”), resist blindly following crowds into illusion, and stay humble enough to keep learning.',
+      },
+      ar: {
+        t: '٦. دروس لحياتنا اليومية',
+        p: 'تعلمنا سيرة موسى الجمع بين الشجاعة ولين القول، والإكثار من الدعاء الصادق عند الحاجة («رب إني لما أنزلت إلي من خير فقير»)، والحذر من الانسياق خلف القطيع والفتن، والتواضع الدائم في طلب العلم.',
       },
     },
   ],
