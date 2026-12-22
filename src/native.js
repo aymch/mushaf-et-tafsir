@@ -1,4 +1,5 @@
-// Native device integration: Android back button, immersive full-screen reading, and wake lock.
+// Native device integration: Android back button, status-bar full-screen reading, and wake lock.
+// Uses only official Capacitor plugins (no custom @JavascriptInterface bridge).
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar } from '@capacitor/status-bar';
@@ -26,9 +27,6 @@ export function syncFullscreen() {
   if (!fs) document.body.classList.remove('chrome-hidden');
   if (fs === lastFs) return;
   lastFs = fs;
-  if (window.MushafNative?.setFullscreen) {
-    try { window.MushafNative.setFullscreen(fs); } catch { /* ignore */ }
-  }
   if (Capacitor.isNativePlatform()) {
     StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
     (fs ? StatusBar.hide() : StatusBar.show()).catch(() => {});

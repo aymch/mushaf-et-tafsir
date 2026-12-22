@@ -63,6 +63,8 @@ main[data-mode=split] #leafWrap{order:2}
 .ln.mid{justify-content:center}
 .g{direction:rtl;unicode-bidi:bidi-override;display:inline-block;line-height:inherit}
 .ln .g{cursor:pointer}
+main[data-mode=page] .ln .g{cursor:default}
+main[data-mode=page] .g.hv{background:transparent}
 .g.hv{background:var(--hover)}
 .g.sel{background:var(--mark)}
 .title{justify-content:center;border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-4px;background:var(--hover);border-radius:3px;height:84%;margin-block:auto}

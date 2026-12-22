@@ -13,7 +13,7 @@ import { openNote } from './today/journal.js';
 import { wireToday } from './today/screen.js';
 import { wireProphets } from './prophets/screen.js';
 import { wireHome } from './home/screen.js';
-import { wireNative } from './native.js';
+import { toggleChrome, wireNative } from './native.js';
 import { clearCache, core, loadCore, surah } from './data.js';
 import { $, el } from './dom.js';
 import { playRange } from './listen/player.js';
@@ -67,13 +67,19 @@ function wire() {
     if (e.target.closest('.fn, .note, .tr-credit a')) return;
     const listen = e.target.closest('[data-listen]');
     if (listen) { const [s, a] = listen.dataset.listen.split(':').map(Number); return playRange(s, a, surah(s)[3]); }
-    const t = e.target.closest('[data-v]');
-    if (!t || String(getSelection())) return;
     if (practice) { // a tap uncovers or covers a word of the passage
+      const t = e.target.closest('[data-v]');
+      if (!t || String(getSelection())) return;
       const w = passageWords().find(x => x.n === t);
       if (w) { practice.over[w.id] = !isHidden(w); paintMask(); }
       return;
     }
+    if (prefs.mode === 'page') { // pure Mushaf reading mode: tap toggles menus, never pops Tafsir
+      if (!String(getSelection())) toggleChrome();
+      return;
+    }
+    const t = e.target.closest('[data-v]');
+    if (!t || String(getSelection())) return;
     const [s, a] = t.dataset.v.split(':').map(Number);
     openTafsir(s, a);
   });
@@ -83,7 +89,7 @@ function wire() {
     leafWrap.querySelectorAll('.hv').forEach(n => n.classList.remove('hv'));
     if (k) leafWrap.querySelectorAll(`[data-v="${k}"]`).forEach(n => n.classList.add('hv'));
   };
-  leafWrap.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && !practice) hover(e.target.closest('[data-v]')?.dataset.v || ''); });
+  leafWrap.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && !practice && prefs.mode !== 'page') hover(e.target.closest('[data-v]')?.dataset.v || ''); });
   leafWrap.addEventListener('pointerleave', () => hover(''));
 
   // swiping rightwards turns to the next page, as in an Arabic book
