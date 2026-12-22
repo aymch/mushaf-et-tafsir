@@ -20,7 +20,7 @@ const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase
 function visible() {
   const q = fold(query.trim());
   return PROPHETS.filter(p => {
-    if (filter === 'featured' && !STORIES[p.id]) return false;
+    if (filter === 'featured' && !p.featured) return false;
     if (filter === 'ulul' && !p.ululAzm) return false;
     if (!q) return true;
     return fold(p.name + ' ' + p.subtitle + ' ' + p.ar).includes(q);
@@ -67,7 +67,6 @@ function renderTimeline() {
     const title = el('span', 'p-title');
     title.append(el('b', '', currentLang() === 'ar' ? p.ar : p.name));
     if (p.ululAzm) title.append(el('span', 'p-badge', t('ululBadge')));
-    if (hasStory) title.append(el('span', 'p-story-tag', t('pHasStory')));
     body.append(title, el('small', '', currentLang() === 'ar' ? p.name : p.subtitle));
     const side = el('span', 'p-side');
     const ar = el('em', '', p.ar); ar.dir = 'rtl'; ar.lang = 'ar';
