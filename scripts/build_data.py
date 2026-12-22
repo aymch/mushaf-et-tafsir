@@ -85,9 +85,10 @@ TAFSIRS = [
 
 
 def download(url):
+    req = urllib.request.Request(url, headers={'User-Agent': 'mushaf-tafsir/0.1'})
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(url, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read()
         except OSError as e:
             if attempt == 3:
