@@ -1,41 +1,112 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Subtle outer gold ring -->
+    <!-- Andalusian pointed arch (mihrab doorway of light, NO star) -->
     <path
-        android:pathData="M54,23 A31,31 0 1,1 53.99,23 Z"
+        android:pathData="M31,75 L31,51 C31,37 42,27 54,21 C66,27 77,37 77,51 L77,75"
+        android:fillColor="#083B2E"
+        android:fillAlpha="0.55"
+        android:strokeColor="#E2C275"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Fine inner arch accent -->
+    <path
+        android:pathData="M34.5,73.5 L34.5,51.5 C34.5,39.5 44,31 54,25.5 C64,31 73.5,39.5 73.5,51.5 L73.5,73.5"
         android:fillColor="#00000000"
-        android:strokeColor="#D4AF5A"
-        android:strokeWidth="1.2"
-        android:strokeAlpha="0.45" />
-    <!-- Square 1 (0 deg) of 8-point Islamic star -->
-    <path
-        android:pathData="M35,35 L73,35 L73,73 L35,73 Z"
-        android:fillColor="#11765C"
         android:strokeColor="#E2C275"
-        android:strokeWidth="2.4"
-        android:strokeLineJoin="round" />
-    <!-- Square 2 (45 deg) of 8-point Islamic star -->
-    <path
-        android:pathData="M54,27.13 L80.87,54 L54,80.87 L27.13,54 Z"
-        android:fillColor="#11765C"
-        android:strokeColor="#E2C275"
-        android:strokeWidth="2.4"
-        android:strokeLineJoin="round" />
-    <!-- Inner open book / mushaf silhouette -->
-    <path
-        android:pathData="M54,48 C50.5,45.5 45.5,45 41.5,46.2 L41.5,61.5 C45.5,60.3 50.5,60.8 54,63.3 C57.5,60.8 62.5,60.3 66.5,61.5 L66.5,46.2 C62.5,45 57.5,45.5 54,48 Z"
-        android:fillColor="#FDFAEF"
-        android:strokeColor="#E2C275"
-        android:strokeWidth="1.1"
-        android:strokeLineJoin="round" />
-    <!-- Center spine -->
-    <path
-        android:pathData="M54,48 L54,63.3"
-        android:fillColor="#00000000"
-        android:strokeColor="#0D6650"
-        android:strokeWidth="1.3"
+        android:strokeAlpha="0.45"
+        android:strokeWidth="0.9"
         android:strokeLineCap="round" />
+
+    <!-- Soft descending light ray inside the arch -->
+    <path android:pathData="M54,28 L68,54 L40,54 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="28"
+                android:endX="54"
+                android:endY="56">
+                <item android:offset="0.0" android:color="#4DEBD088" />
+                <item android:offset="1.0" android:color="#00EBD088" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Crossed golden rihl (traditional wooden book stand) -->
+    <path
+        android:pathData="M43,66 L66,77 M65,66 L42,77"
+        android:fillColor="#00000000"
+        android:strokeColor="#C9A24B"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M43,66 L66,77 M65,66 L42,77"
+        android:fillColor="#00000000"
+        android:strokeColor="#F0D78E"
+        android:strokeWidth="0.9"
+        android:strokeLineCap="round" />
+
+    <!-- Open mushaf cover (dark gold-rimmed binding) -->
+    <path
+        android:pathData="M54,53 C47.5,48.5 38.5,48 31.5,50.5 L31.5,64.8 C38.5,62.3 47.5,62.8 54,67.3 C60.5,62.8 69.5,62.3 76.5,64.8 L76.5,50.5 C69.5,48 60.5,48.5 54,53 Z"
+        android:fillColor="#B88F3B"
+        android:strokeColor="#F0D78E"
+        android:strokeWidth="1.0"
+        android:strokeLineJoin="round" />
+
+    <!-- Left and right layered ivory parchment pages -->
+    <path
+        android:pathData="M54,52.2 C48,47.6 39.5,47.2 33.2,49.5 L33.2,62.6 C39.5,60.3 48,60.7 54,65.3 Z"
+        android:fillColor="#FCF6E6"
+        android:strokeColor="#E2C275"
+        android:strokeWidth="0.7"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M54,52.2 C60,47.6 68.5,47.2 74.8,49.5 L74.8,62.6 C68.5,60.3 60,60.7 54,65.3 Z"
+        android:fillColor="#F5ECD3"
+        android:strokeColor="#E2C275"
+        android:strokeWidth="0.7"
+        android:strokeLineJoin="round" />
+
+    <!-- Delicate illumination line rules representing calligraphic lines -->
+    <path
+        android:pathData="M37,52.6 C41.5,51.6 46.5,51.9 50.8,54.2 M37,55.6 C41.5,54.6 46.5,54.9 50.8,57.2 M37,58.6 C41.5,57.6 46.5,57.9 50.8,60.2"
+        android:fillColor="#00000000"
+        android:strokeColor="#C2A055"
+        android:strokeAlpha="0.55"
+        android:strokeWidth="0.9"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M71,52.6 C66.5,51.6 61.5,51.9 57.2,54.2 M71,55.6 C66.5,54.6 61.5,54.9 57.2,57.2 M71,58.6 C66.5,57.6 61.5,57.9 57.2,60.2"
+        android:fillColor="#00000000"
+        android:strokeColor="#C2A055"
+        android:strokeAlpha="0.55"
+        android:strokeWidth="0.9"
+        android:strokeLineCap="round" />
+
+    <!-- Center spine crease -->
+    <path
+        android:pathData="M54,52.2 L54,65.6"
+        android:fillColor="#00000000"
+        android:strokeColor="#9C7A32"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round" />
+
+    <!-- Emerald-gold silk bookmark ribbon flowing out gently -->
+    <path
+        android:pathData="M53.1,64.8 L54.9,64.8 L54.9,72.8 L54,71.2 L53.1,72.8 Z"
+        android:fillColor="#16A07A"
+        android:strokeColor="#F0D78E"
+        android:strokeWidth="0.5"
+        android:strokeLineJoin="round" />
+
+    <!-- Graceful finial droplet at apex of arch -->
+    <path
+        android:pathData="M54,15.5 C52.6,17.8 52.6,19.8 54,21 C55.4,19.8 55.4,17.8 54,15.5 Z"
+        android:fillColor="#F0D78E" />
 </vector>

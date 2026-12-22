@@ -2,6 +2,7 @@ import { core, surah } from '../data.js';
 import { $, el } from '../dom.js';
 import { startPractice } from './practice.js';
 import { openQuiz } from '../quiz/view.js';
+import { t } from '../i18n.js';
 import { hifz, store, valid } from './store.js';
 import { page } from '../reader/pages.js';
 import { selected } from '../reader/tafsir.js';
@@ -32,7 +33,7 @@ export function refreshMemo() {
   const later = all.filter(([, r]) => r.due > today).sort((x, y) => x[1].due.localeCompare(y[1].due) || x[1].s - y[1].s);
   const known = new Set();
   all.forEach(([, r]) => { if (r.lvl >= 1) for (let a = r.a; a <= r.b; a++) known.add(r.s * 1000 + a); });
-  $('memoBtn').textContent = due.length ? `Mémoriser (${due.length})` : 'Mémoriser';
+  $('memoBtn').textContent = due.length ? `${t('tabMemo')} (${due.length})` : t('tabMemo');
   $('stDone').textContent = known.size; $('stDue').textContent = due.length; $('stAll').textContent = all.length;
   $('stBar').value = known.size;
   $('memoDue').replaceChildren(...(due.length ? due.map(([id, r]) => passageRow(id, r, true)) : [el('p', '', all.length ? 'Rien à réviser aujourd’hui.' : 'Aucun passage suivi. Choisissez-en un ci-dessous.')]));

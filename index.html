@@ -6,18 +6,92 @@
 <title>Mushaf et Tafsir</title>
 </head>
 <body>
+<section id="langScreen" class="gutter welcome" hidden aria-label="Choisir la langue">
+  <div class="welcome-card">
+    <svg class="hero-emblem" viewBox="0 0 108 108" aria-hidden="true">
+      <defs>
+        <radialGradient id="emBg" cx="50%" cy="38%" r="68%">
+          <stop offset="0%" stop-color="#158467"/><stop offset="60%" stop-color="#0a5442"/><stop offset="100%" stop-color="#04261e"/>
+        </radialGradient>
+        <linearGradient id="emRay" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ebd088" stop-opacity=".35"/><stop offset="100%" stop-color="#ebd088" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <rect width="108" height="108" rx="26" fill="url(#emBg)"/>
+      <path d="M29 77 L29 50 C29 35 41 24 54 17 C67 24 79 35 79 50 L79 77" fill="#063328" fill-opacity=".55" stroke="#e2c275" stroke-width="2" stroke-linecap="round"/>
+      <path d="M54 24 L69 54 L39 54 Z" fill="url(#emRay)"/>
+      <path d="M54 11.5 C52.4 13.8 52.4 15.8 54 17 C55.6 15.8 55.6 13.8 54 11.5 Z" fill="#f0d78e"/>
+      <path d="M42 66 L66 78 M66 66 L42 78" stroke="#c9a24b" stroke-width="3" stroke-linecap="round"/>
+      <path d="M54 52 C47 47.5 38 47 31 49.5 L31 64.5 C38 62 47 62.5 54 67 C61 62.5 70 62 77 64.5 L77 49.5 C70 47 61 47.5 54 52 Z" fill="#b88f3b" stroke="#f0d78e" stroke-width="1"/>
+      <path d="M54 51.2 C48 46.8 39.5 46.4 33 48.6 L33 62.2 C39.5 60 48 60.4 54 64.8 Z" fill="#fcf6e6"/>
+      <path d="M54 51.2 C60 46.8 68.5 46.4 75 48.6 L75 62.2 C68.5 60 60 60.4 54 64.8 Z" fill="#f5ecd3"/>
+      <path d="M53 64.4 L55 64.4 L55 73 L54 71.2 L53 73 Z" fill="#16a07a" stroke="#f0d78e" stroke-width=".6"/>
+    </svg>
+    <p class="welcome-ar" lang="ar" dir="rtl">المصحف والتفسير</p>
+    <h1>Mushaf et Tafsir</h1>
+    <p class="hint" data-i18n="chooseLang">Choisissez votre langue</p>
+    <div class="lang-grid">
+      <button type="button" class="lang-btn" data-pick-lang="fr"><b>Français</b><small>Rashid Maach · Al-Mukhtasar FR</small></button>
+      <button type="button" class="lang-btn" data-pick-lang="en"><b>English</b><small>Saheeh International · Al-Mukhtasar EN</small></button>
+      <button type="button" class="lang-btn" data-pick-lang="ar" dir="rtl" lang="ar"><b>العربية</b><small>المصحف · التفسير الميسر</small></button>
+    </div>
+    <p class="hint" data-i18n="chooseLangSub">Vous pourrez la changer à tout moment dans les réglages.</p>
+  </div>
+</section>
+
+<section id="home" class="gutter screen" hidden aria-label="Accueil">
+  <div class="wrap home-wrap">
+    <div class="home-top">
+      <div>
+        <h1 data-i18n="homeTitle">Que souhaitez-vous faire ?</h1>
+        <p class="hint" data-i18n="homeSub">Coran, tafsir, mémorisation et histoire des prophètes.</p>
+      </div>
+      <button type="button" id="homeLangBtn" class="lang-pill" data-i18n="changeLang">Langue</button>
+    </div>
+    <div class="hub-grid">
+      <button type="button" id="hubRead" class="hub-card primary-card">
+        <span class="hub-ico" aria-hidden="true">📖</span>
+        <b data-i18n="hubRead">Lecture</b>
+        <small data-i18n="hubReadSub">Mushaf plein écran, sans heure ni notifications</small>
+      </button>
+      <button type="button" id="hubTafsir" class="hub-card">
+        <span class="hub-ico" aria-hidden="true">📜</span>
+        <b data-i18n="hubTafsir">Lecture avec Tafsir</b>
+        <small data-i18n="hubTafsirSub">Arabe, phonétique, traduction avec notes et exégèse</small>
+      </button>
+      <button type="button" id="hubMemo" class="hub-card">
+        <span class="hub-ico" aria-hidden="true">🧠</span>
+        <b data-i18n="hubMemo">Mémorisation</b>
+        <small data-i18n="hubMemoSub">Masquage progressif et révision espacée</small>
+      </button>
+      <button type="button" id="hubProphets" class="hub-card gold-card">
+        <span class="hub-ico" aria-hidden="true">🕌</span>
+        <b data-i18n="hubProphets">Histoire des prophètes</b>
+        <small data-i18n="hubProphetsSub">Récits sourcés sur le Coran et accès direct aux versets</small>
+      </button>
+    </div>
+    <div class="hub-sub">
+      <button type="button" id="hubListen" class="hub-mini"><b data-i18n="hubListen">Écouter</b><small data-i18n="hubListenSub">18 récitateurs dont Yasser Al-Dosari</small></button>
+      <button type="button" id="hubToday" class="hub-mini"><b data-i18n="hubToday">Aujourd’hui</b><small data-i18n="hubTodaySub">Parcours du jour, khatma, journal et rappel</small></button>
+    </div>
+  </div>
+</section>
+
+<button type="button" id="showChromeBtn" hidden data-i18n="showMenus">Menus</button>
+
 <header class="gutter">
   <button id="navBtn" aria-haspopup="dialog"><b id="navTitle">Mushaf et Tafsir</b><small id="navSub">Sourates, juz’, versets</small></button>
   <div class="views">
     <div class="seg" role="group" aria-label="Affichage">
-      <button data-mode="page">Page</button>
-      <button data-mode="split"><span class="long">Page + texte</span><span class="short">Mixte</span></button>
-      <button data-mode="verses"><span class="long">Verset par verset</span><span class="short">Versets</span></button>
+      <button data-mode="page" data-i18n="modePage">Page</button>
+      <button data-mode="split"><span class="long" data-i18n="modeSplitLong">Page + texte</span><span class="short" data-i18n="modeSplitShort">Mixte</span></button>
+      <button data-mode="verses"><span class="long" data-i18n="modeVersesLong">Verset par verset</span><span class="short" data-i18n="modeVersesShort">Versets</span></button>
     </div>
   </div>
   <div class="tools">
-    <button id="markBtn" aria-pressed="false" title="Marquer cette page">Marquer</button>
-    <button id="setBtn" aria-haspopup="dialog">Réglages</button>
+    <button id="fsBtn" data-i18n-aria="fullscreen" title="Plein écran">⛶</button>
+    <button id="markBtn" aria-pressed="false" title="Marquer cette page" data-i18n="mark">Marquer</button>
+    <button id="setBtn" aria-haspopup="dialog" data-i18n="settings">Réglages</button>
   </div>
 </header>
 
@@ -26,24 +100,24 @@
   <section id="study" aria-label="Versets de la page">
     <div class="opts">
       <select id="trSel" aria-label="Langue de traduction"></select>
-      <label class="chk" id="arWrap"><input type="checkbox" id="showAr"> Arabe</label>
-      <label class="chk"><input type="checkbox" id="showPh"> Phonétique</label>
-      <label class="chk"><input type="checkbox" id="showTr"> Traduction</label>
+      <label class="chk" id="arWrap"><input type="checkbox" id="showAr"> <span data-i18n="showAr">Arabe</span></label>
+      <label class="chk"><input type="checkbox" id="showPh"> <span data-i18n="showPh">Phonétique</span></label>
+      <label class="chk"><input type="checkbox" id="showTr"> <span data-i18n="showTr">Traduction</span></label>
     </div>
     <div id="cards"></div>
   </section>
 </main>
 
 <footer class="gutter">
-  <button id="next" aria-label="Page suivante">‹ <span class="word">Suivante</span></button>
+  <button id="next" aria-label="Page suivante">‹ <span class="word" data-i18n="nextPage">Suivante</span></button>
   <input type="range" id="slider" min="1" max="604" value="1" aria-label="Parcourir les pages">
   <input type="number" id="pageNum" min="1" max="604" value="1" aria-label="Numéro de page">
-  <button id="prev" aria-label="Page précédente"><span class="word">Précédente</span> ›</button>
+  <button id="prev" aria-label="Page précédente"><span class="word" data-i18n="prevPage">Précédente</span> ›</button>
 </footer>
 
 <section id="today" class="gutter screen" hidden aria-label="Aujourd’hui">
   <div class="wrap">
-    <h1>Aujourd’hui</h1>
+    <h1 data-i18n="todayTitle">Aujourd’hui</h1>
     <article class="box">
       <h2 id="streak"></h2>
       <p id="streakSub" class="hint"></p>
@@ -126,21 +200,21 @@
 
 <section id="listen" class="gutter screen" hidden aria-label="Écoute">
   <div class="wrap">
-    <h1>Écoute</h1>
+    <h1 data-i18n="listenTitle">Écoute</h1>
     <article id="now" hidden>
       <div class="row"><b id="nowTitle"></b><button id="nowPage">Voir sur la page</button></div>
       <div id="nowVerse"></div>
     </article>
-    <h2>Que veux-tu écouter ?</h2>
+    <h2 data-i18n="listenWhat">Que veux-tu écouter ?</h2>
     <form id="listenForm" class="newp">
-      <label class="wide">Sourate<select id="lS"></select></label>
-      <label>Du verset<input type="number" id="lA" min="1" required></label>
-      <label>Au verset<input type="number" id="lB" min="1" required></label>
-      <button type="button" id="lPage">Versets de la page</button>
-      <button type="submit" class="primary">Écouter</button>
+      <label class="wide"><span data-i18n="surahLabel">Sourate</span><select id="lS"></select></label>
+      <label><span data-i18n="fromVerse">Du verset</span><input type="number" id="lA" min="1" required></label>
+      <label><span data-i18n="toVerse">Au verset</span><input type="number" id="lB" min="1" required></label>
+      <button type="button" id="lPage" data-i18n="pageVerses">Versets de la page</button>
+      <button type="submit" class="primary" data-i18n="listen">Écouter</button>
     </form>
     <p id="listenMsg" hidden></p>
-    <h2>Réglages d’écoute</h2>
+    <h2 data-i18n="listenSettings">Réglages d’écoute</h2>
     <div class="newp">
       <label>Répéter chaque verset<select data-pref="verseRepeat"><option value="1">1 fois</option><option value="2">2 fois</option><option value="3">3 fois</option><option value="5">5 fois</option><option value="10">10 fois</option></select></label>
       <label>Répéter le passage<select data-pref="rangeRepeat"><option value="1">1 fois</option><option value="3">3 fois</option><option value="5">5 fois</option><option value="10">10 fois</option><option value="0">En boucle</option></select></label>
@@ -148,7 +222,7 @@
       <label>Vitesse<select data-pref="speed"><option value="0.75">0,75 ×</option><option value="0.9">0,9 ×</option><option value="1">Normale</option><option value="1.25">1,25 ×</option></select></label>
       <label class="chk wide"><input type="checkbox" id="lFollow"> Suivre la récitation en tournant les pages</label>
     </div>
-    <h2>Récitateur</h2>
+    <h2 data-i18n="listenReciter">Récitateur</h2>
     <div id="reciters" role="radiogroup" aria-label="Récitateur"></div>
     <p class="hint">L’écoute demande une connexion. Les récitations appartiennent à leurs récitateurs et sont diffusées par islamic.network et everyayah.com.</p>
   </div>
@@ -162,37 +236,41 @@
   <button id="miniStop" aria-label="Arrêter l’écoute"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
 </div>
 
-<section id="prophets" class="gutter screen" hidden aria-label="Prophètes">
+<section id="prophets" class="gutter screen" hidden aria-label="Histoire des prophètes">
   <div class="wrap">
-    <h1>Les Prophètes dans le Coran</h1>
-    <p class="hint">Frise chronologique des 25 prophètes nommés dans le Coran. Chaque fiche renvoie directement aux versets authentiques, au tafsir et à la récitation.</p>
+    <h1 data-i18n="prophetsTitle">Histoire des prophètes</h1>
+    <p class="hint" data-i18n="prophetsSub">Les 25 prophètes nommés dans le Coran : récits narratifs fondés sur le Coran et renvois directs aux versets.</p>
     <div class="p-controls">
       <div class="seg" role="group" aria-label="Filtrer les prophètes">
-        <button type="button" data-pf="all" aria-pressed="true">Tous (25)</button>
-        <button type="button" data-pf="featured" aria-pressed="false">Principaux</button>
-        <button type="button" data-pf="ulul" aria-pressed="false">Ulul ‘Azm</button>
+        <button type="button" data-pf="all" aria-pressed="true" data-i18n="pfAll">Tous (25)</button>
+        <button type="button" data-pf="featured" aria-pressed="false" data-i18n="pfStory">Récits (10)</button>
+        <button type="button" data-pf="ulul" aria-pressed="false" data-i18n="pfUlul">Ulul ‘Azm</button>
       </div>
-      <input type="text" id="prophetSearch" placeholder="Rechercher un prophète…" aria-label="Rechercher un prophète" autocomplete="off">
+      <input type="text" id="prophetSearch" data-i18n-ph="pfSearchPh" placeholder="Rechercher un prophète…" aria-label="Rechercher un prophète" autocomplete="off">
     </div>
     <div id="prophetList" class="p-timeline"></div>
   </div>
 </section>
 
-<dialog id="prophetDlg" class="tall" aria-label="Fiche prophète">
+<dialog id="prophetDlg" class="tall" aria-label="Histoire du prophète">
   <div class="dhead">
-    <div class="row"><h2 id="prophetTitle"></h2><button type="button" data-close>Fermer</button></div>
+    <div class="row"><h2 id="prophetTitle"></h2><button type="button" data-close data-i18n="close">Fermer</button></div>
     <div id="prophetHero" class="p-hero"></div>
+    <div id="prophetTabs" class="seg" role="group" aria-label="Contenu">
+      <button type="button" data-ptab="story" aria-pressed="true" data-i18n="pTabStory">Récit</button>
+      <button type="button" data-ptab="passages" aria-pressed="false" data-i18n="pTabPassages">Versets du Coran</button>
+    </div>
   </div>
   <div class="dbody" id="prophetBody"></div>
-  <div class="dfoot"><button type="button" id="prophetPrev">‹ Précédent</button><button type="button" id="prophetNext" class="primary">Suivant ›</button></div>
+  <div class="dfoot"><button type="button" id="prophetPrev">‹ <span data-i18n="pPrev">Précédent</span></button><button type="button" id="prophetNext" class="primary"><span data-i18n="pNext">Suivant</span> ›</button></div>
 </dialog>
 
 <nav id="tabs" class="gutter" aria-label="Sections">
-  <button data-screen="read" aria-current="page">Lire</button>
-  <button data-screen="today">Aujourd’hui</button>
-  <button data-screen="prophets">Prophètes</button>
-  <button data-screen="listen">Écouter</button>
-  <button id="memoBtn" aria-haspopup="dialog">Mémoriser</button>
+  <button data-screen="home" data-i18n="tabHome">Accueil</button>
+  <button data-screen="read" aria-current="page" data-i18n="tabRead">Lire</button>
+  <button data-screen="prophets" data-i18n="tabProphets">Prophètes</button>
+  <button data-screen="listen" data-i18n="tabListen">Écouter</button>
+  <button id="memoBtn" aria-haspopup="dialog" data-i18n="tabMemo">Mémoriser</button>
 </nav>
 
 <section id="memoBar" class="gutter" hidden aria-label="Séance de mémorisation">
@@ -225,7 +303,7 @@
 </section>
 
 <dialog id="memoDlg" aria-label="Mémorisation">
-  <div class="dhead"><div class="row"><h2>Mémorisation</h2><button data-close>Fermer</button></div></div>
+  <div class="dhead"><div class="row"><h2 data-i18n="memoTitle">Mémorisation</h2><button data-close data-i18n="close">Fermer</button></div></div>
   <div class="dbody">
     <p id="memoNote" hidden></p>
     <div class="stats">
@@ -235,17 +313,17 @@
     </div>
     <progress id="stBar" max="6236" value="0" aria-label="Part du Coran acquise"></progress>
     <p>Suivi enregistré sur cet appareil.</p>
-    <h3>À réviser aujourd’hui</h3>
+    <h3 data-i18n="memoDueTitle">À réviser aujourd’hui</h3>
     <div class="list" id="memoDue"></div>
-    <h3>Nouveau passage</h3>
+    <h3 data-i18n="memoNewTitle">Nouveau passage</h3>
     <form id="memoForm" class="newp">
-      <label class="wide">Sourate<select id="mS"></select></label>
-      <label>Du verset<input type="number" id="mA" min="1" required></label>
-      <label>Au verset<input type="number" id="mB" min="1" required></label>
-      <button type="button" id="mPage">Versets de la page</button>
-      <button type="submit" class="primary">Commencer</button>
+      <label class="wide"><span data-i18n="surahLabel">Sourate</span><select id="mS"></select></label>
+      <label><span data-i18n="fromVerse">Du verset</span><input type="number" id="mA" min="1" required></label>
+      <label><span data-i18n="toVerse">Au verset</span><input type="number" id="mB" min="1" required></label>
+      <button type="button" id="mPage" data-i18n="pageVerses">Versets de la page</button>
+      <button type="submit" class="primary" data-i18n="start">Commencer</button>
     </form>
-    <h3>Plus tard</h3>
+    <h3 data-i18n="memoLaterTitle">Plus tard</h3>
     <div class="list" id="memoLater"></div>
     <h3>Comment ça marche</h3>
     <ul>
@@ -262,9 +340,9 @@
       <h2 id="tfTitle"></h2>
       <button id="tfSmall" aria-label="Réduire le texte">A−</button>
       <button id="tfBig" aria-label="Agrandir le texte">A+</button>
-      <button id="tfClose" aria-label="Fermer le tafsir">Fermer</button>
+      <button id="tfClose" aria-label="Fermer le tafsir" data-i18n="close">Fermer</button>
     </div>
-    <div class="row"><select id="tfSel" aria-label="Choisir le mufassir"></select><button id="tfListen">Écouter</button><button id="tfNote">Ma note</button></div>
+    <div class="row"><select id="tfSel" aria-label="Choisir le mufassir"></select><button id="tfListen" data-i18n="listen">Écouter</button><button id="tfNote" data-i18n="myNote">Ma note</button></div>
     <p id="tfAbout"></p>
   </div>
   <div id="tfScroll" class="gutter">
@@ -273,35 +351,42 @@
     <div id="tfBody"></div>
   </div>
   <div class="bottom gutter">
-    <button id="tfNext">‹ Verset suivant</button>
-    <button id="tfPrev">Verset précédent ›</button>
+    <button id="tfNext">‹ <span data-i18n="nextVerse">Verset suivant</span></button>
+    <button id="tfPrev"><span data-i18n="prevVerse">Verset précédent</span> ›</button>
   </div>
 </aside>
 
 <dialog id="navDlg" aria-label="Navigation">
   <div class="dhead">
     <form id="goForm">
-      <input type="text" id="go" placeholder="42, 2:255 ou yasin" aria-label="Aller à une page, un verset ou une sourate" autocomplete="off">
-      <button type="submit">Aller</button>
-      <button type="button" data-close>Fermer</button>
+      <input type="text" id="go" data-i18n-ph="goPlaceholder" placeholder="42, 2:255 ou yasin" aria-label="Aller à une page, un verset ou une sourate" autocomplete="off">
+      <button type="submit" data-i18n="goBtn">Aller</button>
+      <button type="button" data-close data-i18n="close">Fermer</button>
     </form>
     <p id="goMsg" hidden></p>
     <p class="hint">Page, sourate:verset, nom de sourate, ou un mot dans « Recherche ».</p>
     <div class="seg" role="group" aria-label="Liste">
-      <button data-tab="surahs" aria-pressed="true">Sourates</button>
-      <button data-tab="juz" aria-pressed="false">Juz’</button>
-      <button data-tab="marks" aria-pressed="false">Marque-pages</button>
-      <button data-tab="search" aria-pressed="false">Recherche</button>
+      <button data-tab="surahs" aria-pressed="true" data-i18n="tabSurahs">Sourates</button>
+      <button data-tab="juz" aria-pressed="false" data-i18n="tabJuz">Juz’</button>
+      <button data-tab="marks" aria-pressed="false" data-i18n="tabMarks">Marque-pages</button>
+      <button data-tab="search" aria-pressed="false" data-i18n="tabSearch">Recherche</button>
     </div>
   </div>
   <div class="dbody" id="navList"></div>
 </dialog>
 
 <dialog id="setDlg" aria-label="Réglages">
-  <div class="dhead"><div class="row"><h2>Réglages</h2><button data-close>Fermer</button></div></div>
+  <div class="dhead"><div class="row"><h2 data-i18n="settings">Réglages</h2><button data-close data-i18n="close">Fermer</button></div></div>
   <div class="dbody">
-    <label class="field">Taille de l’arabe (verset par verset)<input type="range" id="arSize" min="22" max="52" step="2"></label>
-    <label class="field">Taille de la phonétique et de la traduction<input type="range" id="txtSize" min="14" max="26" step="1"></label>
+    <label class="field"><span data-i18n="langLabel">Langue de l’application</span>
+      <select id="appLangSel">
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+      </select>
+    </label>
+    <label class="field"><span data-i18n="arSizeLabel">Taille de l’arabe (verset par verset)</span><input type="range" id="arSize" min="22" max="52" step="2"></label>
+    <label class="field"><span data-i18n="txtSizeLabel">Taille de la phonétique et de la traduction</span><input type="range" id="txtSize" min="14" max="26" step="1"></label>
     <h3>Sauvegarde de mes données</h3>
     <p>Réglages, mémorisation, notes et suivi, sous forme de texte à garder ou à coller sur un autre appareil.</p>
     <div class="row wrap-row"><button type="button" id="backupMake">Préparer la sauvegarde</button><button type="button" id="backupCopy">Copier</button></div>

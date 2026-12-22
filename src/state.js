@@ -3,7 +3,7 @@ import { read, write } from './storage.js';
 
 const KEY = 'mushaf-prefs-v1';
 export const prefs = {
-  page: 1, mode: null, tr: 'fr1', tf: 'mukhtasar-fr', showAr: true, showPh: true, showTr: true,
+  lang: '', page: 1, mode: null, tr: 'fr2', tf: 'mukhtasar-fr', showAr: true, showPh: true, showTr: true,
   arSize: 30, txtSize: 17, tfScale: 1, marks: [],
   reciter: 'ar.alafasy', verseRepeat: 1, rangeRepeat: 1, gap: 0, speed: 1, follow: true,
 };

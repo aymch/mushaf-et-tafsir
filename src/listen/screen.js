@@ -16,6 +16,8 @@ const reading = () => document.body.dataset.screen === 'read' && !document.query
 
 export function showScreen(name) {
   document.body.dataset.screen = name;
+  $('langScreen').hidden = name !== 'lang';
+  $('home').hidden = name !== 'home';
   $('listen').hidden = name !== 'listen';
   $('today').hidden = name !== 'today';
   $('prophets').hidden = name !== 'prophets';
@@ -150,5 +152,5 @@ export function wireListen() {
   $('miniStop').onclick = stop;
   $('tfListen').onclick = () => { if (selected) playRange(selected.s, selected.a, surah(selected.s)[3]); };
   onPlayer(render);
-  showScreen('read');
+  showScreen(prefs.lang ? 'home' : 'lang');
 }

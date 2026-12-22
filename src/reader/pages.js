@@ -4,7 +4,9 @@ import { $ } from '../dom.js';
 import { practice } from '../memo/practice.js';
 import { drawLeaf } from './leaf.js';
 import { drawCards } from './study.js';
+import { t } from '../i18n.js';
 import { prefs, save } from '../state.js';
+import { syncFullscreen } from '../native.js';
 import { cards, fail, leafWrap, stage } from '../ui/elements.js';
 
 export let page = 1, token = 0;
@@ -19,7 +21,7 @@ export function chrome() {
   $('next').disabled = page >= 604; $('prev').disabled = page <= 1;
   const marked = prefs.marks.includes(page);
   $('markBtn').setAttribute('aria-pressed', marked);
-  $('markBtn').textContent = marked ? 'Marquée' : 'Marquer';
+  $('markBtn').textContent = t('mark');
 }
 export async function show(p, { top = true } = {}) {
   page = Math.min(604, Math.max(1, Math.round(p) || 1));
@@ -48,5 +50,6 @@ export function setMode(mode) {
   stage.dataset.mode = mode;
   document.querySelectorAll('[data-mode]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', b.dataset.mode === mode); });
   $('arWrap').hidden = mode !== 'verses';
+  syncFullscreen();
   redraw();
 }
