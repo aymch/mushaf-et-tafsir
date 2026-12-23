@@ -102,6 +102,25 @@ async function schedulePrayerNotifs() {
   } catch (e) { console.warn('prayer notif failed', e); }
 }
 
+function makeGpsButton(cls = '') {
+  const active = Boolean(prefs.prayerGps && typeof prefs.prayerGps.lat === 'number');
+  const b = el('button', cls, active ? `✓ ${t('prUseGps')}` : t('prUseGps'));
+  b.type = 'button';
+  b.setAttribute('aria-pressed', String(active));
+  b.onclick = () => {
+    if (!navigator.geolocation) { b.textContent = t('prGpsErr'); return; }
+    b.textContent = t('statusLoading');
+    navigator.geolocation.getCurrentPosition(pos => {
+      prefs.prayerGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      mosqueCache = { key: '', items: null };
+      save(); schedulePrayerNotifs(); renderPrayer();
+    }, () => {
+      b.textContent = t('prGpsErr');
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+  };
+  return b;
+}
+
 function renderTimes(host) {
   const code = currentLang();
   const { loc, list, next } = computeSchedule(new Date());
@@ -151,18 +170,7 @@ function renderTimes(host) {
   };
   cityLabel.append(citySel);
 
-  const gpsBtn = el('button', 'wide', t('prUseGps'));
-  gpsBtn.type = 'button';
-  gpsBtn.onclick = () => {
-    if (!navigator.geolocation) return;
-    gpsBtn.textContent = t('statusLoading');
-    navigator.geolocation.getCurrentPosition(pos => {
-      prefs.prayerGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      save(); schedulePrayerNotifs(); renderPrayer();
-    }, () => {
-      gpsBtn.textContent = t('prGpsErr');
-    }, { timeout: 8000 });
-  };
+  const gpsBtn = makeGpsButton('wide');
 
   const mLabel = el('label', 'wide', t('prMethod'));
   const mSel = el('select');
@@ -192,7 +200,7 @@ function renderTimes(host) {
   controls.append(form);
   if (!Capacitor.isNativePlatform()) controls.append(el('p', 'hint', t('remindNativeOnly')));
 
-  host.replaceChildren(hero, grid, controls);
+  host.replaceChildren(hero, makeGpsButton('wide pr-gps-top'), grid, controls);
 
   clearInterval(tickTimer);
   tickTimer = setInterval(() => {
@@ -357,7 +365,7 @@ function renderQibla(host) {
   btn.type = 'button';
   btn.onclick = () => startCompass(btn);
 
-  wrap.append(compass, alignedBadge, stats, el('p', 'hint', t('prQiblaHint')), btn);
+  wrap.append(compass, alignedBadge, stats, el('p', 'hint', t('prQiblaHint')), btn, makeGpsButton('wide'));
   host.replaceChildren(wrap);
   updateCompassDom(qiblaDeg);
 }
@@ -488,7 +496,7 @@ function renderMosques(host, force = false) {
   refreshBtn.type = 'button';
   refreshBtn.onclick = () => renderMosques(host, true);
   row.append(seg, refreshBtn);
-  top.append(locLine, row);
+  top.append(locLine, row, makeGpsButton('wide'));
   frag.append(top);
 
   const listWrap = el('div', 'pr-mosque-list');
