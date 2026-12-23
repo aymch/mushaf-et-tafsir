@@ -36,7 +36,7 @@ export function startPractice(id) {
   if (!r) return;
   $('memoDlg').close(); closeTafsir();
   const pages = [...new Set(core.vp[r.s - 1].slice(r.a - 1, r.b))];
-  practice = { id, pages, level: r.lvl >= 3 ? 3 : r.lvl >= 1 ? 2 : 0, seed: 1, over: {}, reps: 0, sense: false };
+  practice = { id, pages, level: r.lvl >= 3 ? 3 : r.lvl >= 1 ? 2 : 0, seed: 1, over: {}, vStatus: {}, vCursor: 0, reps: 0, sense: false };
   document.body.classList.add('practising');
   $('memoBar').hidden = false;
   stage.dataset.mode = 'memo';
@@ -80,7 +80,10 @@ export function paintMask() {
   const words = passageWords();
   words.forEach(w => {
     const h = isHidden(w);
+    const st = practice.vStatus?.[w.id];
     w.n.classList.toggle('hid', h);
+    w.n.classList.toggle('v-ok', !h && st === 'ok');
+    w.n.classList.toggle('v-err', !h && st === 'err');
     w.n.setAttribute('aria-label', h ? t('memoWordHidden') : t('memoWordVisible'));
   });
   const left = words.filter(isHidden).length, idx = practice.pages.indexOf(current.n);
@@ -162,16 +165,16 @@ export function wireMemo() {
   $('memoPrevPage').onclick = () => turnPractice(-1);
   $('memoWord').onclick = () => reveal(false);
   $('memoVerse').onclick = () => reveal(true);
-  $('memoAgain').onclick = () => { practice.over = {}; practice.seed++; paintMask(); };
+  $('memoAgain').onclick = () => { practice.over = {}; practice.vStatus = {}; practice.vCursor = 0; practice.seed++; paintMask(); };
   $('memoSense').onclick = () => { practice.sense = !practice.sense; paintMask(); fit(); };
   $('memoRep').onclick = () => {
     const r = hifz.items[practice.id];
     if (!r) return stopPractice();
-    practice.reps++; practice.over = {}; practice.seed++;
+    practice.reps++; practice.over = {}; practice.vStatus = {}; practice.vCursor = 0; practice.seed++;
     store(practice.id, { ...r, reps: (r.reps || 0) + 1 });
     paintMask();
   };
-  document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => { practice.level = +b.dataset.level; practice.over = {}; paintMask(); });
+  document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => { practice.level = +b.dataset.level; practice.over = {}; practice.vStatus = {}; practice.vCursor = 0; paintMask(); });
   document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => rate(b.dataset.rate));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMemo(); });
   refreshMemo();
@@ -179,24 +182,71 @@ export function wireMemo() {
     const r = hifz.items[practice.id];
     if (r) toggleRange(r.s, r.a, r.b);
   };
-  const revealFromWords = spokenList => {
+  // Reset voice cursor when switching pages inside a multi-page passage.
+  let lastPage = null;
+  const checkFromWords = (primary, isFinal = false, candidates = null) => {
     if (!practice || !current) return false;
-    const hidden = passageWords().filter(isHidden);
-    if (!hidden.length) { stopVoice(); return true; }
-    let revealed = 0, cursor = 0;
-    for (const sp of spokenList) {
-      // Check next 3 masked words so a single skipped recognition doesn't stall progress
-      const win = hidden.slice(cursor, cursor + 3);
-      const hitIdx = win.findIndex(w => wordsMatch(sp, w.n.dataset.ar));
+    if (lastPage !== current.n) { lastPage = current.n; practice.vCursor = 0; }
+    const words = passageWords();
+    if (!words.length) return false;
+    if (!practice.vStatus) practice.vStatus = {};
+
+    let cursor = Math.min(practice.vCursor || 0, words.length);
+    if (cursor >= words.length) {
+      if (isListening()) stopVoice();
+      return true;
+    }
+
+    const pool = Array.isArray(candidates) && candidates.length ? candidates : [primary];
+    const spokenList = pool[0] || [];
+    let changed = false;
+    let matchedAny = false;
+    let lastNode = null;
+
+    // Try matching words sequentially from the current expected position (works in Visible AND masked modes).
+    for (let si = 0; si < spokenList.length && cursor < words.length; si++) {
+      // Collect the alternative spoken word at the same index across recognition hypotheses.
+      const altWords = pool.map(c => c[si]).filter(Boolean);
+      const win = words.slice(cursor, cursor + 4);
+      const hitIdx = win.findIndex(w => altWords.some(sp => wordsMatch(sp, w.n.dataset.ar)));
       if (hitIdx >= 0) {
+        // Any word skipped/mispronounced before the match is uncovered and marked RED.
+        for (let k = 0; k < hitIdx; k++) {
+          const missed = win[k];
+          if (practice.vStatus[missed.id] !== 'ok') {
+            practice.vStatus[missed.id] = 'err';
+            practice.over[missed.id] = false;
+            changed = true;
+          }
+        }
         const target = win[hitIdx];
+        practice.vStatus[target.id] = 'ok';
         practice.over[target.id] = false;
+        lastNode = target.n;
         cursor += hitIdx + 1;
-        revealed++;
+        changed = true;
+        matchedAny = true;
       }
     }
-    if (revealed) paintMask();
-    return false;
+
+    // On a final utterance / Whisper turn where nothing matched, uncover the expected word in RED.
+    if (isFinal && !matchedAny && spokenList.length && cursor < words.length) {
+      const expected = words[cursor];
+      if (practice.vStatus[expected.id] !== 'ok') {
+        practice.vStatus[expected.id] = 'err';
+        practice.over[expected.id] = false;
+        lastNode = expected.n;
+        cursor++;
+        changed = true;
+      }
+    }
+
+    practice.vCursor = cursor;
+    if (changed) {
+      paintMask();
+      lastNode?.scrollIntoView({ block: 'nearest' });
+    }
+    return cursor >= words.length;
   };
 
   const vb = $('memoVoice');
@@ -237,7 +287,7 @@ export function wireMemo() {
                 : kind === 'unavailable' ? t('memoVoiceNA')
                   : t('memoVoiceErr'));
           },
-          onWords: words => revealFromWords(words),
+          onWords: words => checkFromWords(words, true),
         });
         return;
       }
@@ -245,11 +295,12 @@ export function wireMemo() {
         onState: on => {
           vb.setAttribute('aria-pressed', String(on));
           vb.textContent = on ? t('memoVoiceStop') : t('memoVoiceBtn');
+          if (on) showHint(t('memoVoiceLegend'));
         },
         onError: kind => {
           showHint(kind === 'denied' ? t('memoVoiceDenied') : kind === 'unavailable' ? t('memoVoiceNA') : t('memoVoiceErr'));
         },
-        onWords: revealFromWords,
+        onWords: checkFromWords,
       });
     };
   }

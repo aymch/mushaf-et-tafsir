@@ -1,5 +1,5 @@
-// Arabic voice recognition (ar-SA) to uncover masked words during Hifdh practice.
-// Auto-restarts on natural OS silence timeouts until the user taps Stop.
+// Arabic voice recognition (ar-SA) to track Hifdh recitation continuously.
+// Auto-restarts on OS silence timeouts until the user explicitly taps Stop.
 import { Capacitor } from '@capacitor/core';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 
@@ -28,18 +28,17 @@ export function wordsMatch(spoken, target) {
 }
 
 let wantListening = false;
-let listening = false;
+let sessionGen = 0;
 let webRec = null;
 let handles = [];
 let restartTimer = 0;
-let rapidErrors = 0;
-let lastStartAt = 0;
+let errorStreak = 0;
 let activeCallbacks = null;
+let restarting = false;
 
-export const isListening = () => wantListening || listening;
+export const isListening = () => wantListening;
 
 function emitState(on) {
-  listening = on;
   const cb = activeCallbacks?.onState;
   if (!on && !wantListening) activeCallbacks = null;
   try { cb?.(on); } catch {}
@@ -56,36 +55,35 @@ async function clearNativeListeners() {
   const old = handles;
   handles = [];
   for (const h of old) {
-    try { await withTimeout(h.remove(), 500); } catch {}
+    try { await withTimeout(h.remove(), 400); } catch {}
   }
-  try { await withTimeout(SpeechRecognition.removeAllListeners(), 500); } catch {}
+  try { await withTimeout(SpeechRecognition.removeAllListeners(), 400); } catch {}
 }
 
-function scheduleRestart() {
-  if (!wantListening || !activeCallbacks) return;
-  clearTimeout(restartTimer);
-  const elapsed = Date.now() - lastStartAt;
-  if (elapsed < 1500) {
-    rapidErrors++;
-    if (rapidErrors >= 4) {
+function scheduleRestart(gen, delayMs = 450, isError = false) {
+  if (!wantListening || gen !== sessionGen || !activeCallbacks || restarting) return;
+  if (isError) {
+    errorStreak++;
+    if (errorStreak >= 6) {
       const errCb = activeCallbacks?.onError;
       wantListening = false;
       emitState(false);
       errCb?.('error');
       return;
     }
-  } else {
-    rapidErrors = 0;
   }
+  restarting = true;
+  clearTimeout(restartTimer);
   restartTimer = setTimeout(() => {
-    if (!wantListening || !activeCallbacks) return;
+    restarting = false;
+    if (!wantListening || gen !== sessionGen || !activeCallbacks) return;
     beginSession(activeCallbacks, true);
-  }, 300);
+  }, delayMs);
 }
 
 async function beginSession({ onWords, onError }, isRestart = false) {
+  const gen = ++sessionGen;
   if (!wantListening) return;
-  lastStartAt = Date.now();
 
   if (Capacitor.isNativePlatform()) {
     try {
@@ -95,22 +93,25 @@ async function beginSession({ onWords, onError }, isRestart = false) {
         const perm = await SpeechRecognition.requestPermissions();
         if (perm?.speechRecognition !== 'granted') { wantListening = false; emitState(false); return onError?.('denied'); }
       }
-      if (!wantListening) return;
-      await clearNativeListeners();
+      if (!wantListening || gen !== sessionGen) return;
+
+      // Keep UI visibly active across seamless restarts so the Stop button never flickers.
       emitState(true);
+      await clearNativeListeners();
+      if (!wantListening || gen !== sessionGen) return;
 
       const hPartial = await SpeechRecognition.addListener('partialResults', data => {
-        if (!wantListening) return;
+        if (!wantListening || gen !== sessionGen) return;
+        errorStreak = 0;
         const list = Array.isArray(data?.matches) ? data.matches : [];
-        for (const phrase of list) {
-          const words = String(phrase || '').split(/\s+/).filter(Boolean);
-          if (words.length) onWords(words);
-        }
+        const candidates = list.map(p => String(p || '').split(/\s+/).filter(Boolean)).filter(a => a.length);
+        if (candidates.length) onWords(candidates[0], false, candidates);
       });
 
       const hState = await SpeechRecognition.addListener('listeningState', ev => {
+        if (gen !== sessionGen) return;
         if (ev?.status === 'stopped') {
-          if (wantListening) scheduleRestart();
+          if (wantListening) scheduleRestart(gen, 450, false);
           else { emitState(false); clearNativeListeners(); }
         }
       });
@@ -123,8 +124,8 @@ async function beginSession({ onWords, onError }, isRestart = false) {
         popup: false,
       });
     } catch {
-      if (wantListening) scheduleRestart();
-      else { emitState(false); await clearNativeListeners(); onError?.('error'); }
+      if (wantListening && gen === sessionGen) scheduleRestart(gen, 700, true);
+      else if (gen === sessionGen) { emitState(false); await clearNativeListeners(); onError?.('error'); }
     }
     return;
   }
@@ -139,46 +140,54 @@ async function beginSession({ onWords, onError }, isRestart = false) {
     rec.interimResults = true;
     rec.maxAlternatives = 3;
     rec.onresult = e => {
-      if (!wantListening) return;
+      if (!wantListening || gen !== sessionGen) return;
+      errorStreak = 0;
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const res = e.results[i];
+        const isFinal = Boolean(res.isFinal);
+        const candidates = [];
         for (let k = 0; k < res.length; k++) {
           const words = String(res[k]?.transcript || '').split(/\s+/).filter(Boolean);
-          if (words.length) onWords(words);
+          if (words.length) candidates.push(words);
         }
+        if (candidates.length) onWords(candidates[0], isFinal, candidates);
       }
     };
     rec.onerror = e => {
-      if (!wantListening) return;
+      if (!wantListening || gen !== sessionGen) return;
       const fatal = e?.error === 'not-allowed' || e?.error === 'service-not-allowed';
       webRec = null;
       if (fatal) {
         wantListening = false;
         emitState(false);
         onError?.('denied');
+      } else if (e?.error === 'no-speech' || e?.error === 'aborted') {
+        scheduleRestart(gen, 350, false);
       } else {
-        scheduleRestart();
+        scheduleRestart(gen, 650, true);
       }
     };
     rec.onend = () => {
-      webRec = null;
-      if (wantListening) scheduleRestart();
-      else emitState(false);
+      if (webRec === rec) webRec = null;
+      if (wantListening && gen === sessionGen) scheduleRestart(gen, 350, false);
+      else if (gen === sessionGen) emitState(false);
     };
     emitState(true);
     rec.start();
   } catch {
     webRec = null;
-    if (wantListening) scheduleRestart();
-    else { emitState(false); onError?.('error'); }
+    if (wantListening && gen === sessionGen) scheduleRestart(gen, 650, true);
+    else if (gen === sessionGen) { emitState(false); onError?.('error'); }
   }
 }
 
 export async function stopVoice() {
+  sessionGen++;
   clearTimeout(restartTimer);
   restartTimer = 0;
+  restarting = false;
   wantListening = false;
-  rapidErrors = 0;
+  errorStreak = 0;
   const wasNative = Capacitor.isNativePlatform();
   const prevWeb = webRec;
   webRec = null;
@@ -193,13 +202,14 @@ export async function stopVoice() {
 }
 
 export async function startVoice({ onWords, onState, onError }) {
-  if (wantListening || listening) {
+  if (wantListening) {
     await stopVoice();
     onState?.(false);
     return;
   }
   wantListening = true;
-  rapidErrors = 0;
+  errorStreak = 0;
+  restarting = false;
   activeCallbacks = { onWords, onState, onError };
   await beginSession(activeCallbacks, false);
 }
