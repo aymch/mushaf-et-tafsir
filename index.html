@@ -86,9 +86,13 @@
         <span class="hub-ico" aria-hidden="true">📅</span>
         <b data-i18n="hubToday">Aujourd’hui</b>
       </button>
-      <button type="button" id="hubPrayer" class="hub-card wide-card gold-card">
+      <button type="button" id="hubPrayer" class="hub-card">
         <span class="hub-ico" aria-hidden="true">🕋</span>
         <b data-i18n="hubPrayer">Prière &amp; Qibla</b>
+      </button>
+      <button type="button" id="hubMood" class="hub-card gold-card">
+        <span class="hub-ico" aria-hidden="true">🤍</span>
+        <b data-i18n="hubMood">Comment je me sens ?</b>
       </button>
     </div>
   </div>
@@ -297,6 +301,15 @@
     <h1 data-i18n="prayerTitle">Prière &amp; Qibla</h1>
     <div id="prayerTabs" class="seg pr-tabs" role="group" aria-label="Sections prière"></div>
     <div id="prayerContent"></div>
+  </div>
+</section>
+
+<section id="mood" class="gutter screen" hidden aria-label="Comment je me sens">
+  <div class="wrap">
+    <h1 data-i18n="moodTitle">Comment je me sens aujourd’hui ?</h1>
+    <p class="hint" data-i18n="moodSub">Choisissez ce que vous ressentez pour trouver un verset, un hadith et une invocation.</p>
+    <div id="moodChips" class="mood-chips" role="group" aria-label="Émotions"></div>
+    <div id="moodContent"></div>
   </div>
 </section>
 

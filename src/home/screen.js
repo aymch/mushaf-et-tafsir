@@ -75,6 +75,7 @@ export function wireHome() {
   $('hubDua').onclick = () => showScreen('dua');
   $('hubToday').onclick = () => showScreen('today');
   if ($('hubPrayer')) $('hubPrayer').onclick = () => showScreen('prayer');
+  if ($('hubMood')) $('hubMood').onclick = () => showScreen('mood');
 
   if (prefs.lang) applyLang(prefs.lang);
   else applyLang('fr');

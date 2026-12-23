@@ -21,6 +21,7 @@ Notes de travail, pas un avis juridique. À revérifier avant publication.
 | Calcul astronomique des horaires de prière et Qibla (`adhan`) | Bibliothèque npm open source sous licence **MIT** (`https://github.com/batoulapps/adhan-js`). Calcul 100 % local sans API externe. | Conserver la notice MIT |
 | Mosquées proches (OpenStreetMap / Overpass API) | Données cartographiques collaboratives sous licence **ODbL** (`© OpenStreetMap contributors`), interrogées à la demande uniquement sur l’onglet `Mosquées`. | Conserver le crédit `© OpenStreetMap contributors` |
 | Guides de prière (Adulte & Enfants) et résumés Fiqh / Dou‘a | Textes pédagogiques rédigés pour l’application (FR/EN/AR) avec silhouettes géométriques originales. | Relecture religieuse et éditoriale avant publication publique |
+| Section « Comment je me sens ? » (`src/mood/`) | Versets chargés directement depuis `public/data/`. Hadiths cités (Sahih al-Bukhari, Muslim, Tirmidhi, Ibn Majah, an-Nasa’i) résumés en FR/EN/AR. | Relecture religieuse et vérification des numéros de hadiths avant publication publique |
 
 Autres conditions utiles : https://api-docs.quran.foundation/legal/developer-terms/ (si l'API Quran Foundation est adoptée).
 

@@ -25,6 +25,7 @@ export function showScreen(name) {
   if ($('fiqh')) $('fiqh').hidden = name !== 'fiqh';
   if ($('dua')) $('dua').hidden = name !== 'dua';
   if ($('prayer')) $('prayer').hidden = name !== 'prayer';
+  if ($('mood')) $('mood').hidden = name !== 'mood';
   document.querySelectorAll('[data-screen]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-current', b.dataset.screen === name ? 'page' : 'false'); });
   if (name !== 'read') { stopPractice(); closeTafsir(); }
   if (name === 'listen' && player.status === 'idle') defaultRange();

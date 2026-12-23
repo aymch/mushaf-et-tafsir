@@ -370,6 +370,18 @@ button.option{display:block;width:100%;text-align:left;padding:8px 12px;margin-b
 .pr-dist-badge{flex:0 0 auto;background:var(--hover);border:1px solid var(--green);color:var(--green);border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
 .pr-route-btn{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;margin-top:8px;border-radius:8px;border:1px solid var(--green);color:var(--green);text-decoration:none;font-size:13px;font-weight:600;background:var(--leaf)}
 .pr-osm-credit{text-align:center;margin:10px 0 4px}
+
+/* mood / how do I feel */
+.mood-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}
+.mood-chip{min-height:38px;padding:0 14px;border-radius:999px;font-size:13.5px;border:1px solid var(--rule);background:var(--surface)}
+.mood-chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.mood-card{margin-bottom:12px}
+.mood-kicker{display:block;font-size:12px;font-weight:600;color:var(--green);margin-bottom:8px;letter-spacing:.01em}
+.mood-verse-body .ar{font-size:calc(var(--ar-size)*.92);line-height:2.1}
+.mood-acts{margin-top:10px}
+.mood-acts button{flex:1}
+.mood-text{margin:0 0 8px;font:16px/1.7 var(--read);color:var(--ink)}
+.mood-card[dir=rtl] .mood-text{font-family:var(--arab);font-size:20px;line-height:2}
 .pr-hero{background:linear-gradient(145deg,var(--green),color-mix(in srgb,var(--green) 78%,#03241c));color:#fff;border:1px solid var(--gold);border-radius:16px;padding:18px 16px;text-align:center;margin-bottom:12px}
 .pr-hero small{display:block;opacity:.92;font-size:13.5px}
 .pr-hero .pr-hijri{font-weight:600;font-size:14.5px;color:#f5df9c;margin-bottom:4px;opacity:1}

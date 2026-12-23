@@ -15,6 +15,7 @@ import { wireProphets } from './prophets/screen.js';
 import { wireFiqh } from './fiqh/screen.js';
 import { wireDua } from './dua/screen.js';
 import { wirePrayer } from './prayer/screen.js';
+import { wireMood } from './mood/screen.js';
 import { wireHome } from './home/screen.js';
 import { toggleChrome, wireNative } from './native.js';
 import { clearCache, core, loadCore, surah } from './data.js';
@@ -198,6 +199,7 @@ async function boot() {
     wireFiqh();
     wireDua();
   wirePrayer();
+  wireMood();
     wireHome();
     wireBackup();
     wireNative();
