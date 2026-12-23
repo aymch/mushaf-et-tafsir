@@ -79,10 +79,14 @@
         <span class="hub-ico" aria-hidden="true">⚖️</span>
         <b data-i18n="hubFiqh">Fiqh al-‘Ibadat</b>
       </button>
-    </div>
-    <div class="hub-sub">
-      <button type="button" id="hubDua" class="hub-mini"><svg class="dua-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M29 49 C22 48 16 42 15 33 L13 21 C13 18.5 16.5 18.2 17 20.6 L19 29 M19 29 L18 15 C18 12.6 21.5 12.6 21.8 15 L23 28 M23 28 L23 13.5 C23 11 26.8 11 26.8 13.5 L27 29 M27 29 L28 19 C28.2 16.8 31.2 17 31.2 19.3 L30.5 36 C30.5 42 29.8 46.5 29 49 Z"/><path d="M35 49 C42 48 48 42 49 33 L51 21 C51 18.5 47.5 18.2 47 20.6 L45 29 M45 29 L46 15 C46 12.6 42.5 12.6 42.2 15 L41 28 M41 28 L41 13.5 C41 11 37.2 11 37.2 13.5 L37 29 M37 29 L36 19 C35.8 16.8 32.8 17 32.8 19.3 L33.5 36 C33.5 42 34.2 46.5 35 49 Z"/></svg><b data-i18n="hubDua">Dou‘a & Invocations</b></button>
-      <button type="button" id="hubToday" class="hub-mini"><b data-i18n="hubToday">Aujourd’hui</b></button>
+      <button type="button" id="hubDua" class="hub-card">
+        <span class="hub-ico" aria-hidden="true"><img class="dua-ico" src="./dua-icon.png" alt=""></span>
+        <b data-i18n="hubDua">Dou‘a & Invocations</b>
+      </button>
+      <button type="button" id="hubToday" class="hub-card">
+        <span class="hub-ico" aria-hidden="true">📅</span>
+        <b data-i18n="hubToday">Aujourd’hui</b>
+      </button>
     </div>
   </div>
 </section>
@@ -279,7 +283,7 @@
 
 <section id="dua" class="gutter screen" hidden aria-label="Dou‘a & Invocations">
   <div class="wrap">
-    <div class="dua-head"><svg class="dua-ico lg" viewBox="0 0 64 64" aria-hidden="true"><path d="M29 49 C22 48 16 42 15 33 L13 21 C13 18.5 16.5 18.2 17 20.6 L19 29 M19 29 L18 15 C18 12.6 21.5 12.6 21.8 15 L23 28 M23 28 L23 13.5 C23 11 26.8 11 26.8 13.5 L27 29 M27 29 L28 19 C28.2 16.8 31.2 17 31.2 19.3 L30.5 36 C30.5 42 29.8 46.5 29 49 Z"/><path d="M35 49 C42 48 48 42 49 33 L51 21 C51 18.5 47.5 18.2 47 20.6 L45 29 M45 29 L46 15 C46 12.6 42.5 12.6 42.2 15 L41 28 M41 28 L41 13.5 C41 11 37.2 11 37.2 13.5 L37 29 M37 29 L36 19 C35.8 16.8 32.8 17 32.8 19.3 L33.5 36 C33.5 42 34.2 46.5 35 49 Z"/></svg><h1 data-i18n="duaTitle">Dou‘a & Invocations</h1></div>
+    <div class="dua-head"><img class="dua-ico lg" src="./dua-icon.png" alt="" aria-hidden="true"><h1 data-i18n="duaTitle">Dou‘a & Invocations</h1></div>
     <p class="hint" data-i18n="duaSub">Invocations authentiques du quotidien, classées par thème.</p>
     <div id="duaThemes" class="dua-themes" role="group" aria-label="Thèmes"></div>
     <div id="duaContent"></div>
