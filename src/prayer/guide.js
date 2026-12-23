@@ -122,14 +122,46 @@ export const SALAH_STEPS = [
   },
   {
     pose: 'julus',
-    title: { fr: '7. Tashahhud & Salutations (Taslim)', en: '7. Tashahhud & Ending Salam', ar: '7. التشهد والتسليم' },
+    title: { fr: '7. Tashahhud complet (At-Tahiyyat)', en: '7. Full Tashahhud (At-Tahiyyat)', ar: '7. التشهد كاملًا (التحيات)' },
     desc: {
-      fr: 'À la fin de la prière, récitez le Tashahhud et la prière sur le Prophète ﷺ, puis saluez à droite et à gauche.',
-      en: 'At the end of the prayer, recite the Tashahhud and salutations on the Prophet ﷺ, then turn right and left.',
-      ar: 'في الجلسة الأخيرة اقرأ التشهد والصلاة الإبراهيمية، ثم سلّم عن اليمين وعن اليسار.',
+      fr: 'Assis, récitez le Tashahhud complet (version d’Ibn Mas‘ud — Sahih al-Bukhari 831, Muslim 402 ; de légères variantes authentiques existent selon les écoles).',
+      en: 'While seated, recite the full Tashahhud (narration of Ibn Mas‘ud — Sahih al-Bukhari 831, Muslim 402; slight authentic wording variations exist across schools).',
+      ar: 'اقرأ التشهد كاملًا (برواية ابن مسعود — صحيح البخاري 831 ومسلم 402، مع وجود روايات صحيحة متقاربة في المذاهب).',
+    },
+    ar: 'التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
+    ph: 'At-tahiyyatu lillahi was-salawatu wat-tayyibat. As-salamu ‘alayka ayyuhan-nabiyyu wa rahmatullahi wa barakatuh. As-salamu ‘alayna wa ‘ala ‘ibadillahis-salihin. Ash-hadu an la ilaha illallah, wa ash-hadu anna Muhammadan ‘abduhu wa rasuluh.',
+    tr: {
+      fr: 'Les salutations sont à Allah, ainsi que les prières et les bonnes œuvres. Que la paix soit sur toi, ô Prophète, ainsi que la miséricorde d’Allah et Ses bénédictions. Que la paix soit sur nous et sur les serviteurs vertueux d’Allah. J’atteste qu’il n’y a de divinité digne d’adoration qu’Allah, et j’atteste que Muhammad est Son serviteur et Son Messager.',
+      en: 'All greetings, prayers, and good deeds belong to Allah. Peace be upon you, O Prophet, and the mercy of Allah and His blessings. Peace be upon us and upon the righteous servants of Allah. I bear witness that there is no deity worthy of worship except Allah, and I bear witness that Muhammad is His servant and Messenger.',
+      ar: '',
+    },
+  },
+  {
+    pose: 'julus',
+    title: { fr: '8. Salutation sur le Prophète ﷺ (Salat al-Ibrahimiyyah)', en: '8. Salutations upon the Prophet ﷺ (Salat al-Ibrahimiyyah)', ar: '8. الصلاة الإبراهيمية' },
+    desc: {
+      fr: 'Dans la dernière assise, poursuivez avec la prière sur le Prophète ﷺ (Sahih al-Bukhari 3370, Muslim 406).',
+      en: 'In the final sitting, continue with the salutations upon the Prophet ﷺ (Sahih al-Bukhari 3370, Muslim 406).',
+      ar: 'في الجلسة الأخيرة، أكمل بالصلاة الإبراهيمية (صحيح البخاري 3370 ومسلم 406).',
+    },
+    ar: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ. اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ',
+    ph: 'Allahumma salli ‘ala Muhammadin wa ‘ala ali Muhammad, kama sallayta ‘ala Ibrahima wa ‘ala ali Ibrahim, innaka Hamidun Majid. Allahumma barik ‘ala Muhammadin wa ‘ala ali Muhammad, kama barakta ‘ala Ibrahima wa ‘ala ali Ibrahim, innaka Hamidun Majid.',
+    tr: {
+      fr: 'Ô Allah, prie sur Muhammad et sur la famille de Muhammad, comme Tu as prié sur Ibrahim et sur la famille d’Ibrahim ; Tu es certes Digne de louange et de gloire. Ô Allah, bénis Muhammad et la famille de Muhammad, comme Tu as béni Ibrahim et la famille d’Ibrahim ; Tu es certes Digne de louange et de gloire.',
+      en: 'O Allah, send prayers upon Muhammad and the family of Muhammad, as You sent prayers upon Ibrahim and the family of Ibrahim; indeed, You are Praiseworthy and Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Ibrahim; indeed, You are Praiseworthy and Glorious.',
+      ar: '',
+    },
+  },
+  {
+    pose: 'julus',
+    title: { fr: '9. Salutations finales (Taslim)', en: '9. Ending Salam (Taslim)', ar: '9. التسليم' },
+    desc: {
+      fr: 'Pour clore la prière, tournez la tête à droite puis à gauche en disant le salam (vous pouvez aussi demander protection contre les 4 épreuves et faire une invocation avant le salam).',
+      en: 'To conclude the prayer, turn your head to the right and then to the left saying salam (you may also supplicate briefly before the salam).',
+      ar: 'لإنهاء الصلاة، التفت برأسك إلى اليمين ثم إلى اليسار قائلًا التسليم (ويُستحب الدعاء قبله).',
     },
     ar: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ',
-    ph: 'As-salamu ‘alaykum wa rahmatullah',
+    ph: 'As-salamu ‘alaykum wa rahmatullah (×2 : droite puis gauche)',
     tr: { fr: 'Que la paix et la miséricorde d’Allah soient sur vous.', en: 'Peace and mercy of Allah be upon you.', ar: '' },
   },
 ];
