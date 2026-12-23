@@ -42,6 +42,17 @@ function fmtTime(dt) {
   return new Intl.DateTimeFormat(currentLang() === 'ar' ? 'ar' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }).format(dt);
 }
 
+function fmtHijri(dt) {
+  const loc = currentLang() === 'ar' ? 'ar-SA-u-ca-islamic-umalqura' : currentLang() === 'en' ? 'en-GB-u-ca-islamic-umalqura' : 'fr-FR-u-ca-islamic-umalqura';
+  const fb = currentLang() === 'ar' ? 'ar-u-ca-islamic' : currentLang() === 'en' ? 'en-u-ca-islamic' : 'fr-u-ca-islamic';
+  const fmt = l => {
+    const parts = new Intl.DateTimeFormat(l, { day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(dt);
+    const get = type => parts.find(p => p.type === type)?.value || '';
+    return `${get('day')} ${get('month')} ${get('year')}`.trim();
+  };
+  try { return fmt(loc); } catch { return fmt(fb); }
+}
+
 function fmtCountdown(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
   const h = Math.floor(s / 3600);
@@ -110,6 +121,7 @@ function renderTimes(host) {
   const hero = el('article', 'pr-hero');
   const cd = el('b', 'pr-count', fmtCountdown(next.time - Date.now()));
   hero.append(
+    el('small', 'pr-hijri', fmtHijri(new Date())),
     el('small', '', `${t('prNext')} · ${pLabels[next.key][code] || pLabels[next.key].fr} (${fmtTime(next.time)})`),
     cd,
     el('span', 'pr-loc', `📍 ${loc.label}`)
