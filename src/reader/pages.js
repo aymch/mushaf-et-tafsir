@@ -1,5 +1,6 @@
 // Which page is shown, in which layout.
 import { core, getPage, juzOf, surahName } from '../data.js';
+import { hizbInfo } from '../hizb.js';
 import { t } from '../i18n.js';
 import { $ } from '../dom.js';
 import { practice } from '../memo/practice.js';
@@ -14,9 +15,11 @@ export const setPage = p => { page = Math.min(604, Math.max(1, Math.round(p) || 
 /* ---------- page change ---------- */
 export function chrome() {
   const [s, a] = core.first[page - 1];
+  const hz = hizbInfo(s, a);
+  const qSym = ['', '¼ ', '½ ', '¾ '][hz.quarter];
   const here = core.surahs.map((_, i) => i + 1).filter(n => core.vp[n - 1].includes(page));
   $('navTitle').textContent = here.map(n => surahName(n)).join(' · ');
-  $('navSub').textContent = `${t('pageWord')} ${page} · ${t('juzWord')} ${juzOf(s, a)} ▾`;
+  $('navSub').textContent = `${t('pageWord')} ${page} · ${t('juzWord')} ${juzOf(s, a)} · ${qSym}${t('hizbWord')} ${hz.hizb} ▾`;
   $('slider').value = page; $('pageNum').value = page;
   $('next').disabled = page >= 604; $('prev').disabled = page <= 1;
   paintBookmarks();

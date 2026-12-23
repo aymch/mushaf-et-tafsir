@@ -5,7 +5,7 @@
 
 const MODEL_ID = 'Mustanad/whisper-base-ar-quran-onnx';
 const TARGET_SR = 16000;
-const MAX_RECORD_MS = 10000;
+const MAX_RECORD_MS = 20000;
 
 let asrPipeline = null;
 let loadingPromise = null;

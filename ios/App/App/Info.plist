@@ -74,5 +74,7 @@
 	<string>Used only when you tap the microphone button during Hifdh practice to help uncover masked words.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Used only when you tap the microphone button during Hifdh practice to recognize spoken Arabic words.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Used locally only when you tap GPS to compute prayer times and Qiblah direction. Your position is never sent to any server.</string>
 </dict>
 </plist>

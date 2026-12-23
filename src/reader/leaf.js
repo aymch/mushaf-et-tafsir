@@ -1,4 +1,6 @@
 import { core, juzOf, surah, wordCut } from '../data.js';
+import { hizbInfo } from '../hizb.js';
+import { t } from '../i18n.js';
 import { el } from '../dom.js';
 import { paintPlaying } from '../listen/screen.js';
 import { paintMask, practice } from '../memo/practice.js';
@@ -17,7 +19,9 @@ export function paintBookmarks() {
 export function drawLeaf(d) {
   const leaf = el('div', 'leaf'), head = el('div', 'leaf-head'), box = el('div', 'lines');
   const [s, a] = core.first[d.n - 1];
-  head.append(el('span', '', `${s}. ${surah(s)[1]}`), el('span', '', `Juz’ ${juzOf(s, a)}`));
+  const hz = hizbInfo(s, a);
+  const qSym = ['', '¼ ', '½ ', '¾ '][hz.quarter];
+  head.append(el('span', '', `${s}. ${surah(s)[1]}`), el('span', '', `${t('juzWord')} ${juzOf(s, a)} · ${qSym}${t('hizbWord')} ${hz.hizb}`));
   for (const line of d.l) {
     const row = el('div', 'ln');
     if (line[0] === 'h') { row.classList.add('title'); row.append(sname(line[1])); }

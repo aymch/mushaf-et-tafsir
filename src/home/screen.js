@@ -74,6 +74,7 @@ export function wireHome() {
   $('hubFiqh').onclick = () => showScreen('fiqh');
   $('hubDua').onclick = () => showScreen('dua');
   $('hubToday').onclick = () => showScreen('today');
+  if ($('hubPrayer')) $('hubPrayer').onclick = () => showScreen('prayer');
 
   if (prefs.lang) applyLang(prefs.lang);
   else applyLang('fr');

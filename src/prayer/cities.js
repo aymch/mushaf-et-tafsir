@@ -1,0 +1,47 @@
+// Built-in city presets (zero network, zero GPS permission required) + calculation methods.
+export const METHODS = [
+  { id: 'UOIF', fr: 'France (UOIF · 12°)', en: 'France (UOIF · 12°)', ar: 'فرنسا (12°)' },
+  { id: 'BEL', fr: 'Belgique (15°)', en: 'Belgium (15°)', ar: 'بلجيكا (15°)' },
+  { id: 'MWL', fr: 'Ligue Islamique Mondiale (MWL)', en: 'Muslim World League (MWL)', ar: 'رابطة العالم الإسلامي' },
+  { id: 'Egyptian', fr: 'Autorité égyptienne', en: 'Egyptian General Authority', ar: 'الهيئة المصرية العامة' },
+  { id: 'UmmAlQura', fr: 'Umm al-Qura (La Mecque)', en: 'Umm al-Qura (Makkah)', ar: 'أم القرى (مكة)' },
+  { id: 'NorthAmerica', fr: 'ISNA (Amérique du Nord)', en: 'ISNA (North America)', ar: 'إسنا (أمريكا الشمالية)' },
+  { id: 'Turkey', fr: 'Diyanet (Turquie)', en: 'Diyanet (Turkey)', ar: 'رئاسة الشؤون الدينية (تركيا)' },
+];
+
+export const CITIES = [
+  { id: 'brussels', fr: 'Bruxelles', en: 'Brussels', ar: 'بروكسل', cc: 'BE', lat: 50.8503, lng: 4.3517, method: 'BEL' },
+  { id: 'antwerp', fr: 'Anvers', en: 'Antwerp', ar: 'أنتويرب', cc: 'BE', lat: 51.2194, lng: 4.4025, method: 'BEL' },
+  { id: 'liege', fr: 'Liège', en: 'Liège', ar: 'لييج', cc: 'BE', lat: 50.6326, lng: 5.5797, method: 'BEL' },
+  { id: 'paris', fr: 'Paris', en: 'Paris', ar: 'باريس', cc: 'FR', lat: 48.8566, lng: 2.3522, method: 'UOIF' },
+  { id: 'lyon', fr: 'Lyon', en: 'Lyon', ar: 'ليون', cc: 'FR', lat: 45.764, lng: 4.8357, method: 'UOIF' },
+  { id: 'marseille', fr: 'Marseille', en: 'Marseille', ar: 'مارسيليا', cc: 'FR', lat: 43.2965, lng: 5.3698, method: 'UOIF' },
+  { id: 'lille', fr: 'Lille', en: 'Lille', ar: 'ليل', cc: 'FR', lat: 50.6292, lng: 3.0573, method: 'UOIF' },
+  { id: 'toulouse', fr: 'Toulouse', en: 'Toulouse', ar: 'تولوز', cc: 'FR', lat: 43.6047, lng: 1.4442, method: 'UOIF' },
+  { id: 'strasbourg', fr: 'Strasbourg', en: 'Strasbourg', ar: 'ستراسبورغ', cc: 'FR', lat: 48.5734, lng: 7.7521, method: 'UOIF' },
+  { id: 'bordeaux', fr: 'Bordeaux', en: 'Bordeaux', ar: 'بوردو', cc: 'FR', lat: 44.8378, lng: -0.5792, method: 'UOIF' },
+  { id: 'geneva', fr: 'Genève', en: 'Geneva', ar: 'جنيف', cc: 'CH', lat: 46.2044, lng: 6.1432, method: 'MWL' },
+  { id: 'luxembourg', fr: 'Luxembourg', en: 'Luxembourg', ar: 'لوكسمبورغ', cc: 'LU', lat: 49.6116, lng: 6.1319, method: 'BEL' },
+  { id: 'london', fr: 'Londres', en: 'London', ar: 'لندن', cc: 'GB', lat: 51.5072, lng: -0.1276, method: 'MWL' },
+  { id: 'montreal', fr: 'Montréal', en: 'Montreal', ar: 'مونتريال', cc: 'CA', lat: 45.5017, lng: -73.5673, method: 'NorthAmerica' },
+  { id: 'tunis', fr: 'Tunis', en: 'Tunis', ar: 'تونس', cc: 'TN', lat: 36.8065, lng: 10.1815, method: 'MWL' },
+  { id: 'algiers', fr: 'Alger', en: 'Algiers', ar: 'الجزائر', cc: 'DZ', lat: 36.7538, lng: 3.0588, method: 'MWL' },
+  { id: 'casablanca', fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء', cc: 'MA', lat: 33.5731, lng: -7.5898, method: 'MWL' },
+  { id: 'cairo', fr: 'Le Caire', en: 'Cairo', ar: 'القاهرة', cc: 'EG', lat: 30.0444, lng: 31.2357, method: 'Egyptian' },
+  { id: 'istanbul', fr: 'Istanbul', en: 'Istanbul', ar: 'إسطنبول', cc: 'TR', lat: 41.0082, lng: 28.9784, method: 'Turkey' },
+  { id: 'makkah', fr: 'La Mecque', en: 'Makkah', ar: 'مكة المكرمة', cc: 'SA', lat: 21.4225, lng: 39.8262, method: 'UmmAlQura' },
+  { id: 'madinah', fr: 'Médine', en: 'Madinah', ar: 'المدينة المنورة', cc: 'SA', lat: 24.4672, lng: 39.6112, method: 'UmmAlQura' },
+  { id: 'dubai', fr: 'Dubaï', en: 'Dubai', ar: 'دبي', cc: 'AE', lat: 25.2048, lng: 55.2708, method: 'MWL' },
+  { id: 'newyork', fr: 'New York', en: 'New York', ar: 'نيويورك', cc: 'US', lat: 40.7128, lng: -74.006, method: 'NorthAmerica' },
+];
+
+export const KAABA = { lat: 21.4225, lng: 39.8262 };
+
+export function distanceKm(lat1, lng1, lat2 = KAABA.lat, lng2 = KAABA.lng) {
+  const R = 6371;
+  const toRad = d => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(a)));
+}
