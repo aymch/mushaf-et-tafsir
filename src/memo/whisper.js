@@ -93,8 +93,8 @@ export async function runWhisperTurn({ onStatus, onWords, onError }) {
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  } catch {
-    return onError('denied');
+  } catch (e) {
+    return onError('denied', e?.name || e?.message || '');
   }
   const chunks = [];
   const recorder = new MediaRecorder(stream);

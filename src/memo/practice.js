@@ -279,13 +279,14 @@ export function wireMemo() {
               if (info) showHint(info, true);
             }
           },
-          onError: kind => {
+          onError: (kind, detail) => {
             vb.setAttribute('aria-pressed', 'false');
             vb.textContent = t('memoVoiceBtn');
-            showHint(kind === 'denied' ? t('memoVoiceDenied')
+            const base = kind === 'denied' ? t('memoVoiceDenied')
               : kind === 'model' ? t('memoWhisperModelErr')
                 : kind === 'unavailable' ? t('memoVoiceNA')
-                  : t('memoVoiceErr'));
+                  : t('memoVoiceErr');
+            showHint(detail ? `${base} (${detail})` : base);
           },
           onWords: words => checkFromWords(words, true),
         });
