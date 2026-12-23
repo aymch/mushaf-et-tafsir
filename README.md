@@ -1,4 +1,4 @@
-# Mushaf et Tafsir
+# Al-Khalil
 
 Coran page par page (mushaf de Médine), phonétique, traductions, tafsirs, mémorisation et écoute.
 Parcours quotidien, quiz, khatma, journal personnel, recherche dans la traduction et sauvegarde, sans compte

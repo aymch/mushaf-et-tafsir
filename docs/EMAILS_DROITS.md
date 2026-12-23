@@ -1,7 +1,7 @@
 # E-mails prêts à envoyer pour les droits & autorisations
 
 Ce fichier regroupe les messages prêts à copier-coller avant la publication **publique** sur Google Play / App Store.
-*(Application : **Mushaf et Tafsir** — gratuite, sans publicité, sans compte, sans suivi. Contact : `aymen.chamame@gmail.com`.)*
+*(Application : **Al-Khalil** — gratuite, sans publicité, sans compte, sans suivi. Contact : `aymen.chamame@gmail.com`.)*
 
 ---
 
@@ -13,7 +13,7 @@ Ce fichier regroupe les messages prêts à copier-coller avant la publication **
 ```text
 Assalamu alaikum,
 
-I am building a free, ad-free, privacy-first mobile application called "Mushaf et Tafsir" (no account, no tracking, no monetization), designed for Quran reading, tafsir study, memorisation, and prayer times.
+I am building a free, ad-free, privacy-first mobile application called "Al-Khalil" (no account, no tracking, no monetization), designed for Quran reading, tafsir study, memorisation, and prayer times.
 
 I would like to ask for your written permission to include the official unaltered text of "Al-Mukhtasar fi Tafsir al-Quran al-Karim" (French and English editions) with full attribution, author/center credit, and a link to your official portal.
 
@@ -31,7 +31,7 @@ https://aymch.github.io/mushaf-et-tafsir/
 ```text
 السلام عليكم ورحمة الله وبركاته،
 
-أعمل على تطبيق مجاني بالكامل وخالٍ من الإعلانات والاشتراكات والتتبع باسم «المصحف والتفسير» (Mushaf et Tafsir)، مخصّص لقراءة القرآن الكريم وتفسيره وحفظه ومواقيت الصلاة.
+أعمل على تطبيق مجاني بالكامل وخالٍ من الإعلانات والاشتراكات والتتبع باسم «المصحف والتفسير» (Al-Khalil)، مخصّص لقراءة القرآن الكريم وتفسيره وحفظه ومواقيت الصلاة.
 
 أرجو التكرم بمنحي الإذن الكتابي لإدراج نص «المختصر في تفسير القرآن الكريم» (الطبعة الفرنسية والإنجليزية) دون أي تعديل، مع ذكر المصدر الكامل والرابط الرسمي للمركز.
 
@@ -53,7 +53,7 @@ https://aymch.github.io/mushaf-et-tafsir/
 ```text
 Assalamu alaikum,
 
-I am launching a free, ad-free, non-commercial Quran app ("Mushaf et Tafsir") that streams audio directly from cdn.islamic.network with full attribution and a link to alquran.cloud/terms-and-conditions.
+I am launching a free, ad-free, non-commercial Quran app ("Al-Khalil") that streams audio directly from cdn.islamic.network with full attribution and a link to alquran.cloud/terms-and-conditions.
 
 I wanted to let you know about our usage and verify that everything complies with your guidelines, and confirm how best to handle any future takedown request from a reciter.
 

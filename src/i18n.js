@@ -10,7 +10,7 @@ export const LANGS = [
 
 export const STRINGS = {
   fr: {
-    appName: 'Mushaf et Tafsir',
+    appName: 'Al-Khalil',
     chooseLang: 'Choisissez votre langue',
     chooseLangSub: 'Vous pourrez la changer à tout moment dans les réglages.',
     langLabel: 'Langue de l’application',
@@ -339,7 +339,7 @@ export const STRINGS = {
     ululLong: 'Messager de ferme résolution (Ulul ‘Azm)',
   },
   en: {
-    appName: 'Mushaf & Tafsir',
+    appName: 'Al-Khalil',
     chooseLang: 'Choose your language',
     chooseLangSub: 'You can change it anytime in Settings.',
     langLabel: 'App language',
@@ -668,7 +668,7 @@ export const STRINGS = {
     ululLong: 'Messenger of Firm Resolution (Ulul ‘Azm)',
   },
   ar: {
-    appName: 'المصحف والتفسير',
+    appName: 'الخليل',
     chooseLang: 'اختر لغتك',
     chooseLangSub: 'يمكنك تغييرها في أي وقت من الإعدادات.',
     langLabel: 'لغة التطبيق',
