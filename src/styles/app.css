@@ -183,15 +183,17 @@ dialog::backdrop{background:rgba(5,12,9,.55)}
 }
 main[data-mode=memo] #study{display:none}
 body.practising header,body.practising footer,body.practising #tabs{display:none}
-#memoBar{border-top:1px solid var(--gold);background:var(--surface);padding-block:8px;display:flex;flex-direction:column;gap:7px}
-#memoBar>*{width:100%;max-width:760px;margin-inline:auto}
-.mrow{display:flex;gap:6px;align-items:center}
+#memoBar{border-top:1px solid var(--gold);background:var(--surface);padding-block:8px;display:flex;flex-direction:column;gap:7px;max-width:100%;overflow-x:hidden}
+#memoBar>*{width:100%;max-width:760px;margin-inline:auto;min-width:0}
+.mrow{display:flex;gap:6px;align-items:center;min-width:0}
 .mrow button{flex:1;min-width:0;padding:0 6px;line-height:1.2}
 .mrow button.narrow{flex:0 0 auto;padding:0 12px}
-.mrow.acts button{flex:1 1 auto;min-width:min-content;font-size:14px}
+.mrow.acts{flex-wrap:wrap;gap:6px}
+.mrow.acts button{flex:1 1 calc(33.33% - 6px);min-width:0;min-height:36px;padding:4px 8px;font-size:13px;white-space:normal}
+.mrow.acts #memoVoice,.mrow.acts #memoWhisper{flex:1 1 calc(50% - 4px)}
 .mrow h2{margin:0;font-size:15px;flex:1;min-width:0}
 .mrow h2 small{display:block;font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
-#memoBar .seg button{flex:1}
+#memoBar .seg button{flex:1;min-width:0;padding:0 4px;font-size:13px}
 button.primary{background:var(--green);border-color:var(--green);color:var(--on-green)}
 #memoHint{margin:0 auto;max-height:5.2em;overflow:auto;font:15px/1.6 var(--read)}
 .g.dim{opacity:.22}
