@@ -30,7 +30,11 @@ export function toggleRange(s, from, to) {
 function load() {
   clearTimeout(timer);
   const r = reciter();
-  qualities = r.everyayah ? [...r.kbps] : [...new Set([worked[r.id], ...r.kbps, ...BITRATES].filter(Boolean))];
+  if (r.surahServer && r.surahs && !r.surahs.includes(player.s)) {
+    mediaSession();
+    return emit('missing');
+  }
+  qualities = (r.everyayah || r.surahServer) ? [...r.kbps] : [...new Set([worked[r.id], ...r.kbps, ...BITRATES].filter(Boolean))];
   mediaSession();
   attempt();
 }
@@ -54,8 +58,9 @@ audio.addEventListener('error', () => {
   if (qualities.length && player.status !== 'paused') attempt(); else emit('error');
 });
 audio.addEventListener('playing', () => {
-  worked[reciter().id] = qualities[0];
-  if (player.a < player.to) ahead.src = url(player.a + 1, qualities[0]);
+  const r = reciter();
+  worked[r.id] = qualities[0];
+  if (!r.surahServer && player.a < player.to) ahead.src = url(player.a + 1, qualities[0]);
   emit('playing');
 });
 audio.addEventListener('pause', () => { if (!audio.ended && player.status === 'playing') emit('paused'); });
@@ -67,6 +72,10 @@ audio.addEventListener('ended', () => {
 });
 
 function advance() {
+  if (reciter().surahServer) {
+    if (+prefs.rangeRepeat === 0 || player.rangeRound < +prefs.rangeRepeat) { player.rangeRound++; return load(); }
+    return stop();
+  }
   if (player.verseRound < +prefs.verseRepeat) player.verseRound++;
   else {
     player.verseRound = 1;
@@ -92,6 +101,7 @@ export function toggle() {
   start();
 }
 export function skip(d) {
+  if (reciter().surahServer) return;
   const a = player.a + d;
   if (player.status === 'idle' || a < player.from || a > player.to) return;
   player.a = a; player.verseRound = 1;

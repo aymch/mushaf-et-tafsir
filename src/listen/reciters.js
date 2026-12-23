@@ -25,10 +25,20 @@ export const RECITERS = [
   { id: 'ar.abdullahbasfar', name: 'Abdullah Basfar', ar: 'عبد الله بصفر', style: 'Murattal', kbps: [192, 64] },
   { id: 'ar.hanirifai', name: 'Hani Ar-Rifai', ar: 'هاني الرفاعي', style: 'Murattal', kbps: [192, 64] },
   { id: 'ar.aymanswoaid', name: 'Ayman Suwayd', ar: 'أيمن سويد', style: 'Enseignement', kbps: [64] },
+  // Full-surah recordings served by mp3quran.net (not available verse-by-verse on EveryAyah/Islamic Network).
+  { id: 'mp3q.adelrayyan', name: 'Adel Rayyan', ar: 'عادل ريان', style: 'Murattal', surahServer: 'https://cdn.mp3quran.net/audio/adel-rayyan/r1/', kbps: [128] },
+  { id: 'mp3q.haithamaldukhain', name: 'Haitham Al-Dukhin', ar: 'هيثم الدخين', style: 'Murattal', surahServer: 'https://cdn.mp3quran.net/audio/haitham-dukhain/r1/', kbps: [128] },
+  {
+    id: 'mp3q.hazzaalbalushi', name: 'Hazza Al-Balushi', ar: 'هزاع البلوشي', style: 'Murattal',
+    surahServer: 'https://cdn.mp3quran.net/audio/hazza-balushi/r1/', kbps: [128],
+    surahs: [1, 6, 8, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 25, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49, 50, 51, 52, 53, 54, 55, 56, 57, 61, 63, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114],
+  },
 ];
 
 const pad3 = n => String(n).padStart(3, '0');
 export const audioUrl = (id, kbps, verse) => `${AUDIO_BASE}/${kbps}/${id}/${verse}.mp3`; // verse: 1 to 6236
-export const reciterUrl = (r, kbps, verse, s, a) => r.everyayah
-  ? `${EVERYAYAH_BASE}/${r.everyayah}/${pad3(s)}${pad3(a)}.mp3`
-  : audioUrl(r.id, kbps, verse);
+export const reciterUrl = (r, kbps, verse, s, a) => r.surahServer
+  ? `${r.surahServer}${pad3(s)}.mp3`
+  : r.everyayah
+    ? `${EVERYAYAH_BASE}/${r.everyayah}/${pad3(s)}${pad3(a)}.mp3`
+    : audioUrl(r.id, kbps, verse);

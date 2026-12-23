@@ -65,7 +65,8 @@ async function drawNow() {
   const k = key();
   $('now').hidden = !k;
   if (!k) { drawn = ''; return; }
-  $('nowTitle').textContent = t('listenNowVerse')(surahName(player.s), player.a);
+  const r = reciter();
+  $('nowTitle').textContent = r.surahServer ? `${surahName(player.s)} · ${t('fullSurahTag')}` : t('listenNowVerse')(surahName(player.s), player.a);
   if (drawn === k + prefs.tr + prefs.lang) return;
   drawn = k + prefs.tr + prefs.lang;
   const { s, a } = player, p = core.vp[s - 1][a - 1];
@@ -87,7 +88,8 @@ function drawReciters() {
   $('reciters').replaceChildren(...RECITERS.map(r => {
     const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.id = r.id;
     const styleLabel = r.style === 'Enseignement' ? t('styleTeaching') : r.style;
-    const arabic = el('small', '', `${r.ar} · ${styleLabel}`);
+    const extra = r.surahServer ? ` · ${t('fullSurahTag')}${r.surahs ? ` (${r.surahs.length}/114)` : ''}` : '';
+    const arabic = el('small', '', `${r.ar} · ${styleLabel}${extra}`);
     b.append(el('b', '', r.name), arabic);
     b.onclick = () => { prefs.reciter = r.id; save(); markReciter(); reload(); };
     return b;
@@ -103,18 +105,20 @@ function render() {
   $('memoListen').textContent = memo && busy ? t('listenPauseLabel') : t('listen');
   drawNow();
   if (idle) { seen = ''; paintPlaying(); return; }
-  const parts = [reciter().name];
-  if (+prefs.verseRepeat > 1) parts.push(t('listenVerseRound')(player.verseRound, prefs.verseRepeat));
+  const r = reciter();
+  const parts = [r.name];
+  if (r.surahServer) parts.push(t('fullSurahTag'));
+  else if (+prefs.verseRepeat > 1) parts.push(t('listenVerseRound')(player.verseRound, prefs.verseRepeat));
   if (+prefs.rangeRepeat !== 1) parts.push(t('listenRangeRound')(player.rangeRound, +prefs.rangeRepeat || '∞'));
-  $('miniTitle').textContent = `${surahName(player.s)} ${player.s}:${player.a}`;
+  $('miniTitle').textContent = r.surahServer ? surahName(player.s) : `${surahName(player.s)} ${player.s}:${player.a}`;
   $('miniSub').textContent = {
-    loading: t('statusLoading'), error: t('statusOffline'), paused: t('statusPaused') + ' · ' + parts.join(' · '),
+    loading: t('statusLoading'), error: t('statusOffline'), missing: t('statusSurahNA'), paused: t('statusPaused') + ' · ' + parts.join(' · '),
     gap: t('statusGap') + ' · ' + parts.join(' · '), playing: parts.join(' · '),
   }[player.status];
   $('miniPlay').dataset.playing = busy;
   $('miniPlay').setAttribute('aria-label', busy ? t('listenPauseLabel') : t('listenPlayLabel'));
-  $('miniPrev').disabled = player.a <= player.from;
-  $('miniNext').disabled = player.a >= player.to;
+  $('miniPrev').disabled = Boolean(r.surahServer) || player.a <= player.from;
+  $('miniNext').disabled = Boolean(r.surahServer) || player.a >= player.to;
   paintPlaying();
   if (seen !== key()) { seen = key(); follow(); }
 }
