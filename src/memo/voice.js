@@ -90,8 +90,11 @@ async function beginSession({ onWords, onError }, isRestart = false) {
       if (!isRestart) {
         const avail = await SpeechRecognition.available();
         if (!avail?.available) { wantListening = false; emitState(false); return onError?.('unavailable'); }
-        const perm = await SpeechRecognition.requestPermissions();
-        if (perm?.speechRecognition !== 'granted') { wantListening = false; emitState(false); return onError?.('denied'); }
+        const perm = await SpeechRecognition.checkPermissions().catch(() => null);
+        if (perm?.speechRecognition !== 'granted') {
+          const req = await SpeechRecognition.requestPermissions();
+          if (req?.speechRecognition !== 'granted') { wantListening = false; emitState(false); return onError?.('denied'); }
+        }
       }
       if (!wantListening || gen !== sessionGen) return;
 
