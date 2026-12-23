@@ -297,8 +297,9 @@ export function wireMemo() {
           vb.textContent = on ? t('memoVoiceStop') : t('memoVoiceBtn');
           if (on) showHint(t('memoVoiceLegend'));
         },
-        onError: kind => {
-          showHint(kind === 'denied' ? t('memoVoiceDenied') : kind === 'unavailable' ? t('memoVoiceNA') : t('memoVoiceErr'));
+        onError: (kind, detail) => {
+          const base = kind === 'denied' ? t('memoVoiceDenied') : kind === 'unavailable' ? t('memoVoiceNA') : t('memoVoiceErr');
+          showHint(detail ? `${base} (${detail})` : base);
         },
         onWords: checkFromWords,
       });

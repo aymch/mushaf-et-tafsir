@@ -1,5 +1,7 @@
-// Arabic voice recognition (ar-SA) to track Hifdh recitation continuously.
-// Auto-restarts on OS silence timeouts until the user explicitly taps Stop.
+// Arabic voice recognition (ar-SA) to track Hifdh recitation.
+// On Android, uses the native recognizer popup (popup: true) because Samsung/Android 11+
+// silently fails or suppresses errors with popup:false in @capacitor-community/speech-recognition.
+// On Web, uses continuous streaming SpeechRecognition with auto-restart.
 import { Capacitor } from '@capacitor/core';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 
@@ -30,7 +32,6 @@ export function wordsMatch(spoken, target) {
 let wantListening = false;
 let sessionGen = 0;
 let webRec = null;
-let handles = [];
 let restartTimer = 0;
 let errorStreak = 0;
 let activeCallbacks = null;
@@ -44,31 +45,15 @@ function emitState(on) {
   try { cb?.(on); } catch {}
 }
 
-function withTimeout(promise, ms = 1200) {
-  return Promise.race([
-    promise.catch(() => {}),
-    new Promise(resolve => setTimeout(resolve, ms)),
-  ]);
-}
-
-async function clearNativeListeners() {
-  const old = handles;
-  handles = [];
-  for (const h of old) {
-    try { await withTimeout(h.remove(), 400); } catch {}
-  }
-  try { await withTimeout(SpeechRecognition.removeAllListeners(), 400); } catch {}
-}
-
-function scheduleRestart(gen, delayMs = 450, isError = false) {
+function scheduleRestart(gen, delayMs = 350, isError = false, detail = '') {
   if (!wantListening || gen !== sessionGen || !activeCallbacks || restarting) return;
   if (isError) {
     errorStreak++;
-    if (errorStreak >= 6) {
+    if (errorStreak >= 4) {
       const errCb = activeCallbacks?.onError;
       wantListening = false;
       emitState(false);
-      errCb?.('error');
+      errCb?.('error', detail);
       return;
     }
   }
@@ -77,61 +62,61 @@ function scheduleRestart(gen, delayMs = 450, isError = false) {
   restartTimer = setTimeout(() => {
     restarting = false;
     if (!wantListening || gen !== sessionGen || !activeCallbacks) return;
-    beginSession(activeCallbacks, true);
+    beginWebSession(activeCallbacks);
   }, delayMs);
 }
 
-async function beginSession({ onWords, onError }, isRestart = false) {
+async function runNativePopup({ onWords, onError }) {
+  const gen = ++sessionGen;
+  try {
+    const avail = await SpeechRecognition.available().catch(() => null);
+    if (avail && avail.available === false) {
+      wantListening = false;
+      emitState(false);
+      return onError?.('unavailable', 'Service vocal Google/Android introuvable');
+    }
+    const perm = await SpeechRecognition.checkPermissions().catch(() => null);
+    if (perm?.speechRecognition !== 'granted') {
+      const req = await SpeechRecognition.requestPermissions().catch(e => ({ error: e?.message }));
+      if (req?.speechRecognition !== 'granted') {
+        wantListening = false;
+        emitState(false);
+        return onError?.('denied', req?.error || 'Permission micro refusée');
+      }
+    }
+    if (!wantListening || gen !== sessionGen) return;
+    emitState(true);
+
+    const res = await SpeechRecognition.start({
+      language: 'ar-SA',
+      maxResults: 5,
+      partialResults: false,
+      popup: true,
+      prompt: 'اقرأ الآية…',
+    });
+
+    const list = Array.isArray(res?.matches) ? res.matches : [];
+    const candidates = list.map(p => String(p || '').split(/\s+/).filter(Boolean)).filter(a => a.length);
+    wantListening = false;
+    emitState(false);
+    if (candidates.length) {
+      onWords(candidates[0], true, candidates);
+    }
+  } catch (e) {
+    const msg = String(e?.message || e || '');
+    wantListening = false;
+    emitState(false);
+    // Result code "0" (RESULT_CANCELED) simply means the user dismissed the popup.
+    if (msg === '0') return;
+    if (/permission/i.test(msg)) return onError?.('denied', msg);
+    if (/available|not found|no activity/i.test(msg)) return onError?.('unavailable', msg);
+    onError?.('error', msg);
+  }
+}
+
+function beginWebSession({ onWords, onError }) {
   const gen = ++sessionGen;
   if (!wantListening) return;
-
-  if (Capacitor.isNativePlatform()) {
-    try {
-      if (!isRestart) {
-        const avail = await SpeechRecognition.available();
-        if (!avail?.available) { wantListening = false; emitState(false); return onError?.('unavailable'); }
-        const perm = await SpeechRecognition.checkPermissions().catch(() => null);
-        if (perm?.speechRecognition !== 'granted') {
-          const req = await SpeechRecognition.requestPermissions();
-          if (req?.speechRecognition !== 'granted') { wantListening = false; emitState(false); return onError?.('denied'); }
-        }
-      }
-      if (!wantListening || gen !== sessionGen) return;
-
-      // Keep UI visibly active across seamless restarts so the Stop button never flickers.
-      emitState(true);
-      await clearNativeListeners();
-      if (!wantListening || gen !== sessionGen) return;
-
-      const hPartial = await SpeechRecognition.addListener('partialResults', data => {
-        if (!wantListening || gen !== sessionGen) return;
-        errorStreak = 0;
-        const list = Array.isArray(data?.matches) ? data.matches : [];
-        const candidates = list.map(p => String(p || '').split(/\s+/).filter(Boolean)).filter(a => a.length);
-        if (candidates.length) onWords(candidates[0], false, candidates);
-      });
-
-      const hState = await SpeechRecognition.addListener('listeningState', ev => {
-        if (gen !== sessionGen) return;
-        if (ev?.status === 'stopped') {
-          if (wantListening) scheduleRestart(gen, 450, false);
-          else { emitState(false); clearNativeListeners(); }
-        }
-      });
-      handles.push(hPartial, hState);
-
-      await SpeechRecognition.start({
-        language: 'ar-SA',
-        maxResults: 5,
-        partialResults: true,
-        popup: false,
-      });
-    } catch {
-      if (wantListening && gen === sessionGen) scheduleRestart(gen, 700, true);
-      else if (gen === sessionGen) { emitState(false); await clearNativeListeners(); onError?.('error'); }
-    }
-    return;
-  }
 
   const WebSR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!WebSR) { wantListening = false; emitState(false); return onError?.('unavailable'); }
@@ -163,11 +148,11 @@ async function beginSession({ onWords, onError }, isRestart = false) {
       if (fatal) {
         wantListening = false;
         emitState(false);
-        onError?.('denied');
+        onError?.('denied', e?.error);
       } else if (e?.error === 'no-speech' || e?.error === 'aborted') {
         scheduleRestart(gen, 350, false);
       } else {
-        scheduleRestart(gen, 650, true);
+        scheduleRestart(gen, 650, true, e?.error);
       }
     };
     rec.onend = () => {
@@ -177,10 +162,50 @@ async function beginSession({ onWords, onError }, isRestart = false) {
     };
     emitState(true);
     rec.start();
-  } catch {
+  } catch (e) {
     webRec = null;
-    if (wantListening && gen === sessionGen) scheduleRestart(gen, 650, true);
-    else if (gen === sessionGen) { emitState(false); onError?.('error'); }
+    if (wantListening && gen === sessionGen) scheduleRestart(gen, 650, true, e?.message);
+    else if (gen === sessionGen) { emitState(false); onError?.('error', e?.message); }
+  }
+}
+
+async function runIosNative({ onWords, onError }) {
+  const gen = ++sessionGen;
+  try {
+    const avail = await SpeechRecognition.available().catch(() => null);
+    if (avail && avail.available === false) {
+      wantListening = false;
+      emitState(false);
+      return onError?.('unavailable');
+    }
+    const perm = await SpeechRecognition.checkPermissions().catch(() => null);
+    if (perm?.speechRecognition !== 'granted') {
+      const req = await SpeechRecognition.requestPermissions().catch(e => ({ error: e?.message }));
+      if (req?.speechRecognition !== 'granted') {
+        wantListening = false;
+        emitState(false);
+        return onError?.('denied', req?.error);
+      }
+    }
+    if (!wantListening || gen !== sessionGen) return;
+    emitState(true);
+    await SpeechRecognition.removeAllListeners().catch(() => {});
+    await SpeechRecognition.addListener('partialResults', data => {
+      if (!wantListening || gen !== sessionGen) return;
+      const list = Array.isArray(data?.matches) ? data.matches : [];
+      const candidates = list.map(p => String(p || '').split(/\s+/).filter(Boolean)).filter(a => a.length);
+      if (candidates.length) onWords(candidates[0], false, candidates);
+    });
+    await SpeechRecognition.start({
+      language: 'ar-SA',
+      maxResults: 5,
+      partialResults: true,
+      popup: false,
+    });
+  } catch (e) {
+    wantListening = false;
+    emitState(false);
+    onError?.('error', String(e?.message || e || ''));
   }
 }
 
@@ -191,21 +216,21 @@ export async function stopVoice() {
   restarting = false;
   wantListening = false;
   errorStreak = 0;
-  const wasNative = Capacitor.isNativePlatform();
   const prevWeb = webRec;
   webRec = null;
   emitState(false);
 
-  if (wasNative) {
-    await withTimeout(SpeechRecognition.stop(), 1200);
-    await clearNativeListeners();
+  if (Capacitor.getPlatform() === 'ios') {
+    try { await SpeechRecognition.stop(); } catch {}
+    try { await SpeechRecognition.removeAllListeners(); } catch {}
   } else if (prevWeb) {
     try { prevWeb.onend = null; prevWeb.onerror = null; prevWeb.stop(); } catch {}
   }
 }
 
 export async function startVoice({ onWords, onState, onError }) {
-  if (wantListening) {
+  const plat = Capacitor.getPlatform();
+  if (wantListening && plat !== 'android') {
     await stopVoice();
     onState?.(false);
     return;
@@ -214,5 +239,11 @@ export async function startVoice({ onWords, onState, onError }) {
   errorStreak = 0;
   restarting = false;
   activeCallbacks = { onWords, onState, onError };
-  await beginSession(activeCallbacks, false);
+  if (plat === 'android') {
+    await runNativePopup(activeCallbacks);
+  } else if (plat === 'ios') {
+    await runIosNative(activeCallbacks);
+  } else {
+    beginWebSession(activeCallbacks);
+  }
 }
