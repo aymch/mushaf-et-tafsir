@@ -59,10 +59,14 @@ export function wireNative() {
 
   App.addListener('backButton', () => {
     const openDlg = [...document.querySelectorAll('dialog[open]')].at(-1);
-    if (openDlg) return openDlg.close();
+    if (openDlg) {
+      openDlg.close();
+      if (openDlg.id === 'memoDlg' && !practice) showScreen('home');
+      return;
+    }
+    if (practice) { stopPractice('home'); return; }
     if (document.body.classList.contains('chrome-hidden')) return toggleChrome();
     if (!$('tafsir').hidden) return closeTafsir();
-    if (practice) { stopPractice(); return showScreen('home'); }
     const scr = document.body.dataset.screen;
     if (scr === 'read' || scr === 'today' || scr === 'prophets' || scr === 'listen' || scr === 'fiqh' || scr === 'dua' || scr === 'prayer' || scr === 'mood') return showScreen('home');
     App.exitApp();

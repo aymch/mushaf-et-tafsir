@@ -62,7 +62,7 @@ export function wireToday() {
     saveJourney(); renderToday();
   };
   $('pS').onchange = $('pA').onchange = $('pN').onchange = move;
-  $('dueOpen').onclick = () => { showScreen('read'); openMemo(); };
+  $('dueOpen').onclick = () => openMemo();
 
   $('khatmaStart').onclick = () => {
     journey.khatma = { start: day(), days: +$('khatmaDays').value, read: 0, base: null };

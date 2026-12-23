@@ -1,6 +1,7 @@
-// Date and progress rules, without a browser.
+// Date, progress, and Quranic recitation alignment rules, without a browser.
 import assert from 'node:assert/strict';
 import { addDays, daysBetween, streak, portion, nextStart, khatmaToday, khatmaRead, PAGES } from '../src/today/logic.js';
+import { alignUtterance, cleanWhisperTokens, normalizeAr, skeletonAr, wordSimilarity, wordsMatch } from '../src/memo/align.js';
 
 assert.equal(addDays('2026-12-31', 1), '2027-01-01');
 assert.equal(addDays('2028-02-28', 1), '2028-02-29');
@@ -35,5 +36,135 @@ assert.equal(khatmaToday({ start: '2026-01-01', days: 30, read: 100, base: null 
 // part of the goal read: still the same goal, not done
 const part = khatmaRead({ start: '2026-01-01', days: 30, read: 0, base: null }, 5, '2026-01-01');
 assert.deepEqual([khatmaToday(part, '2026-01-01').to, khatmaToday(part, '2026-01-01').done], [21, false]);
+
+// ---------- Quranic Uthmani vs Imla'i normalization & matching ----------
+for (const [spoken, uthmani] of [
+  ['مالك', 'مَـٰلِكِ'],
+  ['ميثاق', 'مِيثَـٰقَ'],
+  ['الكتاب', 'ٱلْكِتَـٰبَ'],
+  ['الصلاة', 'ٱلصَّلَوٰةَ'],
+  ['الزكاة', 'ٱلزَّكَوٰةَ'],
+  ['الربا', 'ٱلرِّبَوٰا۟'],
+  ['آمنوا', 'ءَامَنُوا۟'],
+  ['أوتوا', 'أُوتُوا۟'],
+  ['أولئك', 'أُو۟لَـٰٓئِكَ'],
+  ['هذا', 'هَـٰذَا'],
+  ['ذلك', 'ذَٰلِكَ'],
+  ['الرحمن', 'ٱلرَّحْمَـٰنِ'],
+  ['الليل', 'ٱلَّيْلِ'],
+  ['السماوات', 'ٱلسَّمَـٰوَٰتِ'],
+  ['السموات', 'ٱلسَّمَـٰوَٰتِ'],
+  ['إبراهيم', 'إِبْرَٰهِـۧمَ'],
+  ['ننجي', 'نُـۨجِى'],
+  ['شيء', 'شَىْءٍۢ'],
+  ['لآيات', 'لَـَٔايَـٰتٍۢ'],
+  ['على', 'عَلَىٰ'],
+]) {
+  assert.ok(wordsMatch(spoken, uthmani), `Expected "${spoken}" to match Uthmani "${uthmani}" (norm: ${normalizeAr(spoken)} vs ${normalizeAr(uthmani)}, sk: ${skeletonAr(spoken)} vs ${skeletonAr(uthmani)})`);
+}
+
+// Guard against false short-word or case-ending matches
+assert.equal(wordsMatch('لم', 'لِمَا'), false);
+assert.equal(wordsMatch('من', 'مِنَّا'), false);
+assert.equal(wordsMatch('المفلحين', 'ٱلْمُفْلِحُونَ'), false);
+assert.ok(wordSimilarity('المفلحين', 'ٱلْمُفْلِحُونَ') > 0.8);
+
+const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
+
+// Cumulative partials + final event on 3:188 (repeated "بما" must NEVER jump 4 words or trigger lunar orange words)
+{
+  const v3188 = mkWords([
+    'لَا', 'تَحْسَبَنَّ', 'ٱلَّذِينَ', 'يَفْرَحُونَ', 'بِمَآ', 'أَتَوا۟',
+    'وَّيُحِبُّونَ', 'أَن', 'يُحْمَدُوا۟', 'بِمَا', 'لَمْ', 'يَفْعَلُوا۟',
+  ]);
+  let res;
+  for (const [tokens, isFinal] of [
+    [['لا', 'تحسبن'], false],
+    [['لا', 'تحسبن', 'الذين', 'يفرحون', 'بما'], false],
+    [['لا', 'تحسبن', 'الذين', 'يفرحون', 'بما', 'اتوا'], false],
+    [['لا', 'تحسبن', 'الذين', 'يفرحون', 'بما', 'اتوا'], true],
+  ]) {
+    res = alignUtterance({ words: v3188, startCursor: 0, candidates: [tokens], isFinal });
+  }
+  assert.equal(res.cursor, 6);
+  for (let i = 0; i < 6; i++) assert.equal(res.vStatus[`p:${i}`], 'ok');
+  for (let i = 6; i < v3188.length; i++) assert.equal(res.vStatus[`p:${i}`], undefined);
+  assert.deepEqual(res.vHeard, {});
+}
+
+// Compound Uthmani split ("يا" + "أيها" -> "يَـٰٓأَيُّهَا") & merge ("ألا" -> "أَن" + "لَّا")
+{
+  const w1 = mkWords(['يَـٰٓأَيُّهَا', 'ٱلَّذِينَ', 'ءَامَنُوا۟']);
+  const r1 = alignUtterance({ words: w1, startCursor: 0, candidates: [['يا', 'أيها', 'الذين', 'آمنوا']], isFinal: true });
+  assert.equal(r1.cursor, 3);
+  assert.deepEqual(Object.values(r1.vStatus), ['ok', 'ok', 'ok']);
+
+  const w2 = mkWords(['أَن', 'لَّا', 'تَعْبُدُوٓا۟']);
+  const r2 = alignUtterance({ words: w2, startCursor: 0, candidates: [['ألا', 'تعبدوا']], isFinal: true });
+  assert.equal(r2.cursor, 3);
+  assert.deepEqual(Object.values(r2.vStatus), ['ok', 'ok', 'ok']);
+}
+
+// Resumption echo after a breath (backing up 1 word before startCursor)
+{
+  const v3187 = mkWords(['وَإِذْ', 'أَخَذَ', 'ٱللَّهُ', 'مِيثَـٰقَ', 'ٱلَّذِينَ', 'أُوتُوا۟', 'ٱلْكِتَـٰبَ']);
+  const baseStatus = { 'p:0': 'ok', 'p:1': 'ok', 'p:2': 'ok', 'p:3': 'ok' };
+  const r = alignUtterance({
+    words: v3187,
+    startCursor: 4,
+    baseStatus,
+    candidates: [['ميثاق', 'الذين', 'أوتوا', 'الكتاب']],
+    isFinal: true,
+  });
+  assert.equal(r.cursor, 7);
+  for (let i = 0; i < 7; i++) assert.equal(r.vStatus[`p:${i}`], 'ok');
+  assert.deepEqual(r.vHeard, {});
+}
+
+// Genuine mispronunciation -> ORANGE ('mis') with exact heard word; genuine skip -> RED ('err')
+{
+  const v25 = mkWords(['أُو۟لَـٰٓئِكَ', 'عَلَىٰ', 'هُدًۭى', 'مِّن', 'رَّبِّهِمْ', 'وَأُو۟لَـٰٓئِكَ', 'هُمُ', 'ٱلْمُفْلِحُونَ']);
+  const rMis = alignUtterance({
+    words: v25,
+    startCursor: 0,
+    candidates: [['أولئك', 'على', 'هدى', 'من', 'ربهم', 'وأولئك', 'هم', 'المفلحين']],
+    isFinal: true,
+  });
+  assert.equal(rMis.cursor, 8);
+  for (let i = 0; i < 7; i++) assert.equal(rMis.vStatus[`p:${i}`], 'ok');
+  assert.equal(rMis.vStatus['p:7'], 'mis');
+  assert.equal(rMis.vHeard['p:7'], 'المفلحين');
+
+  const v12 = mkWords(['ٱلْحَمْدُ', 'لِلَّهِ', 'رَبِّ', 'ٱلْعَـٰلَمِينَ']);
+  const rSkip = alignUtterance({
+    words: v12,
+    startCursor: 0,
+    candidates: [['الحمد', 'لله', 'العالمين']],
+    isFinal: true,
+  });
+  assert.equal(rSkip.cursor, 4);
+  assert.equal(rSkip.vStatus['p:0'], 'ok');
+  assert.equal(rSkip.vStatus['p:1'], 'ok');
+  assert.equal(rSkip.vStatus['p:2'], 'err');
+  assert.equal(rSkip.vHeard['p:2'], undefined);
+  assert.equal(rSkip.vStatus['p:3'], 'ok');
+}
+
+// Whisper hallucination & unrelated noise rejection
+{
+  assert.deepEqual(cleanWhisperTokens(['صدق', 'الله', 'العظيم']), []);
+  assert.deepEqual(cleanWhisperTokens(['الله', 'الله', 'الله', 'الله']).length, 2);
+  const v3191 = mkWords(['ٱلَّذِينَ', 'يَذْكُرُونَ', 'ٱللَّهَ', 'قِيَـٰمًۭا']);
+  const rHalluc = alignUtterance({
+    words: v3191,
+    startCursor: 0,
+    candidates: [['اشتركوا', 'في', 'القناة']],
+    isFinal: true,
+    source: 'whisper',
+  });
+  assert.equal(rHalluc.cursor, 0);
+  assert.deepEqual(rHalluc.vStatus, {});
+  assert.deepEqual(rHalluc.vHeard, {});
+}
 
 console.log('logic: ok');

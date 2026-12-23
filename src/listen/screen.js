@@ -27,7 +27,7 @@ export function showScreen(name) {
   if ($('prayer')) $('prayer').hidden = name !== 'prayer';
   if ($('mood')) $('mood').hidden = name !== 'mood';
   document.querySelectorAll('[data-screen]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-current', b.dataset.screen === name ? 'page' : 'false'); });
-  if (name !== 'read') { stopPractice(); closeTafsir(); }
+  if (name !== 'read') { stopPractice(null); closeTafsir(); }
   if (name === 'listen' && player.status === 'idle') defaultRange();
   document.dispatchEvent(new CustomEvent('screen', { detail: name }));
 }
@@ -154,12 +154,11 @@ export function wireListen() {
   document.addEventListener('langchange', () => { fillSurahSelect($('lS')); drawReciters(); render(); });
 
   document.querySelectorAll('button[data-screen]').forEach(b => b.onclick = () => showScreen(b.dataset.screen));
-  $('tabs').addEventListener('click', e => { if (e.target.id === 'memoBtn') showScreen('read'); }, true);
   const toVerse = async () => {
     const { s, a } = player;
     showScreen('read');
     const p = core.vp[s - 1][a - 1];
-    if (practice && !practice.pages.includes(p)) stopPractice();
+    if (practice && !practice.pages.includes(p)) stopPractice(null);
     if (p !== page) await show(p);
     paintPlaying();
     stage.querySelector(`.card[data-v="${s}:${a}"]`)?.scrollIntoView({ block: 'center' });

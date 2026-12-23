@@ -22,7 +22,7 @@ import { clearCache, core, loadCore, surah } from './data.js';
 import { $, el } from './dom.js';
 import { playRange } from './listen/player.js';
 import { wireListen } from './listen/screen.js';
-import { inspectPracticedWord, isHidden, paintMask, passageWords, practice, reveal, stopPractice, turnPractice, wireMemo } from './memo/practice.js';
+import { inspectPracticedWord, passageWords, practice, reveal, stopPractice, togglePracticedWord, turnPractice, wireMemo } from './memo/practice.js';
 import { loadHifz } from './memo/store.js';
 import { fit } from './reader/leaf.js';
 import { wireNav } from './reader/nav.js';
@@ -113,7 +113,7 @@ function wire() {
       const t = e.target.closest('[data-v]');
       if (!t || String(getSelection())) return;
       const w = passageWords().find(x => x.n === t);
-      if (w && !inspectPracticedWord(w)) { practice.over[w.id] = !isHidden(w); paintMask(); }
+      if (w && !inspectPracticedWord(w)) togglePracticedWord(w);
       return;
     }
     if (prefs.readCtx === 'read') { // pure Mushaf reading mode: tap toggles menus, never pops Tafsir
@@ -148,7 +148,7 @@ function wire() {
     if (e.target.closest('input,select,textarea') || document.body.dataset.screen !== 'read' || document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowLeft') turn(1);
     else if (e.key === 'ArrowRight') turn(-1);
-    else if (e.key === 'Escape' && practice) stopPractice();
+    else if (e.key === 'Escape' && practice) stopPractice('home');
     else if (e.key === 'Escape' && !$('tafsir').hidden) closeTafsir();
     else if (e.key === ' ' && practice && !e.target.closest('button')) { e.preventDefault(); reveal(false); }
   });
@@ -159,7 +159,7 @@ function wire() {
   document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
   let frame = 0;
   new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); }).observe(stage);
-  addEventListener('hashchange', () => { const m = location.hash.match(/^#page-(\d+)$/); if (m && +m[1] !== page) { stopPractice(); show(+m[1]); } });
+  addEventListener('hashchange', () => { const m = location.hash.match(/^#page-(\d+)$/); if (m && +m[1] !== page) { stopPractice(null); show(+m[1]); } });
 }
 
 function wireBackup() {

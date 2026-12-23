@@ -66,7 +66,6 @@ export function wireHome() {
     redraw();
   };
   $('hubMemo').onclick = () => {
-    showScreen('read');
     openMemo();
   };
   $('hubProphets').onclick = () => showScreen('prophets');
