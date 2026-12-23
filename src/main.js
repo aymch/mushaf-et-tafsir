@@ -21,7 +21,7 @@ import { clearCache, core, loadCore, surah } from './data.js';
 import { $, el } from './dom.js';
 import { playRange } from './listen/player.js';
 import { wireListen } from './listen/screen.js';
-import { isHidden, paintMask, passageWords, practice, reveal, stopPractice, turnPractice, wireMemo } from './memo/practice.js';
+import { inspectPracticedWord, isHidden, paintMask, passageWords, practice, reveal, stopPractice, turnPractice, wireMemo } from './memo/practice.js';
 import { loadHifz } from './memo/store.js';
 import { fit } from './reader/leaf.js';
 import { wireNav } from './reader/nav.js';
@@ -108,11 +108,11 @@ function wire() {
     if (e.target.closest('.fn, .note, .tr-credit a')) return;
     const listen = e.target.closest('[data-listen]');
     if (listen) { const [s, a] = listen.dataset.listen.split(':').map(Number); return playRange(s, a, surah(s)[3]); }
-    if (practice) { // a tap uncovers or covers a word of the passage
+    if (practice) { // tap an orange word to see what was heard; otherwise uncover/cover
       const t = e.target.closest('[data-v]');
       if (!t || String(getSelection())) return;
       const w = passageWords().find(x => x.n === t);
-      if (w) { practice.over[w.id] = !isHidden(w); paintMask(); }
+      if (w && !inspectPracticedWord(w)) { practice.over[w.id] = !isHidden(w); paintMask(); }
       return;
     }
     if (prefs.readCtx === 'read') { // pure Mushaf reading mode: tap toggles menus, never pops Tafsir

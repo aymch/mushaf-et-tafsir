@@ -36,7 +36,7 @@ export function startPractice(id) {
   if (!r) return;
   $('memoDlg').close(); closeTafsir();
   const pages = [...new Set(core.vp[r.s - 1].slice(r.a - 1, r.b))];
-  practice = { id, pages, level: r.lvl >= 3 ? 3 : r.lvl >= 1 ? 2 : 0, seed: 1, over: {}, vStatus: {}, vCursor: 0, reps: 0, sense: false };
+  practice = { id, pages, level: r.lvl >= 3 ? 3 : r.lvl >= 1 ? 2 : 0, seed: 1, over: {}, vStatus: {}, vHeard: {}, vCursor: 0, reps: 0, sense: false };
   document.body.classList.add('practising');
   $('memoBar').hidden = false;
   stage.dataset.mode = 'memo';
@@ -72,6 +72,21 @@ export function isHidden(w) {
   if (practice.level === 2) return !w.first;
   return practice.level === 3;
 }
+export function inspectPracticedWord(w) {
+  if (!practice || !w || practice.vStatus?.[w.id] !== 'mis') return false;
+  const heard = practice.vHeard?.[w.id] || '';
+  const expected = w.n.dataset.ar || '';
+  const hint = $('memoHint');
+  if (!hint) return false;
+  hint.hidden = false;
+  hint.dir = document.documentElement.dir;
+  hint.removeAttribute('lang');
+  hint.textContent = heard
+    ? `🟠 ${t('memoHeardLabel')} « ${heard} » · ${t('memoExpectedLabel')} « ${expected} »`
+    : `🟠 ${t('memoExpectedLabel')} « ${expected} »`;
+  return true;
+}
+
 export function paintMask() {
   if (!practice || !current) return;
   const r = hifz.items[practice.id];
@@ -83,8 +98,9 @@ export function paintMask() {
     const st = practice.vStatus?.[w.id];
     w.n.classList.toggle('hid', h);
     w.n.classList.toggle('v-ok', !h && st === 'ok');
+    w.n.classList.toggle('v-mis', !h && st === 'mis');
     w.n.classList.toggle('v-err', !h && st === 'err');
-    w.n.setAttribute('aria-label', h ? t('memoWordHidden') : t('memoWordVisible'));
+    w.n.setAttribute('aria-label', h ? t('memoWordHidden') : st === 'mis' ? t('memoWordMis') : st === 'err' ? t('memoWordSkip') : t('memoWordVisible'));
   });
   const left = words.filter(isHidden).length, idx = practice.pages.indexOf(current.n);
   $('memoTitle').textContent = label(r);
@@ -165,16 +181,16 @@ export function wireMemo() {
   $('memoPrevPage').onclick = () => turnPractice(-1);
   $('memoWord').onclick = () => reveal(false);
   $('memoVerse').onclick = () => reveal(true);
-  $('memoAgain').onclick = () => { practice.over = {}; practice.vStatus = {}; practice.vCursor = 0; practice.seed++; paintMask(); };
+  $('memoAgain').onclick = () => { practice.over = {}; practice.vStatus = {}; practice.vHeard = {}; practice.vCursor = 0; practice.seed++; paintMask(); };
   $('memoSense').onclick = () => { practice.sense = !practice.sense; paintMask(); fit(); };
   $('memoRep').onclick = () => {
     const r = hifz.items[practice.id];
     if (!r) return stopPractice();
-    practice.reps++; practice.over = {}; practice.vStatus = {}; practice.vCursor = 0; practice.seed++;
+    practice.reps++; practice.over = {}; practice.vStatus = {}; practice.vHeard = {}; practice.vCursor = 0; practice.seed++;
     store(practice.id, { ...r, reps: (r.reps || 0) + 1 });
     paintMask();
   };
-  document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => { practice.level = +b.dataset.level; practice.over = {}; practice.vStatus = {}; practice.vCursor = 0; paintMask(); });
+  document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => { practice.level = +b.dataset.level; practice.over = {}; practice.vStatus = {}; practice.vHeard = {}; practice.vCursor = 0; paintMask(); });
   document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => rate(b.dataset.rate));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMemo(); });
   refreshMemo();
@@ -190,6 +206,7 @@ export function wireMemo() {
     const words = passageWords();
     if (!words.length) return false;
     if (!practice.vStatus) practice.vStatus = {};
+    if (!practice.vHeard) practice.vHeard = {};
 
     let cursor = Math.min(practice.vCursor || 0, words.length);
     if (cursor >= words.length) {
@@ -202,38 +219,49 @@ export function wireMemo() {
     let changed = false;
     let matchedAny = false;
     let lastNode = null;
+    let unmatched = [];
 
     // Try matching words sequentially from the current expected position (works in Visible AND masked modes).
     for (let si = 0; si < spokenList.length && cursor < words.length; si++) {
-      // Collect the alternative spoken word at the same index across recognition hypotheses.
       const altWords = pool.map(c => c[si]).filter(Boolean);
       const win = words.slice(cursor, cursor + 4);
       const hitIdx = win.findIndex(w => altWords.some(sp => wordsMatch(sp, w.n.dataset.ar)));
       if (hitIdx >= 0) {
-        // Any word skipped/mispronounced before the match is uncovered and marked RED.
+        // Words before the match: ORANGE (mispronounced) if user spoke something unmatched, RED if skipped completely.
         for (let k = 0; k < hitIdx; k++) {
           const missed = win[k];
           if (practice.vStatus[missed.id] !== 'ok') {
-            practice.vStatus[missed.id] = 'err';
+            if (unmatched.length > 0) {
+              practice.vStatus[missed.id] = 'mis';
+              practice.vHeard[missed.id] = unmatched.shift();
+            } else {
+              practice.vStatus[missed.id] = 'err';
+              delete practice.vHeard[missed.id];
+            }
             practice.over[missed.id] = false;
             changed = true;
           }
         }
+        unmatched = [];
         const target = win[hitIdx];
         practice.vStatus[target.id] = 'ok';
+        delete practice.vHeard[target.id];
         practice.over[target.id] = false;
         lastNode = target.n;
         cursor += hitIdx + 1;
         changed = true;
         matchedAny = true;
+      } else if (spokenList[si]) {
+        unmatched.push(spokenList[si]);
       }
     }
 
-    // On a final utterance / Whisper turn where nothing matched, uncover the expected word in RED.
+    // On a final utterance / Whisper turn where nothing matched, uncover the expected word in ORANGE with what was heard.
     if (isFinal && !matchedAny && spokenList.length && cursor < words.length) {
       const expected = words[cursor];
       if (practice.vStatus[expected.id] !== 'ok') {
-        practice.vStatus[expected.id] = 'err';
+        practice.vStatus[expected.id] = 'mis';
+        practice.vHeard[expected.id] = spokenList.slice(0, 3).join(' ');
         practice.over[expected.id] = false;
         lastNode = expected.n;
         cursor++;
