@@ -8,7 +8,7 @@ import { showScreen } from '../listen/screen.js';
 import { STEPS, day, fillForm, fillSurahSelect, label, niceDay, openMemo, pageRange, refreshMemo } from './dashboard.js';
 import { hifz, store } from './store.js';
 import { isListening, startVoice, stopVoice, wordsMatch } from './voice.js';
-import { isWhisperRecording, runWhisperTurn, stopWhisperRecording } from './whisper.js';
+import { isWhisperLoaded, isWhisperRecording, preloadWhisper, runWhisperTurn, stopWhisperRecording } from './whisper.js';
 import { current, fit } from '../reader/leaf.js';
 import { page, setMode, show } from '../reader/pages.js';
 import { closeTafsir } from '../reader/tafsir.js';
@@ -16,6 +16,21 @@ import { prefs } from '../state.js';
 import { RTL, leafWrap, stage } from '../ui/elements.js';
 
 export let practice = null;
+let useQuranAi = false;
+
+function syncVoiceButtons() {
+  const vb = $('memoVoice');
+  if (vb && !isListening() && !isWhisperRecording()) {
+    vb.setAttribute('aria-pressed', 'false');
+    vb.textContent = t('memoVoiceBtn');
+  }
+  const wb = $('memoWhisper');
+  if (wb) {
+    const ready = isWhisperLoaded();
+    wb.setAttribute('aria-pressed', String(ready && useQuranAi));
+    wb.textContent = ready ? t('memoWhisperBtn') : t('memoWhisperDlBtn');
+  }
+}
 export function startPractice(id) {
   const r = hifz.items[id];
   if (!r) return;
@@ -31,10 +46,7 @@ export function stopPractice() {
   if (!practice) return;
   if (isListening()) stopVoice();
   if (isWhisperRecording()) stopWhisperRecording();
-  const vb = $('memoVoice');
-  if (vb) { vb.setAttribute('aria-pressed', 'false'); vb.textContent = t('memoVoiceBtn'); }
-  const wb = $('memoWhisper');
-  if (wb) { wb.setAttribute('aria-pressed', 'false'); wb.textContent = t('memoWhisperBtn'); }
+  syncVoiceButtons();
   practice = null;
   document.body.classList.remove('practising');
   $('memoBar').hidden = true;
@@ -123,7 +135,7 @@ function rate(kind) {
 }
 export function wireMemo() {
   fillSurahSelect($('mS'));
-  document.addEventListener('langchange', () => { fillSurahSelect($('mS')); refreshMemo(); if (practice) paintMask(); });
+  document.addEventListener('langchange', () => { fillSurahSelect($('mS')); refreshMemo(); syncVoiceButtons(); if (practice) paintMask(); });
   $('memoBtn').onclick = () => openMemo();
   if ($('memoMenu')) $('memoMenu').onclick = () => { stopPractice(); showScreen('home'); };
   if ($('memoDlgMenu')) $('memoDlgMenu').onclick = () => { $('memoDlg').close(); showScreen('home'); };
@@ -146,7 +158,6 @@ export function wireMemo() {
     if (!hifz.items[id]) store(id, { s, a, b, lvl: 0, due: day(), last: '', n: 0, reps: 0 });
     startPractice(id);
   };
-  $('memoQuit').onclick = stopPractice;
   $('memoNextPage').onclick = () => turnPractice(1);
   $('memoPrevPage').onclick = () => turnPractice(-1);
   $('memoWord').onclick = () => reveal(false);
@@ -189,70 +200,86 @@ export function wireMemo() {
   };
 
   const vb = $('memoVoice');
+  const wb = $('memoWhisper');
+  const showHint = (msg, isAr = false) => {
+    const hint = $('memoHint');
+    hint.hidden = false;
+    hint.dir = isAr ? 'rtl' : document.documentElement.dir;
+    if (isAr) hint.lang = 'ar'; else hint.removeAttribute('lang');
+    hint.textContent = msg;
+  };
+
   if (vb) {
     vb.onclick = () => {
       if (!practice) return;
+      if (useQuranAi && isWhisperLoaded()) {
+        runWhisperTurn({
+          onStatus: (status, info) => {
+            if (status === 'recording') {
+              vb.setAttribute('aria-pressed', 'true');
+              vb.textContent = t('memoVoiceStop');
+              showHint(t('memoWhisperRec'));
+            } else if (status === 'thinking') {
+              vb.setAttribute('aria-pressed', 'true');
+              vb.textContent = '…';
+              showHint(t('memoWhisperThink'));
+            } else {
+              vb.setAttribute('aria-pressed', 'false');
+              vb.textContent = t('memoVoiceBtn');
+              if (info) showHint(info, true);
+            }
+          },
+          onError: kind => {
+            vb.setAttribute('aria-pressed', 'false');
+            vb.textContent = t('memoVoiceBtn');
+            showHint(kind === 'denied' ? t('memoVoiceDenied')
+              : kind === 'model' ? t('memoWhisperModelErr')
+                : kind === 'unavailable' ? t('memoVoiceNA')
+                  : t('memoVoiceErr'));
+          },
+          onWords: words => revealFromWords(words),
+        });
+        return;
+      }
       startVoice({
         onState: on => {
           vb.setAttribute('aria-pressed', String(on));
           vb.textContent = on ? t('memoVoiceStop') : t('memoVoiceBtn');
         },
         onError: kind => {
-          const msg = kind === 'denied' ? t('memoVoiceDenied') : kind === 'unavailable' ? t('memoVoiceNA') : t('memoVoiceErr');
-          const hint = $('memoHint');
-          hint.hidden = false;
-          hint.textContent = msg;
+          showHint(kind === 'denied' ? t('memoVoiceDenied') : kind === 'unavailable' ? t('memoVoiceNA') : t('memoVoiceErr'));
         },
         onWords: revealFromWords,
       });
     };
   }
 
-  const wb = $('memoWhisper');
   if (wb) {
-    wb.onclick = () => {
+    syncVoiceButtons();
+    wb.onclick = async () => {
       if (!practice) return;
-      const hint = $('memoHint');
-      runWhisperTurn({
-        onStatus: (status, info) => {
-          if (status === 'loading') {
-            wb.setAttribute('aria-pressed', 'true');
-            wb.textContent = `${info || 0} %`;
-            hint.hidden = false;
-            hint.textContent = `${t('memoWhisperLoading')} ${info || 0} %`;
-          } else if (status === 'recording') {
-            wb.setAttribute('aria-pressed', 'true');
-            wb.textContent = t('memoVoiceStop');
-            hint.hidden = false;
-            hint.textContent = t('memoWhisperRec');
-          } else if (status === 'thinking') {
-            wb.setAttribute('aria-pressed', 'true');
-            wb.textContent = '…';
-            hint.hidden = false;
-            hint.textContent = t('memoWhisperThink');
-          } else {
-            wb.setAttribute('aria-pressed', 'false');
-            wb.textContent = t('memoWhisperBtn');
-            if (info) {
-              hint.hidden = false;
-              hint.dir = 'rtl';
-              hint.lang = 'ar';
-              hint.textContent = info;
-            }
-          }
-        },
-        onError: kind => {
-          wb.setAttribute('aria-pressed', 'false');
-          wb.textContent = t('memoWhisperBtn');
-          hint.hidden = false;
-          hint.dir = document.documentElement.dir;
-          hint.textContent = kind === 'denied' ? t('memoVoiceDenied')
-            : kind === 'model' ? t('memoWhisperModelErr')
-              : kind === 'unavailable' ? t('memoVoiceNA')
-                : t('memoVoiceErr');
-        },
-        onWords: words => revealFromWords(words),
-      });
+      if (isWhisperLoaded()) {
+        useQuranAi = !useQuranAi;
+        syncVoiceButtons();
+        showHint(useQuranAi ? t('memoWhisperReady') : t('memoWhisperOffHint'));
+        return;
+      }
+      wb.disabled = true;
+      wb.textContent = '⬇ 0 %';
+      showHint(`${t('memoWhisperLoading')} 0 %`);
+      try {
+        await preloadWhisper(pct => {
+          wb.textContent = `⬇ ${pct} %`;
+          showHint(`${t('memoWhisperLoading')} ${pct} %`);
+        });
+        useQuranAi = true;
+        showHint(t('memoWhisperReady'));
+      } catch {
+        showHint(t('memoWhisperModelErr'));
+      } finally {
+        wb.disabled = false;
+        syncVoiceButtons();
+      }
     };
   }
 }

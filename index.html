@@ -105,7 +105,6 @@
   <section id="leafWrap" aria-label="Page du mushaf"><p class="msg">Ouverture du mushaf…</p></section>
   <section id="study" aria-label="Aide à la lecture">
     <div class="opts">
-      <select id="trSel" aria-label="Langue de traduction"></select>
       <label class="chk"><input type="checkbox" id="showPh"> <span data-i18n="showPh">Phonétique</span></label>
       <label class="chk"><input type="checkbox" id="showTr"> <span data-i18n="showTr">Traduction</span></label>
       <label class="chk"><input type="checkbox" id="showTajweed"> <span data-i18n="showTajweed">Tajwid</span></label>
@@ -305,7 +304,6 @@
     <button id="memoPrevPage" class="narrow" aria-label="Page précédente du passage">›</button>
     <button id="memoListen" class="narrow" data-i18n="listen">Écouter</button>
     <button id="memoMenu" class="narrow" data-i18n="menuBtn">Menu</button>
-    <button id="memoQuit" class="narrow" data-i18n="memoQuit">Quitter</button>
   </div>
   <div class="seg" role="group" aria-label="Niveau de masquage">
     <button data-level="0" data-i18n="lvlVisible">Visible</button>
@@ -316,7 +314,7 @@
   <p id="memoHint" hidden></p>
   <div class="mrow acts">
     <button id="memoVoice" type="button" aria-pressed="false" data-i18n="memoVoiceBtn">🎤 Réciter</button>
-    <button id="memoWhisper" type="button" aria-pressed="false" data-i18n="memoWhisperBtn">✨ Récit. IA</button>
+    <button id="memoWhisper" type="button" aria-pressed="false" data-i18n="memoWhisperDlBtn">⬇ Voix Coran (102 Mo)</button>
     <button id="memoWord" data-i18n="actNextWord">Mot suivant</button>
     <button id="memoVerse" data-i18n="actWholeVerse">Verset entier</button>
     <button id="memoAgain" data-i18n="actRehide">Recacher</button>
@@ -413,6 +411,9 @@
         <option value="en">English</option>
         <option value="ar">العربية</option>
       </select>
+    </label>
+    <label class="field" id="trSelField"><span data-i18n="trEditionLabel">Édition de la traduction</span>
+      <select id="trSel" aria-label="Langue de traduction"></select>
     </label>
     <label class="field"><span data-i18n="arSizeLabel">Taille de l’arabe (verset par verset)</span><input type="range" id="arSize" min="22" max="52" step="2"></label>
     <label class="field"><span data-i18n="txtSizeLabel">Taille de la phonétique et de la traduction</span><input type="range" id="txtSize" min="14" max="26" step="1"></label>

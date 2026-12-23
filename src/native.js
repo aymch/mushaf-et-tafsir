@@ -62,7 +62,7 @@ export function wireNative() {
     if (openDlg) return openDlg.close();
     if (document.body.classList.contains('chrome-hidden')) return toggleChrome();
     if (!$('tafsir').hidden) return closeTafsir();
-    if (practice) return stopPractice();
+    if (practice) { stopPractice(); return showScreen('home'); }
     const scr = document.body.dataset.screen;
     if (scr === 'read' || scr === 'today' || scr === 'prophets' || scr === 'listen' || scr === 'fiqh' || scr === 'dua') return showScreen('home');
     App.exitApp();

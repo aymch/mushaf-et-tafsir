@@ -14,6 +14,10 @@ let recording = null;
 export const isWhisperLoaded = () => Boolean(asrPipeline);
 export const isWhisperRecording = () => Boolean(recording);
 
+export async function preloadWhisper(onProgress) {
+  return loadModel(onProgress);
+}
+
 async function loadModel(onProgress) {
   if (asrPipeline) return asrPipeline;
   if (loadingPromise) return loadingPromise;
