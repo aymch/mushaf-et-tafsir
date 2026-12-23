@@ -1,13 +1,13 @@
-// On-device Quranic speech recognition using Tarteel's fine-tuned Whisper base model (ONNX q8).
-// Model: Mustanad/whisper-base-ar-quran-onnx (Apache 2.0, based on tarteel-ai/whisper-base-ar-quran).
-// Loaded dynamically on first click (~102 MB downloaded once and cached by the browser/WebView).
-// Near-real-time mode: records rolling ~3.2 s self-contained audio chunks on one live mic stream
-// and serializes local WASM transcription so words uncover green/red while you recite.
+// On-device Quranic speech recognition using Tarteel's fine-tuned Whisper tiny model (ONNX int8).
+// Model: emadjumaah/mishkat-whisper-tiny-ar-quran-onnx (Apache 2.0, based on tarteel-ai/whisper-tiny-ar-quran).
+// Loaded dynamically on first click (~41 MB downloaded once and cached by the browser/WebView).
+// ~2.5x smaller and ~3x faster than whisper-base on mobile CPUs.
+// Uses rolling 3.0 s self-contained audio chunks with a single-slot anti-lag queue.
 // Server cost: 0 EUR/month — runs 100% locally.
 
-const MODEL_ID = 'Mustanad/whisper-base-ar-quran-onnx';
+const MODEL_ID = 'emadjumaah/mishkat-whisper-tiny-ar-quran-onnx';
 const TARGET_SR = 16000;
-const CHUNK_MS = 3200;
+const CHUNK_MS = 3000;
 
 let asrPipeline = null;
 let loadingPromise = null;
@@ -25,7 +25,7 @@ async function loadModel(onProgress) {
     env.useBrowserCache = true;
     const progress = {};
     const pipe = await pipeline('automatic-speech-recognition', MODEL_ID, {
-      dtype: 'q8',
+      dtype: 'int8',
       device: 'wasm',
       progress_callback: info => {
         if (!info?.file || !info.total) return;
@@ -85,7 +85,6 @@ export function stopWhisperRecording() {
 }
 
 export async function runWhisperTurn({ onStatus, onWords, onError }) {
-  // Tapping while active stops the rolling loop cleanly.
   if (session?.active) {
     stopWhisperRecording();
     onStatus('idle');
@@ -111,32 +110,48 @@ export async function runWhisperTurn({ onStatus, onWords, onError }) {
     return onError('denied', e?.name || e?.message || '');
   }
 
-  const st = { active: true, stream, recorder: null, timer: 0, queue: Promise.resolve(), stoppedOnce: false };
+  // Anti-lag queue: keep at most 1 pending chunk so slow phones never fall far behind real time.
+  const st = { active: true, stream, recorder: null, timer: 0, busy: false, pending: null, stoppedOnce: false };
   session = st;
 
-  const enqueueChunk = blob => {
-    st.queue = st.queue.then(async () => {
-      if (!blob || blob.size < 1000) return;
-      try {
+  const processNext = async () => {
+    if (st.busy || !st.pending) return;
+    st.busy = true;
+    const blob = st.pending;
+    st.pending = null;
+    try {
+      if (blob && blob.size >= 1000) {
         const pcm = await decodeTo16kMono(blob);
-        // Skip near-silent chunks to save battery and avoid hallucinated text.
         let peak = 0;
         for (let i = 0; i < pcm.length; i += 8) {
           const v = Math.abs(pcm[i]);
           if (v > peak) peak = v;
         }
-        if (peak < 0.015) return;
-        const out = await pipe(pcm);
-        const text = (out?.text || '').trim();
-        const words = text ? text.split(/\s+/).filter(Boolean) : [];
-        if (words.length) {
-          onWords(words, text);
-          onStatus(st.active ? 'recording' : 'idle', text);
+        if (peak >= 0.015) {
+          const out = await pipe(pcm, {
+            language: 'arabic',
+            task: 'transcribe',
+            max_new_tokens: 48,
+          });
+          const text = (out?.text || '').trim();
+          const words = text ? text.split(/\s+/).filter(Boolean) : [];
+          if (words.length) {
+            onWords(words, text);
+            onStatus(st.active ? 'recording' : 'idle', text);
+          }
         }
-      } catch (e) {
-        console.warn('whisper chunk infer failed', e);
       }
-    });
+    } catch (e) {
+      console.warn('whisper chunk infer failed', e);
+    } finally {
+      st.busy = false;
+      if (st.pending) processNext();
+    }
+  };
+
+  const enqueueChunk = blob => {
+    st.pending = blob;
+    processNext();
   };
 
   const recordNext = () => {
@@ -173,7 +188,6 @@ export async function runWhisperTurn({ onStatus, onWords, onError }) {
       clearTimeout(st.timer);
       const mime = rec.mimeType || 'audio/webm';
       const blob = chunks.length ? new Blob(chunks, { type: mime }) : null;
-      // Immediately start the next chunk before transcribing so no recitation words are lost.
       if (st.active) recordNext();
       else if (!st.stoppedOnce) {
         st.stoppedOnce = true;
