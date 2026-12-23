@@ -64,7 +64,7 @@ export function wireNative() {
     if (!$('tafsir').hidden) return closeTafsir();
     if (practice) return stopPractice();
     const scr = document.body.dataset.screen;
-    if (scr === 'read' || scr === 'today' || scr === 'prophets' || scr === 'listen' || scr === 'fiqh') return showScreen('home');
+    if (scr === 'read' || scr === 'today' || scr === 'prophets' || scr === 'listen' || scr === 'fiqh' || scr === 'dua') return showScreen('home');
     App.exitApp();
   });
 }

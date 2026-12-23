@@ -69,7 +69,7 @@
       </button>
       <button type="button" id="hubProphets" class="hub-card gold-card">
         <span class="hub-ico" aria-hidden="true">🕌</span>
-        <b data-i18n="hubProphets">Histoire des prophètes</b>
+        <b data-i18n="hubProphets">Histoires des prophètes tirées du Coran</b>
       </button>
       <button type="button" id="hubListen" class="hub-card">
         <span class="hub-ico" aria-hidden="true">🎧</span>
@@ -80,7 +80,8 @@
         <b data-i18n="hubFiqh">Fiqh al-‘Ibadat</b>
       </button>
     </div>
-    <div class="hub-sub single">
+    <div class="hub-sub">
+      <button type="button" id="hubDua" class="hub-mini"><b data-i18n="hubDua">Dou‘a & Invocations</b></button>
       <button type="button" id="hubToday" class="hub-mini"><b data-i18n="hubToday">Aujourd’hui</b></button>
     </div>
   </div>
@@ -126,7 +127,7 @@
       <div id="dots" aria-label="Les 14 derniers jours"></div>
     </article>
     <article class="box main-box">
-      <h2>Parcours du jour</h2>
+      <h2 data-i18n="todayStreak">Parcours du jour</h2>
       <p><b id="pathRange"></b></p>
       <p id="pathState" class="hint"></p>
       <button id="pathStart" class="primary"></button>
@@ -140,12 +141,12 @@
       </details>
     </article>
     <article class="box">
-      <h2>Mémorisation</h2>
+      <h2 data-i18n="memoTitle">Mémorisation</h2>
       <p id="dueText"></p>
-      <button id="dueOpen">Ouvrir la mémorisation</button>
+      <button id="dueOpen" data-i18n="todayMemoOpen">Ouvrir la mémorisation</button>
     </article>
     <article class="box">
-      <h2>Khatma : lire tout le Coran</h2>
+      <h2 data-i18n="todayKhatma">Khatma : lire tout le Coran</h2>
       <div id="khatmaNew" class="newp">
         <label class="wide">En combien de temps ?<select id="khatmaDays"><option value="30">30 jours</option><option value="60">60 jours</option><option value="90">3 mois</option><option value="180">6 mois</option><option value="365">1 an</option></select></label>
         <button id="khatmaStart" class="wide">Démarrer une khatma</button>
@@ -163,13 +164,13 @@
       </div>
     </article>
     <article class="box">
-      <h2>Mon journal</h2>
+      <h2 data-i18n="todayJournal">Mon journal</h2>
       <div id="notes" class="list"></div>
     </article>
     <article class="box">
-      <h2>Rappel quotidien</h2>
+      <h2 data-i18n="todayReminder">Rappel quotidien</h2>
       <div class="row">
-        <label class="chk"><input type="checkbox" id="remindOn"> Me le rappeler à</label>
+        <label class="chk"><input type="checkbox" id="remindOn"> <span data-i18n="todayRemindAt">Me le rappeler à</span></label>
         <input type="time" id="remindAt" aria-label="Heure du rappel">
       </div>
       <p id="remindMsg" class="hint"></p>
@@ -218,11 +219,11 @@
     <p id="listenMsg" hidden></p>
     <h2 data-i18n="listenSettings">Réglages d’écoute</h2>
     <div class="newp">
-      <label>Répéter chaque verset<select data-pref="verseRepeat"><option value="1">1 fois</option><option value="2">2 fois</option><option value="3">3 fois</option><option value="5">5 fois</option><option value="10">10 fois</option></select></label>
-      <label>Répéter le passage<select data-pref="rangeRepeat"><option value="1">1 fois</option><option value="3">3 fois</option><option value="5">5 fois</option><option value="10">10 fois</option><option value="0">En boucle</option></select></label>
-      <label>Pause après chaque verset<select data-pref="gap"><option value="0">Aucune</option><option value="1">Le temps de le répéter</option><option value="2">Le temps de le répéter 2 fois</option></select></label>
-      <label>Vitesse<select data-pref="speed"><option value="0.75">0,75 ×</option><option value="0.9">0,9 ×</option><option value="1">Normale</option><option value="1.25">1,25 ×</option></select></label>
-      <label class="chk wide"><input type="checkbox" id="lFollow"> Suivre la récitation en tournant les pages</label>
+      <label><span data-i18n="listenRepeatV">Répéter chaque verset</span><select data-pref="verseRepeat"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option><option value="10">10×</option></select></label>
+      <label><span data-i18n="listenRepeatR">Répéter le passage</span><select data-pref="rangeRepeat"><option value="1">1×</option><option value="3">3×</option><option value="5">5×</option><option value="10">10×</option><option value="0">∞</option></select></label>
+      <label><span data-i18n="listenGap">Pause après chaque verset</span><select data-pref="gap"><option value="0">0</option><option value="1">1×</option><option value="2">2×</option></select></label>
+      <label><span data-i18n="listenSpeed">Vitesse</span><select data-pref="speed"><option value="0.75">0,75×</option><option value="0.9">0,9×</option><option value="1">1×</option><option value="1.25">1,25×</option></select></label>
+      <label class="chk wide"><input type="checkbox" id="lFollow"> <span data-i18n="listenFollow">Suivre la récitation en tournant les pages</span></label>
     </div>
     <h2 data-i18n="listenReciter">Récitateur</h2>
     <div id="reciters" role="radiogroup" aria-label="Récitateur"></div>
@@ -276,6 +277,15 @@
   </div>
 </section>
 
+<section id="dua" class="gutter screen" hidden aria-label="Dou‘a & Invocations">
+  <div class="wrap">
+    <h1 data-i18n="duaTitle">Dou‘a & Invocations</h1>
+    <p class="hint" data-i18n="duaSub">Invocations authentiques du quotidien, classées par thème.</p>
+    <div id="duaThemes" class="dua-themes" role="group" aria-label="Thèmes"></div>
+    <div id="duaContent"></div>
+  </div>
+</section>
+
 <nav id="tabs" class="gutter" aria-label="Sections">
   <button data-screen="home" data-i18n="tabHome">Accueil</button>
   <button data-screen="read" aria-current="page" data-i18n="tabRead">Lire</button>
@@ -289,27 +299,28 @@
     <h2><span id="memoTitle"></span><small id="memoSub"></small></h2>
     <button id="memoNextPage" class="narrow" aria-label="Page suivante du passage">‹</button>
     <button id="memoPrevPage" class="narrow" aria-label="Page précédente du passage">›</button>
-    <button id="memoListen" class="narrow">Écouter</button>
-    <button id="memoQuit" class="narrow">Quitter</button>
+    <button id="memoListen" class="narrow" data-i18n="listen">Écouter</button>
+    <button id="memoQuit" class="narrow" data-i18n="memoQuit">Quitter</button>
   </div>
   <div class="seg" role="group" aria-label="Niveau de masquage">
-    <button data-level="0">Visible</button>
-    <button data-level="1">À trous</button>
-    <button data-level="2">1ᵉʳ mot</button>
-    <button data-level="3">Caché</button>
+    <button data-level="0" data-i18n="lvlVisible">Visible</button>
+    <button data-level="1" data-i18n="lvlGaps">À trous</button>
+    <button data-level="2" data-i18n="lvlFirst">1ᵉʳ mot</button>
+    <button data-level="3" data-i18n="lvlHidden">Caché</button>
   </div>
   <p id="memoHint" hidden></p>
   <div class="mrow acts">
-    <button id="memoWord">Mot suivant</button>
-    <button id="memoVerse">Verset entier</button>
-    <button id="memoAgain">Recacher</button>
-    <button id="memoSense" aria-pressed="false">Sens</button>
-    <button id="memoRep">+1 répétition</button>
+    <button id="memoVoice" type="button" aria-pressed="false" data-i18n="memoVoiceBtn">🎤 Réciter</button>
+    <button id="memoWord" data-i18n="actNextWord">Mot suivant</button>
+    <button id="memoVerse" data-i18n="actWholeVerse">Verset entier</button>
+    <button id="memoAgain" data-i18n="actRehide">Recacher</button>
+    <button id="memoSense" aria-pressed="false" data-i18n="actSense">Sens</button>
+    <button id="memoRep" data-i18n="actAddRep">+1 répétition</button>
   </div>
   <div class="mrow" role="group" aria-label="Comment était la récitation ?">
-    <button data-rate="again">À revoir</button>
-    <button data-rate="hard">Hésitant</button>
-    <button data-rate="good" class="primary">Acquis</button>
+    <button data-rate="again" data-i18n="rateAgain">À revoir</button>
+    <button data-rate="hard" data-i18n="rateHard">Hésitant</button>
+    <button data-rate="good" class="primary" data-i18n="rateGood">Acquis</button>
   </div>
 </section>
 
@@ -375,7 +386,7 @@
       <button type="button" data-close data-i18n="close">Fermer</button>
     </form>
     <p id="goMsg" hidden></p>
-    <p class="hint">Page, sourate:verset, nom de sourate, ou un mot dans « Recherche ».</p>
+    <p class="hint" data-i18n="navHint">Page, sourate:verset, nom de sourate, ou un mot dans « Recherche ».</p>
     <div class="seg" role="group" aria-label="Liste">
       <button data-tab="surahs" aria-pressed="true" data-i18n="tabSurahs">Sourates</button>
       <button data-tab="juz" aria-pressed="false" data-i18n="tabJuz">Juz’</button>
@@ -398,11 +409,11 @@
     </label>
     <label class="field"><span data-i18n="arSizeLabel">Taille de l’arabe (verset par verset)</span><input type="range" id="arSize" min="22" max="52" step="2"></label>
     <label class="field"><span data-i18n="txtSizeLabel">Taille de la phonétique et de la traduction</span><input type="range" id="txtSize" min="14" max="26" step="1"></label>
-    <h3>Sauvegarde de mes données</h3>
-    <p>Réglages, mémorisation, notes et suivi, sous forme de texte à garder ou à coller sur un autre appareil.</p>
-    <div class="row wrap-row"><button type="button" id="backupMake">Préparer la sauvegarde</button><button type="button" id="backupCopy">Copier</button></div>
-    <label class="field">Texte de sauvegarde<textarea id="backupText" rows="3"></textarea></label>
-    <button type="button" id="backupLoad">Restaurer ce texte</button>
+    <h3 data-i18n="backupTitle">Sauvegarde de mes données</h3>
+    <p data-i18n="backupDesc">Réglages, mémorisation, notes et suivi, sous forme de texte à garder ou à coller sur un autre appareil.</p>
+    <div class="row wrap-row"><button type="button" id="backupMake" data-i18n="backupMake">Préparer la sauvegarde</button><button type="button" id="backupCopy" data-i18n="backupCopy">Copier</button></div>
+    <label class="field"><textarea id="backupText" rows="3"></textarea></label>
+    <button type="button" id="backupLoad" data-i18n="backupLoad">Restaurer ce texte</button>
     <p id="backupMsg" aria-live="polite"></p>
     <h3>Lire la phonétique</h3>
     <ul>

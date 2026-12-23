@@ -10,6 +10,7 @@ Dernière mise à jour : [date]. Éditeur : [nom]. Contact : [adresse e-mail].
   quitte l'appareil que si vous la copiez ailleurs vous-même.
 - Le rappel quotidien, désactivé par défaut, utilise les notifications locales de l'appareil, avec votre
   autorisation. Aucun serveur n'intervient.
+- Dans la mémorisation, le bouton micro (facultatif) utilise la reconnaissance vocale du système (Google / Apple) uniquement lorsque vous l'activez. Aucun audio n'est enregistré par l'application.
 - Les textes sont inclus dans l'application.
 - L'écoute télécharge les récitations depuis islamic.network (cdn.islamic.network) et everyayah.com (pour Yasser Al-Dosari). Ces services reçoivent alors votre
   adresse IP et des informations techniques sur la requête, selon leur propre politique de confidentialité.

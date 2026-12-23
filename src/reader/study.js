@@ -62,12 +62,12 @@ export async function drawCards(d, mine) {
   for (const v of pageVerses(d)) {
     if (v.a === 1) {
       const c = el('div', 'chapter');
-      c.append(sname(v.s), el('small', '', `${surah(v.s)[1]} — ${surah(v.s)[2]} · ${surah(v.s)[3]} versets · ${surah(v.s)[4] ? 'mecquoise' : 'médinoise'}`));
+      c.append(sname(v.s), el('small', '', `${surah(v.s)[1]} — ${surah(v.s)[2]} · ${surah(v.s)[3]} · ${surah(v.s)[4] ? t('meccan') : t('medinan')}`));
       if (!prefs.showTajweed && v.s !== 1 && v.s !== 9) { const b = basmalaFor(d, v.s); if (b) c.append(el('span', 'bsm', b)); }
       out.append(c);
     }
     const card = el('article', 'card'); card.dataset.v = v.k;
-    const head = el('div', 'card-head'), listen = el('button', '', 'Écouter'), btn = el('button', '', 'Tafsir');
+    const head = el('div', 'card-head'), listen = el('button', '', t('listen')), btn = el('button', '', t('tafsir'));
     listen.dataset.listen = v.k;
     listen.setAttribute('aria-label', 'Écouter à partir du verset ' + v.k);
     btn.setAttribute('aria-label', 'Tafsir du verset ' + v.k);

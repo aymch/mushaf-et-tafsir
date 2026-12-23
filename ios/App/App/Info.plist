@@ -70,5 +70,9 @@
 	<array>
 		<string>audio</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Used only when you tap the microphone button during Hifdh practice to help uncover masked words.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Used only when you tap the microphone button during Hifdh practice to recognize spoken Arabic words.</string>
 </dict>
 </plist>

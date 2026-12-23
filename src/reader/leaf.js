@@ -26,7 +26,10 @@ export function drawLeaf(d) {
       // keep the verse-number ornament apart from the word, so it stays visible when words are masked
       const w = glyph('', ws + ':' + wa); w.style.fontFamily = 'qpc' + d.n;
       const cut = wordCut(g, t);
-      if (cut) w.append(el('span', 'wd', g.slice(0, cut)));
+      if (cut) {
+        w.append(el('span', 'wd', g.slice(0, cut)));
+        w.dataset.ar = String(t || '').replace(/[٠-٩\s]+/g, '');
+      }
       if (cut < g.length) w.append(el('span', 'mk', g.slice(cut)));
       row.append(w);
     });

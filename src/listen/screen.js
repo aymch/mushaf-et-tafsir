@@ -1,6 +1,7 @@
 // The "Écouter" section, the small player and the highlighting of the recited verse.
 import { $, el } from '../dom.js';
 import { core, surah, getPage, getTr, getTrNotes, pageVerses, verseIndex } from '../data.js';
+import { t } from '../i18n.js';
 import { prefs, save } from '../state.js';
 import { arabicBlock, stage } from '../ui/elements.js';
 import { page, show } from '../reader/pages.js';
@@ -22,6 +23,7 @@ export function showScreen(name) {
   $('today').hidden = name !== 'today';
   $('prophets').hidden = name !== 'prophets';
   if ($('fiqh')) $('fiqh').hidden = name !== 'fiqh';
+  if ($('dua')) $('dua').hidden = name !== 'dua';
   document.querySelectorAll('[data-screen]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-current', b.dataset.screen === name ? 'page' : 'false'); });
   if (name !== 'read') { stopPractice(); closeTafsir(); }
   if (name === 'listen' && player.status === 'idle') defaultRange();
@@ -92,8 +94,8 @@ function render() {
   if (+prefs.rangeRepeat !== 1) parts.push(`passage ${player.rangeRound}/${+prefs.rangeRepeat || '∞'}`);
   $('miniTitle').textContent = `${surah(player.s)[1]} ${player.s}:${player.a}`;
   $('miniSub').textContent = {
-    loading: 'Chargement…', error: 'Audio indisponible. Vérifiez la connexion, puis relancez.', paused: 'En pause · ' + parts.join(' · '),
-    gap: 'À vous · ' + parts.join(' · '), playing: parts.join(' · '),
+    loading: t('statusLoading'), error: t('statusOffline'), paused: t('statusPaused') + ' · ' + parts.join(' · '),
+    gap: t('statusGap') + ' · ' + parts.join(' · '), playing: parts.join(' · '),
   }[player.status];
   $('miniPlay').dataset.playing = busy;
   $('miniPlay').setAttribute('aria-label', busy ? 'Pause' : 'Lecture');
@@ -131,7 +133,8 @@ export function wireListen() {
 
   $('reciters').replaceChildren(...RECITERS.map(r => {
     const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.id = r.id;
-    const arabic = el('small', '', `${r.ar} · ${r.style}`);
+    const styleLabel = r.style === 'Enseignement' ? t('styleTeaching') : r.style;
+    const arabic = el('small', '', `${r.ar} · ${styleLabel}`);
     b.append(el('b', '', r.name), arabic);
     b.onclick = () => { prefs.reciter = r.id; save(); markReciter(); reload(); };
     return b;

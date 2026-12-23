@@ -2,9 +2,11 @@
 import { markActive } from '../today/store.js';
 import { core, getTr, surah, verseIndex } from '../data.js';
 import { $, el } from '../dom.js';
+import { t } from '../i18n.js';
 import { toggleRange } from '../listen/player.js';
 import { STEPS, day, fillForm, label, niceDay, openMemo, pageRange, refreshMemo } from './dashboard.js';
 import { hifz, store } from './store.js';
+import { isListening, startVoice, stopVoice, wordsMatch } from './voice.js';
 import { current, fit } from '../reader/leaf.js';
 import { page, setMode, show } from '../reader/pages.js';
 import { closeTafsir } from '../reader/tafsir.js';
@@ -25,6 +27,9 @@ export function startPractice(id) {
 }
 export function stopPractice() {
   if (!practice) return;
+  if (isListening()) stopVoice();
+  const vb = $('memoVoice');
+  if (vb) { vb.setAttribute('aria-pressed', 'false'); vb.textContent = t('memoVoiceBtn'); }
   practice = null;
   document.body.classList.remove('practising');
   $('memoBar').hidden = true;
@@ -155,4 +160,40 @@ export function wireMemo() {
     const r = hifz.items[practice.id];
     if (r) toggleRange(r.s, r.a, r.b);
   };
+  const vb = $('memoVoice');
+  if (vb) {
+    vb.onclick = () => {
+      if (!practice) return;
+      startVoice({
+        onState: on => {
+          vb.setAttribute('aria-pressed', String(on));
+          vb.textContent = on ? t('memoVoiceStop') : t('memoVoiceBtn');
+        },
+        onError: kind => {
+          const msg = kind === 'denied' ? t('memoVoiceDenied') : kind === 'unavailable' ? t('memoVoiceNA') : t('memoVoiceErr');
+          const hint = $('memoHint');
+          hint.hidden = false;
+          hint.textContent = msg;
+        },
+        onWords: spokenList => {
+          if (!practice || !current) return;
+          const hidden = passageWords().filter(isHidden);
+          if (!hidden.length) { stopVoice(); return; }
+          let revealed = 0, cursor = 0;
+          for (const sp of spokenList) {
+            // Check next 2 masked words so a single skipped recognition doesn't stall progress
+            const win = hidden.slice(cursor, cursor + 3);
+            const hitIdx = win.findIndex(w => wordsMatch(sp, w.n.dataset.ar));
+            if (hitIdx >= 0) {
+              const target = win[hitIdx];
+              practice.over[target.id] = false;
+              cursor += hitIdx + 1;
+              revealed++;
+            }
+          }
+          if (revealed) paintMask();
+        },
+      });
+    };
+  }
 }
