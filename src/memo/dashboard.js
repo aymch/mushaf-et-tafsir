@@ -42,6 +42,7 @@ export function fillSurahSelect(sel) {
   }));
   if (val) sel.value = val;
 }
+export const dueCount = () => records().filter(([, r]) => r.due <= day()).length;
 export function refreshMemo() {
   if (!core) return;
   const all = records(), today = day();
@@ -54,6 +55,7 @@ export function refreshMemo() {
   $('stBar').value = known.size;
   $('memoDue').replaceChildren(...(due.length ? due.map(([id, r]) => passageRow(id, r, true)) : [el('p', '', all.length ? t('memoNothingDue') : t('memoNoneTracked'))]));
   $('memoLater').replaceChildren(...(later.length ? later.map(([id, r]) => passageRow(id, r, false)) : [el('p', '', t('memoLaterEmpty'))]));
+  document.dispatchEvent(new Event('memochange'));
 }
 export function pageRange(s) { // verses of surah s printed on the current page
   const on = core.vp[s - 1].map((p, i) => p === page ? i + 1 : 0).filter(Boolean);

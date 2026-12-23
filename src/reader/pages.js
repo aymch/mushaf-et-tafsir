@@ -57,6 +57,7 @@ export function syncStudyMode() {
   prefs.mode = mode; save();
   stage.dataset.mode = mode;
   stage.dataset.ctx = prefs.readCtx || 'tafsir';
+  $('showTafsir').checked = prefs.readCtx !== 'read';
   stage.dataset.hasStudy = hasStudy ? 'true' : 'false';
   syncFullscreen();
   requestAnimationFrame(() => dispatchEvent(new Event('resize')));

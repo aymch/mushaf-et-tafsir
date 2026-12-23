@@ -121,22 +121,29 @@ function makeGpsButton(cls = '') {
   return b;
 }
 
+const PRAYER_NAMES = {
+  fajr: { fr: 'Fajr', en: 'Fajr', ar: 'الفجر' },
+  sunrise: { fr: 'Shuruq', en: 'Sunrise', ar: 'الشروق' },
+  dhuhr: { fr: 'Dhuhr', en: 'Dhuhr', ar: 'الظهر' },
+  asr: { fr: '‘Asr', en: '‘Asr', ar: 'العصر' },
+  maghrib: { fr: 'Maghrib', en: 'Maghrib', ar: 'المغرب' },
+  isha: { fr: '‘Isha', en: '‘Isha', ar: 'العشاء' },
+};
+
+// for the home screen
+export function nextPrayer() {
+  const { loc, next } = computeSchedule();
+  return { name: PRAYER_NAMES[next.key][currentLang()] || PRAYER_NAMES[next.key].fr, time: fmtTime(next.time), place: loc.label };
+}
+
 function renderTimes(host) {
   const code = currentLang();
   const { loc, list, next } = computeSchedule(new Date());
-  const pLabels = {
-    fajr: { fr: 'Fajr', en: 'Fajr', ar: 'الفجر' },
-    sunrise: { fr: 'Shuruq', en: 'Sunrise', ar: 'الشروق' },
-    dhuhr: { fr: 'Dhuhr', en: 'Dhuhr', ar: 'الظهر' },
-    asr: { fr: '‘Asr', en: '‘Asr', ar: 'العصر' },
-    maghrib: { fr: 'Maghrib', en: 'Maghrib', ar: 'المغرب' },
-    isha: { fr: '‘Isha', en: '‘Isha', ar: 'العشاء' },
-  };
 
   const hero = el('article', 'pr-hero');
   const cd = el('b', 'pr-count', fmtCountdown(next.time - Date.now()));
   hero.append(
-    el('small', '', `${t('prNext')} · ${pLabels[next.key][code] || pLabels[next.key].fr} (${fmtTime(next.time)})`),
+    el('small', '', `${t('prNext')} · ${PRAYER_NAMES[next.key][code] || PRAYER_NAMES[next.key].fr} (${fmtTime(next.time)})`),
     cd,
     el('span', 'pr-loc', `📍 ${loc.label}`)
   );
@@ -145,7 +152,7 @@ function renderTimes(host) {
   list.forEach(item => {
     const isNext = item.key === next.key;
     const card = el('div', 'pr-row' + (isNext ? ' next' : '') + (item.key === 'sunrise' ? ' muted' : ''));
-    card.append(el('span', '', pLabels[item.key][code] || pLabels[item.key].fr), el('b', '', fmtTime(item.time)));
+    card.append(el('span', '', PRAYER_NAMES[item.key][code] || PRAYER_NAMES[item.key].fr), el('b', '', fmtTime(item.time)));
     grid.append(card);
   });
 

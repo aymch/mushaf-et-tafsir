@@ -55,6 +55,8 @@ function wire() {
     $(k).checked = Boolean(prefs[k]);
     $(k).onchange = e => { prefs[k] = e.target.checked; save(); syncStudyMode(); redraw(); };
   }
+  // off: a tap on the page only shows or hides the menus
+  $('showTafsir').onchange = e => { prefs.readCtx = e.target.checked ? 'tafsir' : 'read'; closeTafsir(); syncStudyMode(); };
   for (const [k, v] of [['arSize', '--ar-size'], ['txtSize', '--txt-size']]) {
     const apply = () => {
       document.documentElement.style.setProperty(v, prefs[k] + 'px');

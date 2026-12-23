@@ -1,11 +1,13 @@
 // Welcome language picker and main Home Hub screen.
-import { core } from '../data.js';
+import { core, surahName } from '../data.js';
 import { $ } from '../dom.js';
-import { applyLang, applyLangDefaults, currentLang } from '../i18n.js';
+import { applyLang, applyLangDefaults, currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { chrome, redraw, show, syncStudyMode } from '../reader/pages.js';
-import { openMemo, refreshMemo } from '../memo/dashboard.js';
-import { prefs, save } from '../state.js';
+import { dueCount, openMemo, refreshMemo } from '../memo/dashboard.js';
+import { hifz } from '../memo/store.js';
+import { nextPrayer } from '../prayer/screen.js';
+import { prefs } from '../state.js';
 
 function syncReadCheckboxes() {
   for (const k of ['showPh', 'showTr', 'showTajweed']) {
@@ -27,7 +29,29 @@ function chooseLang(code) {
   showScreen('home');
 }
 
+// top of the home screen: last page, reviews of the day, next prayer
+function paintResume() {
+  if (!core || document.body.dataset.screen !== 'home') return;
+  $('resumePage').textContent = `${surahName(core.first[prefs.page - 1][0])} · ${t('pageWord')} ${prefs.page}`;
+  const due = dueCount();
+  $('resumeDue').textContent = due ? t('resumeDue')(due) : Object.keys(hifz.items).length ? t('resumeUpToDate') : t('resumeStart');
+  const next = nextPrayer();
+  $('resumeCity').textContent = next.place;
+  $('resumeNext').textContent = `${next.name} ${next.time}`;
+}
+function openReader(p = prefs.page) {
+  showScreen('read');
+  syncStudyMode();
+  return show(p, { top: p !== prefs.page });
+}
+
 export function wireHome() {
+  $('resumeRead').onclick = () => openReader();
+  $('resumeMemo').onclick = () => openMemo();
+  $('resumePrayer').onclick = () => showScreen('prayer');
+  for (const name of ['screen', 'langchange', 'memochange']) document.addEventListener(name, paintResume);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) paintResume(); });
+  setInterval(paintResume, 30000);
   document.querySelectorAll('[data-pick-lang]').forEach(b => {
     b.onclick = () => chooseLang(b.dataset.pickLang);
   });
@@ -43,27 +67,10 @@ export function wireHome() {
       redraw();
     };
   }
-  // Pure Mushaf reading: resume at the latest bookmarked verse if any
+  // Reading opens at the latest bookmarked verse if any. Tafsir is switched on or off under the page.
   $('hubRead').onclick = () => {
-    prefs.readCtx = 'read';
-    save();
-    showScreen('read');
-    syncStudyMode();
-    const last = Array.isArray(prefs.verseMarks) ? prefs.verseMarks.at(-1) : '';
-    if (last) {
-      const [s, a] = last.split(':').map(Number);
-      const p = core.vp[s - 1]?.[a - 1];
-      if (p) return show(p);
-    }
-    redraw();
-  };
-  // Reading with Tafsir: tapping any verse opens tafsir; phonetic/translation toggle freely on real page
-  $('hubTafsir').onclick = () => {
-    prefs.readCtx = 'tafsir';
-    save();
-    showScreen('read');
-    syncStudyMode();
-    redraw();
+    const [s, a] = (prefs.verseMarks?.at(-1) || '').split(':').map(Number);
+    openReader(core.vp[s - 1]?.[a - 1]);
   };
   $('hubMemo').onclick = () => {
     openMemo();

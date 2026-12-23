@@ -6,6 +6,7 @@ import { currentLang, t } from '../i18n.js';
 import { playRange } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
 import { translation } from '../reader/study.js';
+import { syncStudyMode } from '../reader/pages.js';
 import { go, openTafsir } from '../reader/tafsir.js';
 import { prefs } from '../state.js';
 import { arabicBlock } from '../ui/elements.js';
@@ -47,6 +48,7 @@ async function renderMood() {
   tfBtn.type = 'button';
   tfBtn.onclick = async () => {
     prefs.readCtx = 'tafsir';
+    syncStudyMode();
     showScreen('read');
     await go(mood.verse.s, mood.verse.a);
     openTafsir(mood.verse.s, mood.verse.a);

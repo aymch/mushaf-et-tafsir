@@ -30,6 +30,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Voix Coran : micro (`whisper.js`), découpage en direct (`segment.js`), modèle dans un worker (`whisper.worker.js`),
   fenêtre d'analyse ramenée de 30 à 8 s (`shrink.js`), comparaison au texte (`align.js`). Micro du système : `voice.js`.
 - `src/listen/` : récitateurs (`reciters.js`), lecteur sans interface (`player.js`), écran et mini-lecteur (`screen.js`).
+- `src/home/` : choix de la langue et accueil (reprise de lecture, révisions, prochaine prière).
 - `src/today/` : écran « Aujourd’hui » (`screen.js`), parcours en 5 étapes (`session.js`), règles de dates
   sans interface (`logic.js`, testé par `tests/logic.mjs`), suivi (`store.js`), notes (`journal.js`),
   rappel local (`reminder.js`).

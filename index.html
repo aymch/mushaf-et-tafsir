@@ -53,14 +53,15 @@
       </div>
       <button type="button" id="homeLangBtn" class="lang-pill" data-i18n="changeLang">Langue</button>
     </div>
+    <div class="resume">
+      <button type="button" id="resumeRead" class="resume-main"><small data-i18n="resumeRead">Reprendre la lecture</small><b id="resumePage"></b></button>
+      <button type="button" id="resumeMemo"><small data-i18n="hubMemo">Mémorisation</small><b id="resumeDue"></b></button>
+      <button type="button" id="resumePrayer"><small id="resumeCity"></small><b id="resumeNext"></b></button>
+    </div>
     <div class="hub-grid">
       <button type="button" id="hubRead" class="hub-card primary-card">
         <span class="hub-ico" aria-hidden="true">📖</span>
         <b data-i18n="hubRead">Lecture</b>
-      </button>
-      <button type="button" id="hubTafsir" class="hub-card">
-        <span class="hub-ico" aria-hidden="true">📜</span>
-        <b data-i18n="hubTafsir">Lecture avec Tafsir</b>
       </button>
       <button type="button" id="hubMemo" class="hub-card">
         <span class="hub-ico" aria-hidden="true">🧠</span>
@@ -68,7 +69,7 @@
       </button>
       <button type="button" id="hubProphets" class="hub-card gold-card">
         <span class="hub-ico" aria-hidden="true">🕌</span>
-        <b data-i18n="hubProphets">Histoires des prophètes tirées du Coran</b>
+        <b data-i18n="tabProphets">Prophètes</b>
       </button>
       <button type="button" id="hubListen" class="hub-card">
         <span class="hub-ico" aria-hidden="true">🎧</span>
@@ -116,6 +117,7 @@
       <label class="chk"><input type="checkbox" id="showPh"> <span data-i18n="showPh">Phonétique</span></label>
       <label class="chk"><input type="checkbox" id="showTr"> <span data-i18n="showTr">Traduction</span></label>
       <label class="chk"><input type="checkbox" id="showTajweed"> <span data-i18n="showTajweed">Tajwid</span></label>
+      <label class="chk"><input type="checkbox" id="showTafsir"> <span data-i18n="showTafsir">Tafsir</span></label>
     </div>
     <div id="cards"></div>
   </section>
@@ -316,10 +318,10 @@
 <nav id="tabs" class="gutter" aria-label="Sections">
   <button data-screen="home" data-i18n="tabHome">Accueil</button>
   <button data-screen="read" aria-current="page" data-i18n="tabRead">Lire</button>
-  <button data-screen="prophets" data-i18n="tabProphets">Prophètes</button>
+  <button data-screen="prayer" data-i18n="tabPrayer">Prière</button>
   <button data-screen="dua" data-i18n="tabDua">Dou‘a</button>
   <button data-screen="listen" data-i18n="tabListen">Écouter</button>
-  <button id="memoBtn" aria-haspopup="dialog" data-i18n="tabMemo">Mémoriser</button>
+  <button id="memoBtn" aria-haspopup="dialog" data-i18n="tabMemo">Mémo</button>
 </nav>
 
 <section id="memoBar" class="gutter" hidden aria-label="Séance de mémorisation">
