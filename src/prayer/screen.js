@@ -9,6 +9,10 @@ import { showScreen } from '../listen/screen.js';
 import { day } from '../memo/dashboard.js';
 import { CITIES, METHODS, distanceKm } from './cities.js';
 import { DAILY_PRAYERS, KIDS_STEPS, SALAH_STEPS, WUDU_STEPS, poseSvg } from './guide.js';
+import { findMosques, formatDist } from './mosques.js';
+
+let mosqueRadius = 5;
+let mosqueCache = { key: '', items: null };
 
 let activeTab = 'times';
 let tickTimer = 0;
@@ -462,12 +466,84 @@ function renderKids(host) {
   host.replaceChildren(frag);
 }
 
+function renderMosques(host, force = false) {
+  clearInterval(tickTimer);
+  stopCompass();
+  const loc = activeCoords();
+  const cacheKey = `${loc.lat.toFixed(3)},${loc.lng.toFixed(3)}:${mosqueRadius}`;
+  const frag = document.createDocumentFragment();
+
+  const top = el('article', 'box');
+  const locLine = el('p', 'hint', `📍 ${loc.label}`);
+  const row = el('div', 'row wrap-row');
+  const seg = el('div', 'seg');
+  [5, 10].forEach(r => {
+    const b = el('button', '', `${r} km`);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(mosqueRadius === r));
+    b.onclick = () => { mosqueRadius = r; renderMosques(host, true); };
+    seg.append(b);
+  });
+  const refreshBtn = el('button', 'primary', t('prMosquesSearch'));
+  refreshBtn.type = 'button';
+  refreshBtn.onclick = () => renderMosques(host, true);
+  row.append(seg, refreshBtn);
+  top.append(locLine, row);
+  frag.append(top);
+
+  const listWrap = el('div', 'pr-mosque-list');
+  frag.append(listWrap);
+  frag.append(el('p', 'hint pr-osm-credit', t('prOsmCredit')));
+  host.replaceChildren(frag);
+
+  const paintList = items => {
+    if (!items.length) {
+      listWrap.replaceChildren(el('p', 'hint', t('prMosquesEmpty')(mosqueRadius)));
+      return;
+    }
+    const nodes = items.map(m => {
+      const card = el('article', 'box pr-mosque-card');
+      const head = el('div', 'row');
+      const title = el('b', '', m.name || t('prMosqueUnnamed'));
+      const dist = el('span', 'pr-dist-badge', formatDist(m.km));
+      head.append(title, dist);
+      card.append(head);
+      if (m.address) card.append(el('p', 'hint', m.address));
+      const go = el('a', 'pr-route-btn', t('prMosqueRoute'));
+      go.href = m.mapsUrl;
+      go.target = '_blank';
+      go.rel = 'noopener noreferrer';
+      card.append(go);
+      return card;
+    });
+    listWrap.replaceChildren(...nodes);
+  };
+
+  if (!force && mosqueCache.key === cacheKey && mosqueCache.items) {
+    paintList(mosqueCache.items);
+    return;
+  }
+
+  listWrap.replaceChildren(el('p', 'hint', t('statusLoading')));
+  findMosques(loc.lat, loc.lng, mosqueRadius)
+    .then(items => {
+      mosqueCache = { key: cacheKey, items };
+      if (activeTab === 'mosques' && document.body.dataset.screen === 'prayer') paintList(items);
+    })
+    .catch(() => {
+      if (activeTab === 'mosques' && document.body.dataset.screen === 'prayer') {
+        listWrap.replaceChildren(el('p', 'hint', t('prMosquesErr')));
+      }
+    });
+}
+
 function renderPrayer() {
   const host = $('prayerContent'), tabs = $('prayerTabs');
   if (!host || !tabs) return;
   const list = [
     { id: 'times', label: t('prTabTimes') },
     { id: 'qibla', label: t('prTabQibla') },
+    { id: 'mosques', label: t('prTabMosques') },
     { id: 'guide', label: t('prTabGuide') },
     { id: 'kids', label: t('prTabKids') },
   ];
@@ -481,6 +557,7 @@ function renderPrayer() {
 
   if (activeTab === 'times') renderTimes(host);
   else if (activeTab === 'qibla') renderQibla(host);
+  else if (activeTab === 'mosques') renderMosques(host);
   else if (activeTab === 'guide') renderGuide(host);
   else renderKids(host);
 }

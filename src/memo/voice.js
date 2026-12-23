@@ -1,7 +1,6 @@
-// Arabic voice recognition (ar-SA) to track Hifdh recitation.
-// On Android, uses the native recognizer popup (popup: true) because Samsung/Android 11+
-// silently fails or suppresses errors with popup:false in @capacitor-community/speech-recognition.
-// On Web, uses continuous streaming SpeechRecognition with auto-restart.
+// Arabic voice recognition (ar-SA) to track Hifdh recitation silently in the background.
+// Never opens Google's popup dialog on Android (uses popup: false with auto-restart).
+// Note: if your Android ROM blocks silent background SpeechRecognizer, use "Voix Coran" (100% local in-app).
 import { Capacitor } from '@capacitor/core';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 
@@ -32,6 +31,7 @@ export function wordsMatch(spoken, target) {
 let wantListening = false;
 let sessionGen = 0;
 let webRec = null;
+let handles = [];
 let restartTimer = 0;
 let errorStreak = 0;
 let activeCallbacks = null;
@@ -45,11 +45,27 @@ function emitState(on) {
   try { cb?.(on); } catch {}
 }
 
-function scheduleRestart(gen, delayMs = 350, isError = false, detail = '') {
+function withTimeout(promise, ms = 1000) {
+  return Promise.race([
+    promise.catch(() => {}),
+    new Promise(resolve => setTimeout(resolve, ms)),
+  ]);
+}
+
+async function clearNativeListeners() {
+  const old = handles;
+  handles = [];
+  for (const h of old) {
+    try { await withTimeout(h.remove(), 400); } catch {}
+  }
+  try { await withTimeout(SpeechRecognition.removeAllListeners(), 400); } catch {}
+}
+
+function scheduleRestart(gen, delayMs = 450, isError = false, detail = '') {
   if (!wantListening || gen !== sessionGen || !activeCallbacks || restarting) return;
   if (isError) {
     errorStreak++;
-    if (errorStreak >= 4) {
+    if (errorStreak >= 5) {
       const errCb = activeCallbacks?.onError;
       wantListening = false;
       emitState(false);
@@ -62,61 +78,68 @@ function scheduleRestart(gen, delayMs = 350, isError = false, detail = '') {
   restartTimer = setTimeout(() => {
     restarting = false;
     if (!wantListening || gen !== sessionGen || !activeCallbacks) return;
-    beginWebSession(activeCallbacks);
+    beginSession(activeCallbacks, true);
   }, delayMs);
 }
 
-async function runNativePopup({ onWords, onError }) {
-  const gen = ++sessionGen;
-  try {
-    const avail = await SpeechRecognition.available().catch(() => null);
-    if (avail && avail.available === false) {
-      wantListening = false;
-      emitState(false);
-      return onError?.('unavailable', 'Service vocal Google/Android introuvable');
-    }
-    const perm = await SpeechRecognition.checkPermissions().catch(() => null);
-    if (perm?.speechRecognition !== 'granted') {
-      const req = await SpeechRecognition.requestPermissions().catch(e => ({ error: e?.message }));
-      if (req?.speechRecognition !== 'granted') {
-        wantListening = false;
-        emitState(false);
-        return onError?.('denied', req?.error || 'Permission micro refusée');
-      }
-    }
-    if (!wantListening || gen !== sessionGen) return;
-    emitState(true);
-
-    const res = await SpeechRecognition.start({
-      language: 'ar-SA',
-      maxResults: 5,
-      partialResults: false,
-      popup: true,
-      prompt: 'اقرأ الآية…',
-    });
-
-    const list = Array.isArray(res?.matches) ? res.matches : [];
-    const candidates = list.map(p => String(p || '').split(/\s+/).filter(Boolean)).filter(a => a.length);
-    wantListening = false;
-    emitState(false);
-    if (candidates.length) {
-      onWords(candidates[0], true, candidates);
-    }
-  } catch (e) {
-    const msg = String(e?.message || e || '');
-    wantListening = false;
-    emitState(false);
-    // Result code "0" (RESULT_CANCELED) simply means the user dismissed the popup.
-    if (msg === '0') return;
-    if (/permission/i.test(msg)) return onError?.('denied', msg);
-    if (/available|not found|no activity/i.test(msg)) return onError?.('unavailable', msg);
-    onError?.('error', msg);
-  }
-}
-
-function beginWebSession({ onWords, onError }) {
+async function beginSession({ onWords, onError }, isRestart = false) {
   const gen = ++sessionGen;
   if (!wantListening) return;
+
+  if (Capacitor.isNativePlatform()) {
+    try {
+      if (!isRestart) {
+        const avail = await SpeechRecognition.available().catch(() => null);
+        if (avail && avail.available === false) {
+          wantListening = false;
+          emitState(false);
+          return onError?.('unavailable', 'Utilisez Voix Coran (intégré)');
+        }
+        const perm = await SpeechRecognition.checkPermissions().catch(() => null);
+        if (perm?.speechRecognition !== 'granted') {
+          const req = await SpeechRecognition.requestPermissions().catch(e => ({ error: e?.message }));
+          if (req?.speechRecognition !== 'granted') {
+            wantListening = false;
+            emitState(false);
+            return onError?.('denied', req?.error || 'Permission micro refusée');
+          }
+        }
+      }
+      if (!wantListening || gen !== sessionGen) return;
+      emitState(true);
+      await clearNativeListeners();
+      if (!wantListening || gen !== sessionGen) return;
+
+      const hPartial = await SpeechRecognition.addListener('partialResults', data => {
+        if (!wantListening || gen !== sessionGen) return;
+        errorStreak = 0;
+        const list = Array.isArray(data?.matches) ? data.matches : [];
+        const candidates = list.map(p => String(p || '').split(/\s+/).filter(Boolean)).filter(a => a.length);
+        if (candidates.length) onWords(candidates[0], false, candidates);
+      });
+
+      const hState = await SpeechRecognition.addListener('listeningState', ev => {
+        if (gen !== sessionGen) return;
+        if (ev?.status === 'stopped') {
+          if (wantListening) scheduleRestart(gen, 450, false);
+          else { emitState(false); clearNativeListeners(); }
+        }
+      });
+      handles.push(hPartial, hState);
+
+      await SpeechRecognition.start({
+        language: 'ar-SA',
+        maxResults: 5,
+        partialResults: true,
+        popup: false,
+      });
+    } catch (e) {
+      const msg = String(e?.message || e || '');
+      if (wantListening && gen === sessionGen) scheduleRestart(gen, 700, true, msg);
+      else if (gen === sessionGen) { emitState(false); await clearNativeListeners(); onError?.('error', msg); }
+    }
+    return;
+  }
 
   const WebSR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!WebSR) { wantListening = false; emitState(false); return onError?.('unavailable'); }
@@ -169,46 +192,6 @@ function beginWebSession({ onWords, onError }) {
   }
 }
 
-async function runIosNative({ onWords, onError }) {
-  const gen = ++sessionGen;
-  try {
-    const avail = await SpeechRecognition.available().catch(() => null);
-    if (avail && avail.available === false) {
-      wantListening = false;
-      emitState(false);
-      return onError?.('unavailable');
-    }
-    const perm = await SpeechRecognition.checkPermissions().catch(() => null);
-    if (perm?.speechRecognition !== 'granted') {
-      const req = await SpeechRecognition.requestPermissions().catch(e => ({ error: e?.message }));
-      if (req?.speechRecognition !== 'granted') {
-        wantListening = false;
-        emitState(false);
-        return onError?.('denied', req?.error);
-      }
-    }
-    if (!wantListening || gen !== sessionGen) return;
-    emitState(true);
-    await SpeechRecognition.removeAllListeners().catch(() => {});
-    await SpeechRecognition.addListener('partialResults', data => {
-      if (!wantListening || gen !== sessionGen) return;
-      const list = Array.isArray(data?.matches) ? data.matches : [];
-      const candidates = list.map(p => String(p || '').split(/\s+/).filter(Boolean)).filter(a => a.length);
-      if (candidates.length) onWords(candidates[0], false, candidates);
-    });
-    await SpeechRecognition.start({
-      language: 'ar-SA',
-      maxResults: 5,
-      partialResults: true,
-      popup: false,
-    });
-  } catch (e) {
-    wantListening = false;
-    emitState(false);
-    onError?.('error', String(e?.message || e || ''));
-  }
-}
-
 export async function stopVoice() {
   sessionGen++;
   clearTimeout(restartTimer);
@@ -216,21 +199,21 @@ export async function stopVoice() {
   restarting = false;
   wantListening = false;
   errorStreak = 0;
+  const wasNative = Capacitor.isNativePlatform();
   const prevWeb = webRec;
   webRec = null;
   emitState(false);
 
-  if (Capacitor.getPlatform() === 'ios') {
-    try { await SpeechRecognition.stop(); } catch {}
-    try { await SpeechRecognition.removeAllListeners(); } catch {}
+  if (wasNative) {
+    await withTimeout(SpeechRecognition.stop(), 1000);
+    await clearNativeListeners();
   } else if (prevWeb) {
     try { prevWeb.onend = null; prevWeb.onerror = null; prevWeb.stop(); } catch {}
   }
 }
 
 export async function startVoice({ onWords, onState, onError }) {
-  const plat = Capacitor.getPlatform();
-  if (wantListening && plat !== 'android') {
+  if (wantListening) {
     await stopVoice();
     onState?.(false);
     return;
@@ -239,11 +222,5 @@ export async function startVoice({ onWords, onState, onError }) {
   errorStreak = 0;
   restarting = false;
   activeCallbacks = { onWords, onState, onError };
-  if (plat === 'android') {
-    await runNativePopup(activeCallbacks);
-  } else if (plat === 'ios') {
-    await runIosNative(activeCallbacks);
-  } else {
-    beginWebSession(activeCallbacks);
-  }
+  await beginSession(activeCallbacks, false);
 }

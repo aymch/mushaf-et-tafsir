@@ -19,6 +19,7 @@ Notes de travail, pas un avis juridique. À revérifier avant publication.
 | Modèle IA vocal local (`Mustanad/whisper-base-ar-quran-onnx`) | Dérivé ONNX quantifié de `tarteel-ai/whisper-base-ar-quran`, licence **Apache 2.0** (usage commercial autorisé avec attribution). Téléchargé à la demande depuis Hugging Face uniquement si l’utilisateur active `Voix Coran`. | Conserver l’attribution Apache 2.0 dans l’app |
 | Métadonnées des Hizb / Rub‘ al-Hizb (Tanzil `quran-data.xml`) | Source de référence publique Hafs ‘an ‘Asim (`https://tanzil.net/res/text/metadata/quran-data.xml`), vérifiée contre les 30 juz’ de `core.json`. | Conserver le crédit Tanzil |
 | Calcul astronomique des horaires de prière et Qibla (`adhan`) | Bibliothèque npm open source sous licence **MIT** (`https://github.com/batoulapps/adhan-js`). Calcul 100 % local sans API externe. | Conserver la notice MIT |
+| Mosquées proches (OpenStreetMap / Overpass API) | Données cartographiques collaboratives sous licence **ODbL** (`© OpenStreetMap contributors`), interrogées à la demande uniquement sur l’onglet `Mosquées`. | Conserver le crédit `© OpenStreetMap contributors` |
 | Guides de prière (Adulte & Enfants) et résumés Fiqh / Dou‘a | Textes pédagogiques rédigés pour l’application (FR/EN/AR) avec silhouettes géométriques originales. | Relecture religieuse et éditoriale avant publication publique |
 
 Autres conditions utiles : https://api-docs.quran.foundation/legal/developer-terms/ (si l'API Quran Foundation est adoptée).
