@@ -1,4 +1,5 @@
-import { core, getPage, getTafsir, getTr, getTrNotes, pageVerses, surah, verseIndex } from '../data.js';
+import { core, getPage, getTafsir, getTr, getTrNotes, pageVerses, surah, surahName, verseIndex } from '../data.js';
+import { t } from '../i18n.js';
 import { $, el } from '../dom.js';
 import { page, show } from './pages.js';
 import { translation } from './study.js';
@@ -50,10 +51,10 @@ export async function openTafsir(s, a) {
   $('tafsir').hidden = false;
   paintSelection();
   const info = core.tf.find(t => t.id === prefs.tf);
-  $('tfTitle').textContent = `${surah(s)[1]}, verset ${a}`;
+  $('tfTitle').textContent = t('listenNowVerse')(surahName(s), a);
   $('tfSel').value = info.id;
   $('tfAbout').textContent = `${info.ar} · ${info.by}. ${info.desc}`;
-  $('tfBody').replaceChildren(el('p', '', 'Chargement du tafsir…'));
+  $('tfBody').replaceChildren(el('p', '', t('statusLoading')));
   $('tfBody').dir = 'ltr'; $('tfRange').hidden = true; $('tfVerse').replaceChildren();
   $('tfScroll').scrollTop = 0;
   $('tfPrev').disabled = s === 1 && a === 1;
@@ -75,13 +76,13 @@ export async function openTafsir(s, a) {
     const range = $('tfRange');
     $('tfBody').lang = info.lang; $('tfBody').dir = info.lang === 'ar' ? 'rtl' : 'ltr';
     if (hit) {
-      if (hit[2] > hit[1]) { range.hidden = false; range.textContent = `Ce commentaire est commun aux versets ${hit[1]} à ${hit[2]}.`; }
+      if (hit[2] > hit[1]) { range.hidden = false; range.textContent = t('versesRange')(hit[1], hit[2]); }
       richText($('tfBody'), hit[3]);
     } else {
-      $('tfBody').dir = 'ltr';
-      const p1 = el('p', '', `${info.name} n’a pas d’entrée pour ce verset dans la source utilisée. Choisissez un autre mufassir ci-dessus.`);
+      $('tfBody').dir = document.documentElement.dir;
+      const p1 = el('p', '', t('pathNoEntry')(a));
       $('tfBody').replaceChildren(p1);
-      if (before) { const b = el('button', '', `Lire l’entrée du verset ${before[1]}`); b.onclick = () => go(s, before[1]); $('tfBody').append(b); }
+      if (before) { const b = el('button', '', t('verseSingle')(before[1])); b.onclick = () => go(s, before[1]); $('tfBody').append(b); }
     }
   } catch (e) {
     console.error(e);

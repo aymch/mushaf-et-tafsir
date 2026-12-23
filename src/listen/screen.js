@@ -1,13 +1,13 @@
 // The "Écouter" section, the small player and the highlighting of the recited verse.
 import { $, el } from '../dom.js';
-import { core, surah, getPage, getTr, getTrNotes, pageVerses, verseIndex } from '../data.js';
+import { core, surah, surahName, getPage, getTr, getTrNotes, pageVerses, verseIndex } from '../data.js';
 import { t } from '../i18n.js';
 import { prefs, save } from '../state.js';
 import { arabicBlock, stage } from '../ui/elements.js';
 import { page, show } from '../reader/pages.js';
 import { translation } from '../reader/study.js';
 import { selected, closeTafsir } from '../reader/tafsir.js';
-import { pageRange } from '../memo/dashboard.js';
+import { fillSurahSelect, pageRange } from '../memo/dashboard.js';
 import { practice, stopPractice } from '../memo/practice.js';
 import { RECITERS } from './reciters.js';
 import { player, onPlayer, reciter, playRange, toggle, skip, stop, reload, setSpeed } from './player.js';
@@ -64,41 +64,54 @@ async function drawNow() {
   const k = key();
   $('now').hidden = !k;
   if (!k) { drawn = ''; return; }
-  $('nowTitle').textContent = `${surah(player.s)[1]}, verset ${player.a}`;
-  if (drawn === k + prefs.tr) return;
-  drawn = k + prefs.tr;
+  $('nowTitle').textContent = t('listenNowVerse')(surahName(player.s), player.a);
+  if (drawn === k + prefs.tr + prefs.lang) return;
+  drawn = k + prefs.tr + prefs.lang;
   const { s, a } = player, p = core.vp[s - 1][a - 1];
   try {
     const isAr = document.documentElement.lang === 'ar';
-    const trInfo = core.tr.find(t => t.id === prefs.tr);
+    const trInfo = core.tr.find(x => x.id === prefs.tr);
     const [d, tr, trNotes] = await Promise.all([
       getPage(p),
       isAr ? null : getTr(),
       !isAr && trInfo.notes ? getTrNotes(trInfo.id) : null,
     ]);
-    if (drawn !== k + prefs.tr) return;
+    if (drawn !== k + prefs.tr + prefs.lang) return;
     const v = pageVerses(d).find(x => x.s === s && x.a === a);
     $('nowVerse').replaceChildren(...(isAr ? [arabicBlock(v, p)] : [arabicBlock(v, p), translation(tr[verseIndex(s, a)], trInfo, trNotes?.[v.k] || null)]));
   } catch (e) { console.warn(e); drawn = ''; }
 }
 
+function drawReciters() {
+  $('reciters').replaceChildren(...RECITERS.map(r => {
+    const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.id = r.id;
+    const styleLabel = r.style === 'Enseignement' ? t('styleTeaching') : r.style;
+    const arabic = el('small', '', `${r.ar} · ${styleLabel}`);
+    b.append(el('b', '', r.name), arabic);
+    b.onclick = () => { prefs.reciter = r.id; save(); markReciter(); reload(); };
+    return b;
+  }));
+  markReciter();
+}
+const markReciter = () => $('reciters').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.id === reciter().id));
+
 function render() {
   const idle = player.status === 'idle', busy = ['loading', 'playing', 'gap'].includes(player.status);
   $('mini').hidden = idle;
   const memo = practice && player.status !== 'idle';
-  $('memoListen').textContent = memo && busy ? 'Pause' : 'Écouter';
+  $('memoListen').textContent = memo && busy ? t('listenPauseLabel') : t('listen');
   drawNow();
   if (idle) { seen = ''; paintPlaying(); return; }
   const parts = [reciter().name];
-  if (+prefs.verseRepeat > 1) parts.push(`verset ${player.verseRound}/${prefs.verseRepeat}`);
-  if (+prefs.rangeRepeat !== 1) parts.push(`passage ${player.rangeRound}/${+prefs.rangeRepeat || '∞'}`);
-  $('miniTitle').textContent = `${surah(player.s)[1]} ${player.s}:${player.a}`;
+  if (+prefs.verseRepeat > 1) parts.push(t('listenVerseRound')(player.verseRound, prefs.verseRepeat));
+  if (+prefs.rangeRepeat !== 1) parts.push(t('listenRangeRound')(player.rangeRound, +prefs.rangeRepeat || '∞'));
+  $('miniTitle').textContent = `${surahName(player.s)} ${player.s}:${player.a}`;
   $('miniSub').textContent = {
     loading: t('statusLoading'), error: t('statusOffline'), paused: t('statusPaused') + ' · ' + parts.join(' · '),
     gap: t('statusGap') + ' · ' + parts.join(' · '), playing: parts.join(' · '),
   }[player.status];
   $('miniPlay').dataset.playing = busy;
-  $('miniPlay').setAttribute('aria-label', busy ? 'Pause' : 'Lecture');
+  $('miniPlay').setAttribute('aria-label', busy ? t('listenPauseLabel') : t('listenPlayLabel'));
   $('miniPrev').disabled = player.a <= player.from;
   $('miniNext').disabled = player.a >= player.to;
   paintPlaying();
@@ -106,7 +119,7 @@ function render() {
 }
 
 export function wireListen() {
-  core.surahs.forEach((x, i) => { const o = el('option', '', `${i + 1}. ${x[1]}`); o.value = i + 1; $('lS').append(o); });
+  fillSurahSelect($('lS'));
   defaultRange();
   $('lS').onchange = () => { const s = +$('lS').value; fill(s, 1, surah(s)[3]); };
   $('lPage').onclick = () => {
@@ -119,7 +132,7 @@ export function wireListen() {
     const s = +$('lS').value, a = +$('lA').value, b = +$('lB').value;
     const ok = Number.isInteger(a) && Number.isInteger(b) && a >= 1 && a <= b && b <= surah(s)[3];
     $('listenMsg').hidden = ok;
-    if (!ok) { $('listenMsg').textContent = `Choisissez des versets entre 1 et ${surah(s)[3]}, le premier avant le dernier.`; return; }
+    if (!ok) { $('listenMsg').textContent = t('memoInvalidRange')(surah(s)[3]); return; }
     playRange(s, a, b);
     $('listen').scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -131,16 +144,8 @@ export function wireListen() {
   $('lFollow').checked = prefs.follow;
   $('lFollow').onchange = e => { prefs.follow = e.target.checked; save(); };
 
-  $('reciters').replaceChildren(...RECITERS.map(r => {
-    const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.id = r.id;
-    const styleLabel = r.style === 'Enseignement' ? t('styleTeaching') : r.style;
-    const arabic = el('small', '', `${r.ar} · ${styleLabel}`);
-    b.append(el('b', '', r.name), arabic);
-    b.onclick = () => { prefs.reciter = r.id; save(); markReciter(); reload(); };
-    return b;
-  }));
-  const markReciter = () => $('reciters').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.id === reciter().id));
-  markReciter();
+  drawReciters();
+  document.addEventListener('langchange', () => { fillSurahSelect($('lS')); drawReciters(); render(); });
 
   document.querySelectorAll('button[data-screen]').forEach(b => b.onclick = () => showScreen(b.dataset.screen));
   $('tabs').addEventListener('click', e => { if (e.target.id === 'memoBtn') showScreen('read'); }, true);

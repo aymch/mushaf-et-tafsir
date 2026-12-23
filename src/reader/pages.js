@@ -1,5 +1,5 @@
 // Which page is shown, in which layout.
-import { core, getPage, juzOf, surah } from '../data.js';
+import { core, getPage, juzOf, surahName } from '../data.js';
 import { t } from '../i18n.js';
 import { $ } from '../dom.js';
 import { practice } from '../memo/practice.js';
@@ -15,7 +15,7 @@ export const setPage = p => { page = Math.min(604, Math.max(1, Math.round(p) || 
 export function chrome() {
   const [s, a] = core.first[page - 1];
   const here = core.surahs.map((_, i) => i + 1).filter(n => core.vp[n - 1].includes(page));
-  $('navTitle').textContent = here.map(n => surah(n)[1]).join(' · ');
+  $('navTitle').textContent = here.map(n => surahName(n)).join(' · ');
   $('navSub').textContent = `${t('pageWord')} ${page} · ${t('juzWord')} ${juzOf(s, a)} ▾`;
   $('slider').value = page; $('pageNum').value = page;
   $('next').disabled = page >= 604; $('prev').disabled = page <= 1;

@@ -54,6 +54,7 @@ export async function getTafsir(id, s, a) {
 
 /* ---------- helpers ---------- */
 export const surah = s => core.surahs[s - 1];
+export const surahName = s => (prefs.lang === 'ar' ? core.surahs[s - 1][0] : core.surahs[s - 1][1]);
 export const juzOf = (s, a) => { let j = 0; core.juz.forEach(([js, ja], i) => { if (s > js || (s === js && a >= ja)) j = i; }); return j + 1; };
 const pageWords = d => d.l.filter(l => l[0] === 't').flatMap(l => l[1]);
 // how many glyphs of a word are the word itself: the rest is the verse-number ornament

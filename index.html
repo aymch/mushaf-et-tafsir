@@ -50,7 +50,6 @@
     <div class="home-top">
       <div>
         <h1 data-i18n="homeTitle">Que souhaitez-vous faire ?</h1>
-        <p class="hint" data-i18n="homeSub">Coran, tafsir, mémorisation et histoire des prophètes.</p>
       </div>
       <button type="button" id="homeLangBtn" class="lang-pill" data-i18n="changeLang">Langue</button>
     </div>
@@ -136,11 +135,11 @@
       <p id="pathState" class="hint"></p>
       <button id="pathStart" class="primary"></button>
       <details>
-        <summary>Choisir où j’en suis</summary>
+        <summary data-i18n="todayChooseWhere">Choisir où j’en suis</summary>
         <div class="newp">
-          <label class="wide">Sourate<select id="pS"></select></label>
-          <label>À partir du verset<input type="number" id="pA" min="1"></label>
-          <label>Versets par jour<select id="pN"><option>1</option><option>3</option><option>5</option><option>10</option></select></label>
+          <label class="wide"><span data-i18n="surahLabel">Sourate</span><select id="pS"></select></label>
+          <label><span data-i18n="todayFromVerse">À partir du verset</span><input type="number" id="pA" min="1"></label>
+          <label><span data-i18n="todayVersesPerDay">Versets par jour</span><select id="pN"><option>1</option><option>3</option><option>5</option><option>10</option></select></label>
         </div>
       </details>
     </article>
@@ -152,19 +151,19 @@
     <article class="box">
       <h2 data-i18n="todayKhatma">Khatma : lire tout le Coran</h2>
       <div id="khatmaNew" class="newp">
-        <label class="wide">En combien de temps ?<select id="khatmaDays"><option value="30">30 jours</option><option value="60">60 jours</option><option value="90">3 mois</option><option value="180">6 mois</option><option value="365">1 an</option></select></label>
-        <button id="khatmaStart" class="wide">Démarrer une khatma</button>
+        <label class="wide"><span data-i18n="khatmaDuration">En combien de temps ?</span><select id="khatmaDays"><option value="30" data-i18n="khatmaOpt30">30 jours</option><option value="60" data-i18n="khatmaOpt60">60 jours</option><option value="90" data-i18n="khatmaOpt90">3 mois</option><option value="180" data-i18n="khatmaOpt180">6 mois</option><option value="365" data-i18n="khatmaOpt365">1 an</option></select></label>
+        <button id="khatmaStart" class="wide" data-i18n="khatmaStart">Démarrer une khatma</button>
       </div>
       <div id="khatmaOn" hidden>
         <progress id="khatmaBar" max="604" value="0" aria-label="Pages lues"></progress>
         <p id="khatmaState" class="hint"></p>
         <p id="khatmaDay"></p>
         <div id="khatmaDo" class="newp">
-          <button id="khatmaRead" class="primary wide">Lire</button>
-          <label>J’ai lu jusqu’à la page<input type="number" id="khatmaPage" min="0" max="604"></label>
-          <button id="khatmaSave">Valider</button>
+          <button id="khatmaRead" class="primary wide" data-i18n="khatmaRead">Lire</button>
+          <label><span data-i18n="khatmaReadUpTo">J’ai lu jusqu’à la page</span><input type="number" id="khatmaPage" min="0" max="604"></label>
+          <button id="khatmaSave" data-i18n="khatmaSave">Valider</button>
         </div>
-        <button id="khatmaStop" class="quiet">Arrêter la khatma</button>
+        <button id="khatmaStop" class="quiet" data-i18n="khatmaStop">Arrêter la khatma</button>
       </div>
     </article>
     <article class="box">
@@ -184,24 +183,24 @@
 
 <dialog id="pathDlg" class="tall" aria-label="Parcours du jour">
   <div class="dhead">
-    <div class="row"><h2 id="pathTitle"></h2><button data-close>Fermer</button></div>
+    <div class="row"><h2 id="pathTitle"></h2><button data-close data-i18n="close">Fermer</button></div>
     <p id="pathStep" class="hint"></p>
     <progress id="pathBar" max="5" value="1" aria-label="Avancement"></progress>
   </div>
   <div class="dbody" id="pathBody"></div>
-  <div class="dfoot"><button id="pathBack">Précédent</button><button id="pathNext" class="primary">Suivant</button></div>
+  <div class="dfoot"><button id="pathBack" data-i18n="pPrev">Précédent</button><button id="pathNext" class="primary" data-i18n="pNext">Suivant</button></div>
 </dialog>
 
 <dialog id="quizDlg" class="tall" aria-label="Quiz">
-  <div class="dhead"><div class="row"><h2 id="quizTitle"></h2><button data-close>Fermer</button></div></div>
+  <div class="dhead"><div class="row"><h2 id="quizTitle"></h2><button data-close data-i18n="close">Fermer</button></div></div>
   <div class="dbody" id="quizBody"></div>
 </dialog>
 
 <dialog id="noteDlg" aria-label="Note">
-  <div class="dhead"><div class="row"><h2 id="noteTitle"></h2><button data-close>Enregistrer</button></div></div>
+  <div class="dhead"><div class="row"><h2 id="noteTitle"></h2><button data-close data-i18n="saveClose">Enregistrer</button></div></div>
   <div class="dbody">
-    <label class="field">Ma réflexion<textarea id="noteText" rows="8"></textarea></label>
-    <p>La note reste sur cet appareil. Effacez le texte pour la supprimer.</p>
+    <label class="field"><span data-i18n="noteMyReflection">Ma réflexion</span><textarea id="noteText" rows="8"></textarea></label>
+    <p data-i18n="noteLocalHint">La note reste sur cet appareil. Effacez le texte pour la supprimer.</p>
   </div>
 </dialog>
 
@@ -209,7 +208,7 @@
   <div class="wrap">
     <h1 data-i18n="listenTitle">Écoute</h1>
     <article id="now" hidden>
-      <div class="row"><b id="nowTitle"></b><button id="nowPage">Voir sur la page</button></div>
+      <div class="row"><b id="nowTitle"></b><button id="nowPage" data-i18n="listenNowPage">Voir sur la page</button></div>
       <div id="nowVerse"></div>
     </article>
     <h2 data-i18n="listenWhat">Que veux-tu écouter ?</h2>
@@ -294,6 +293,7 @@
   <button data-screen="home" data-i18n="tabHome">Accueil</button>
   <button data-screen="read" aria-current="page" data-i18n="tabRead">Lire</button>
   <button data-screen="prophets" data-i18n="tabProphets">Prophètes</button>
+  <button data-screen="dua" data-i18n="tabDua">Dou‘a</button>
   <button data-screen="listen" data-i18n="tabListen">Écouter</button>
   <button id="memoBtn" aria-haspopup="dialog" data-i18n="tabMemo">Mémoriser</button>
 </nav>
@@ -304,6 +304,7 @@
     <button id="memoNextPage" class="narrow" aria-label="Page suivante du passage">‹</button>
     <button id="memoPrevPage" class="narrow" aria-label="Page précédente du passage">›</button>
     <button id="memoListen" class="narrow" data-i18n="listen">Écouter</button>
+    <button id="memoMenu" class="narrow" data-i18n="menuBtn">Menu</button>
     <button id="memoQuit" class="narrow" data-i18n="memoQuit">Quitter</button>
   </div>
   <div class="seg" role="group" aria-label="Niveau de masquage">
@@ -315,7 +316,7 @@
   <p id="memoHint" hidden></p>
   <div class="mrow acts">
     <button id="memoVoice" type="button" aria-pressed="false" data-i18n="memoVoiceBtn">🎤 Réciter</button>
-    <button id="memoWhisper" type="button" aria-pressed="false" data-i18n="memoWhisperBtn">✨ IA Coran</button>
+    <button id="memoWhisper" type="button" aria-pressed="false" data-i18n="memoWhisperBtn">✨ Récit. IA</button>
     <button id="memoWord" data-i18n="actNextWord">Mot suivant</button>
     <button id="memoVerse" data-i18n="actWholeVerse">Verset entier</button>
     <button id="memoAgain" data-i18n="actRehide">Recacher</button>
@@ -330,16 +331,16 @@
 </section>
 
 <dialog id="memoDlg" aria-label="Mémorisation">
-  <div class="dhead"><div class="row"><h2 data-i18n="memoTitle">Mémorisation</h2><button data-close data-i18n="close">Fermer</button></div></div>
+  <div class="dhead"><div class="row"><h2 data-i18n="memoTitle">Mémorisation</h2><button type="button" id="memoDlgMenu" data-i18n="menuBtn">Menu</button><button data-close data-i18n="close">Fermer</button></div></div>
   <div class="dbody">
     <p id="memoNote" hidden></p>
     <div class="stats">
-      <div><b id="stDone">0</b><span>versets acquis sur 6236</span></div>
-      <div><b id="stDue">0</b><span>à réviser aujourd’hui</span></div>
-      <div><b id="stAll">0</b><span>passages suivis</span></div>
+      <div><b id="stDone">0</b><span data-i18n="memoStatDone">versets acquis sur 6236</span></div>
+      <div><b id="stDue">0</b><span data-i18n="memoStatDue">à réviser aujourd’hui</span></div>
+      <div><b id="stAll">0</b><span data-i18n="memoStatAll">passages suivis</span></div>
     </div>
     <progress id="stBar" max="6236" value="0" aria-label="Part du Coran acquise"></progress>
-    <p>Suivi enregistré sur cet appareil.</p>
+    <p data-i18n="memoLocalNote">Suivi enregistré sur cet appareil.</p>
     <h3 data-i18n="memoDueTitle">À réviser aujourd’hui</h3>
     <div class="list" id="memoDue"></div>
     <h3 data-i18n="memoNewTitle">Nouveau passage</h3>
@@ -352,11 +353,12 @@
     </form>
     <h3 data-i18n="memoLaterTitle">Plus tard</h3>
     <div class="list" id="memoLater"></div>
-    <h3>Comment ça marche</h3>
+    <h3 data-i18n="memoHowTitle">Comment ça marche</h3>
     <ul>
-      <li>Lisez le passage en « Visible » et répétez-le, puis masquez de plus en plus de mots. Touchez un mot masqué pour le découvrir.</li>
-      <li>« Acquis » espace la révision suivante : 1, 3, 7, 14, 30 puis 60 jours.</li>
-      <li>« Hésitant » la reprogramme demain. « À revoir » la garde dans la liste du jour.</li>
+      <li data-i18n="memoHow1">Lisez le passage en « Visible » et répétez-le, puis masquez de plus en plus de mots. Touchez un mot masqué pour le découvrir.</li>
+      <li data-i18n="memoHow2">« Acquis » espace la révision suivante : 1, 3, 7, 14, 30 puis 60 jours.</li>
+      <li data-i18n="memoHow3">« Hésitant » la reprogramme demain. « À revoir » la garde dans la liste du jour.</li>
+      <li data-i18n="memoVoiceTip">Astuce : « Récit. IA » télécharge le modèle une seule fois pour tout le Coran (hors ligne ensuite).</li>
     </ul>
   </div>
 </dialog>
@@ -420,14 +422,14 @@
     <label class="field"><textarea id="backupText" rows="3"></textarea></label>
     <button type="button" id="backupLoad" data-i18n="backupLoad">Restaurer ce texte</button>
     <p id="backupMsg" aria-live="polite"></p>
-    <h3>Lire la phonétique</h3>
+    <h3 data-i18n="phGuideTitle">Lire la phonétique</h3>
     <ul>
       <li>u = « ou », oo = « ou » long, ee = « i » long, j = « dj », sh = ch</li>
       <li>th = « th » anglais, dont le ذ de « allathee » ; kh = خ ; gh = غ ; q = ق</li>
       <li>‘ = la lettre ʿayn (ع), ’ = hamza (ء)</li>
       <li>Elle écrit de la même façon <bdi>ح</bdi> et <bdi>ه</bdi> (h), <bdi>ص</bdi> et <bdi>س</bdi> (s), <bdi>ط</bdi> et <bdi>ت</bdi> (t), et ne rend pas toutes les règles de tajwid. Elle aide à suivre, elle ne remplace pas l’arabe ni un enseignant.</li>
     </ul>
-    <h3>Sources des textes</h3>
+    <h3 data-i18n="sourcesTitle">Sources des textes</h3>
     <ul>
       <li>Mise en page et polices : mushaf de Médine (Complexe du Roi Fahd, QPC V1, Hafs ‘an ‘Asim), via le jeu de données zonetecde/mushaf-layout (Quran.com).</li>
       <li>Récitations : islamic.network (alquran.cloud) et everyayah.com (Yasser Al-Dosari) ; elles restent la propriété des récitateurs.</li>

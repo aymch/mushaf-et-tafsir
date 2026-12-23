@@ -1,6 +1,7 @@
 // Personal notes attached to a verse. They never leave the device.
 import { $, el } from '../dom.js';
-import { surah } from '../data.js';
+import { surahName } from '../data.js';
+import { t } from '../i18n.js';
 import { day, niceDay } from '../memo/dashboard.js';
 import { journey, saveJourney } from './store.js';
 
@@ -16,7 +17,7 @@ export function setNote(s, a, text) {
 let editing = null, after = () => {};
 export function openNote(s, a, onClose = () => {}) {
   editing = [s, a]; after = onClose;
-  $('noteTitle').textContent = `Ma note · ${surah(s)[1]} ${s}:${a}`;
+  $('noteTitle').textContent = `${t('myNote')} · ${surahName(s)} ${s}:${a}`;
   $('noteText').value = getNote(s, a);
   $('noteDlg').showModal();
 }
@@ -27,14 +28,14 @@ export function wireNote() {
 
 export function noteList(onOpen) {
   const entries = Object.entries(journey.notes).sort((x, y) => y[1].date.localeCompare(x[1].date));
-  if (!entries.length) return [el('p', 'hint', 'Aucune note. Écris une réflexion à la fin du parcours du jour, ou avec « Ma note » dans le tafsir d’un verset.')];
+  if (!entries.length) return [el('p', 'hint', t('journalEmpty'))];
   return entries.map(([k, n]) => {
     const [s, a] = k.split(':').map(Number);
     const row = el('div', 'note-row'), body = el('p', '', n.text), head = el('div', 'row');
-    const read = el('button', '', 'Verset'), edit = el('button', '', 'Modifier');
+    const read = el('button', '', t('journalVerseBtn')), edit = el('button', '', t('journalEditBtn'));
     read.onclick = () => onOpen(s, a);
     edit.onclick = () => openNote(s, a, () => document.dispatchEvent(new Event('journal')));
-    head.append(el('b', '', `${surah(s)[1]} ${k}`), el('small', '', niceDay(n.date)), read, edit);
+    head.append(el('b', '', `${surahName(s)} ${k}`), el('small', '', niceDay(n.date)), read, edit);
     row.append(head, body);
     return row;
   });

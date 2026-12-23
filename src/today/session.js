@@ -1,6 +1,7 @@
 // The daily path: listen and read, understand, go deeper, test yourself, reflect.
 import { $, el } from '../dom.js';
-import { core, surah, getPage, getTafsir, getTr, getTrNotes, getPh, pageVerses, verseIndex } from '../data.js';
+import { core, surah, surahName, getPage, getTafsir, getTr, getTrNotes, getPh, pageVerses, verseIndex } from '../data.js';
+import { t } from '../i18n.js';
 import { prefs, save } from '../state.js';
 import { arabicBlock } from '../ui/elements.js';
 import { translation } from '../reader/study.js';
@@ -13,7 +14,6 @@ import { journey, markActive } from './store.js';
 import { getNote, setNote } from './journal.js';
 import { portion, nextStart } from './logic.js';
 
-const STEPS = ['Écouter et lire', 'Comprendre', 'Approfondir', 'Se tester', 'Réfléchir'];
 let session = null, drawn = 0;
 
 export function startSession() {
@@ -33,46 +33,48 @@ async function verses() {
 
 async function draw() {
   const mine = ++drawn, { s, a, b, step } = session, host = $('pathBody');
-  $('pathTitle').textContent = `${surah(s)[1]} · ${b > a ? `versets ${a} à ${b}` : `verset ${a}`}`;
-  $('pathStep').textContent = `Étape ${step + 1} sur ${STEPS.length} : ${STEPS[step]}`;
+  const steps = t('pathSteps');
+  $('pathTitle').textContent = t('todayPathRange')(surahName(s), a, b);
+  $('pathStep').textContent = t('pathStepLabel')(step + 1, steps.length, steps[step]);
   $('pathBar').value = step + 1;
   $('pathBack').disabled = step === 0;
-  $('pathNext').textContent = step === STEPS.length - 1 ? 'Terminer' : 'Suivant';
+  $('pathNext').textContent = step === steps.length - 1 ? t('pathFinish') : t('pNext');
   host.quizRun = (host.quizRun || 0) + 1;
-  host.replaceChildren(el('p', '', 'Chargement…'));
+  host.replaceChildren(el('p', '', t('statusLoading')));
   host.scrollTop = 0;
   const out = [];
   try {
     if (step === 0) {
-      const [list, ph] = await Promise.all([verses(), getPh()]);
-      const listen = el('button', 'primary', 'Écouter le passage'); listen.type = 'button'; listen.id = 'pathListen';
+      const isAr = document.documentElement.lang === 'ar';
+      const [list, ph] = await Promise.all([verses(), isAr ? null : getPh()]);
+      const listen = el('button', 'primary', t('pathListenBtn')); listen.type = 'button'; listen.id = 'pathListen';
       listen.onclick = () => toggleRange(s, a, b);
-      out.push(listen, ...list.flatMap(x => [arabicBlock(x.v, x.p), el('p', 'ph', ph[verseIndex(s, x.n)])]));
+      out.push(listen, ...list.flatMap(x => isAr ? [arabicBlock(x.v, x.p)] : [arabicBlock(x.v, x.p), el('p', 'ph', ph[verseIndex(s, x.n)])]));
     } else if (step === 1) {
       const isAr = document.documentElement.lang === 'ar';
-      const info = core.tr.find(t => t.id === prefs.tr);
+      const info = core.tr.find(x => x.id === prefs.tr);
       const [list, tr, trNotes] = await Promise.all([
         verses(),
         isAr ? null : getTr(),
         !isAr && info.notes ? getTrNotes(info.id) : null,
       ]);
       if (isAr) out.push(...list.map(x => arabicBlock(x.v, x.p)));
-      else out.push(el('p', 'hint', `Traduction : ${info.by}${info.version ? ` (QuranEnc v${info.version})` : ''}`), ...list.flatMap(x => [arabicBlock(x.v, x.p), translation(tr[verseIndex(s, x.n)], info, trNotes?.[x.v.k] || null)]));
+      else out.push(el('p', 'hint', t('pathTrLabel')(info.by, info.version)), ...list.flatMap(x => [arabicBlock(x.v, x.p), translation(tr[verseIndex(s, x.n)], info, trNotes?.[x.v.k] || null)]));
     } else if (step === 2) {
-      const info = core.tf.find(t => t.id === prefs.tf), pick = el('select');
-      pick.setAttribute('aria-label', 'Choisir le mufassir'); pick.append(...[...$('tfSel').children].map(g => g.cloneNode(true)));
+      const info = core.tf.find(x => x.id === prefs.tf), pick = el('select');
+      pick.setAttribute('aria-label', t('tafsir')); pick.append(...[...$('tfSel').children].map(g => g.cloneNode(true)));
       pick.value = info.id; pick.onchange = () => { prefs.tf = pick.value; save(); draw(); };
       out.push(pick);
       let last = '';
       for (let n = a; n <= b; n++) {
         const { hit } = await getTafsir(info.id, s, n);
-        if (!hit) { out.push(el('p', 'hint', `Pas d’entrée pour le verset ${n} chez ce mufassir.`)); continue; }
+        if (!hit) { out.push(el('p', 'hint', t('pathNoEntry')(n))); continue; }
         const key = hit.slice(0, 3).join(':');
         if (key === last) continue;
         last = key;
         const box = el('div', 'tafsir-text'); box.lang = info.lang; box.dir = info.lang === 'ar' ? 'rtl' : 'ltr';
         richText(box, hit[3]);
-        out.push(el('h3', '', hit[2] > hit[1] ? `Versets ${hit[1]} à ${hit[2]}` : `Verset ${hit[1]}`), box);
+        out.push(el('h3', '', hit[2] > hit[1] ? t('versesRange')(hit[1], hit[2]) : t('verseSingle')(hit[1])), box);
       }
     } else if (step === 3) {
       const texts = await quizTexts();
@@ -80,14 +82,14 @@ async function draw() {
       const range = Array.from({ length: b - a + 1 }, (_, k) => a + k);
       return await runQuiz(host, shuffle(range).slice(0, 3).map(n => meaningQuestion(s, n, texts)));
     } else {
-      const label = el('label', 'field', 'Qu’est-ce que je retiens, et que vais-je mettre en pratique ?'), area = el('textarea');
+      const label = el('label', 'field', t('pathReflectPrompt')), area = el('textarea');
       area.rows = 7; area.value = session.note; area.oninput = () => { session.note = area.value; };
       label.append(area);
-      out.push(label, el('p', 'hint', 'Facultatif. Cette note reste sur ton appareil.'));
+      out.push(label, el('p', 'hint', t('pathReflectHint')));
     }
   } catch (e) {
     console.warn(e);
-    out.splice(0, out.length, el('p', '', 'Le chargement a échoué. Reviens à l’étape précédente puis réessaie.'));
+    out.splice(0, out.length, el('p', '', t('pathLoadErr')));
   }
   if (mine === drawn) { host.replaceChildren(...out); label(); }
 }
@@ -97,14 +99,14 @@ const ours = () => session && player.status !== 'idle' && player.s === session.s
 
 function label() {
   const b = $('pathListen');
-  if (b && session) b.textContent = ours() && ['loading', 'playing', 'gap'].includes(player.status) ? 'Pause' : 'Écouter le passage';
+  if (b && session) b.textContent = ours() && ['loading', 'playing', 'gap'].includes(player.status) ? t('listenPauseLabel') : t('pathListenBtn');
 }
 
 export function wireSession() {
   onPlayer(label);
   $('pathBack').onclick = () => { session.step--; draw(); };
   $('pathNext').onclick = () => {
-    if (session.step < STEPS.length - 1) { if (ours()) pause(); session.step++; return draw(); }
+    if (session.step < t('pathSteps').length - 1) { if (ours()) pause(); session.step++; return draw(); }
     setNote(session.s, session.a, session.note);
     Object.assign(journey.path, nextStart(journey.path, surah(journey.path.s)[3]), { done: day() });
     markActive();
