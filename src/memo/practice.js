@@ -7,6 +7,7 @@ import { toggleRange } from '../listen/player.js';
 import { STEPS, day, fillForm, label, niceDay, openMemo, pageRange, refreshMemo } from './dashboard.js';
 import { hifz, store } from './store.js';
 import { isListening, startVoice, stopVoice, wordsMatch } from './voice.js';
+import { isWhisperRecording, runWhisperTurn, stopWhisperRecording } from './whisper.js';
 import { current, fit } from '../reader/leaf.js';
 import { page, setMode, show } from '../reader/pages.js';
 import { closeTafsir } from '../reader/tafsir.js';
@@ -28,8 +29,11 @@ export function startPractice(id) {
 export function stopPractice() {
   if (!practice) return;
   if (isListening()) stopVoice();
+  if (isWhisperRecording()) stopWhisperRecording();
   const vb = $('memoVoice');
   if (vb) { vb.setAttribute('aria-pressed', 'false'); vb.textContent = t('memoVoiceBtn'); }
+  const wb = $('memoWhisper');
+  if (wb) { wb.setAttribute('aria-pressed', 'false'); wb.textContent = t('memoWhisperBtn'); }
   practice = null;
   document.body.classList.remove('practising');
   $('memoBar').hidden = true;
@@ -160,6 +164,26 @@ export function wireMemo() {
     const r = hifz.items[practice.id];
     if (r) toggleRange(r.s, r.a, r.b);
   };
+  const revealFromWords = spokenList => {
+    if (!practice || !current) return false;
+    const hidden = passageWords().filter(isHidden);
+    if (!hidden.length) { stopVoice(); return true; }
+    let revealed = 0, cursor = 0;
+    for (const sp of spokenList) {
+      // Check next 3 masked words so a single skipped recognition doesn't stall progress
+      const win = hidden.slice(cursor, cursor + 3);
+      const hitIdx = win.findIndex(w => wordsMatch(sp, w.n.dataset.ar));
+      if (hitIdx >= 0) {
+        const target = win[hitIdx];
+        practice.over[target.id] = false;
+        cursor += hitIdx + 1;
+        revealed++;
+      }
+    }
+    if (revealed) paintMask();
+    return false;
+  };
+
   const vb = $('memoVoice');
   if (vb) {
     vb.onclick = () => {
@@ -175,24 +199,55 @@ export function wireMemo() {
           hint.hidden = false;
           hint.textContent = msg;
         },
-        onWords: spokenList => {
-          if (!practice || !current) return;
-          const hidden = passageWords().filter(isHidden);
-          if (!hidden.length) { stopVoice(); return; }
-          let revealed = 0, cursor = 0;
-          for (const sp of spokenList) {
-            // Check next 2 masked words so a single skipped recognition doesn't stall progress
-            const win = hidden.slice(cursor, cursor + 3);
-            const hitIdx = win.findIndex(w => wordsMatch(sp, w.n.dataset.ar));
-            if (hitIdx >= 0) {
-              const target = win[hitIdx];
-              practice.over[target.id] = false;
-              cursor += hitIdx + 1;
-              revealed++;
+        onWords: revealFromWords,
+      });
+    };
+  }
+
+  const wb = $('memoWhisper');
+  if (wb) {
+    wb.onclick = () => {
+      if (!practice) return;
+      const hint = $('memoHint');
+      runWhisperTurn({
+        onStatus: (status, info) => {
+          if (status === 'loading') {
+            wb.setAttribute('aria-pressed', 'true');
+            wb.textContent = `${info || 0} %`;
+            hint.hidden = false;
+            hint.textContent = `${t('memoWhisperLoading')} ${info || 0} %`;
+          } else if (status === 'recording') {
+            wb.setAttribute('aria-pressed', 'true');
+            wb.textContent = t('memoVoiceStop');
+            hint.hidden = false;
+            hint.textContent = t('memoWhisperRec');
+          } else if (status === 'thinking') {
+            wb.setAttribute('aria-pressed', 'true');
+            wb.textContent = '…';
+            hint.hidden = false;
+            hint.textContent = t('memoWhisperThink');
+          } else {
+            wb.setAttribute('aria-pressed', 'false');
+            wb.textContent = t('memoWhisperBtn');
+            if (info) {
+              hint.hidden = false;
+              hint.dir = 'rtl';
+              hint.lang = 'ar';
+              hint.textContent = info;
             }
           }
-          if (revealed) paintMask();
         },
+        onError: kind => {
+          wb.setAttribute('aria-pressed', 'false');
+          wb.textContent = t('memoWhisperBtn');
+          hint.hidden = false;
+          hint.dir = document.documentElement.dir;
+          hint.textContent = kind === 'denied' ? t('memoVoiceDenied')
+            : kind === 'model' ? t('memoWhisperModelErr')
+              : kind === 'unavailable' ? t('memoVoiceNA')
+                : t('memoVoiceErr');
+        },
+        onWords: words => revealFromWords(words),
       });
     };
   }
