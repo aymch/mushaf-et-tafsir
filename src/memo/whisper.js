@@ -1,9 +1,9 @@
 // On-device Quranic speech recognition using Tarteel's fine-tuned Whisper tiny model (ONNX int8).
-// Runs 100% off the main UI thread inside whisper.worker.js with direct 16 kHz PCM capture and
-// voice-pause segmentation (VAD), so words are never sliced mid-syllable and silence never hallucinates.
+// Runs off the main UI thread in whisper.worker.js. The phrase being recited is transcribed again and
+// again while it grows (segment.js), so words are uncovered as they are said, without waiting for a pause.
+import { makeSegmenter } from './segment.js';
 
 const TARGET_SR = 16000;
-const MAX_PENDING_SAMPLES = Math.round(TARGET_SR * 6.5);
 
 let worker = null;
 let modelLoaded = false;
@@ -13,7 +13,7 @@ let loadReject = null;
 const progressListeners = new Set();
 const pendingCalls = new Map();
 let callSeq = 0;
-let uttSeq = 0;
+let turnSeq = 0;
 let session = null;
 
 export const isWhisperLoaded = () => modelLoaded;
@@ -102,18 +102,6 @@ function downsampleTo16k(input, inRate) {
   return out;
 }
 
-function concatFloat32(chunks) {
-  let total = 0;
-  for (const c of chunks) total += c.length;
-  const out = new Float32Array(total);
-  let off = 0;
-  for (const c of chunks) {
-    out.set(c, off);
-    off += c.length;
-  }
-  return out;
-}
-
 function normalizeGain(pcm) {
   let peak = 0;
   for (let i = 0; i < pcm.length; i += 4) {
@@ -135,7 +123,6 @@ export function stopWhisperRecording() {
   const st = session;
   session = null;
   st.active = false;
-  st.pending = null;
   try { st.proc?.disconnect(); } catch {}
   try { st.src?.disconnect(); } catch {}
   try { st.mute?.disconnect(); } catch {}
@@ -202,107 +189,45 @@ export async function runWhisperTurn({ onStatus, onWords, onError }) {
     proc,
     mute,
     busy: false,
-    pending: null,
   };
   session = st;
 
-  const drainQueue = async () => {
-    if (st.busy || !st.pending || !st.active) return;
+  const turn = ++turnSeq, segmenter = makeSegmenter();
+  let heard = { id: 0, words: [] }; // last transcription, to close a phrase without computing it twice
+
+  const work = async () => {
+    if (st.busy) return;
     st.busy = true;
-    const pcm = st.pending;
-    st.pending = null;
     try {
-      const prepared = normalizeGain(pcm);
-      if (prepared && st.active) {
-        const text = await transcribePcm(prepared);
-        if (!st.active) return;
-        const words = text ? text.split(/\s+/).filter(Boolean) : [];
-        if (words.length) {
-          onWords(words, `q:${++uttSeq}`);
+      for (let job; st.active && (job = segmenter.next());) {
+        if (job.reuse) {
+          if (heard.id === job.id && heard.words.length) onWords(heard.words, `q:${turn}:${job.id}`, true);
+          continue;
+        }
+        const prepared = normalizeGain(job.pcm);
+        if (!prepared) continue;
+        try {
+          const text = await transcribePcm(prepared);
+          if (!st.active) return;
+          heard = { id: job.id, words: text.split(/\s+/).filter(Boolean) };
+          if (!heard.words.length) continue;
           onStatus('recording', text);
+          onWords(heard.words, `q:${turn}:${job.id}`, job.final);
+        } catch (e) {
+          console.warn('whisper chunk infer failed', e);
         }
       }
-    } catch (e) {
-      console.warn('whisper chunk infer failed', e);
     } finally {
       st.busy = false;
-      if (st.active && st.pending) drainQueue();
     }
   };
-
-  const enqueuePhrase = pcm => {
-    if (!st.active || !pcm.length) return;
-    if (st.pending) {
-      // Merge unstarted speech up to 6.5 s so slower phones never drop spoken words
-      const merged = concatFloat32([st.pending, pcm]);
-      st.pending = merged.length > MAX_PENDING_SAMPLES
-        ? merged.slice(merged.length - MAX_PENDING_SAMPLES)
-        : merged;
-    } else {
-      st.pending = pcm;
-    }
-    drainQueue();
-  };
-
-  let noiseFloor = 0.004;
-  let speaking = false;
-  let preRoll = [];
-  let chunks = [];
-  let speechSamples = 0;
-  let voicedSamples = 0;
-  let silenceSamples = 0;
 
   proc.onaudioprocess = ev => {
     if (!st.active) return;
-    const raw = ev.inputBuffer.getChannelData(0);
-    const frame = downsampleTo16k(raw, ctx.sampleRate);
+    const frame = downsampleTo16k(ev.inputBuffer.getChannelData(0), ctx.sampleRate);
     if (!frame.length) return;
-
-    let sumSq = 0;
-    for (let i = 0; i < frame.length; i++) sumSq += frame[i] * frame[i];
-    const rms = Math.sqrt(sumSq / frame.length);
-    const thresh = Math.max(0.011, Math.min(0.045, noiseFloor * 2.5));
-
-    if (!speaking) {
-      if (rms < thresh) {
-        noiseFloor = Math.max(0.002, Math.min(0.02, noiseFloor * 0.94 + rms * 0.06));
-        preRoll.push(frame);
-        if (preRoll.length > 3) preRoll.shift();
-        return;
-      }
-      speaking = true;
-      chunks = [...preRoll, frame];
-      preRoll = [];
-      speechSamples = chunks.reduce((s, c) => s + c.length, 0);
-      voicedSamples = frame.length;
-      silenceSamples = 0;
-      return;
-    }
-
-    chunks.push(frame);
-    speechSamples += frame.length;
-    if (rms >= thresh * 0.72) {
-      voicedSamples += frame.length;
-      silenceSamples = 0;
-    } else {
-      silenceSamples += frame.length;
-    }
-
-    const pausedAfterSpeech = silenceSamples >= TARGET_SR * 0.36;
-    const reachedContinuousCap = speechSamples >= TARGET_SR * 3.3 && (rms < thresh * 1.15 || speechSamples >= TARGET_SR * 4.2);
-
-    if (pausedAfterSpeech || reachedContinuousCap) {
-      const enoughVoice = voicedSamples >= TARGET_SR * 0.32;
-      const tail = reachedContinuousCap ? chunks.slice(-2) : [];
-      const full = enoughVoice ? concatFloat32(chunks) : null;
-      speaking = false;
-      preRoll = tail;
-      chunks = [];
-      speechSamples = 0;
-      voicedSamples = 0;
-      silenceSamples = 0;
-      if (full) enqueuePhrase(full);
-    }
+    segmenter.push(frame);
+    work();
   };
 
   onStatus('recording');

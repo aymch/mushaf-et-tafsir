@@ -1,8 +1,15 @@
 // Dedicated Web Worker for local Quranic speech recognition (mishkat-whisper-tiny-ar-quran-onnx).
 // Running ONNX WASM off the main thread keeps the UI completely fluid (0 ms freeze on Android & Web).
 import { env, pipeline } from '@huggingface/transformers';
+import { InferenceSession } from 'onnxruntime-web/webgpu'; // the CPU build: see the alias in vite.config.js
+import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
+import { shrinkEncoder } from './shrink.js';
 
 const MODEL_ID = 'emadjumaah/mishkat-whisper-tiny-ar-quran-onnx';
+const WINDOW_ROWS = 400; // 20 ms each: 8 s instead of 30 s
+
+const create = InferenceSession.create.bind(InferenceSession);
+InferenceSession.create = (model, ...rest) => create(model instanceof Uint8Array ? shrinkEncoder(model, WINDOW_ROWS) : model, ...rest);
 
 let asrPipeline = null;
 let loadingPromise = null;
@@ -13,6 +20,8 @@ async function ensureModel() {
   loadingPromise = (async () => {
     env.allowLocalModels = false;
     env.useBrowserCache = true;
+    env.useWasmCache = false; // the engine ships with the app, nothing to fetch from a CDN
+    env.backends.onnx.wasm.wasmPaths = { wasm: wasmUrl };
     if (typeof SharedArrayBuffer === 'undefined' && env.backends?.onnx?.wasm) {
       env.backends.onnx.wasm.numThreads = 1;
     }
@@ -31,6 +40,7 @@ async function ensureModel() {
         }
       },
     });
+    pipe.processor.feature_extractor.config.n_samples = WINDOW_ROWS * 320;
     asrPipeline = pipe;
     return pipe;
   })().catch(err => {
@@ -59,7 +69,7 @@ self.onmessage = async ev => {
       const out = await pipe(pcm, {
         language: 'arabic',
         task: 'transcribe',
-        max_new_tokens: 28,
+        max_new_tokens: 10 + Math.ceil(pcm.length / 1000), // 16 a second: enough for a fast reciter, short for noise
         return_timestamps: false,
       });
       const text = String(out?.text || '').trim();

@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { addDays, daysBetween, streak, portion, nextStart, khatmaToday, khatmaRead, PAGES } from '../src/today/logic.js';
 import { alignUtterance, cleanWhisperTokens, normalizeAr, skeletonAr, wordSimilarity, wordsMatch } from '../src/memo/align.js';
+import { makeSegmenter } from '../src/memo/segment.js';
+import { shrinkEncoder } from '../src/memo/shrink.js';
 
 assert.equal(addDays('2026-12-31', 1), '2027-01-01');
 assert.equal(addDays('2028-02-28', 1), '2028-02-29');
@@ -165,6 +167,50 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.equal(rHalluc.cursor, 0);
   assert.deepEqual(rHalluc.vStatus, {});
   assert.deepEqual(rHalluc.vHeard, {});
+}
+
+// Live transcription: words are offered while the phrase goes on, then closed by a pause
+{
+  const frame = v => new Float32Array(1600).fill(v); // 0.1 s
+  const seg = makeSegmenter(), feed = (v, tenths) => { for (let i = 0; i < tenths; i++) seg.push(frame(v)); };
+  feed(0, 10); assert.equal(seg.next(), null, 'silence is never transcribed');
+  feed(0.2, 2); assert.equal(seg.next(), null, 'too short yet');
+  feed(0.2, 3); const a = seg.next();
+  assert.ok(a && !a.final, 'heard before any pause');
+  assert.equal(seg.next(), null, 'nothing new to hear');
+  feed(0.2, 5); const b = seg.next();
+  assert.ok(b.id === a.id && b.pcm.length > a.pcm.length);
+  feed(0, 4); const c = seg.next();
+  assert.deepEqual([c.id, c.final, c.reuse], [a.id, true, true], 'a pause closes the phrase at once');
+  feed(0.2, 6); feed(0, 4); const d = seg.next();
+  assert.ok(d.id !== a.id && d.final && !d.reuse, 'a phrase never offered before is transcribed');
+  // someone who never pauses: phrases fit in the model's window, and nothing is lost between them
+  const long = makeSegmenter(), jobs = [];
+  for (let i = 0; i < 200; i++) { long.push(frame(0.2)); for (let j; (j = long.next());) jobs.push(j); }
+  assert.ok(jobs.every(j => j.pcm.length <= 7 * 16000) && new Set(jobs.map(j => j.id)).size >= 3);
+  // slow phone: the queue is caught up without dropping sound
+  const slow = makeSegmenter();
+  for (let k = 0; k < 4; k++) { for (let i = 0; i < 10; i++) slow.push(frame(0.2)); for (let i = 0; i < 4; i++) slow.push(frame(0)); }
+  let loud = 0;
+  for (let j; (j = slow.next());) loud += j.pcm.filter(v => v > 0.1).length;
+  assert.equal(loud, 4 * 16000);
+}
+
+// Shortening the speech model: a tiny imitation of its file
+{
+  const vi = v => (v < 128 ? [v] : [(v & 127) | 128, ...vi(v >> 7)]);
+  const msg = (id, body) => [...vi(id * 8 + 2), ...vi(body.length), ...body];
+  const table = new Uint8Array(1500 * 4).map((_, i) => i % 251);
+  const model = name => Uint8Array.from([8, 9, ...msg(7, [
+    ...msg(5, [8, ...vi(1500), 8, 1, 16, 1, ...msg(8, [...Buffer.from(name)]), ...msg(9, [...table])]),
+    ...msg(11, msg(2, msg(1, [8, 1, ...msg(2, [...msg(1, [8, 80]), ...msg(1, [8, ...vi(3000)])])]))),
+  ]), 66, 0]);
+  const other = model('something.else');
+  assert.equal(shrinkEncoder(other, 400), other, 'other files are left alone');
+  const small = Buffer.from(shrinkEncoder(model('embed_positions.weight'), 400));
+  assert.ok(small.includes(Buffer.from(table.subarray(0, 1600))) && !small.includes(Buffer.from(table.subarray(0, 1604))));
+  assert.ok(small.includes(Buffer.from([8, ...vi(800)])) && !small.includes(Buffer.from([8, ...vi(3000)])));
+  assert.deepEqual([...small.subarray(-2)], [66, 0]);
 }
 
 console.log('logic: ok');

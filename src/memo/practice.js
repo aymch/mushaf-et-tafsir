@@ -283,11 +283,13 @@ export function wireMemo() {
   let lastPage = null;
   let fallbackUttSeq = 0;
   const checkFromWords = (primary, isFinal = false, candidates = null, uttId = null, source = 'live') => {
-    if (!practice || !current) return false;
+    // while the next page loads, results would be compared with the old one and turn the page twice
+    if (!practice || !current || current.n !== page) return false;
     if (lastPage !== current.n) {
       lastPage = current.n;
       practice.vCursor = 0;
-      practice.utt = makeUtt();
+      // the phrase under way began on the previous page: its first words do not belong here
+      practice.utt = { ...makeUtt(), skipUtt: practice.utt?.id || null, skipLen: practice.utt?.lastLen || 0 };
     }
     const words = passageWords();
     if (!words.length) return false;
@@ -336,6 +338,9 @@ export function wireMemo() {
       isFinal,
       source,
     });
+
+    // a longer take of the same phrase may be heard less well: never cover again what was recited
+    if (source === 'whisper' && res.cursor < practice.vCursor) return false;
 
     const changed =
       res.cursor !== practice.vCursor ||
@@ -408,7 +413,7 @@ export function wireMemo() {
                   : t('memoVoiceErr');
             showHint(detail ? `${base} (${detail})` : base);
           },
-          onWords: (words, uttId) => checkFromWords(words, true, [words], uttId, 'whisper'),
+          onWords: (words, uttId, isFinal) => checkFromWords(words, isFinal, [words], uttId, 'whisper'),
         });
         return;
       }
