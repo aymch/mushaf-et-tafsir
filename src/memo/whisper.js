@@ -152,7 +152,8 @@ export async function runWhisperTurn({ onStatus, onWords, onError }) {
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      // noise suppression is made for speech: it can take the long vowels of a recitation for noise
+      audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true },
     });
   } catch {
     try {
@@ -201,7 +202,7 @@ export async function runWhisperTurn({ onStatus, onWords, onError }) {
     try {
       for (let job; st.active && (job = segmenter.next());) {
         if (job.reuse) {
-          if (heard.id === job.id && heard.words.length) onWords(heard.words, `q:${turn}:${job.id}`, true);
+          if (heard.id === job.id && heard.words.length) onWords(heard.words, `q:${turn}:${job.id}`, job);
           continue;
         }
         const prepared = normalizeGain(job.pcm);
@@ -211,8 +212,7 @@ export async function runWhisperTurn({ onStatus, onWords, onError }) {
           if (!st.active) return;
           heard = { id: job.id, words: text.split(/\s+/).filter(Boolean) };
           if (!heard.words.length) continue;
-          onStatus('recording', text);
-          onWords(heard.words, `q:${turn}:${job.id}`, job.final);
+          onWords(heard.words, `q:${turn}:${job.id}`, job);
         } catch (e) {
           console.warn('whisper chunk infer failed', e);
         }

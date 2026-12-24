@@ -1,7 +1,7 @@
 // Whisper always analyses 30 s of sound, padded with silence, which makes a 1 s phrase as slow as a
 // 30 s one. Only the encoder's table of positions imposes that length, so its first rows are kept and
 // the rest dropped. Weights are otherwise untouched. Works on the ONNX (protobuf) bytes, in memory.
-const TABLE = 'embed_positions.weight', ROWS = 1500, FRAMES = 3000;
+const ROWS = 1500, FRAMES = 3000;
 
 function readInt(b, o) {
   let v = 0, m = 1, c;
@@ -44,18 +44,18 @@ function fields(b, o, end) {
 // Returns the model for windows of `rows` × 20 ms, or the same bytes when it is not that encoder.
 export function shrinkEncoder(source, rows) {
   if (rows < 128 || rows >= ROWS) return source; // below 128 the sizes would not fit in place
-  const text = new TextDecoder();
   const graph = fields(source, 0, source.length).find(f => f.id === 7 && f.body !== undefined);
   if (!graph) return source;
   const parts = fields(source, graph.body, graph.end);
   let table = null;
   for (const p of parts) {
     if (p.id !== 5) continue; // initializers
-    const t = fields(source, p.body, p.end), name = t.find(f => f.id === 8), raw = t.find(f => f.id === 9);
-    if (name && raw && text.decode(source.subarray(name.body, name.end)) === TABLE) { table = { p, t, raw }; break; }
+    // its name depends on the export, its shape does not: 1500 × width, in 32-bit numbers
+    const t = fields(source, p.body, p.end), raw = t.find(f => f.id === 9), dims = t.filter(f => f.id === 1).map(f => f.value);
+    if (raw && dims.length === 2 && dims[0] === ROWS && raw.end - raw.body === ROWS * dims[1] * 4) { table = { p, t, raw }; break; }
   }
-  const rowBytes = table ? (table.raw.end - table.raw.body) / ROWS : 0;
-  if (!rowBytes || rowBytes % 4) return source;
+  if (!table) return source;
+  const rowBytes = (table.raw.end - table.raw.body) / ROWS;
 
   const b = source.slice();
   // declared sizes: value > type > tensor > shape > dimension; old and new numbers take two bytes each

@@ -201,16 +201,27 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   const vi = v => (v < 128 ? [v] : [(v & 127) | 128, ...vi(v >> 7)]);
   const msg = (id, body) => [...vi(id * 8 + 2), ...vi(body.length), ...body];
   const table = new Uint8Array(1500 * 4).map((_, i) => i % 251);
-  const model = name => Uint8Array.from([8, 9, ...msg(7, [
-    ...msg(5, [8, ...vi(1500), 8, 1, 16, 1, ...msg(8, [...Buffer.from(name)]), ...msg(9, [...table])]),
+  const model = (name, rows = 1500) => Uint8Array.from([8, 9, ...msg(7, [
+    ...msg(5, [8, ...vi(rows), 8, 1, 16, 1, ...msg(8, [...Buffer.from(name)]), ...msg(9, [...table])]),
     ...msg(11, msg(2, msg(1, [8, 1, ...msg(2, [...msg(1, [8, 80]), ...msg(1, [8, ...vi(3000)])])]))),
   ]), 66, 0]);
-  const other = model('something.else');
+  const other = model('something.else', 1499);
   assert.equal(shrinkEncoder(other, 400), other, 'other files are left alone');
   const small = Buffer.from(shrinkEncoder(model('embed_positions.weight'), 400));
   assert.ok(small.includes(Buffer.from(table.subarray(0, 1600))) && !small.includes(Buffer.from(table.subarray(0, 1604))));
   assert.ok(small.includes(Buffer.from([8, ...vi(800)])) && !small.includes(Buffer.from([8, ...vi(3000)])));
   assert.deepEqual([...small.subarray(-2)], [66, 0]);
+}
+
+// Voix Coran mishears: no verdict without solid ground, but real mistakes are still marked
+{
+  const w = mkWords(['خَلَقَ', 'ٱلْمَوْتَ', 'وَٱلْحَيَوٰةَ', 'لِيَبْلُوَكُمْ', 'أَيُّكُمْ']);
+  const third = (text, extra = {}) => alignUtterance({ words: w, candidates: [text.split(' ')], isFinal: true, source: 'whisper', ...extra }).vStatus[w[2].id];
+  assert.equal(third('خلق الموت والحياق ليبلوكم أيكم'), 'near', 'a word that sounds alike is not an error');
+  assert.equal(third('خلق الموت والسماء ليبلوكم أيكم'), 'mis', 'another word is');
+  assert.equal(third('خلق الموت ليبلوكم أيكم'), 'err', 'a skipped word is');
+  assert.equal(third('خلق الموت والسماء ليبلوكم أيكم', { isFinal: false }), 'near', 'not before the end of the phrase');
+  assert.equal(third('خلق الموت والسماء ليبلوكم أيكم', { known: { [w[2].id]: 'ok' } }), 'ok', 'once right, stays right');
 }
 
 console.log('logic: ok');

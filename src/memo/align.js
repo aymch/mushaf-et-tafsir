@@ -127,6 +127,9 @@ export function cleanWhisperTokens(rawWords) {
   return out;
 }
 
+// compared without « wa », « fa », « al », which many unrelated words share
+const soundsLike = (spoken, target) => wordSimilarity(stripPrefix(normalizeAr(spoken)), stripPrefix(normalizeAr(target))) >= 0.5;
+
 const isDistinctive = ar => {
   const n = normalizeAr(ar), sk = skeletonAr(ar);
   return sk.length >= 3 && !COMMON_SHORT.has(n);
@@ -142,7 +145,11 @@ export function alignUtterance({
   candidates = [],
   isFinal = false,
   source = 'live',
+  known = {},        // whisper: current marks; a word once heard right stays right
+  judge = isFinal,   // whisper: the phrase is over, so a wrong word may be marked
+  continued = false, // whisper: the sound starts in the middle of a word, or after words not understood
 }) {
+  const whisper = source === 'whisper';
   const vStatus = { ...baseStatus };
   const vHeard = { ...baseHeard };
   const over = { ...baseOver };
@@ -204,7 +211,7 @@ export function alignUtterance({
       win.some(tw => wordsMatch(sp, tw.ar) || wordSimilarity(sp, tw.ar) >= 0.48)
     );
     if (!anyRelated) {
-      return { cursor, vStatus, vHeard, over, matchedCount: 0, lastIndex: -1 };
+      return { cursor, vStatus, vHeard, over, matchedCount: 0, lastIndex: -1, unclear: true };
     }
   }
 
@@ -223,6 +230,16 @@ export function alignUtterance({
   const markBypassed = (idx, tokens) => {
     const missed = words[idx];
     if (vStatus[missed.id] === 'ok') return;
+    if (whisper && known[missed.id] === 'ok') return markOk(idx);
+    // The small model mishears: a word that sounds alike, half a word, or a phrase still under way
+    // prove nothing. The word is uncovered without a verdict.
+    if (whisper && (!judge || (continued && !matchedCount) || tokens.some(tok => soundsLike(tok, missed.ar)))) {
+      vStatus[missed.id] = 'near';
+      delete vHeard[missed.id];
+      over[missed.id] = false;
+      lastIndex = idx;
+      return;
+    }
     if (tokens.length > 0) {
       let bestIdx = 0, bestSim = -1;
       for (let i = 0; i < tokens.length; i++) {
@@ -310,6 +327,11 @@ export function alignUtterance({
       si++;
       continue;
     }
+    // the model, or the reciter, going over the last words again
+    if (whisper && words.slice(Math.max(0, cursor - 8), cursor).some(w => wordsMatch(tok, w.ar))) {
+      si++;
+      continue;
+    }
     if (normalizeAr(tok).length >= 2) {
       unmatched.push(tok);
       if (unmatched.length > 3) unmatched.shift();
@@ -327,7 +349,10 @@ export function alignUtterance({
         if (sim > bestSim) { bestSim = sim; bestTok = tok; }
       }
       const minSim = matchedCount > 0 ? 0.18 : (source === 'whisper' ? 0.48 : 0.42);
-      if (bestSim >= minSim && normalizeAr(bestTok).length >= 2) {
+      if (whisper && (known[expected.id] === 'ok' || soundsLike(bestTok, expected.ar))) {
+        markBypassed(cursor, [bestTok]);
+        cursor++;
+      } else if (bestSim >= minSim && normalizeAr(bestTok).length >= 2) {
         vStatus[expected.id] = 'mis';
         vHeard[expected.id] = bestTok;
         over[expected.id] = false;
@@ -337,5 +362,5 @@ export function alignUtterance({
     }
   }
 
-  return { cursor, vStatus, vHeard, over, matchedCount, lastIndex };
+  return { cursor, vStatus, vHeard, over, matchedCount, lastIndex, unclear: whisper && cursor < words.length && unmatched.length > 0 };
 }

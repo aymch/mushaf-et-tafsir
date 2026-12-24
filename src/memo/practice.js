@@ -282,7 +282,7 @@ export function wireMemo() {
 
   let lastPage = null;
   let fallbackUttSeq = 0;
-  const checkFromWords = (primary, isFinal = false, candidates = null, uttId = null, source = 'live') => {
+  const checkFromWords = (primary, isFinal = false, candidates = null, uttId = null, source = 'live', job = null) => {
     // while the next page loads, results would be compared with the old one and turn the page twice
     if (!practice || !current || current.n !== page) return false;
     if (lastPage !== current.n) {
@@ -313,6 +313,7 @@ export function wireMemo() {
         baseStatus: { ...(practice.vStatus || {}) },
         baseHeard: { ...(practice.vHeard || {}) },
         baseOver: { ...(practice.over || {}) },
+        afterUnclear: practice.utt.unclear,
         lastLen: curPrimaryLen,
         skipUtt: practice.utt.skipUtt === effectiveId ? effectiveId : null,
         skipLen: practice.utt.skipUtt === effectiveId ? practice.utt.skipLen : 0,
@@ -337,8 +338,10 @@ export function wireMemo() {
       candidates: pool,
       isFinal,
       source,
+      ...(job && { known: practice.vStatus, judge: job.closed, continued: job.continued || practice.utt.afterUnclear }),
     });
 
+    practice.utt.unclear = res.unclear;
     // a longer take of the same phrase may be heard less well: never cover again what was recited
     if (source === 'whisper' && res.cursor < practice.vCursor) return false;
 
@@ -393,7 +396,7 @@ export function wireMemo() {
             if (status === 'recording') {
               vb.setAttribute('aria-pressed', 'true');
               vb.textContent = t('memoVoiceStop');
-              showHint(info || t('memoWhisperRec'), Boolean(info));
+              showHint(t('memoWhisperRec'));
             } else if (status === 'loading') {
               vb.setAttribute('aria-pressed', 'true');
               vb.textContent = `⬇ ${info || 0} %`;
@@ -413,7 +416,7 @@ export function wireMemo() {
                   : t('memoVoiceErr');
             showHint(detail ? `${base} (${detail})` : base);
           },
-          onWords: (words, uttId, isFinal) => checkFromWords(words, isFinal, [words], uttId, 'whisper'),
+          onWords: (words, uttId, job) => checkFromWords(words, job.final, [words], uttId, 'whisper', job),
         });
         return;
       }
