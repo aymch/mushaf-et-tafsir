@@ -251,7 +251,7 @@
     <div class="hub-grid more-grid">
       <button type="button" data-more="names" class="hub-card gold-card wide-card"><span class="hub-ico" aria-hidden="true">✨</span><b data-i18n="namesTitle">Les 99 noms d’Allah</b></button>
       <button type="button" data-more="nawawi" class="hub-card gold-card"><span class="hub-ico" aria-hidden="true">📜</span><b data-i18n="nawawiTitle">Les 40 hadiths de Nawawi</b></button>
-      <button type="button" data-more="prophets" class="hub-card gold-card"><span class="hub-ico" aria-hidden="true">🕌</span><b data-i18n="tabProphets">Prophètes</b></button>
+      <button type="button" data-more="prophets" class="hub-card gold-card"><span class="hub-ico" aria-hidden="true">🕌</span><b data-i18n="prophetsTitle">Les histoires des prophètes tirées du Coran</b></button>
     </div>
   </div>
 </section>
@@ -266,7 +266,9 @@
 <section id="names" class="gutter screen" hidden aria-label="Les 99 noms d’Allah">
   <div class="wrap">
     <h1 data-i18n="namesTitle">Les 99 noms d’Allah</h1>
-    <p class="hint" data-i18n="namesNote">Liste du savant Ibn ‘Uthaymîn : 81 noms tirés du Coran et 18 de la Sunna. D’autres savants en donnent une liste un peu différente. Sens en français : IslamHouse, traduction Ibnkhayr. Touchez un nom pour voir le verset ou le hadith où il apparaît.</p>
+    <p class="hint" data-i18n="namesNote">Liste du savant Ibn ‘Uthaymîn : 81 noms tirés du Coran et 18 de la Sunna. D’autres savants en donnent une liste un peu différente. Sens en français : texte d’IslamHouse, sans modification ; l’écriture des noms en lettres latines est celle de l’application. Touchez un nom pour voir le verset ou le hadith où il apparaît.</p>
+    <!-- credit asked for by IslamHouse, word for word: docs/DROITS.md -->
+    <p class="hint" id="namesCredit" lang="en" dir="ltr"><a href="https://islamhouse.com/fr/articles/559431/" target="_blank" rel="noopener">Mohammed ibn Othaymine, translated by Ibnkhayr. Source: IslamHouse.com</a></p>
     <div id="namesContent"></div>
   </div>
 </section>
@@ -279,9 +281,9 @@
   </div>
 </section>
 
-<section id="prophets" class="gutter screen" hidden aria-label="Histoire des prophètes">
+<section id="prophets" class="gutter screen" hidden aria-label="Les histoires des prophètes tirées du Coran">
   <div class="wrap">
-    <h1 data-i18n="prophetsTitle">Histoire des prophètes</h1>
+    <h1 data-i18n="prophetsTitle">Les histoires des prophètes tirées du Coran</h1>
     <p class="hint" data-i18n="prophetsSub">Les 25 prophètes nommés dans le Coran : récits narratifs fondés sur le Coran et renvois directs aux versets.</p>
     <div class="p-controls">
       <div class="seg" role="group" aria-label="Filtrer les prophètes">

@@ -107,18 +107,8 @@ La licence exacte de `Surahs.ttf` (Ahmed Alaa Elgharib) n’est pas documentée 
 
 ---
 
-## 5. IslamHouse (liste et sens des 99 noms d'Allah)
-- **Document concerné :** https://d1.islamhouse.com/data/fr/ih_articles/single/fr-Islamhouse_les_99_Noms_d_AllahH.pdf
-- **Destinataire :** formulaire « Contact us » en bas de https://islamhouse.com/en/main (500 caractères maximum ; l’adresse `french@islamhouse.com` ne fonctionne plus)
-- **Objet :** `Permission request — French list of the 99 names of Allah in a free, ad-free app`
-
-```text
-Assalamu alaikum,
-I am building Al-Khalil, a free, ad-free Quran app. May I include your French list "Les 99 noms d'Allah les plus magnifiques" (Ibn Outhaymine, translated by Ibnkhayr), meanings unchanged, crediting IslamHouse and the translator, on Google Play and the App Store? Is there a newer version? I have a doubt about no. 15 "Le Bienveillant" and no. 62 "L'Orgueilleux".
-Jazakum Allahu khayran,
-Aymen
-aymen.chamame@gmail.com
-```
+## 5. IslamHouse (liste et sens des 99 noms d'Allah) : accord reçu en décembre 2026
+Conditions et crédit : voir `docs/DROITS.md`.
 
 ---
 
@@ -145,7 +135,8 @@ aymen.chamame@gmail.com
 - [x] Politique de confidentialité en ligne (`https://aymch.github.io/mushaf-et-tafsir/privacy.html`).
 - [x] Accord écrit du **Centre Tafsir** pour *Al-Mukhtasar* FR/EN.
 - [ ] Version officielle de l'édition anglaise d'*Al-Mukhtasar* et réponse sur les points signalés (79:21, « ( ) »).
-- [ ] Réponse écrite d'**IslamHouse** pour la liste des 99 noms (ou retrait avant sortie publique).
+- [x] Accord écrit d'**IslamHouse** pour la liste des 99 noms.
+- [ ] Vérifier avant chaque version si IslamHouse a corrigé le nom n° 15.
 - [ ] Correction de **HadeethEnc** pour le hadith 4709, puis relancer `node scripts/build_library.mjs`.
 - [ ] Choix pour **`Surahs.ttf`** (autorisation ou remplacement par `Amiri`).
 - [ ] Relecture humaine des contenus pédagogiques (**Histoires des prophètes**, **La Omra**, **Dou‘a**, **Étapes de la prière**, **sens français des 99 noms**).
