@@ -71,14 +71,15 @@ let momentCards = () => null; // given by src/more.js, absent from the "coran" e
 export const setMoment = f => { momentCards = f; };
 let cards = [], shown = null, painted = '';
 
-// always whole: the first card that fits on the screen, in larger or smaller type as the room allows, or none
+// Always whole, and small: the first card within a quarter of the screen, in smaller type if need be;
+// failing that the first one that fits at all, or none.
 function fitCard() {
-  const home = $('home'), box = $('homeVerse'), over = () => home.scrollHeight > home.clientHeight + 1;
+  const home = $('home'), box = $('homeVerse'), over = share => home.scrollHeight > home.clientHeight + 1 || box.offsetHeight > home.clientHeight * share;
   if (home.hidden || !cards.length) return;
   box.hidden = false;
-  for (const c of cards) {
+  for (const share of [0.25, 1]) for (const c of cards) {
     if (c !== shown) { $('verseTitle').textContent = c.title; $('verseRef').textContent = c.ref; $('verseBody').replaceChildren(...c.nodes); shown = c; }
-    for (const size of ['roomy', '', 'tight']) { for (const x of ['roomy', 'tight']) box.classList.toggle(x, x === size); if (!over()) return; }
+    for (const tight of [false, true]) { box.classList.toggle('tight', tight); if (!over(share)) return; }
   }
   box.hidden = true;
 }

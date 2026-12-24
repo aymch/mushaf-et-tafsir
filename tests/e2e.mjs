@@ -29,7 +29,9 @@ async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6
     const u = route.request().url();
     if (!/^https:\/\/(cdn\.islamic\.network|everyayah\.com|cdn\.mp3quran\.net)\//.test(u)) { outside.push(u); return route.abort(); }
     audio.push(u);
-    return route.fulfill({ status: 200, contentType: 'audio/wav', body: wav(seconds) });
+    // part by part, as the real servers do: needed to move inside a file
+    const body = wav(seconds), from = +(/bytes=(\d+)/.exec(route.request().headers().range || '')?.[1] || 0);
+    return route.fulfill({ status: 206, contentType: 'audio/wav', body: body.subarray(from), headers: { 'accept-ranges': 'bytes', 'content-range': `bytes ${from}-${body.length - 1}/${body.length}` } });
   });
   if (android) await asAndroid(context, android);
   const page = await context.newPage();
@@ -41,10 +43,16 @@ async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6
   await page.waitForSelector('.leaf', { state: 'attached' });
   return { page, context, audio, outside };
 }
+// silent MP3, 128 kbps: an empty frame lasts 26 ms
+function mp3(seconds) {
+  const frame = Buffer.alloc(417); frame.writeUInt32BE(0xFFFB9000, 0);
+  return Buffer.concat(Array(Math.round(seconds * 44100 / 1152)).fill(frame));
+}
+
 // The Android app, with Capacitor's own bridge and a simulated phone behind it: window.phone records the calls.
 const bridge = readFileSync('node_modules/@capacitor/android/capacitor/src/main/assets/native-bridge.js', 'utf8');
 const asAndroid = (context, granted) => context.addInitScript({ content: `
-  window.phone = { calls: [], pending: {}, listeners: {}, granted: ${JSON.stringify(granted)} };
+  window.phone = { calls: [], asked: [], sound: ${JSON.stringify(granted.sound || '')}, pending: {}, listeners: {}, granted: ${JSON.stringify(granted)} };
   const answers = {
     Preferences: { get: o => ({ value: localStorage.getItem('CapacitorStorage.' + o.key) }), set: o => { localStorage.setItem('CapacitorStorage.' + o.key, o.value); } },
     LocalNotifications: {
@@ -52,6 +60,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
       checkExactNotificationSetting: () => ({ exact_alarm: phone.granted.exact }),
       cancel: o => { for (const n of o.notifications) delete phone.pending[n.id]; }, schedule: o => { for (const n of o.notifications) phone.pending[n.id] = n; return { notifications: [] }; },
     },
+    CapacitorHttp: { get: o => { phone.asked.push(o.url); return phone.sound ? { status: 200, data: phone.sound, headers: {}, url: o.url } : { status: 404, data: '', headers: {}, url: o.url }; } },
     Playback: { update() {}, stop() {}, addListener() {} }, App: { addListener() {}, exitApp() {} },
     StatusBar: { hide() {}, show() {}, setOverlaysWebView() {} },
     Filesystem: { getUri: () => ({ uri: 'file:///data/recitations' }), readdir: () => ({ files: [] }), addListener() {} },
@@ -158,6 +167,43 @@ const tests = {
     check('stops at the end of the range', audio.every(u => /\/(15|16)\.mp3$/.test(u)), audio);
     await context.close();
   },
+  async 'continuous sound on Android'() {
+    const { page: p, context, audio } = await open({}, { android: { display: 'granted', exact: 'granted', sound: mp3(1).toString('base64') } });
+    await p.evaluate(() => { window.said = []; new MutationObserver(() => { const x = document.querySelector('#miniTitle').textContent; if (x !== said.at(-1)) said.push(x); }).observe(document.querySelector('#miniTitle'), { childList: true, characterData: true, subtree: true }); });
+    const said = () => p.evaluate(() => said.map(x => x.split(' ').pop()).join(' '));
+    await p.click('#hubListen'); await p.selectOption('#lS', '112'); await p.selectOption('[data-pref=verseRepeat]', '2'); await p.fill('#lA', '3');
+    await p.click('#listenForm button[type=submit]');
+    check('verses asked by the system', await until(() => p.evaluate(() => phone.asked.length >= 2)) && !audio.length, audio);
+    await p.waitForFunction(() => document.querySelector('#miniSub').textContent.includes('verset 2/2'));
+    await p.selectOption('[data-pref=verseRepeat]', '1'); // the verses already prepared twice are prepared again
+    check('goes on to the next surah', await until(async () => (await said()).endsWith('112:3 112:4 113:1 113:2'), 9000), await said());
+    await p.click('#miniPlay'); check('pause', (await text(p, '#miniSub')).startsWith('En pause'));
+    const at = await text(p, '#miniTitle'); await p.waitForTimeout(1300); check('stays there', await text(p, '#miniTitle') === at);
+    await p.click('#miniPlay'); check('resumes', await until(async () => await text(p, '#miniTitle') !== at));
+    await p.click('#miniPrev'); check('still one sound, no file played apart', !audio.length, audio);
+    await p.click('#miniStop');
+    await p.selectOption('#lS', '112'); await p.selectOption('[data-pref=gap]', '1'); await p.click('#listenForm button[type=submit]');
+    check('with a pause between verses: file by file', await until(() => audio.length), audio);
+    await context.close();
+  },
+  async 'whole surahs, verse by verse'() {
+    // times of An-Nas for Adel Rayyan, from the published timings
+    const ts = JSON.parse(readFileSync('src/listen/timings/mp3q.adelrayyan.json', 'utf8'))[114];
+    const { page: p, context } = await open({ page: 1, reciter: 'mp3q.adelrayyan', chain: false }, { seconds: ts.at(-1) / 1000 + 1 });
+    const title = () => p.locator('#miniTitle').textContent();
+    await p.evaluate(() => { const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.sound = this; return play.call(this); }; });
+    const now = () => p.evaluate(() => sound.currentTime * 1000);
+    await p.click('#hubListen'); await p.selectOption('#lS', '114'); await p.fill('#lA', '2'); await p.fill('#lB', '4');
+    await p.click('#listenForm button[type=submit]');
+    check('starts at the chosen verse', await until(async () => await title() === 'An-Nas 114:2' && await now() >= ts[1]) && await now() < ts[2], [await title(), await now(), ts]);
+    await p.click('#miniInfo');
+    check('the page follows', await until(async () => await text(p, '.leaf-foot') === '604' && await num(p, '.ln .g.playing[data-v="114:2"]') > 0));
+    await p.click('#miniNext'); check('next verse', await until(async () => await title() === 'An-Nas 114:3' && await now() >= ts[2]));
+    check('then by itself, at its time', await until(async () => await title() === 'An-Nas 114:4') && Math.abs(await now() - ts[3]) < 600, [await now(), ts[3]]);
+    check('the page shows it', await until(async () => await num(p, '.ln .g.playing[data-v="114:4"]') > 0));
+    check('stops at the end of the range', await until(async () => await p.locator('#mini').isHidden(), 12000));
+    await context.close();
+  },
   async 'one surah after another'() {
     const { page: p, context, audio } = await open({}, { seconds: 0.5 });
     const title = () => p.locator('#miniTitle').textContent(), listen = async (r, s) => { await p.selectOption('#lR', r); await p.selectOption('#lS', String(s)); await p.click('#listenForm button[type=submit]'); };
@@ -168,7 +214,7 @@ const tests = {
     await listen('ar.husary', 114);
     check('stops after the last surah', await until(async () => await p.locator('#mini').isHidden(), 15000));
     await listen('mp3q.adelrayyan', 113);
-    check('whole surahs: goes on', await until(async () => await title() === 'An-Nas'), await title());
+    check('whole surahs: goes on', await until(async () => await title() === 'An-Nas 114:1'), await title());
     await until(async () => await p.locator('#mini').isHidden());
     await listen('mp3q.hazzaalbalushi', 1);
     check('jumps to a surah the reciter has', await until(async () => await title() === 'Al-An‘am' || audio.some(u => u.endsWith('hazza-balushi/r1/006.mp3'))), await title());

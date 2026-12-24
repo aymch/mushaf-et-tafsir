@@ -12,7 +12,7 @@ import { practice, stopPractice } from '../memo/practice.js';
 import { wireBackground } from './background.js';
 import { canDownload, download, downloadedOf, downloadState, loadDownloads, offered, onDownloads, removeDownload } from './downloads.js';
 import { RECITERS } from './reciters.js';
-import { player, onPlayer, reciter, playRange, toggle, canSkip, skip, stop, reload, setSpeed } from './player.js';
+import { player, onPlayer, reciter, playRange, toggle, canSkip, skip, stop, reload, setSpeed, settingsChanged, byVerse } from './player.js';
 
 const key = () => player.status === 'idle' ? '' : `${player.s}:${player.a}`;
 const reading = () => document.body.dataset.screen === 'read' && !document.querySelector('dialog[open]');
@@ -62,8 +62,7 @@ async function drawNow() {
   const k = key();
   $('now').hidden = !k;
   if (!k) { drawn = ''; return; }
-  const r = reciter();
-  $('nowTitle').textContent = r.surahServer ? `${surahName(player.s)} · ${t('fullSurahTag')}` : t('listenNowVerse')(surahName(player.s), player.a);
+  $('nowTitle').textContent = byVerse() ? t('listenNowVerse')(surahName(player.s), player.a) : `${surahName(player.s)} · ${t('fullSurahTag')}`;
   if (drawn === k + prefs.tr + prefs.lang) return;
   drawn = k + prefs.tr + prefs.lang;
   const { s, a } = player, p = core.vp[s - 1][a - 1];
@@ -157,10 +156,10 @@ function render() {
   if (idle) { seen = ''; paintPlaying(); return; }
   const r = reciter();
   const parts = [r.name];
-  if (r.surahServer) parts.push(t('fullSurahTag'));
+  if (!byVerse()) parts.push(t('fullSurahTag'));
   else if (+prefs.verseRepeat > 1) parts.push(t('listenVerseRound')(player.verseRound, prefs.verseRepeat));
   if (+prefs.rangeRepeat !== 1) parts.push(t('listenRangeRound')(player.rangeRound, +prefs.rangeRepeat || '∞'));
-  $('miniTitle').textContent = r.surahServer ? surahName(player.s) : `${surahName(player.s)} ${player.s}:${player.a}`;
+  $('miniTitle').textContent = byVerse() ? `${surahName(player.s)} ${player.s}:${player.a}` : surahName(player.s);
   $('miniSub').textContent = {
     loading: t('statusLoading'), error: t('statusOffline'), missing: t('statusSurahNA'), paused: t('statusPaused') + ' · ' + parts.join(' · '),
     gap: t('statusGap') + ' · ' + parts.join(' · '), playing: parts.join(' · '),
@@ -194,13 +193,14 @@ export function wireListen() {
   for (const select of document.querySelectorAll('[data-pref]')) {
     const k = select.dataset.pref;
     select.value = prefs[k];
-    select.onchange = () => { prefs[k] = +select.value; save(); if (k === 'speed') setSpeed(); render(); };
+    select.onchange = () => { prefs[k] = +select.value; save(); if (k === 'speed') setSpeed(); else settingsChanged(); render(); };
   }
   $('lChain').checked = prefs.chain;
-  $('lChain').onchange = e => { prefs.chain = e.target.checked; save(); render(); };
+  $('lChain').onchange = e => { prefs.chain = e.target.checked; save(); settingsChanged(); render(); };
   $('lFollow').checked = prefs.follow;
   $('lFollow').onchange = e => { prefs.follow = e.target.checked; save(); };
 
+  reload(); // reads the timings of the chosen reciter
   drawReciters();
   $('lR').onchange = () => { prefs.reciter = $('lR').value; save(); drawDownloads(); reload(); };
   $('dlAll').ontoggle = drawDownloads;

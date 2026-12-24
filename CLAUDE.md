@@ -32,8 +32,9 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - `src/memo/` : suivi (`store.js`), calendrier de révision (`dashboard.js`), séance avec mots masqués (`practice.js`).
   Voix Coran : micro (`whisper.js`), découpage en direct (`segment.js`), modèle dans un worker (`whisper.worker.js`),
   fenêtre d'analyse ramenée de 30 à 8 s (`shrink.js`), comparaison au texte (`align.js`). Micro du système : `voice.js`.
-- `src/listen/` : récitateurs (`reciters.js`), lecteur sans interface (`player.js` : deux éléments audio se relaient pour éviter la coupure entre versets ; `prefs.chain` : passer à la sourate suivante, jamais en mémorisation),
+- `src/listen/` : récitateurs (`reciters.js`), lecteur sans interface (`player.js` : un fichier par sourate suivi grâce à `timings.js`, versets collés en un seul flux sur Android `stream.js` (saute le blanc total au bord des MP3, 0,2 s au plus, jamais la voix), sinon deux éléments audio qui se relaient ; `prefs.chain` : passer à la sourate suivante, jamais en mémorisation),
   écoute écran éteint sur Android (`background.js` et le service `PlaybackService.java` : le son reste dans la page, le service garde l’app éveillée et affiche les boutons),
+  minutage des versets (`timings/*.json`, produits par `node scripts/build_timings.mjs` depuis mp3quran.net, jamais modifiés à la main),
   sourates téléchargées (`downloads.js`, application seulement ; les fichiers sur l'appareil font foi, hors sauvegarde), écran et mini-lecteur (`screen.js`).
 - Deux éditions, même code : `src/more.js` et les blocs `<!-- plus -->` de `index.html` (prophètes, Omra, dou‘a, humeur,
   apprendre à prier) sont absents de l'édition « coran ». Rien d'autre ne doit importer ces modules.

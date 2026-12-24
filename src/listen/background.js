@@ -3,7 +3,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { surah } from '../data.js';
 import { t } from '../i18n.js';
-import { onPlayer, pause, player, reciter, skip, stop, toggle } from './player.js';
+import { byVerse, onPlayer, pause, player, reciter, skip, stop, toggle } from './player.js';
 
 const PLAYING = ['loading', 'playing', 'gap'];
 
@@ -24,7 +24,7 @@ export function wireBackground() {
       return;
     }
     const state = {
-      title: `${surah(player.s)[1]}${reciter().surahServer ? '' : ` ${player.s}:${player.a}`}`, artist: reciter().name, playing: PLAYING.includes(player.status),
+      title: `${surah(player.s)[1]}${byVerse() ? ` ${player.s}:${player.a}` : ''}`, artist: reciter().name, playing: PLAYING.includes(player.status),
       channel: t('listenTitle'), previous: t('bgPrevious'), play: t('bgPlay'), pause: t('bgPause'), next: t('bgNext'), stop: t('bgStop'),
     };
     const key = JSON.stringify(state);

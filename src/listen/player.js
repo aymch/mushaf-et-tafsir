@@ -1,24 +1,35 @@
-// Plays a range of verses of one surah, one file per verse. No page elements here.
+// Plays a range of verses. No page elements here. Three ways, from the best to the simplest:
+// - one file for the whole surah (r.surahServer), followed verse by verse thanks to timings.js;
+// - one file per verse, joined into a continuous sound (stream.js), on Android, and on the web where the server allows it;
+// - one file per verse, with two players taking turns, everywhere else, for a pause between verses, or if the stream fails.
+import { Capacitor } from '@capacitor/core';
 import { surah, verseIndex } from '../data.js';
 import { prefs } from '../state.js';
+import { soundBytes } from './bytes.js';
 import { localUrl, offered } from './downloads.js';
 import { RECITERS, BITRATES, reciterUrl } from './reciters.js';
+import { openStream, streamSupported } from './stream.js';
+import { loadTimings, timingsOf } from './timings.js';
 
-// Two players taking turns: while one recites, the other holds the next verse, ready to start. With a single one,
-// loading each file left a small cut between the verses.
-let audio = new Audio(), spare = new Audio();
+let audio = new Audio(), spare = new Audio(); // spare: the next verse, when the two take turns
 audio.preload = spare.preload = 'auto';
 const LEAD = 0.08; // seconds: starting takes a moment, so the next verse is started slightly before the end
 
-// status: idle, loading, playing, paused, gap (silence between verses), error
+// status: idle, loading, playing, paused, gap (silence between verses), error, missing
 export const player = { status: 'idle', s: 0, a: 0, from: 0, to: 0, verseRound: 1, rangeRound: 1, chain: false };
 const listeners = new Set();
 export const onPlayer = fn => listeners.add(fn);
 const emit = status => { if (status) player.status = status; listeners.forEach(fn => fn(player)); };
 export const reciter = () => RECITERS.find(r => r.id === prefs.reciter) || RECITERS[0];
 
+const whole = () => Boolean(reciter().surahServer);
+const times = () => whole() ? timingsOf(reciter(), player.s) : null;
+export const byVerse = () => !whole() || Boolean(times()); // is the verse being recited known?
+
 const worked = {}; // reciter id -> quality that answered
 let qualities = [], timer = 0, alone = false, local = ''; // local: the file on the device, if the surah was downloaded
+let live = null, noStream = false; // the stream under way; whether this phone failed to play one
+let aim = 0; // whole surah: the verse to go to as soon as the file allows it
 const url = (s, a, kbps) => reciterUrl(reciter(), kbps, verseIndex(s, a) + 1, s, a);
 const qualitiesOf = r => (r.everyayah || r.surahServer) ? [...r.kbps] : [...new Set([worked[r.id], ...r.kbps, ...BITRATES].filter(Boolean))];
 
@@ -33,54 +44,54 @@ export function toggleRange(s, from, to) {
   else playRange(s, from, to);
 }
 
+/* ---------- what comes next ---------- */
 // the surah before or after, among those of the reciter; 0 when there is none or when the range stops inside a surah
-function neighbour(d) {
-  const r = reciter(), whole = r.surahServer || (d > 0 ? player.to === surah(player.s)[3] : player.from === 1);
-  if (!player.chain || !prefs.chain || !whole) return 0;
-  let s = player.s + d;
+function neighbour(d, p = player) {
+  const r = reciter(), complete = !byVerse() || (d > 0 ? p.to === surah(p.s)[3] : p.from === 1);
+  if (!p.chain || !prefs.chain || !complete) return 0;
+  let s = p.s + d;
   while (s >= 1 && s <= 114 && !offered(r, s)) s += d;
   return s >= 1 && s <= 114 ? s : 0;
 }
 const playSurah = s => playRange(s, 1, surah(s)[3], true);
 
-// what comes after the current file; null at the end
-function following() {
-  const p = player;
-  if (!reciter().surahServer) {
-    if (p.verseRound < +prefs.verseRepeat) return { verseRound: p.verseRound + 1 };
-    if (p.a < p.to) return { a: p.a + 1, verseRound: 1 };
+function following(p = player) {
+  const { s, a, from, to, verseRound, rangeRound, chain } = p, same = { s, a, from, to, verseRound, rangeRound, chain };
+  if (byVerse()) {
+    if (verseRound < +prefs.verseRepeat) return { ...same, verseRound: verseRound + 1 };
+    if (a < to) return { ...same, a: a + 1, verseRound: 1 };
   }
-  if (+prefs.rangeRepeat === 0 || p.rangeRound < +prefs.rangeRepeat) return { a: p.from, verseRound: 1, rangeRound: p.rangeRound + 1 };
-  const s = neighbour(1);
-  return s ? { s, from: 1, to: surah(s)[3], a: 1, verseRound: 1, rangeRound: 1 } : null;
+  if (+prefs.rangeRepeat === 0 || rangeRound < +prefs.rangeRepeat) return { ...same, a: from, verseRound: 1, rangeRound: rangeRound + 1 };
+  const n = neighbour(1, p);
+  return n ? { s: n, a: 1, from: 1, to: surah(n)[3], verseRound: 1, rangeRound: 1, chain } : null;
 }
-function followingSrc() {
-  const r = reciter(), f = r.surahServer ? null : following(); // a whole surah is too large to be fetched in advance
-  if (!f) return '';
-  const { s, a } = { ...player, ...f };
-  return localUrl(r, s, a) || url(s, a, qualitiesOf(r)[0]);
-}
-const ready = src => Boolean(src) && spare.src === src && spare.readyState >= 3 && !spare.error;
-function prepare() {
-  if (alone || (!spare.paused && !spare.ended)) return; // still finishing the verse before: called again when it ends
-  const src = followingSrc();
-  if (!src) return;
-  spare.defaultPlaybackRate = spare.playbackRate = +prefs.speed;
-  if (spare.src !== src) spare.src = src;
-  else if (spare.currentTime) spare.currentTime = 0;
+function advance(handover = false) {
+  const next = following();
+  if (!next) return stop();
+  if (times() && next.s === player.s) return jump(next);
+  Object.assign(player, next);
+  load(handover);
 }
 
+/* ---------- starting ---------- */
 // handover: the verse before is still finishing on the other player
 function load(handover = false) {
   clearTimeout(timer);
+  closeStream();
   const r = reciter();
-  if (r.surahServer && r.surahs && !r.surahs.includes(player.s)) {
-    mediaSession();
-    return emit('missing');
-  }
-  qualities = qualitiesOf(r);
-  local = localUrl(r, player.s, player.a);
   mediaSession();
+  if (!offered(r, player.s)) { audio.pause(); return emit('missing'); }
+  aim = 0;
+  if (whole()) {
+    aim = player.a > 1 ? player.a : 0;
+    const { s } = player;
+    if (!times()) loadTimings(r).then(() => { if (player.s === s && player.status !== 'idle') { reach(); emit(); } }).catch(e => console.warn('timings', e));
+  } else if (!noStream && !+prefs.gap && streamSupported() && (Capacitor.getPlatform() === 'android' || (r.everyayah && Capacitor.getPlatform() === 'web'))) return startStream();
+  loadFile(handover);
+}
+function loadFile(handover = false) {
+  qualities = qualitiesOf(reciter());
+  local = localUrl(reciter(), player.s, player.a);
   attempt(handover);
 }
 function attempt(handover = false) {
@@ -108,42 +119,129 @@ function start(swapped = false) {
   });
 }
 
-const on = (event, fn) => [audio, spare].forEach(x => x.addEventListener(event, () => { if (x === audio) fn(); }));
-on('error', () => {
-  if (player.status === 'idle') return;
-  if (local) local = ''; else qualities.shift(); // an unreadable file: back to the network
-  if (qualities.length && player.status !== 'paused') attempt(); else emit('error');
-});
-on('playing', () => {
-  if (!local) worked[reciter().id] = qualities[0];
-  emit('playing');
-  prepare();
-});
-on('pause', () => { if (!audio.ended && player.status === 'playing') emit('paused'); });
+/* ---------- one file per verse, joined ---------- */
+async function verseBytes({ s, a }) {
+  const r = reciter(), here = localUrl(r, s, a);
+  if (here) { try { return await soundBytes(here, true); } catch (e) { console.warn('local file', e); } }
+  let error;
+  for (const kbps of qualitiesOf(r)) {
+    try { const data = await soundBytes(url(s, a, kbps)); worked[r.id] = kbps; return data; }
+    catch (e) { error = e; if (!e.status) break; } // no answer at all: another quality would not help
+  }
+  throw Object.assign(error, { network: true });
+}
+function startStream() {
+  audio.pause(); spare.pause();
+  const mine = live = openStream(audio, { ...player }, {
+    next: p => +prefs.gap ? null : following(p),
+    bytes: verseBytes,
+    changed: ({ s, a, from, to, verseRound, rangeRound }) => {
+      if (live && live !== mine) return;
+      Object.assign(player, { s, a, from, to, verseRound, rangeRound });
+      mediaSession(); emit();
+    },
+    failed: (e, next) => {
+      if (live !== mine) return;
+      console.warn('stream', e);
+      if (!e?.network) noStream = true;
+      closeStream();
+      if (!next) return stop();
+      const { s, a, from, to, verseRound, rangeRound } = next;
+      Object.assign(player, { s, a, from, to, verseRound, rangeRound });
+      if (player.status === 'paused') return emit('error');
+      loadFile();
+    },
+  });
+  audio.src = live.url;
+  audio.defaultPlaybackRate = audio.playbackRate = +prefs.speed;
+  emit('loading');
+  start();
+}
+function closeStream() { live?.close(); live = null; }
+
+/* ---------- one file per verse, two players ---------- */
+function followingSrc() {
+  const f = whole() ? null : following(); // a whole surah is too large to be fetched in advance
+  return f ? localUrl(reciter(), f.s, f.a) || url(f.s, f.a, qualitiesOf(reciter())[0]) : '';
+}
+const ready = src => Boolean(src) && spare.src === src && spare.readyState >= 3 && !spare.error;
+function prepare() {
+  if (live || alone || (!spare.paused && !spare.ended)) return; // still finishing the verse before: called again when it ends
+  const src = followingSrc();
+  if (!src) return;
+  spare.defaultPlaybackRate = spare.playbackRate = +prefs.speed;
+  if (spare.src !== src) spare.src = src;
+  else if (spare.currentTime) spare.currentTime = 0;
+}
 // hand over to the next verse just before the end; with the screen off timers are late, and "ended" does it
-on('timeupdate', () => {
+function handOver() {
   const left = (audio.duration - audio.currentTime) / audio.playbackRate;
   if (player.status !== 'playing' || +prefs.gap || !(left < 0.4)) return;
   clearTimeout(timer);
   timer = setTimeout(() => { if (player.status === 'playing' && ready(followingSrc())) advance(true); }, Math.max(0, left - LEAD) * 1000);
-});
-on('ended', () => {
-  if (player.status === 'idle') return;
+}
+
+/* ---------- one file for the whole surah ---------- */
+function reach() {
+  const ts = times();
+  if (!aim || !ts || audio.readyState < 1) return;
+  audio.currentTime = aim > 1 ? ts[aim - 1] / 1000 : 0; // from the first verse: with what comes before it
+  aim = 0;
+}
+function jump(state) {
   clearTimeout(timer);
-  const silence = +prefs.gap * (audio.duration || 0) / +prefs.speed;
+  Object.assign(player, state);
+  aim = player.a;
+  reach(); mediaSession();
+  if (player.status !== 'paused') { emit('loading'); start(); } else emit();
+}
+function followWhole() {
+  const ts = times();
+  if (!ts || aim || audio.seeking || player.status !== 'playing') return;
+  clearTimeout(timer);
+  const now = audio.currentTime * 1000, left = (ts[player.a] - now) / audio.playbackRate;
+  if (left > 20) { if (left < 500) timer = setTimeout(followWhole, left); return; }
+  const next = following(), last = ts.length - 1;
+  if (player.a === last && next?.s !== player.s) return; // the recording ends by itself
+  if (!next) return stop();
+  const goesOn = next.a === player.a + 1 && next.rangeRound === player.rangeRound;
+  // timers are late with the screen off: more than one verse may have gone by
+  if (goesOn && +prefs.verseRepeat <= 1 && !+prefs.gap) while (next.a < next.to && now >= ts[next.a]) next.a++;
+  const go = () => { if (!goesOn) return jump(next); Object.assign(player, next); mediaSession(); emit('playing'); if (audio.paused) start(); };
+  if (!+prefs.gap) return go();
+  emit('gap');
+  audio.pause();
+  timer = setTimeout(go, +prefs.gap * (ts[player.a] - ts[player.a - 1]) / +prefs.speed);
+}
+
+/* ---------- events of the player ---------- */
+const on = (event, fn) => [audio, spare].forEach(x => x.addEventListener(event, () => { if (x === audio && player.status !== 'idle') fn(); }));
+on('error', () => {
+  if (live) { noStream = true; closeStream(); return loadFile(); }
+  if (local) local = ''; else qualities.shift(); // an unreadable file: back to the network
+  if (qualities.length && player.status !== 'paused') attempt(); else emit('error');
+});
+on('playing', () => {
+  if (!live && !local) worked[reciter().id] = qualities[0];
+  emit('playing');
+  prepare();
+});
+on('waiting', () => { if (live) { if (player.status === 'playing') emit('loading'); live.waiting(); } });
+on('pause', () => { if (!audio.ended && player.status === 'playing') emit('paused'); });
+on('loadedmetadata', reach);
+on('timeupdate', () => { if (live) live.track(); else if (whole()) followWhole(); else handOver(); });
+on('ended', () => {
+  clearTimeout(timer);
+  const ts = times();
+  if (ts && player.a < player.to) { player.a = player.to; player.verseRound = +prefs.verseRepeat; } // the last verses went by with the screen off
+  const silence = +prefs.gap * (live ? live.length() : ts ? 0 : audio.duration || 0) / +prefs.speed;
   if (!silence) return advance(); // no timer: they are slowed down with the screen off
   emit('gap');
   timer = setTimeout(() => advance(), silence * 1000);
 });
 [audio, spare].forEach(x => x.addEventListener('ended', () => { if (x === spare && player.status === 'playing') prepare(); }));
 
-function advance(handover = false) {
-  const next = following();
-  if (!next) return stop();
-  Object.assign(player, next);
-  load(handover);
-}
-
+/* ---------- buttons ---------- */
 export function pause() {
   if (player.status === 'idle' || player.status === 'error') return;
   clearTimeout(timer);
@@ -159,27 +257,34 @@ export function toggle() {
   start();
 }
 // the next or previous verse, then the next or previous surah
-const inside = d => !reciter().surahServer && player.a + d >= player.from && player.a + d <= player.to;
+const inside = d => byVerse() && player.a + d >= player.from && player.a + d <= player.to;
 export const canSkip = d => inside(d) || neighbour(d) > 0;
 export function skip(d) {
   if (player.status === 'idle' || !canSkip(d)) return;
   if (!inside(d)) return playSurah(neighbour(d));
-  const a = player.a + d;
-  player.a = a; player.verseRound = 1;
+  if (times() && player.status !== 'error') { player.status = 'loading'; return jump({ a: player.a + d, verseRound: 1 }); }
+  player.a += d; player.verseRound = 1;
   load();
 }
 export function stop() {
   clearTimeout(timer);
+  closeStream();
   emit('idle');
   for (const x of [audio, spare]) { x.pause(); x.removeAttribute('src'); x.load(); }
 }
-export function reload() { if (player.status !== 'idle') load(); } // after a change of reciter
+// after a change of reciter
+export function reload() {
+  loadTimings(reciter()).catch(e => console.warn('timings', e));
+  if (player.status !== 'idle') load();
+}
+// after a change of the repeats, of the pause or of what follows a surah
+export function settingsChanged() { live?.refresh(); }
 export function setSpeed() { for (const x of [audio, spare]) x.defaultPlaybackRate = x.playbackRate = +prefs.speed; }
 
 // title and buttons on the lock screen, where the system offers it
 function mediaSession() {
   if (!('mediaSession' in navigator)) return;
-  navigator.mediaSession.metadata = new MediaMetadata({ title: `${surah(player.s)[1]} ${player.s}:${player.a}`, artist: reciter().name });
+  navigator.mediaSession.metadata = new MediaMetadata({ title: `${surah(player.s)[1]}${byVerse() ? ` ${player.s}:${player.a}` : ''}`, artist: reciter().name });
   for (const [action, fn] of [['play', toggle], ['pause', pause], ['nexttrack', () => skip(1)], ['previoustrack', () => skip(-1)]])
     navigator.mediaSession.setActionHandler(action, fn);
 }
