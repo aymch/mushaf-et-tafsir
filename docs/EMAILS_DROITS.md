@@ -5,7 +5,33 @@ Ce fichier regroupe les messages prêts à copier-coller avant la publication **
 
 ---
 
-## 1. Centre Tafsir (`Al-Mukhtasar` FR & EN)
+## 1. Centre Tafsir (`Al-Mukhtasar` FR & EN) : accord reçu en décembre 2026
+Conditions et crédit : voir `docs/DROITS.md`.
+
+### Réponse à envoyer (dans le même fil d'e-mails)
+```text
+Assalamu alaikum wa rahmatullahi wa barakatuh,
+
+Thank you very much for your permission. I accept all your conditions: the text stays free for all users and unchanged, and the app now credits it as "Al-Mukhtasar fi Tafsir al-Qur'an al-Karim – Tafsir Center for Quranic Studies".
+
+To state the right versions and follow your corrections, may I ask four questions?
+
+1. English edition: which version is the current reference, and where can I get the official file? My copy comes from a public dataset without a version number, and it has no text for five verses: 2:3, 4:98, 14:49, 37:165 and 42:49.
+
+2. French edition: I use V1.0.0 (03/10/2019), as published on QuranEnc.com. Is it still the latest version?
+
+3. French edition, verse 79:21: QuranEnc.com has "Seulement, Moïse ne fit que traiter ce signe de mensonge...", while my copy has "Mais Pharaon ne fit que traiter ce signe de mensonge et désobéir à Moïse." Which text is the correct one?
+
+4. French edition: 26 entries contain empty brackets "( )", for example in 1:1, "La basmalah( ) renferme en son sein...". Is something missing there? The others are: 2:115, 2:135, 2:158, 2:173, 2:194, 2:227, 2:229, 2:233, 2:259, 3:61, 4:15, 4:40, 4:130, 5:1, 5:3, 5:27, 5:89, 8:17, 8:33, 9:37, 16:115, 20:40, 24:2, 33:4 and 59:7.
+
+I have not changed anything myself and will follow your answer.
+
+Jazakum Allahu khayran,
+Aymen
+aymen.chamame@gmail.com
+```
+
+### Première demande (envoyée)
 - **Destinataire officiel :** `info@tafsir.net` (Tafsir Center for Quranic Studies)
 - **Objet :** `Permission request — Free, ad-free Quran app (Al-Mukhtasar FR/EN)`
 
@@ -144,7 +170,8 @@ https://aymch.github.io/mushaf-et-tafsir/
 ## 7. Checklist avant la mise en ligne **publique** Google Play
 - [x] Crédits et liens cliquables ajoutés dans `Réglages → Sources des textes` (QuranEnc, Tanzil, KFGQPC, CC BY 4.0, Apache 2.0, MIT `adhan`, Islamic Network, EveryAyah).
 - [x] Politique de confidentialité en ligne (`https://aymch.github.io/mushaf-et-tafsir/privacy.html`).
-- [ ] Réponse écrite du **Centre Tafsir** (`info@tafsir.net`) pour *Al-Mukhtasar* FR/EN (ou retrait temporaire avant sortie publique).
+- [x] Accord écrit du **Centre Tafsir** pour *Al-Mukhtasar* FR/EN.
+- [ ] Version officielle de l'édition anglaise d'*Al-Mukhtasar* et réponse sur les points signalés (79:21, « ( ) »).
 - [ ] Réponse écrite d'**IslamHouse** pour la liste des 99 noms (ou retrait avant sortie publique).
 - [ ] Correction de **HadeethEnc** pour le hadith 4709, puis relancer `node scripts/build_library.mjs`.
 - [ ] Choix pour **`Surahs.ttf`** (autorisation ou remplacement par `Amiri`).

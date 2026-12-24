@@ -64,8 +64,9 @@ QURANENC_FR = [
 ]
 
 # id, source folder, language, short name, Arabic name, author line, description
+# Al-Mukhtasar: credit line and version asked by the Tafsir Center (docs/DROITS.md). The French text is QuranEnc's V1.0.0.
 TAFSIRS = [
-    ('mukhtasar-fr', 'french-mokhtasar', 'fr', 'Al-Mukhtasar', 'المختصر', 'Centre Tafsir des études coraniques', 'Commentaire abrégé et accessible, verset par verset.'),
+    ('mukhtasar-fr', 'french-mokhtasar', 'fr', 'Al-Mukhtasar', 'المختصر', "Al-Mukhtasar fi Tafsir al-Qur'an al-Karim – Tafsir Center for Quranic Studies (V1.0.0)", 'Commentaire abrégé et accessible, verset par verset.'),
     ('tabari', 'ar-tafsir-al-tabari', 'ar', 'At-Tabari', 'جامع البيان', 'm. 310 H', 'Les avis des premières générations avec leurs chaînes, puis l’avis retenu par l’auteur. Notes de l’éditeur incluses.'),
     ('baghawi', 'ar-tafsir-al-baghawi', 'ar', 'Al-Baghawi', 'معالم التنزيل', 'm. 516 H', 'Tafsir par la transmission, de longueur moyenne.'),
     ('zamakhshari', 'al-kashshaf-al-zamakhshari', 'ar', 'Az-Zamakhshari', 'الكشاف', 'm. 538 H', 'Rhétorique et langue. L’auteur est mu‘tazilite ; des notes critiques accompagnent le texte.'),
@@ -79,7 +80,7 @@ TAFSIRS = [
     ('saadi', 'ar-tafsir-as-saadi', 'ar', 'As-Sa‘di', 'تيسير الكريم الرحمن', 'm. 1376 H', 'Explication claire du sens et des enseignements.'),
     ('ashur', 'ar-tafseer-tahrir-al-tanwir', 'ar', 'Ibn ‘Ashur', 'التحرير والتنوير', 'm. 1393 H', 'Analyse linguistique et rhétorique, finalités du texte.'),
     ('muyassar', 'ar-tafsir-muyassar', 'ar', 'Al-Muyassar', 'التفسير الميسر', 'Complexe du Roi Fahd', 'Paraphrase simple en arabe contemporain.'),
-    ('mukhtasar-en', 'en-tafsir-al-mukhtasar', 'en', 'Al-Mukhtasar', 'المختصر', 'Tafsir Center', 'Short, accessible commentary.'),
+    ('mukhtasar-en', 'en-tafsir-al-mukhtasar', 'en', 'Al-Mukhtasar', 'المختصر', "Al-Mukhtasar fi Tafsir al-Qur'an al-Karim – Tafsir Center for Quranic Studies", 'Short, accessible commentary.'),
     ('kathir-en', 'en-tafisr-ibn-kathir', 'en', 'Ibn Kathir (abridged)', 'ابن كثير', 'd. 774 H', 'Abridged English edition.'),
     ('jalalayn-en', 'en-al-jalalayn', 'en', 'Al-Jalalayn', 'الجلالين', 'd. 864 H and 911 H', 'Very brief gloss, in English.'),
     ('maarif-en', 'en-tafsir-maarif-ul-quran', 'en', 'Ma‘ariful Quran', 'معارف القرآن', 'Mufti Muhammad Shafi (d. 1396 H)', 'Detailed commentary with legal notes.'),
