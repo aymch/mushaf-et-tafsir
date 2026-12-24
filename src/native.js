@@ -69,7 +69,7 @@ export function wireNative() {
     if (document.body.classList.contains('chrome-hidden')) return toggleChrome();
     if (!$('tafsir').hidden) return closeTafsir();
     const scr = document.body.dataset.screen;
-    if (['wudu', 'ghusl', 'learn', 'omra', 'dua', 'mood', 'names', 'nawawi', 'prophets'].includes(scr)) return showScreen('more');
+    if (['wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'mood', 'names', 'nawawi', 'prophets'].includes(scr)) return showScreen('more');
     if (['read', 'today', 'listen', 'prayer', 'more'].includes(scr)) return showScreen('home');
     App.exitApp();
   });

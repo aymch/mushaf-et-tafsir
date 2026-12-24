@@ -602,7 +602,7 @@ button.option{display:block;width:100%;text-align:left;padding:8px 12px;margin-b
 
 /* the ‘Umrah */
 .om-step.fq-body{margin-top:0;padding:14px}
-#omraContent a,#wuduContent a,#ghuslContent a{color:var(--green)}
+.p-disclaimer a{color:var(--green)}
 .om-step h2{display:flex;gap:10px;align-items:center;margin:0 0 8px;font-size:17px}
 .om-step .dua-card{margin:10px 0 0;background:var(--leaf)}
 .om-src{margin:8px 0 0;font-size:12px}

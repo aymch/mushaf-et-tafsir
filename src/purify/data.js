@@ -1,14 +1,10 @@
 // Ablution (wudu) and full wash (ghusl), step by step. The order and the obligations follow the description published
 // by the presidency of the two Holy Mosques (WUDU_GUIDE) and the hadiths cited in each step: add nothing without a source.
 // `plain`: a card without a step number. `verse`: shown from the Quran data of the app.
+import { ABU_DAWUD, BUKHARI, MUSLIM, TIRMIDHI, src } from '../library/sources.js';
+
 export const WUDU_GUIDE = code => `https://services.prh.gov.sa/${code}/oudhoue.php`;
 export const GHUSL_GUIDE = code => `https://hadeethenc.com/${code}/browse/hadith/10032`;
-
-const BUKHARI = { fr: 'Sahih al-Bukhari', en: 'Sahih al-Bukhari', ar: 'صحيح البخاري' };
-const MUSLIM = { fr: 'Sahih Muslim', en: 'Sahih Muslim', ar: 'صحيح مسلم' };
-const ABU_DAWUD = { fr: 'Abu Dawud', en: 'Abu Dawud', ar: 'سنن أبي داود' };
-const TIRMIDHI = { fr: 'At-Tirmidhi', en: 'At-Tirmidhi', ar: 'سنن الترمذي' };
-const src = (...refs) => Object.fromEntries(['fr', 'en', 'ar'].map(l => [l, refs.map(([book, n]) => `${book[l]} ${n}`).join(' · ')]));
 
 export const WUDU_STEPS = [
   {
