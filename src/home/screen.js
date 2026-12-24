@@ -1,9 +1,11 @@
 // Welcome language picker and main Home Hub screen.
-import { core } from '../data.js';
+import { core, getPage, getTr, getTrNotes, pageVerses, surahName, verseIndex } from '../data.js';
 import { $, el } from '../dom.js';
 import { applyLang, applyLangDefaults, currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { chrome, redraw, show, syncStudyMode } from '../reader/pages.js';
+import { translation } from '../reader/study.js';
+import { openTafsir } from '../reader/tafsir.js';
 import { label, openMemo, refreshMemo, todo, versesLeft } from '../memo/dashboard.js';
 import { hifz } from '../memo/store.js';
 import { dayPrayers } from '../prayer/screen.js';
@@ -11,6 +13,8 @@ import { portion } from '../today/logic.js';
 import { readNow } from '../today/screen.js';
 import { reading } from '../today/store.js';
 import { prefs } from '../state.js';
+import { arabicBlock } from '../ui/elements.js';
+import { verseOfDay } from './verses.js';
 
 function syncReadCheckboxes() {
   for (const k of ['showPh', 'showTr', 'showTajweed']) {
@@ -53,6 +57,37 @@ function paintDaily() {
     return cell;
   }));
 }
+
+// verse of the day, only where the screen has room for the whole verse
+function fitVerse() {
+  const home = $('home'), box = $('homeVerse'), over = () => home.scrollHeight > home.clientHeight + 1;
+  if (home.hidden || !$('verseBody').firstChild) return;
+  box.hidden = false; box.classList.remove('tight');
+  if (over()) box.classList.add('tight');
+  if (over()) box.hidden = true;
+}
+let verseShown = '';
+async function paintVerse() {
+  if (!core || document.body.dataset.screen !== 'home') return;
+  const [s, a] = verseOfDay(), ar = document.documentElement.lang === 'ar', key = [s, a, prefs.tr, prefs.lang].join();
+  if (key === verseShown) return fitVerse();
+  verseShown = key;
+  try {
+    const p = core.vp[s - 1][a - 1], info = core.tr.find(x => x.id === prefs.tr);
+    const [d, tr, notes] = await Promise.all([getPage(p), ar ? null : getTr(), !ar && info.notes ? getTrNotes(info.id) : null]);
+    if (key !== verseShown) return;
+    const v = pageVerses(d).find(x => x.k === `${s}:${a}`);
+    $('verseRef').textContent = `${surahName(s)} ${v.k}`;
+    $('verseBody').replaceChildren(arabicBlock(v, p), ...(ar ? [] : [translation(tr[verseIndex(s, a)], info, notes?.[v.k] || null)]));
+    fitVerse();
+    document.fonts.ready.then(fitVerse); // the text may still grow when its font arrives
+  } catch (e) { console.warn(e); verseShown = ''; $('homeVerse').hidden = true; }
+}
+async function openVerse() {
+  const [s, a] = verseOfDay();
+  await openReader(core.vp[s - 1][a - 1]);
+  if (prefs.readCtx !== 'read') openTafsir(s, a);
+}
 function openReader(p = prefs.page) {
   showScreen('read');
   syncStudyMode();
@@ -64,8 +99,11 @@ export function wireHome() {
   $('dailyRead').onclick = readNow;
   $('homePrayer').onclick = () => showScreen('prayer');
   for (const name of ['screen', 'langchange', 'memochange', 'reading']) document.addEventListener(name, paintDaily);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) paintDaily(); });
+  for (const name of ['screen', 'langchange']) document.addEventListener(name, paintVerse);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { paintDaily(); paintVerse(); } });
   setInterval(paintDaily, 30000);
+  addEventListener('resize', fitVerse);
+  $('homeVerse').onclick = e => { if (!e.target.closest('.note')) openVerse(); };
   document.querySelectorAll('[data-pick-lang]').forEach(b => {
     b.onclick = () => chooseLang(b.dataset.pickLang);
   });

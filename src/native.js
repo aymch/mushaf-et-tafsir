@@ -4,10 +4,12 @@ import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar } from '@capacitor/status-bar';
 import { $ } from './dom.js';
+import { t } from './i18n.js';
 import { showScreen } from './listen/screen.js';
 import { practice, stopPractice } from './memo/practice.js';
 import { closeTafsir } from './reader/tafsir.js';
 import { prefs } from './state.js';
+import { toast } from './ui/elements.js';
 
 let wakeLock = null;
 let lastFs = null;
@@ -34,7 +36,7 @@ export function syncFullscreen() {
 }
 
 export function toggleChrome() {
-  if (document.body.dataset.screen !== 'read') return;
+  if (document.body.dataset.screen !== 'read' || practice) return;
   document.body.classList.toggle('chrome-hidden');
   syncFullscreen();
   requestAnimationFrame(() => dispatchEvent(new Event('resize')));
@@ -51,9 +53,8 @@ export function wireNative() {
   });
   document.addEventListener('screen', syncFullscreen);
 
-  const fsBtn = $('fsBtn'), showBtn = $('showChromeBtn');
-  if (fsBtn) fsBtn.onclick = toggleChrome;
-  if (showBtn) showBtn.onclick = toggleChrome;
+  // no button over the page: a tap on it brings the menus back
+  $('fsBtn').onclick = () => { toggleChrome(); toast(t('fullscreenHint')); };
 
   if (!Capacitor.isNativePlatform()) return;
 

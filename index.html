@@ -64,6 +64,10 @@
       <span class="hp-head"><small id="prayerPlace"></small><b id="prayerNext"></b></span>
       <span class="hp-day" id="prayerDay"></span>
     </button>
+    <section id="homeVerse" aria-labelledby="verseOpen">
+      <button type="button" id="verseOpen"><small data-i18n="verseOfDay">Verset du jour</small><b id="verseRef"></b></button>
+      <div id="verseBody"></div>
+    </section>
     <div class="hub-grid">
       <button type="button" id="hubRead" class="hub-card primary-card">
         <span class="hub-ico" aria-hidden="true">📖</span>
@@ -84,7 +88,6 @@
   </div>
 </section>
 
-<button type="button" id="showChromeBtn" hidden data-i18n="showMenus">Menus</button>
 <div id="toast" hidden role="status" aria-live="polite"></div>
 
 <header class="gutter">

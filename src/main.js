@@ -108,7 +108,7 @@ function wire() {
       if (w && !inspectPracticedWord(w)) togglePracticedWord(w);
       return;
     }
-    if (prefs.readCtx === 'read') { // pure Mushaf reading mode: tap toggles menus, never pops Tafsir
+    if (prefs.readCtx === 'read' || document.body.classList.contains('chrome-hidden')) { // reading only, or full screen: tap toggles menus, never pops Tafsir
       if (!String(getSelection())) toggleChrome();
       return;
     }
@@ -141,6 +141,7 @@ function wire() {
     if (e.key === 'ArrowLeft') turn(1);
     else if (e.key === 'ArrowRight') turn(-1);
     else if (e.key === 'Escape' && practice) stopPractice();
+    else if (e.key === 'Escape' && document.body.classList.contains('chrome-hidden')) toggleChrome();
     else if (e.key === 'Escape' && !$('tafsir').hidden) closeTafsir();
     else if (e.key === 'Backspace' && practice) { e.preventDefault(); hideLast(); }
     else if (e.key === ' ' && practice && !e.target.closest('button')) { e.preventDefault(); reveal(false); }
