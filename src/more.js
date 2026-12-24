@@ -1,4 +1,4 @@
-// The sections that are not about the Quran itself, behind the "Plus" button.
+// The sections that are not about the Quran itself, in the library ("Bibliothèque").
 // The "coran" edition (npm run build:coran) is built without this module nor the texts it brings.
 import { $, el } from './dom.js';
 import { wireDua } from './dua/screen.js';
@@ -18,7 +18,7 @@ export function wireMore() {
     setPrayerTab('guide'); showScreen('prayer');
   });
   for (const id of ['prophets', 'fiqh', 'dua', 'mood']) {
-    const back = el('button', 'back'), text = el('span', '', 'Plus');
+    const back = el('button', 'back'), text = el('span', '', 'Bibliothèque');
     back.type = 'button'; text.dataset.i18n = 'moreBtn';
     back.append('‹ ', text);
     back.onclick = () => showScreen('more');

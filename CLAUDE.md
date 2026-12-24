@@ -16,7 +16,7 @@ Répondre en français. Application de lecture du Coran, destinée à Google Pla
 
 ## Commandes
 
-`npm run dev`, `npm run build` (application complète), `npm run build:coran` (sans les sections « Plus »), `npm run lint`, `npm test`, `npm run data`, `npm run check:audio`.
+`npm run dev`, `npm run build` (application complète), `npm run build:coran` (sans la bibliothèque), `npm run lint`, `npm test`, `npm run data`, `npm run check:audio`.
 Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 
 ## Architecture

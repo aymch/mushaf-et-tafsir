@@ -83,7 +83,7 @@
       </button>
     </div>
     <!-- plus -->
-    <button type="button" id="hubMore"><span><b data-i18n="moreBtn">Plus</b><small data-i18n="moreList">Prophètes, fiqh, dou‘a, apprendre à prier, comment je me sens</small></span><i aria-hidden="true">›</i></button>
+    <button type="button" id="hubMore"><span><b data-i18n="moreBtn">Bibliothèque</b><small data-i18n="moreList">Apprendre à prier, fiqh, dou‘a, prophètes</small></span><i aria-hidden="true">›</i></button>
     <!-- /plus -->
   </div>
 </section>
@@ -216,15 +216,22 @@
 </div>
 
 <!-- plus -->
-<section id="more" class="gutter screen" hidden aria-label="Plus">
+<section id="more" class="gutter screen" hidden aria-label="Bibliothèque">
   <div class="wrap">
-    <h1 data-i18n="moreBtn">Plus</h1>
+    <h1 data-i18n="moreBtn">Bibliothèque</h1>
+    <h2 class="lib-head" data-i18n="libPractise">Pratiquer</h2>
     <div class="hub-grid more-grid">
       <button type="button" data-more="learn" class="hub-card primary-card"><span class="hub-ico" aria-hidden="true">🕋</span><b data-i18n="learnTitle">Apprendre à prier</b></button>
+      <button type="button" data-more="fiqh" class="hub-card primary-card"><span class="hub-ico" aria-hidden="true">⚖️</span><b data-i18n="hubFiqh">Fiqh al-‘Ibadat</b></button>
+    </div>
+    <h2 class="lib-head" data-i18n="libInvoke">Invoquer</h2>
+    <div class="hub-grid more-grid">
       <button type="button" data-more="dua" class="hub-card"><span class="hub-ico" aria-hidden="true"><img class="dua-ico" src="./dua-icon.png" alt=""></span><b data-i18n="hubDua">Dou‘a & Invocations</b></button>
-      <button type="button" data-more="fiqh" class="hub-card"><span class="hub-ico" aria-hidden="true">⚖️</span><b data-i18n="hubFiqh">Fiqh al-‘Ibadat</b></button>
-      <button type="button" data-more="prophets" class="hub-card gold-card"><span class="hub-ico" aria-hidden="true">🕌</span><b data-i18n="tabProphets">Prophètes</b></button>
-      <button type="button" data-more="mood" class="hub-card gold-card two"><span class="hub-ico" aria-hidden="true">🤍</span><b data-i18n="hubMood">Comment je me sens ?</b></button>
+      <button type="button" data-more="mood" class="hub-card"><span class="hub-ico" aria-hidden="true">🤍</span><b data-i18n="hubMood">Comment je me sens ?</b></button>
+    </div>
+    <h2 class="lib-head" data-i18n="libDiscover">Découvrir</h2>
+    <div class="hub-grid more-grid">
+      <button type="button" data-more="prophets" class="hub-card gold-card wide-card"><span class="hub-ico" aria-hidden="true">🕌</span><b data-i18n="prophetsTitle">Histoire des prophètes</b></button>
     </div>
   </div>
 </section>

@@ -10,8 +10,11 @@ export const LANGS = [
 
 export const STRINGS = {
   fr: {
-    moreBtn: 'Plus',
-    moreList: 'Prophètes, fiqh, dou‘a, apprendre à prier, comment je me sens',
+    moreBtn: 'Bibliothèque',
+    moreList: 'Apprendre à prier, fiqh, dou‘a, prophètes',
+    libPractise: 'Pratiquer',
+    libInvoke: 'Invoquer',
+    libDiscover: 'Découvrir',
     learnTitle: 'Apprendre à prier',
     inTime: (h, m) => `dans ${h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`}`,
     markOk: 'Acquis',
@@ -340,8 +343,11 @@ export const STRINGS = {
     ululLong: 'Messager de ferme résolution (Ulul ‘Azm)',
   },
   en: {
-    moreBtn: 'More',
-    moreList: 'Prophets, fiqh, du‘a, learning to pray, how I feel',
+    moreBtn: 'Library',
+    moreList: 'Learning to pray, fiqh, du‘a, prophets',
+    libPractise: 'Practise',
+    libInvoke: 'Invoke',
+    libDiscover: 'Discover',
     learnTitle: 'Learn to pray',
     inTime: (h, m) => `in ${h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`}`,
     markOk: 'Learned',
@@ -670,8 +676,11 @@ export const STRINGS = {
     ululLong: 'Messenger of Firm Resolution (Ulul ‘Azm)',
   },
   ar: {
-    moreBtn: 'المزيد',
-    moreList: 'الأنبياء، الفقه، الأدعية، تعلّم الصلاة، بماذا أشعر',
+    moreBtn: 'المكتبة',
+    moreList: 'تعلّم الصلاة، الفقه، الأدعية، الأنبياء',
+    libPractise: 'العبادة',
+    libInvoke: 'الدعاء',
+    libDiscover: 'اكتشف',
     learnTitle: 'تعلّم الصلاة',
     inTime: (h, m) => `بعد ${h ? `${h} س ${m} د` : `${m} د`}`,
     markOk: 'متقن',

@@ -267,7 +267,9 @@ html[dir=rtl] #dailyOpen span{transform:scaleX(-1)}
 .daily-tiles progress{margin:2px 0}
 .hub-card.two{grid-column:span 2}
 .hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;flex:0 0 auto;grid-auto-rows:clamp(80px,12.5vh,110px)}
-.hub-grid.more-grid{grid-auto-rows:minmax(104px,auto)}
+.hub-grid.more-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(104px,auto)}
+.lib-head{margin:18px 0 8px;font-size:15px;font-weight:600;color:var(--green)}
+.more-grid .wide-card{justify-content:center}
 #hubMore{display:flex;align-items:center;gap:10px;flex:0 0 auto;width:100%;margin-top:9px;padding:8px 14px;min-height:54px;border-radius:14px;text-align:start}
 #hubMore span{flex:1;min-width:0}
 #hubMore b{display:block;font-size:15px;font-weight:600}
