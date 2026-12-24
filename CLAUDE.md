@@ -33,6 +33,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Voix Coran : micro (`whisper.js`), découpage en direct (`segment.js`), modèle dans un worker (`whisper.worker.js`),
   fenêtre d'analyse ramenée de 30 à 8 s (`shrink.js`), comparaison au texte (`align.js`). Micro du système : `voice.js`.
 - `src/listen/` : récitateurs (`reciters.js`), lecteur sans interface (`player.js`),
+  écoute écran éteint sur Android (`background.js` et le service `PlaybackService.java` : le son reste dans la page, le service garde l’app éveillée et affiche les boutons),
   sourates téléchargées (`downloads.js`, application seulement ; les fichiers sur l'appareil font foi, hors sauvegarde), écran et mini-lecteur (`screen.js`).
 - Deux éditions, même code : `src/more.js` et les blocs `<!-- plus -->` de `index.html` (prophètes, Omra, dou‘a, humeur,
   apprendre à prier) sont absents de l'édition « coran ». Rien d'autre ne doit importer ces modules.
@@ -50,6 +51,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Verset du jour : `verses.js` ne contient que des références ; le verset est affiché entier ou pas du tout.
 - `src/prayer/` : horaires (`screen.js`, calculés sur l’appareil), mosquées (`mosques.js`, seul envoi de la position, à OpenStreetMap).
   Aucune ville par défaut : tant que `prefs.prayerCity` est vide et sans GPS, l’app demande le lieu et n’affiche aucun horaire.
+  Rappels : une notification datée par prière (`plan.js`), sur 30 jours (12 sur iOS, limité à 64), renouvelées à chaque ouverture.
 - `src/today/` : « Mon quotidien coranique » (`screen.js`) avec deux blocs : lecture du jour et versets à mémoriser.
   La lecture se choisit d’abord (`readForm`) : sans `set`, ce n’est qu’une suggestion, ni comptée ni suivie.
   Règles sans interface (`logic.js`, testé par `tests/logic.mjs`), la position suit la page où le lecteur s'arrête, sans minuteur
@@ -92,8 +94,9 @@ Vérifier aussi à l'oreille la basmala au début des sourates, selon le récita
    Essayer aussi le rappel quotidien (autorisation, heure, après redémarrage du téléphone) : il n'a jamais
    tourné sur un appareil.
 2. Choisir `appId`, générer `android/` et `ios/`, les versionner. Icône et écran de démarrage (`@capacitor/assets`).
-3. Audio en arrière-plan : iOS (`UIBackgroundModes` = `audio`, session audio) ; Android (service au premier plan).
-   Les pauses programmées en JavaScript peuvent être ralenties écran éteint : prévoir un plugin natif.
+3. Audio en arrière-plan : Android fait (service au premier plan), à essayer sur un vrai téléphone ; iOS (`UIBackgroundModes` = `audio`,
+   session audio) reste à vérifier. Les pauses entre versets, en JavaScript, peuvent être un peu ralenties écran éteint.
+   Google Play demande de déclarer l’usage du service « mediaPlayback » dans la Play Console.
 4. Téléchargement des sourates : fait, à essayer sur de vrais téléphones. Pour l'App Store, `@capacitor/filesystem`
    demande un fichier `PrivacyInfo.xcprivacy` (NSPrivacyAccessedAPICategoryFileTimestamp, raison C617.1).
 5. Bouton retour Android (fermer tafsir, dialogues, séance) avec `@capacitor/app`.

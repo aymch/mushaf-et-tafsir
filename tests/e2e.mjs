@@ -1,5 +1,7 @@
 // Browser tests of the built app (npm test). The recitation server is simulated; any other outside request is refused.
 // First run on a new machine: npx playwright install chromium. Without it, an installed Google Chrome is used.
+/* global phone, Capacitor -- read inside the page */
+import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
@@ -20,7 +22,7 @@ function wav(seconds) { // silent sound file
 }
 
 // prefs: null for a first launch. hour: fixed local time, for what depends on the time of day.
-async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, ...options } = {}) {
+async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, android, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, colorScheme: dark ? 'dark' : 'light', ...options });
   const audio = [], outside = [];
   await context.route(u => u.hostname !== 'localhost', route => {
@@ -29,6 +31,7 @@ async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6
     audio.push(u);
     return route.fulfill({ status: 200, contentType: 'audio/wav', body: wav(seconds) });
   });
+  if (android) await asAndroid(context, android);
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
   page.on('pageerror', e => errors.push(String(e)));
@@ -38,6 +41,29 @@ async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6
   await page.waitForSelector('.leaf', { state: 'attached' });
   return { page, context, audio, outside };
 }
+// The Android app, with Capacitor's own bridge and a simulated phone behind it: window.phone records the calls.
+const bridge = readFileSync('node_modules/@capacitor/android/capacitor/src/main/assets/native-bridge.js', 'utf8');
+const asAndroid = (context, granted) => context.addInitScript({ content: `
+  window.phone = { calls: [], pending: {}, listeners: {}, granted: ${JSON.stringify(granted)} };
+  const answers = {
+    Preferences: { get: o => ({ value: localStorage.getItem('CapacitorStorage.' + o.key) }), set: o => { localStorage.setItem('CapacitorStorage.' + o.key, o.value); } },
+    LocalNotifications: {
+      checkPermissions: () => ({ display: phone.granted.display }), requestPermissions: () => ({ display: phone.granted.display }),
+      checkExactNotificationSetting: () => ({ exact_alarm: phone.granted.exact }),
+      cancel: o => { for (const n of o.notifications) delete phone.pending[n.id]; }, schedule: o => { for (const n of o.notifications) phone.pending[n.id] = n; return { notifications: [] }; },
+    },
+    Playback: { update() {}, stop() {}, addListener() {} }, App: { addListener() {}, exitApp() {} },
+    StatusBar: { hide() {}, show() {}, setOverlaysWebView() {} },
+    Filesystem: { getUri: () => ({ uri: 'file:///data/recitations' }), readdir: () => ({ files: [] }), addListener() {} },
+  };
+  window.androidBridge = { postMessage(json) {
+    const { callbackId, pluginId, methodName, options } = JSON.parse(json), f = answers[pluginId]?.[methodName];
+    phone.calls.push([pluginId, methodName, options]);
+    if (methodName === 'addListener') { phone.listeners[pluginId + ':' + options.eventName] = callbackId; return; }
+    if (callbackId && callbackId !== '-1' && f) { const data = f(options) || {}; setTimeout(() => Capacitor.fromNative({ callbackId, pluginId, methodName, success: true, data })); }
+  } };
+  window.Capacitor = { DEBUG: false, isLoggingEnabled: false, Plugins: {}, PluginHeaders: Object.entries(answers).map(([name, m]) => ({ name, methods: Object.keys(m).map(x => ({ name: x, rtype: x === 'addListener' ? 'callback' : 'promise' })) })) };
+` + bridge });
 const text = (p, s) => p.locator(s).innerText();
 const num = (p, s) => p.locator(s).count();
 const screen = p => p.evaluate(() => document.body.dataset.screen);
@@ -130,6 +156,44 @@ const tests = {
     check('goes on to the next verse', true);
     await p.waitForFunction(() => document.querySelector('#mini').hidden);
     check('stops at the end of the range', audio.every(u => /\/(15|16)\.mp3$/.test(u)), audio);
+    await context.close();
+  },
+  async 'prayer reminders on Android'() {
+    const names = { prayerCity: 'paris', prayerMethod: 'UOIF', prayerNotifs: true };
+    const { page: p, context } = await open(names, { android: { display: 'granted', exact: 'denied' } });
+    check('renewed when the app opens', await until(() => p.evaluate(() => Object.keys(phone.pending).length > 140)));
+    const list = await p.evaluate(() => Object.values(phone.pending));
+    check('one date for each', list.every(n => n.schedule.at && !n.schedule.on && new Date(n.schedule.at) > new Date()) && new Set(list.map(n => n.schedule.at)).size === list.length, list[0]);
+    check('no settings screen opened by surprise', list.every(n => n.isExactNotification === false));
+    check('the last one says so', list.at(-1).body.includes('Ouvrez') && list.filter(n => n.body.includes('Ouvrez')).length === 1);
+    await p.click('#homePrayer');
+    await p.locator('#prayerContent .chk').click();
+    check('unticked: none left', await until(() => p.evaluate(() => !Object.keys(phone.pending).length)));
+    await p.locator('#prayerContent .chk').click();
+    check('ticked: exact times asked for', await until(() => p.evaluate(() => Object.values(phone.pending).length > 140 && Object.values(phone.pending).every(n => n.isExactNotification))));
+    const before = await p.evaluate(() => phone.pending[1010].schedule.at);
+    await p.locator('#prayerContent select').first().selectOption('algiers');
+    check('another city: other times', await until(() => p.evaluate(x => phone.pending[1010] && phone.pending[1010].schedule.at !== x, before)));
+    await context.close();
+    const { page: q, context: other } = await open({ ...names, prayerNotifs: false }, { android: { display: 'denied', exact: 'denied' } });
+    await q.click('#homePrayer'); await q.locator('#prayerContent .chk').click();
+    check('refused: box unticked and said', await until(async () => !(await q.locator('#prayerContent .chk input').isChecked()) && (await text(q, '#toast')).includes('Autorisez')));
+    await other.close();
+  },
+  async 'listening with the screen off'() {
+    const { page: p, context } = await open({}, { android: { display: 'granted', exact: 'granted' }, seconds: 2 });
+    const calls = () => p.evaluate(() => phone.calls.filter(c => c[0] === 'Playback' && c[1] !== 'addListener').map(c => [c[1], c[2].title, c[2].playing]));
+    const press = action => p.evaluate(action => Capacitor.fromNative({ callbackId: phone.listeners['Playback:action'], pluginId: 'Playback', methodName: 'addListener', success: true, save: true, data: { action } }), action);
+    const last = async (...x) => until(async () => JSON.stringify((await calls()).at(-1)) === JSON.stringify(x));
+    await p.click('#hubListen'); await p.selectOption('#lR', 'ar.husary'); await p.selectOption('#lS', '112'); await p.fill('#lA', '1'); await p.fill('#lB', '4');
+    check('nothing before listening', !(await calls()).length);
+    await p.click('#listenForm button[type=submit]');
+    check('service told', await last('update', 'Al-Ikhlas 112:1', true), await calls());
+    await press('pause'); check('pause from the lock screen', await last('update', 'Al-Ikhlas 112:1', false), await calls());
+    await press('play'); check('play', await last('update', 'Al-Ikhlas 112:1', true), await calls());
+    await press('next'); check('next', await last('update', 'Al-Ikhlas 112:2', true), await calls());
+    check('goes on by itself', await last('update', 'Al-Ikhlas 112:3', true), await calls());
+    await press('stop'); check('stop', await last('stop', null, null) && await p.locator('#mini').isHidden(), await calls());
     await context.close();
   },
   async 'daily reading and memorisation'() {

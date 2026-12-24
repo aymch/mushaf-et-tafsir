@@ -70,7 +70,8 @@ audio.addEventListener('ended', () => {
   if (player.status === 'idle') return;
   const silence = +prefs.gap * (audio.duration || 0) / +prefs.speed;
   emit('gap');
-  timer = setTimeout(advance, silence * 1000);
+  if (silence) timer = setTimeout(advance, silence * 1000);
+  else advance(); // no timer: they are slowed down with the screen off
 });
 
 function advance() {

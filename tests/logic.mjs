@@ -1,4 +1,6 @@
 // Date, progress, and Quranic recitation alignment rules, without a browser.
+import { CalculationParameters, Coordinates, PrayerTimes } from 'adhan';
+import { planReminders } from '../src/prayer/plan.js';
 import { momentDuas } from '../src/dua/moment.js';
 import { VERSES, verseOfDay } from '../src/home/verses.js';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -280,6 +282,19 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
     for (const f of readdirSync(dir)) for (const d of JSON.parse(readFileSync(new URL(f, dir)))) for (const l of d.l) if (l[0] === 't') for (const [s, a, , w] of l[1]) (words[`${s}:${a}`] ??= []).push(w);
     for (const n of NAMES.slice(0, FROM_QURAN)) assert.ok(words[n.verse]?.some(w => bare(w).includes(bare(n.ar.replace('ؤُو', 'و')))), `${n.ph} is not in ${n.verse}`);
   }
+}
+
+// prayer reminders: each one at the time of its own day, none in the past
+{
+  const paris = new Coordinates(48.8566, 2.3522), now = new Date(2026, 11, 24, 15, 0);
+  const timesOf = date => { const x = new PrayerTimes(paris, date, new CalculationParameters('Other', 12, 12)); return ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(key => ({ key, time: x[key] })); };
+  const plan = planReminders(now, 30, timesOf);
+  assert.ok(plan.every((x, i) => x.time > now && x.key !== 'sunrise' && (!i || x.time > plan[i - 1].time)), 'in order, to come');
+  assert.equal(plan.length, 29 * 5 + 2, 'after ‘Asr, two are left today');
+  const last = plan.filter(x => x.key === 'maghrib').at(-1), expected = timesOf(new Date(2027, 0, 22, 12)).find(x => x.key === 'maghrib');
+  assert.equal(+last.time, +expected.time);
+  assert.ok((last.time - plan[0].time) % 864e5 > 30 * 60000, 'Maghrib is more than 30 minutes later after 29 days');
+  assert.ok(planReminders(now, 12, timesOf).length <= 60, 'iOS keeps 64 at most');
 }
 
 console.log('logic: ok');

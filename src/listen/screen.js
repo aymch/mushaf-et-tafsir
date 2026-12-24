@@ -9,6 +9,7 @@ import { translation } from '../reader/study.js';
 import { selected, closeTafsir } from '../reader/tafsir.js';
 import { fillSurahSelect, pageRange } from '../memo/dashboard.js';
 import { practice, stopPractice } from '../memo/practice.js';
+import { wireBackground } from './background.js';
 import { canDownload, download, downloadedOf, downloadState, loadDownloads, offered, onDownloads, removeDownload } from './downloads.js';
 import { RECITERS } from './reciters.js';
 import { player, onPlayer, reciter, playRange, toggle, skip, stop, reload, setSpeed } from './player.js';
@@ -222,6 +223,7 @@ export function wireListen() {
   $('miniNext').onclick = () => skip(1);
   $('miniStop').onclick = stop;
   $('tfListen').onclick = () => { if (selected) playRange(selected.s, selected.a, surah(selected.s)[3]); };
+  wireBackground();
   onPlayer(render);
   showScreen(prefs.lang ? 'home' : 'lang');
 }

@@ -6,7 +6,9 @@ import { $, el } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
 import { prefs, save } from '../state.js';
 import { CITIES, METHODS, distanceKm, methodNear } from './cities.js';
+import { toast } from '../ui/elements.js';
 import { findMosques, formatDist } from './mosques.js';
+import { planReminders } from './plan.js';
 
 let mosqueRadius = 5;
 let mosqueCache = { key: '', items: null };
@@ -77,23 +79,38 @@ function computeSchedule(now = new Date()) {
   return { loc, coords, list, next, qiblaDeg: Qibla(coords), dist: distanceKm(loc.lat, loc.lng) };
 }
 
-async function schedulePrayerNotifs() {
+// The times change every day: each reminder is set for its own date, over the coming days, and the list is
+// renewed each time the app is opened. iOS keeps 64 notifications at most.
+const REMIND_DAYS = Capacitor.getPlatform() === 'ios' ? 12 : 30;
+const REMIND_IDS = [201, 202, 203, 204, 205, ...Array.from({ length: 150 }, (_, i) => 1000 + i)]; // the first five: before 30 days were planned
+let remindQueue = Promise.resolve(), remindedOn = '';
+
+// ask: the user has just ticked the box, permissions may be requested; otherwise nothing is shown
+function schedulePrayerNotifs(ask = false) {
   if (!Capacitor.isNativePlatform()) return;
-  try {
-    await LocalNotifications.cancel({ notifications: [201, 202, 203, 204, 205].map(id => ({ id })) });
-    if (!prefs.prayerNotifs || !activeCoords()) return;
-    const perm = await LocalNotifications.requestPermissions();
-    if (perm.display !== 'granted') return;
-    const { list } = computeSchedule(new Date());
-    const code = currentLang();
-    const notifs = list.filter(x => x.key !== 'sunrise').map((item, i) => ({
-        id: 201 + i,
-        title: `${PRAYER_NAMES[item.key][code]} · ${fmtTime(item.time)}`,
-        body: t('prNotifBody'),
-        schedule: { on: { hour: item.time.getHours(), minute: item.time.getMinutes() }, repeats: true, allowWhileIdle: true },
-    }));
-    if (notifs.length) await LocalNotifications.schedule({ notifications: notifs });
-  } catch (e) { console.warn('prayer notif failed', e); }
+  remindQueue = remindQueue.then(() => setPrayerNotifs(ask)).catch(e => console.warn('prayer notif failed', e));
+}
+async function setPrayerNotifs(ask) {
+  remindedOn = new Date().toDateString();
+  await LocalNotifications.cancel({ notifications: REMIND_IDS.map(id => ({ id })) });
+  if (!prefs.prayerNotifs || !activeCoords()) return;
+  const perm = await (ask ? LocalNotifications.requestPermissions() : LocalNotifications.checkPermissions());
+  if (perm.display !== 'granted') {
+    if (!ask) return;
+    prefs.prayerNotifs = false; save(); toast(t('remindPermErr'));
+    if (document.body.dataset.screen === 'prayer') renderPrayer();
+    return;
+  }
+  // without this check, Android would open its "Alarms & reminders" settings each time the app starts
+  const exact = ask || Capacitor.getPlatform() !== 'android' || (await LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted';
+  const plan = planReminders(new Date(), REMIND_DAYS, date => computeSchedule(date).list), code = currentLang();
+  await LocalNotifications.schedule({
+    notifications: plan.map(({ key, time }, i) => ({
+      id: 1000 + i, title: `${PRAYER_NAMES[key][code]} · ${fmtTime(time)}`,
+      body: t(i === plan.length - 1 ? 'prNotifLast' : 'prNotifBody'),
+      isExactNotification: exact, schedule: { at: time, allowWhileIdle: true },
+    })),
+  });
 }
 
 function makeGpsButton(cls = '') {
@@ -213,7 +230,7 @@ function renderTimes(host) {
   const nChk = el('input'); nChk.type = 'checkbox';
   nChk.checked = Boolean(prefs.prayerNotifs);
   nChk.disabled = !Capacitor.isNativePlatform();
-  nChk.onchange = () => { prefs.prayerNotifs = nChk.checked; save(); schedulePrayerNotifs(); };
+  nChk.onchange = () => { prefs.prayerNotifs = nChk.checked; save(); schedulePrayerNotifs(true); };
   nWrap.append(nChk, el('span', '', t('prNotifToggle')));
 
   form.append(cityLabel, gpsBtn, mLabel, madLabel, nWrap);
@@ -490,6 +507,9 @@ export function wirePrayer() {
     if (e.detail === 'prayer') renderPrayer();
     else { clearInterval(tickTimer); stopCompass(); }
   });
+  // also sent when the app starts: the reminders of the coming days are renewed
+  document.addEventListener('langchange', () => schedulePrayerNotifs());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && remindedOn !== new Date().toDateString()) schedulePrayerNotifs(); });
   document.addEventListener('langchange', () => {
     if (document.body.dataset.screen === 'prayer') renderPrayer();
   });
