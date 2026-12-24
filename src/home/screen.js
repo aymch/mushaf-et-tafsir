@@ -7,7 +7,7 @@ import { chrome, redraw, show, syncStudyMode } from '../reader/pages.js';
 import { label, openMemo, refreshMemo, todo, versesLeft } from '../memo/dashboard.js';
 import { hifz } from '../memo/store.js';
 import { nextPrayer } from '../prayer/screen.js';
-import { nextPage, portion } from '../today/logic.js';
+import { portion } from '../today/logic.js';
 import { readNow } from '../today/screen.js';
 import { reading } from '../today/store.js';
 import { prefs } from '../state.js';
@@ -36,7 +36,7 @@ function chooseLang(code) {
 function paintDaily() {
   if (!core || document.body.dataset.screen !== 'home') return;
   const r = reading(), p = portion(r), list = todo();
-  $('dailyPage').textContent = `${t('pageWord')} ${nextPage(r)}`;
+  $('dailyPage').textContent = `${t('pageWord')} ${r.at}`;
   $('dailyReadBar').max = p.pages.length; $('dailyReadBar').value = p.count;
   $('dailyReadLeft').textContent = p.done ? t('readDone') : t('readLeftShort')(p.pages.length - p.count);
   const left = list.reduce((n, [, x]) => n + versesLeft(x), 0), total = list.reduce((n, [, x]) => n + x.b - x.a + 1, 0);

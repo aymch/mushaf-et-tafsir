@@ -43,6 +43,7 @@ export function fillSurahSelect(sel) {
 // what is left to work on: passages with a deadline (by) until they are known, and reviews of the day
 export const todo = () => records().filter(([, r]) => r.by || r.due <= day()).sort((x, y) => (x[1].by || x[1].due).localeCompare(y[1].by || y[1].due) || x[1].s - y[1].s || x[1].a - y[1].a);
 // Verses of a passage already known: r.ok while it is being learned, all of them once it is acquired.
+// r.hes: verses still hesitant.
 const acquired = r => !r.by && r.lvl > 0 && r.due > day();
 const verses = r => Array.from({ length: r.b - r.a + 1 }, (_, i) => r.a + i);
 export const learned = r => (acquired(r) ? verses(r) : r.ok || []);
@@ -54,26 +55,42 @@ const before = new Map(); // passage -> its state before "Acquis", to undo it
 export function acquire(id) {
   const r = hifz.items[id], lvl = Math.min(STEPS.length, r.lvl + 1);
   const next = { ...r, lvl, due: day(STEPS[lvl - 1]), last: day(), n: (r.n || 0) + 1 };
-  delete next.by; delete next.ok;
+  delete next.by; delete next.ok; delete next.hes;
   before.set(id, r);
   store(id, next);
   document.dispatchEvent(new CustomEvent('acquired', { detail: { id, previous: r, next } }));
 }
-export function toggleVerse(id, a) {
-  const r = hifz.items[id], set = new Set(learned(r));
-  if (!set.delete(a)) set.add(a);
-  if (set.size === r.b - r.a + 1) return acquire(id);
+// The mark given to the verses that are tapped: 'ok' (known, green) or 'hes' (hesitant, orange)
+let mark = 'ok';
+export function markButtons() {
+  const box = el('div', 'marks');
+  box.setAttribute('role', 'group');
+  box.append(...['ok', 'hes'].map(m => {
+    const b = el('button', '', t(m === 'ok' ? 'markOk' : 'markHes')); b.type = 'button'; b.dataset.mark = m;
+    b.setAttribute('aria-pressed', m === mark);
+    b.onclick = () => { mark = m; document.querySelectorAll('[data-mark]').forEach(n => n.setAttribute('aria-pressed', n.dataset.mark === mark)); };
+    return b;
+  }));
+  return box;
+}
+function markVerse(id, a) {
+  const r = hifz.items[id], sets = { ok: new Set(learned(r)), hes: new Set(r.hes) };
+  const had = sets[mark].has(a);
+  sets.ok.delete(a); sets.hes.delete(a);
+  if (!had) sets[mark].add(a); // the same mark twice: back to white
+  if (sets.ok.size === r.b - r.a + 1) return acquire(id);
   // a verse taken back from an acquired passage: the passage has to be learned again
   const base = acquired(r) ? before.get(id) || { ...r, lvl: 0, due: day() } : r;
-  store(id, { ...base, ok: [...set].sort((x, y) => x - y) });
+  const list = set => [...set].sort((x, y) => x - y);
+  store(id, { ...base, ok: list(sets.ok), hes: list(sets.hes) });
 }
 export function verseChips(id) {
-  const r = hifz.items[id], known = new Set(learned(r)), box = el('div', 'chips');
+  const r = hifz.items[id], known = new Set(learned(r)), unsure = new Set(r.hes), box = el('div', 'chips');
   box.append(...verses(r).map(a => {
-    const b = el('button', '', a); b.type = 'button';
-    b.setAttribute('aria-pressed', known.has(a));
-    b.setAttribute('aria-label', t('verseKnown')(a));
-    b.onclick = () => toggleVerse(id, a);
+    const b = el('button', '', a), state = known.has(a) ? 'ok' : unsure.has(a) ? 'hes' : ''; b.type = 'button';
+    b.dataset.state = state;
+    b.setAttribute('aria-label', `${t('verseSingle')(a)} : ${t(state === 'ok' ? 'markOk' : state ? 'markHes' : 'markNone')}`);
+    b.onclick = () => markVerse(id, a);
     return b;
   }));
   return box;
@@ -84,16 +101,23 @@ export function deadline(r) {
   return `${t('memoFor')} ${niceDay(r.by)}${n > 1 ? ` · ${t('memoDaysLeft')(n)}` : n < 0 ? ` · ${t('memoLate')(-n)}` : ''}`;
 }
 // a passage to work on, the same in the daily screen and in the memorisation window
+const scrolled = new Map(); // a long list of verses stays where it was when it is drawn again
 export function goalRow(id, r) {
-  const row = el('div', 'goal' + (r.by && r.by < day() ? ' late' : '')), text = el('span'), acts = el('div', 'row');
-  const total = r.b - r.a + 1;
-  text.append(el('b', '', label(r)), el('small', '', `${t('versesDone')(total - versesLeft(r), total)} · ${deadline(r)}`));
-  const go = el('button', 'primary', r.lvl ? t('btnReview') : t('goalLearn')), ok = el('button', '', t('allKnown')), del = el('button', 'quiet', t('btnRemove'));
-  go.onclick = () => startPractice(id);
+  const row = el('div', 'goal' + (r.by && r.by < day() ? ' late' : '')), acts = el('div', 'row');
+  const total = r.b - r.a + 1, unsure = r.hes?.length || 0;
+  const open = el('button', 'open'), text = el('span'); open.type = 'button';
+  text.append(el('b', '', label(r)), el('small', '', `${t('versesDone')(total - versesLeft(r), total)}${unsure ? ` · ${t('versesUnsure')(unsure)}` : ''} · ${deadline(r)}`));
+  open.append(text, el('i', '', '›'));
+  // the whole frame opens the passage, except around the buttons
+  row.onclick = e => { if (e.target.closest('.open') || !e.target.closest('button, .chips, .marks, .row')) startPractice(id); };
+  const chips = verseChips(id);
+  chips.onscroll = () => scrolled.set(id, chips.scrollTop);
+  if (scrolled.get(id)) requestAnimationFrame(() => { chips.scrollTop = scrolled.get(id); });
+  const ok = el('button', 'quiet', t('allKnown')), del = el('button', 'quiet', t('btnRemove'));
   ok.onclick = () => acquire(id);
   del.onclick = () => { if (del.dataset.sure) return store(id, null); del.dataset.sure = '1'; del.textContent = t('btnConfirm'); };
-  acts.append(go, ok, del);
-  row.append(text, el('small', 'tip', t('chipsTip')), verseChips(id), acts);
+  acts.append(ok, del);
+  row.append(open, markButtons(), chips, acts);
   return row;
 }
 export function refreshMemo() {

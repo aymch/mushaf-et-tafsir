@@ -7,16 +7,16 @@ img{max-width:100%}
 /* Layout: a reading desk — bar, then the leaf (right) beside the study column (left), pager below. */
 :root{
   --desk:#e4ebe6; --surface:#f6f8f5; --leaf:#fdfaef; --ink:#15211b; --muted:#566760;
-  --green:#0d6650; --on-green:#ffffff; --gold:#a8842f; --rule:#cdd8d1; --mark:rgba(190,150,50,.26); --hover:rgba(13,102,80,.09);
+  --amber:#b45309; --on-amber:#ffffff; --green:#0d6650; --on-green:#ffffff; --gold:#a8842f; --rule:#cdd8d1; --mark:rgba(190,150,50,.26); --hover:rgba(13,102,80,.09);
   --ui:'Figtree',system-ui,sans-serif; --read:'Source Serif 4',Georgia,serif; --arab:'Amiri','Noto Naskh Arabic',serif;
   --ar-size:30px; --txt-size:17px; --tf-scale:1;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --desk:#0b110e; --surface:#121a16; --leaf:#161f1a; --ink:#e9e4d2; --muted:#92a69b;
-  --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark}}
+  --amber:#fb923c; --on-amber:#1c0f02; --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark}}
 :root[data-theme="dark"]{
   --desk:#0b110e; --surface:#121a16; --leaf:#161f1a; --ink:#e9e4d2; --muted:#92a69b;
-  --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark}
+  --amber:#fb923c; --on-amber:#1c0f02; --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark}
 html,body{height:100%}
 *{box-sizing:border-box}
 body{background:var(--desk);color:var(--ink);font:15px/1.4 var(--ui);display:flex;flex-direction:column;overflow:hidden}
@@ -194,6 +194,7 @@ body.practising header,body.practising footer,body.practising #tabs{display:none
 .mrow.acts #memoVerse,.mrow.acts #memoAgain,.mrow.acts #memoRep{flex-basis:calc(33.33% - 6px)}
 .mrow.acts #memoVoice,.mrow.acts #memoWhisper{flex:1 1 calc(50% - 4px)}
 .mrow h2{margin:0;font-size:15px;flex:1;min-width:0}
+@media (max-width:420px){#memoBar>.mrow:has(#memoNextPage:not([hidden])){flex-wrap:wrap}#memoBar>.mrow:has(#memoNextPage:not([hidden])) h2{flex-basis:100%}}
 .mrow h2 small{display:block;font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 #memoBar .seg button{flex:1;min-width:0;padding:0 4px;font-size:13px}
 button.primary{background:var(--green);border-color:var(--green);color:var(--on-green)}
@@ -340,14 +341,23 @@ input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px
 .goal{border:1px solid var(--rule);border-inline-start:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}
 .goal.late{border-inline-start-color:#dc2626}
 .goal.late small{color:#b91c1c}
+.goal{cursor:pointer}
+.goal .open{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:transparent;text-align:start}
+.goal .open span{flex:1;min-width:0}
+.goal .open i{font-style:normal;font-size:24px;line-height:1;color:var(--green)}
+html[dir=rtl] .goal .open i{transform:scaleX(-1)}
 .goal b{display:block;font-size:18px}
 .goal small{color:var(--muted);font-size:13px}
 .goal .row{flex-wrap:wrap}
-.goal .tip,.goal.late .tip{margin-bottom:-4px;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;max-height:138px;overflow:auto}
 .chips button{flex:0 0 auto;min-width:40px;min-height:38px;padding:0 8px;border-radius:999px;font-variant-numeric:tabular-nums}
-.chips button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on-green)}
-.known small{flex:0 0 auto;color:var(--muted);font-size:12.5px}
+.chips button[data-state=ok],.marks button[data-mark=ok][aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.chips button[data-state=hes],.marks button[data-mark=hes][aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:var(--on-amber)}
+.marks{display:flex;gap:6px}
+.marks button{flex:1;font-weight:600}
+.marks button[data-mark=ok]{border-color:var(--green);color:var(--green)}
+.marks button[data-mark=hes]{border-color:var(--amber);color:var(--amber)}
+#memoMarks .marks button{min-height:34px;padding:0 9px;font-size:13px}
 #memoVerses{flex:1;min-width:0}
 #memoVerses .chips{flex-wrap:nowrap}
 #memoVerses .chips button{min-height:34px}

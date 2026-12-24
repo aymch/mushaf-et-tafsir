@@ -1,30 +1,26 @@
 // Pure rules of the daily reading (no page, no storage). Tested by tests/logic.mjs.
 export const PAGES = 604;
-// A page counts as read after 20 s on screen, or 5 s when the reader then turns to the next one.
-// Less than that is leafing through.
-export const SECONDS_TO_READ = 20, SECONDS_BEFORE_NEXT = 5;
-const after = p => p % PAGES + 1; // the last page is followed by the first
-const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const wrap = p => (p - 1 + PAGES) % PAGES + 1; // the last page is followed by the first
 
-// the day a moment belongs to, when days begin at `start` ("05:00"): 2 a.m. is still the day before
-export function readingDay(now, start) {
-  const [h, m] = start.split(':').map(Number), d = new Date(now);
-  if (d.getHours() * 60 + d.getMinutes() < h * 60 + m) d.setDate(d.getDate() - 1);
-  return iso(d);
-}
-
-// r: { goal, start, date, from, read }: pages a day, when days begin, current day, its first page, pages read in it
-export const newReading = (page, date) => ({ goal: 2, start: '05:00', date, from: page, read: [] });
-export function nextPage(r) { // the first page not read yet
-  let p = r.from;
-  for (let i = 0; i < PAGES && r.read.includes(p); i++) p = after(p);
-  return p;
-}
-export const newDay = (r, date) => (r.date === date ? r : { ...r, date, from: nextPage(r), read: [] });
-export const readPage = (r, page) => (r.read.includes(page) ? r : { ...r, read: [...r.read, page] });
+// r: { goal, date, from, at }: pages a day, current day, its first page, page where the reader stopped.
+// The page where the reader stopped is still to be read: only those before it count.
+export const newReading = (page, date) => ({ goal: 2, date, from: page, at: page });
+const read = r => wrap(r.at - r.from + 1) - 1;
+export const newDay = (r, date) => (r.date === date ? r : { ...r, date, from: r.at });
 export function portion(r) {
-  const pages = [r.from];
-  while (pages.length < r.goal) pages.push(after(pages.at(-1)));
-  const count = pages.filter(p => r.read.includes(p)).length;
-  return { pages, to: pages.at(-1), count, done: count === pages.length };
+  const pages = Array.from({ length: r.goal }, (_, i) => wrap(r.from + i)), count = Math.min(r.goal, read(r));
+  return { pages, to: pages.at(-1), count, done: count === r.goal };
+}
+export const finish = r => ({ ...r, at: wrap(r.from + r.goal) });
+// The reader goes from page `last` to `page`: the place follows page after page, back and forth, and anywhere in the
+// portion of the day. A page opened elsewhere (search, index, bookmark) does not move it.
+export function moveTo(r, page, last) {
+  const ahead = wrap(page - r.from + 1) - 1;
+  const step = last === r.at && (page === r.at + 1 || (page === r.at - 1 && read(r) > 0));
+  return page !== r.at && (step || ahead <= r.goal) ? { ...r, at: page } : r;
+}
+// readings saved by older versions listed the pages read: { goal, start, date, from, read }
+export function upgrade({ goal, date, from, at, read: pages = [] }) {
+  if (!at) for (at = from; pages.includes(at) && wrap(at + 1) !== from;) at = wrap(at + 1);
+  return { goal, date, from, at };
 }

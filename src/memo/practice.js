@@ -5,7 +5,7 @@ import { t } from '../i18n.js';
 import { toggleRange } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
 import { alignUtterance } from './align.js';
-import { label, nextVerse, openMemo, refreshMemo, verseChips, wireAdd } from './dashboard.js';
+import { label, markButtons, nextVerse, openMemo, refreshMemo, verseChips, wireAdd } from './dashboard.js';
 import { hifz, store } from './store.js';
 import { isListening, startVoice, stopVoice } from './voice.js';
 import { isWhisperLoaded, isWhisperRecording, preloadWhisper, runWhisperTurn, stopWhisperRecording } from './whisper.js';
@@ -105,6 +105,7 @@ export function startPractice(id) {
   showScreen('read');
   stage.dataset.mode = 'memo';
   $('memoVerses').replaceChildren();
+  $('memoMarks').replaceChildren(markButtons());
   show(core.vp[r.s - 1][nextVerse(r) - 1]);
 }
 // goes back to where the session was started
@@ -216,7 +217,7 @@ function paintKnown() {
   const chips = verseChips(practice.id), old = $('memoVerses').firstChild, left = old?.scrollLeft || 0;
   $('memoVerses').replaceChildren(chips);
   if (old) chips.scrollLeft = left;
-  else chips.querySelector('[aria-pressed=false]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  else chips.querySelector('button:not([data-state=ok])')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 // covers again the last word uncovered on this page
 const lastShown = words => words.findLast(w => practice.over[w.id] === false);

@@ -33,9 +33,9 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   sourates téléchargées (`downloads.js`, application seulement ; les fichiers sur l'appareil font foi, hors sauvegarde), écran et mini-lecteur (`screen.js`).
 - `src/home/` : choix de la langue et accueil (quotidien, prochaine prière, rubriques).
 - `src/today/` : « Mon quotidien coranique » (`screen.js`) avec deux blocs : lecture du jour et versets à mémoriser.
-  Règles sans interface (`logic.js`, testé par `tests/logic.mjs`), pages lues détectées après 20 s à l'écran, ou 5 s puis page suivante
+  Règles sans interface (`logic.js`, testé par `tests/logic.mjs`), la position suit la page où le lecteur s'arrête, sans minuteur
   (`track.js`), suivi (`store.js`), notes écrites depuis le tafsir (`journal.js`), rappel local (`reminder.js`, dans
-  les réglages). Un passage à mémoriser est un élément de `mushaf-hifz-v1` avec une échéance `by` et ses versets acquis `ok`, retirés quand tout est acquis.
+  les réglages). Un passage à mémoriser est un élément de `mushaf-hifz-v1` avec une échéance `by` et ses versets acquis `ok` et hésitants `hes`, retirés quand tout est acquis.
 - `src/quiz/` : tirage des questions (`questions.js`) et affichage (`view.js`).
 - `src/backup.js` : export et import des données personnelles. Toute nouvelle donnée enregistrée doit y être
   ajoutée, avec sa validation.

@@ -1,30 +1,31 @@
 // Date, progress, and Quranic recitation alignment rules, without a browser.
 import assert from 'node:assert/strict';
-import { newDay, newReading, nextPage, portion, readingDay, readPage } from '../src/today/logic.js';
+import { finish, moveTo, newDay, newReading, portion, upgrade } from '../src/today/logic.js';
 import { alignUtterance, cleanWhisperTokens, normalizeAr, skeletonAr, wordSimilarity, wordsMatch } from '../src/memo/align.js';
 import { makeSegmenter } from '../src/memo/segment.js';
 import { shrinkEncoder } from '../src/memo/shrink.js';
 
-// the day of reading begins at the chosen hour
-assert.equal(readingDay(new Date(2026, 11, 24, 4, 59), '05:00'), '2026-12-23');
-assert.equal(readingDay(new Date(2026, 11, 24, 5, 0), '05:00'), '2026-12-24');
-assert.equal(readingDay(new Date(2027, 0, 1, 1, 0), '05:00'), '2026-12-31');
-assert.equal(readingDay(new Date(2026, 11, 24, 0, 0), '00:00'), '2026-12-24');
-
-// the reading of the day starts where the reader stopped
+// the reading of the day follows the page where the reader stops
 {
-  let r = { ...newReading(10, '2026-12-24'), goal: 3 };
-  assert.deepEqual(portion(r), { pages: [10, 11, 12], to: 12, count: 0, done: false });
-  r = readPage(readPage(readPage(r, 10), 10), 300); // twice the same page, and a page elsewhere
-  assert.equal(portion(r).count, 1);
-  assert.equal(nextPage(r), 11);
-  const half = newDay(r, '2026-12-25');
-  assert.deepEqual([half.from, half.read], [11, []], 'an unfinished portion goes on the next day');
-  r = [11, 12, 13].reduce(readPage, r);
-  assert.ok(portion(r).done);
-  assert.equal(newDay(r, '2026-12-24'), r, 'same day, nothing moves');
-  assert.equal(newDay(r, '2026-12-25').from, 14, 'pages read ahead are not asked again');
-  assert.deepEqual(portion({ ...newReading(604, 'x'), goal: 2 }).pages, [604, 1], 'after the last page, the first');
+  const go = (r, ...pages) => { let last = r.at; for (const p of pages) { r = moveTo(r, p, last); last = p; } return r; };
+  const r = { ...newReading(57, '2026-12-24'), goal: 5 };
+  assert.deepEqual(portion(r), { pages: [57, 58, 59, 60, 61], to: 61, count: 0, done: false });
+  const at60 = go(r, 58, 59, 60);
+  assert.deepEqual([at60.at, portion(at60).count], [60, 3], 'stopped at 60: 60 is still to be read');
+  assert.equal(go(at60, 59).at, 59, 'and back');
+  assert.equal(go(r, 56).at, 57, 'never before the portion');
+  assert.equal(go(at60, 300, 301, 302).at, 60, 'reading elsewhere does not move the place');
+  assert.equal(go(at60, 300, 61).at, 61, 'a page of the portion does');
+  const over = go(at60, 61, 62, 63, 64);
+  assert.ok(portion(over).done && over.at === 64 && portion(over).count === 5);
+  assert.equal(go(over, 63).at, 63);
+  assert.equal(newDay(over, '2026-12-24'), over, 'same day, nothing moves');
+  assert.deepEqual([newDay(at60, '2026-12-25').from, newDay(over, '2026-12-25').from], [60, 64], 'the next day starts where the reader stopped');
+  assert.ok(portion(finish(r)).done && finish(r).at === 62);
+  const end = { ...newReading(604, 'x'), goal: 2 };
+  assert.deepEqual([portion(end).pages, go(end, 1).at, finish(end).at], [[604, 1], 1, 2], 'after the last page, the first');
+  assert.deepEqual(upgrade({ goal: 5, start: '05:00', date: 'x', from: 57, read: [57, 58, 300] }), { goal: 5, date: 'x', from: 57, at: 59 });
+  assert.equal(upgrade(at60).at, 60);
 }
 
 // ---------- Quranic Uthmani vs Imla'i normalization & matching ----------

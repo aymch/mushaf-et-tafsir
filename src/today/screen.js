@@ -8,24 +8,24 @@ import { hifz, store } from '../memo/store.js';
 import { show, syncStudyMode } from '../reader/pages.js';
 import { showScreen } from '../listen/screen.js';
 import { journey, reading, saveJourney, setReading } from './store.js';
-import { PAGES, nextPage, portion, readingDay } from './logic.js';
+import { PAGES, finish, portion } from './logic.js';
 import { wireNote } from './journal.js';
 import { wireTracking } from './track.js';
 import { canRemind, setReminder } from './reminder.js';
 
 function renderReading() {
-  const r = reading(), p = portion(r), next = nextPage(r);
+  const r = reading(), p = portion(r), next = r.at;
   $('readBox').classList.toggle('done', p.done);
   $('readLeft').textContent = p.done ? t('readDone') : t('readLeft')(p.pages.length - p.count);
   $('readBar').max = p.pages.length; $('readBar').value = p.count;
   $('readState').textContent = `${t('readRange')(p.pages[0], p.to)} · ${t('readCount')(p.count, p.pages.length)}`;
   $('readGo').textContent = p.done ? t('readMore')(next) : t('readGo')(next);
   $('readMark').hidden = p.done;
-  $('readSet').textContent = t('readSet')(r.goal, r.start);
+  $('readSet').textContent = t('readSet')(r.goal);
   // reading elsewhere than in the portion: offer to go on from there
   $('readHere').hidden = p.pages.includes(prefs.page) || prefs.page === next;
   $('readHere').textContent = t('readHere')(prefs.page);
-  for (const [id, v] of [['readGoal', r.goal], ['readFrom', next], ['readStart', r.start]]) if (document.activeElement !== $(id)) $(id).value = v;
+  for (const [id, v] of [['readGoal', r.goal], ['readFrom', next]]) if (document.activeElement !== $(id)) $(id).value = v;
 }
 
 function renderMemo() {
@@ -51,11 +51,11 @@ function renderReminder() {
   if (!canRemind()) $('remindMsg').textContent = t('remindNativeOnly');
 }
 
-export function readNow() { const p = nextPage(reading()); showScreen('read'); syncStudyMode(); show(p); }
+export function readNow() { const p = reading().at; showScreen('read'); syncStudyMode(); show(p); }
 function wireReading() {
   $('readGo').onclick = readNow;
-  $('readMark').onclick = () => { const r = reading(); setReading({ read: [...new Set([...r.read, ...portion(r).pages])] }); };
-  $('readHere').onclick = () => setReading({ from: prefs.page, read: [] });
+  $('readMark').onclick = () => setReading(finish(reading()));
+  $('readHere').onclick = () => setReading({ from: prefs.page, at: prefs.page });
   const number = (id, max, use) => {
     $(id).onchange = () => {
       const n = Math.round(+$(id).value);
@@ -64,13 +64,7 @@ function wireReading() {
     };
   };
   number('readGoal', PAGES, goal => setReading({ goal }));
-  number('readFrom', PAGES, from => setReading({ from, read: [] }));
-  // another hour must not close the current day
-  $('readStart').onchange = () => { const start = $('readStart').value; if (start) { reading(); setReadingStart(start); } };
-}
-function setReadingStart(start) {
-  journey.reading = { ...journey.reading, start, date: readingDay(Date.now(), start) };
-  saveJourney(); renderToday();
+  number('readFrom', PAGES, from => setReading({ from, at: from }));
 }
 
 export function wireToday() {

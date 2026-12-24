@@ -142,7 +142,6 @@
       <details><summary id="readSet"></summary><div class="newp">
         <label><span data-i18n="readGoal">Pages par jour</span><input type="number" id="readGoal" min="1" max="604" inputmode="numeric"></label>
         <label><span data-i18n="readFrom">J’en suis à la page</span><input type="number" id="readFrom" min="1" max="604" inputmode="numeric"></label>
-        <label class="wide"><span data-i18n="readStart">Ma journée commence à</span><input type="time" id="readStart"></label>
       </div></details>
     </article>
     <article class="box main-box">
@@ -315,7 +314,7 @@
     <button data-level="3" data-i18n="lvlHidden">Caché</button>
   </div>
   <p id="memoHint" hidden></p>
-  <div class="mrow known"><small data-i18n="versesKnown">Versets acquis :</small><div id="memoVerses"></div></div>
+  <div class="mrow known"><div id="memoMarks"></div><div id="memoVerses"></div></div>
   <div class="mrow acts">
     <button id="memoVoice" type="button" aria-pressed="false" data-i18n="memoVoiceBtn">🎤 Réciter</button>
     <button id="memoWhisper" type="button" aria-pressed="false" data-i18n="memoWhisperDlBtn">⬇ Voix Coran (41 Mo)</button>
@@ -350,7 +349,7 @@
       <summary data-i18n="memoHowTitle">Comment ça marche</summary>
       <ul>
         <li data-i18n="memoHow1">Lisez le passage en « Visible » et répétez-le, puis masquez de plus en plus de mots. Touchez un mot masqué pour le découvrir.</li>
-        <li data-i18n="memoHow2">« Acquis » espace la révision suivante : 1, 3, 7, 14, 30 puis 60 jours.</li>
+        <li data-i18n="memoHow2">Touchez un passage pour l’ouvrir. Choisissez « Acquis » ou « Hésitant », puis touchez les versets.</li>
         <li data-i18n="memoVoiceTip">Appuyez sur « 🎤 Réciter » pour commencer.</li>
       </ul>
     </details>
