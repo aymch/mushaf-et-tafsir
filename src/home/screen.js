@@ -36,7 +36,7 @@ function chooseLang(code) {
   showScreen('home');
 }
 
-// top of the home screen: the daily goals as they stand, and the next prayer
+// the daily goals as they stand, and the next prayer
 function paintDaily() {
   if (!core || document.body.dataset.screen !== 'home') return;
   const r = reading(), p = portion(r), list = todo();
@@ -58,35 +58,44 @@ function paintDaily() {
   }));
 }
 
-// verse of the day, only where the screen has room for the whole verse
-function fitVerse() {
+// The card of the moment: an invocation in the full edition, the verse of the day otherwise.
+let momentCards = () => null; // given by src/more.js, absent from the "coran" edition
+export const setMoment = f => { momentCards = f; };
+let cards = [], shown = null, painted = '';
+
+// always whole: the first card that fits on the screen, in smaller type if need be, or none
+function fitCard() {
   const home = $('home'), box = $('homeVerse'), over = () => home.scrollHeight > home.clientHeight + 1;
-  if (home.hidden || !$('verseBody').firstChild) return;
-  box.hidden = false; box.classList.remove('tight');
-  if (over()) box.classList.add('tight');
-  if (over()) box.hidden = true;
+  if (home.hidden || !cards.length) return;
+  box.hidden = false;
+  for (const c of cards) {
+    if (c !== shown) { $('verseTitle').textContent = c.title; $('verseRef').textContent = c.ref; $('verseBody').replaceChildren(...c.nodes); shown = c; }
+    for (const tight of [false, true]) { box.classList.toggle('tight', tight); if (!over()) return; }
+  }
+  box.hidden = true;
 }
-let verseShown = '';
-async function paintVerse() {
+async function verseCard([s, a]) {
+  const ar = document.documentElement.lang === 'ar', p = core.vp[s - 1][a - 1], info = core.tr.find(x => x.id === prefs.tr);
+  const [d, tr, notes] = await Promise.all([getPage(p), ar ? null : getTr(), !ar && info.notes ? getTrNotes(info.id) : null]);
+  const v = pageVerses(d).find(x => x.k === `${s}:${a}`);
+  return {
+    title: t('verseOfDay'), ref: `${surahName(s)} ${v.k}`,
+    nodes: [arabicBlock(v, p), ...(ar ? [] : [translation(tr[verseIndex(s, a)], info, notes?.[v.k] || null)])],
+    open: async () => { await openReader(p); if (prefs.readCtx !== 'read') openTafsir(s, a); },
+  };
+}
+async function paintCard() {
   if (!core || document.body.dataset.screen !== 'home') return;
-  const [s, a] = verseOfDay(), ar = document.documentElement.lang === 'ar', key = [s, a, prefs.tr, prefs.lang].join();
-  if (key === verseShown) return fitVerse();
-  verseShown = key;
+  const verse = verseOfDay(), next = dayPrayers().key, key = [verse, next, prefs.tr, prefs.lang].join();
+  if (key === painted) return;
+  painted = key;
   try {
-    const p = core.vp[s - 1][a - 1], info = core.tr.find(x => x.id === prefs.tr);
-    const [d, tr, notes] = await Promise.all([getPage(p), ar ? null : getTr(), !ar && info.notes ? getTrNotes(info.id) : null]);
-    if (key !== verseShown) return;
-    const v = pageVerses(d).find(x => x.k === `${s}:${a}`);
-    $('verseRef').textContent = `${surahName(s)} ${v.k}`;
-    $('verseBody').replaceChildren(arabicBlock(v, p), ...(ar ? [] : [translation(tr[verseIndex(s, a)], info, notes?.[v.k] || null)]));
-    fitVerse();
-    document.fonts.ready.then(fitVerse); // the text may still grow when its font arrives
-  } catch (e) { console.warn(e); verseShown = ''; $('homeVerse').hidden = true; }
-}
-async function openVerse() {
-  const [s, a] = verseOfDay();
-  await openReader(core.vp[s - 1][a - 1]);
-  if (prefs.readCtx !== 'read') openTafsir(s, a);
+    const list = momentCards(next) || [await verseCard(verse)];
+    if (key !== painted) return;
+    cards = list;
+    fitCard();
+    document.fonts.ready.then(fitCard); // the text may still grow when its font arrives
+  } catch (e) { console.warn(e); painted = ''; cards = []; $('homeVerse').hidden = true; }
 }
 function openReader(p = prefs.page) {
   showScreen('read');
@@ -99,11 +108,11 @@ export function wireHome() {
   $('dailyRead').onclick = readNow;
   $('homePrayer').onclick = () => showScreen('prayer');
   for (const name of ['screen', 'langchange', 'memochange', 'reading']) document.addEventListener(name, paintDaily);
-  for (const name of ['screen', 'langchange']) document.addEventListener(name, paintVerse);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { paintDaily(); paintVerse(); } });
-  setInterval(paintDaily, 30000);
-  addEventListener('resize', fitVerse);
-  $('homeVerse').onclick = e => { if (!e.target.closest('.note')) openVerse(); };
+  for (const name of ['screen', 'langchange']) document.addEventListener(name, () => { fitCard(); paintCard(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { paintDaily(); paintCard(); } });
+  setInterval(() => { paintDaily(); paintCard(); }, 30000);
+  addEventListener('resize', fitCard);
+  $('homeVerse').onclick = e => { if (!e.target.closest('.note')) shown?.open(); };
   document.querySelectorAll('[data-pick-lang]').forEach(b => {
     b.onclick = () => chooseLang(b.dataset.pickLang);
   });

@@ -5,7 +5,7 @@ export const VERSES = [
   '2:195', '7:204', '99:7', '5:9', '23:118', '64:13', '54:17', '3:139', '49:10', '51:56',
   '11:115', '33:56', '24:56', '20:8', '38:29', '21:107', '35:15', '73:8', '29:69', '47:24', '4:110',
 ];
-export function verseOfDay(d = new Date()) {
-  const n = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
-  return VERSES[n % VERSES.length].split(':').map(Number);
+export const dayNumber = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+export function verseOfDay(d) {
+  return VERSES[dayNumber(d) % VERSES.length].split(':').map(Number);
 }

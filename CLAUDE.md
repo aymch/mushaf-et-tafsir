@@ -33,7 +33,8 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   sourates téléchargées (`downloads.js`, application seulement ; les fichiers sur l'appareil font foi, hors sauvegarde), écran et mini-lecteur (`screen.js`).
 - Deux éditions, même code : `src/more.js` et les blocs `<!-- plus -->` de `index.html` (prophètes, fiqh, dou‘a, humeur,
   apprendre à prier) sont absents de l'édition « coran ». Rien d'autre ne doit importer ces modules.
-- `src/home/` : choix de la langue et accueil (quotidien, prochaine prière, verset du jour, rubriques).
+- `src/home/` : choix de la langue et accueil (prières du jour, carte du moment, quotidien, rubriques).
+  Carte du moment : dou‘a selon l’heure (`src/dua/moment.js`, édition complète), verset du jour entre Dhuhr et ‘Asr et dans l’édition « coran ».
   Verset du jour : `verses.js` ne contient que des références ; le verset est affiché entier ou pas du tout.
 - `src/today/` : « Mon quotidien coranique » (`screen.js`) avec deux blocs : lecture du jour et versets à mémoriser.
   Règles sans interface (`logic.js`, testé par `tests/logic.mjs`), la position suit la page où le lecteur s'arrête, sans minuteur

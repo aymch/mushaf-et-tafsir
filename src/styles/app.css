@@ -289,11 +289,13 @@ html[dir=rtl] .hp-day b{font-size:12.5px}
 .hp-day .next small{color:var(--ink)}
 #homeVerse{flex:1 0 auto;display:flex;flex-direction:column;margin-bottom:9px;padding:6px 14px 10px;border:1px solid var(--gold);border-radius:14px;background:var(--leaf);cursor:pointer}
 #verseOpen{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:32px;padding:0;background:transparent;border:0;text-align:start}
-#verseOpen small{font-size:12.5px;color:var(--muted)}
-#verseOpen b{font-size:13.5px;font-weight:600;color:var(--green)}
+#verseOpen small{font-size:12.5px;color:var(--muted);white-space:nowrap}
+#verseOpen b{font-size:13px;line-height:1.25;font-weight:600;text-align:end;color:var(--green)}
 #verseBody{flex:1;display:flex;flex-direction:column;justify-content:center}
 #verseBody .ar{font-size:27px;line-height:1.85;margin:0;justify-content:center}
 #verseBody .tr{margin:4px 0 0;font-size:14.5px;line-height:1.45;text-align:center}
+#verseBody .dua-ar{font-size:24px;line-height:1.9;margin:0;text-align:center}
+#homeVerse.tight .dua-ar{font-size:20px;line-height:1.75}
 #homeVerse.tight .ar{font-size:22px;line-height:1.7}
 #homeVerse.tight .tr{font-size:13px;line-height:1.35}
 .back{min-height:36px;margin:0 0 10px;padding:0 12px;font-size:14px;color:var(--muted)}

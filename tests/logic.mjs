@@ -1,4 +1,5 @@
 // Date, progress, and Quranic recitation alignment rules, without a browser.
+import { momentDuas } from '../src/dua/moment.js';
 import { VERSES, verseOfDay } from '../src/home/verses.js';
 import assert from 'node:assert/strict';
 import { finish, moveTo, newDay, newReading, portion, upgrade } from '../src/today/logic.js';
@@ -220,6 +221,14 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.notDeepEqual(verseOfDay(new Date(2026, 11, 24, 23, 59)), next);
   assert.deepEqual(verseOfDay(new Date(2026, 11, 25, 0, 1)), next);
   assert.equal(new Set(VERSES).size, VERSES.length);
+}
+
+// invocation of the moment, by the next prayer
+{
+  const day = new Date(2026, 11, 24), id = next => momentDuas(next, day)?.id;
+  assert.deepEqual(['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(id), ['sleep', 'morning', 'morning', undefined, 'evening', 'evening']);
+  assert.notEqual(momentDuas('dhuhr', day).items[0], momentDuas('dhuhr', new Date(2026, 11, 25)).items[0]);
+  assert.equal(momentDuas('fajr', day).items.length, 1, 'the words said on waking up are not shown at night');
 }
 
 console.log('logic: ok');

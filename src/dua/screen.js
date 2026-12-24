@@ -1,7 +1,9 @@
 // Dou'a (Invocations) screen organized by daily theme, in FR / EN / AR.
 import { $, el } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
+import { showScreen } from '../listen/screen.js';
 import { DUA_THEMES } from './data.js';
+import { momentDuas } from './moment.js';
 
 let activeTheme = DUA_THEMES[0].id;
 
@@ -47,6 +49,16 @@ function renderDua() {
     frag.append(card);
   });
   host.replaceChildren(frag);
+}
+
+// for the home screen: the invocations of the moment, each with what to draw
+export function duaCards(next) {
+  const m = momentDuas(next), code = currentLang();
+  return m && m.items.map(item => {
+    const ar = el('p', 'dua-ar', item.ar), nodes = [ar]; ar.dir = 'rtl'; ar.lang = 'ar';
+    if (code !== 'ar') { const tr = el('p', 'tr', item[code] || item.fr); tr.lang = code; nodes.push(tr); }
+    return { title: t(m.title), ref: item.src[code] || item.src.fr, nodes, open: () => { activeTheme = m.id; showScreen('dua'); } };
+  });
 }
 
 export function wireDua() {

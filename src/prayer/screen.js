@@ -126,7 +126,7 @@ const PRAYER_NAMES = {
 export function dayPrayers() {
   const now = new Date(), { loc, list, next } = computeSchedule(now), name = key => PRAYER_NAMES[key][currentLang()] || PRAYER_NAMES[key].fr;
   return {
-    place: loc.label, name: name(next.key), minutes: Math.ceil((next.time - now) / 60000),
+    key: next.key, place: loc.label, name: name(next.key), minutes: Math.ceil((next.time - now) / 60000),
     list: list.filter(x => x.key !== 'sunrise').map(x => ({ name: name(x.key), time: fmtTime(x.time), next: x.key === next.key })),
   };
 }

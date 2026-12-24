@@ -53,20 +53,20 @@
       </div>
       <button type="button" id="homeLangBtn" class="lang-pill" data-i18n="changeLang">Langue</button>
     </div>
+    <button type="button" id="homePrayer">
+      <span class="hp-head"><small id="prayerPlace"></small><b id="prayerNext"></b></span>
+      <span class="hp-day" id="prayerDay"></span>
+    </button>
+    <section id="homeVerse" aria-labelledby="verseOpen">
+      <button type="button" id="verseOpen"><small id="verseTitle">Verset du jour</small><b id="verseRef"></b></button>
+      <div id="verseBody"></div>
+    </section>
     <section class="daily" aria-labelledby="dailyOpen">
       <button type="button" id="dailyOpen"><b data-i18n="todayTitle">Mon quotidien coranique</b><span aria-hidden="true">›</span></button>
       <div class="daily-tiles">
         <button type="button" id="dailyRead"><small data-i18n="hubRead">Lecture</small><b id="dailyPage"></b><progress id="dailyReadBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyReadLeft"></span></button>
         <button type="button" id="dailyMemo"><small data-i18n="hubMemo">Mémorisation</small><b id="dailyPassage"></b><progress id="dailyMemoBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyMemoLeft"></span></button>
       </div>
-    </section>
-    <button type="button" id="homePrayer">
-      <span class="hp-head"><small id="prayerPlace"></small><b id="prayerNext"></b></span>
-      <span class="hp-day" id="prayerDay"></span>
-    </button>
-    <section id="homeVerse" aria-labelledby="verseOpen">
-      <button type="button" id="verseOpen"><small data-i18n="verseOfDay">Verset du jour</small><b id="verseRef"></b></button>
-      <div id="verseBody"></div>
     </section>
     <div class="hub-grid">
       <button type="button" id="hubRead" class="hub-card primary-card">
