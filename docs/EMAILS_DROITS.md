@@ -109,29 +109,15 @@ La licence exacte de `Surahs.ttf` (Ahmed Alaa Elgharib) n’est pas documentée 
 
 ## 5. IslamHouse (liste et sens des 99 noms d'Allah)
 - **Document concerné :** https://d1.islamhouse.com/data/fr/ih_articles/single/fr-Islamhouse_les_99_Noms_d_AllahH.pdf
-- **Destinataire :** lien « Contact us » en bas de https://islamhouse.com/en/main ; ou `french@islamhouse.com`, adresse trouvée dans un livret de leur bureau de Rabwah, peut-être ancienne
+- **Destinataire :** formulaire « Contact us » en bas de https://islamhouse.com/en/main (500 caractères maximum ; l’adresse `french@islamhouse.com` ne fonctionne plus)
 - **Objet :** `Permission request — French list of the 99 names of Allah in a free, ad-free app`
 
 ```text
 Assalamu alaikum,
-
-I am building a free, ad-free mobile application called "Al-Khalil" (no account, no tracking, no monetization), for reading and memorising the Quran.
-
-I would like to ask for your written permission to include the French list "Les 99 noms d'Allah les plus magnifiques (selon Mouhammad ibn Sâlih ibn Outhaymîne)", translated by Ibnkhayr and published on IslamHouse:
-https://d1.islamhouse.com/data/fr/ih_articles/single/fr-Islamhouse_les_99_Noms_d_AllahH.pdf
-
-The app would show the 99 names with their French meanings exactly as you publish them, and credit IslamHouse and the translator. Only the spelling of the names in Latin letters follows the style of the app. The verses and hadiths shown next to the names come from other credited sources.
-
-Could you please tell me:
-1. whether this non-commercial use on Google Play and the Apple App Store is permitted, and which attribution line you prefer;
-2. whether there is a more recent or revised French version. Two meanings in particular raised questions for me: no. 15 Al-Hâfidh, "Le Bienveillant par excellence", and no. 62 Al-Moutakabbir, "L'Orgueilleux par excellence".
-
-If you prefer not to have it included, I will gladly remove it.
-
+I am building Al-Khalil, a free, ad-free Quran app. May I include your French list "Les 99 noms d'Allah les plus magnifiques" (Ibn Outhaymine, translated by Ibnkhayr), meanings unchanged, crediting IslamHouse and the translator, on Google Play and the App Store? Is there a newer version? I have a doubt about no. 15 "Le Bienveillant" and no. 62 "L'Orgueilleux".
 Jazakum Allahu khayran,
 Aymen
 aymen.chamame@gmail.com
-https://aymch.github.io/mushaf-et-tafsir/
 ```
 
 ---
@@ -143,26 +129,13 @@ https://aymch.github.io/mushaf-et-tafsir/
 
 ```text
 Assalamu alaikum,
-
-Thank you for HadeethEnc.com. I am using your translations, unmodified and with credit, in a free, ad-free mobile application called "Al-Khalil", which includes the forty hadiths of an-Nawawi.
-
-As your terms ask, I would like to report words that seem to be missing in two French translations, both on your website and in the API:
-
-1. Hadith 4709 - https://hadeethenc.com/fr/browse/hadith/4709
-   The text begins "D'après (qu'Allah l'agrée) : Un homme a dit au Prophète...". The name of the narrator is missing. The English version names Abu Hurayrah.
-   Also, the title and the text read "Ne te mets pas colère !", where the word "en" seems to be missing.
-
-2. Hadith 4560 - https://hadeethenc.com/fr/browse/hadith/4560
-   The text reads "quiconque dont l'émigration est vers Allah et Son , alors son émigration sera vers Allah et Son ;". A word is missing twice after "Son". The English version has "His Messenger".
-
-Until hadith 4709 is corrected, the app shows only its Arabic text and the explanation. I have not completed anything myself.
-
-Could you please let me know when these are corrected, so that I can update the app?
-
+I use your translations, unmodified and credited, in a free Quran app. Words seem to be missing in French:
+- Hadith 4709: the narrator's name after "D'après", and "en" in "Ne te mets pas colère".
+- Hadith 4560: a word after "vers Allah et Son" (twice). English has "His Messenger".
+Could you please tell me when they are corrected?
 Jazakum Allahu khayran,
 Aymen
 aymen.chamame@gmail.com
-https://aymch.github.io/mushaf-et-tafsir/
 ```
 
 ---
