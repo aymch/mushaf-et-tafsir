@@ -11,7 +11,9 @@ function turned() {
   const from = last;
   last = page;
   if (page === from || practice || document.body.dataset.screen !== 'read') return; // the same page is only drawn again
-  const before = reading(), after = moveTo(before, page, from);
+  const before = reading();
+  if (!before.set) return;
+  const after = moveTo(before, page, from);
   if (after === before) return;
   setReading({ at: after.at });
   if (portion(after).done && !portion(before).done) toast(t('readGoalToast'));

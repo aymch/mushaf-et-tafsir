@@ -376,7 +376,8 @@ input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px
 .box h2{margin:0 0 8px;font-size:16px}
 .box p{margin:0 0 8px}
 .main-box{border-color:var(--gold)}
-.main-box>button{width:100%;min-height:46px}
+.main-box>button,#readGo,#readSave{width:100%;min-height:46px}
+#readPlan .row{margin-top:8px}#readPlan .row button{margin:0}
 .main-box>.newp{margin-top:12px}
 .box .big{font-size:20px;font-weight:600;margin:0 0 6px}
 .box.done{border-color:var(--green)}

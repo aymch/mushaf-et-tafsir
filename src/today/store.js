@@ -21,6 +21,7 @@ export const fromKhatma = k => (k?.read >= 0 && k.read < 604 ? k.read + 1 : 0);
 export function reading() {
   const r = journey.reading || newReading(fromKhatma(journey.khatma) || prefs.page, day());
   const today = newDay(r, day());
+  if (!today.set) return today; // a suggestion, until the reader chooses
   if (today !== journey.reading) { journey.reading = today; saveJourney(); }
   return today;
 }

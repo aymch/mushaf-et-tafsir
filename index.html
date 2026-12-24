@@ -131,15 +131,22 @@
     <h1 data-i18n="todayTitle">Mon quotidien coranique</h1>
     <article class="box main-box" id="readBox">
       <h2 data-i18n="readTitle">Lecture du Coran</h2>
-      <p class="big" id="readLeft" aria-live="polite"></p>
-      <progress id="readBar" max="1" value="0" aria-labelledby="readState"></progress>
-      <p id="readState" class="hint"></p>
-      <button type="button" id="readGo" class="primary"></button>
-      <div class="row wrap-row"><button type="button" id="readMark" class="quiet" data-i18n="readMark">Je les ai lues ailleurs</button><button type="button" id="readHere" class="quiet" hidden></button></div>
-      <details><summary id="readSet"></summary><div class="newp">
-        <label><span data-i18n="readGoal">Pages par jour</span><input type="number" id="readGoal" min="1" max="604" inputmode="numeric"></label>
-        <label><span data-i18n="readFrom">J’en suis à la page</span><input type="number" id="readFrom" min="1" max="604" inputmode="numeric"></label>
-      </div></details>
+      <form id="readForm" hidden>
+        <p class="big" data-i18n="readAsk">Que veux-tu lire chaque jour ?</p>
+        <div class="newp">
+          <label class="wide"><span data-i18n="readSurah">À partir de la sourate</span><select id="readSurah"></select></label>
+          <label><span data-i18n="readFrom">Ou de la page</span><input type="number" id="readFrom" min="1" max="604" required inputmode="numeric"></label>
+          <label><span data-i18n="readGoal">Pages par jour</span><input type="number" id="readGoal" min="1" max="604" required inputmode="numeric"></label>
+          <button type="submit" id="readSave" class="primary wide"></button>
+        </div>
+      </form>
+      <div id="readPlan">
+        <p class="big" id="readLeft" aria-live="polite"></p>
+        <progress id="readBar" max="1" value="0" aria-labelledby="readState"></progress>
+        <p id="readState" class="hint"></p>
+        <button type="button" id="readGo" class="primary"></button>
+        <div class="row wrap-row"><button type="button" id="readEdit" data-i18n="readEdit">Modifier ma lecture</button><button type="button" id="readMark" class="quiet" data-i18n="readMark">Je les ai lues ailleurs</button><button type="button" id="readHere" class="quiet" hidden></button></div>
+      </div>
     </article>
     <article class="box main-box">
       <h2 data-i18n="memoTitle">Mémorisation</h2>

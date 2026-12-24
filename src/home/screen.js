@@ -40,9 +40,10 @@ function chooseLang(code) {
 function paintDaily() {
   if (!core || document.body.dataset.screen !== 'home') return;
   const r = reading(), p = portion(r), list = todo();
-  $('dailyPage').textContent = `${t('pageWord')} ${r.at}`;
+  $('dailyPage').textContent = r.set ? `${t('pageWord')} ${r.at}` : t('resumeStart');
+  $('dailyReadBar').hidden = !r.set;
   $('dailyReadBar').max = p.pages.length; $('dailyReadBar').value = p.count;
-  $('dailyReadLeft').textContent = p.done ? t('readDone') : t('readLeftShort')(p.pages.length - p.count);
+  $('dailyReadLeft').textContent = !r.set ? t('readChoose') : p.done ? t('readDone') : t('readLeftShort')(p.pages.length - p.count);
   const left = list.reduce((n, [, x]) => n + versesLeft(x), 0), total = list.reduce((n, [, x]) => n + x.b - x.a + 1, 0);
   $('dailyPassage').textContent = list.length ? label(list[0][1]) : Object.keys(hifz.items).length ? t('resumeUpToDate') : t('resumeStart');
   $('dailyMemoBar').hidden = !list.length;
@@ -105,7 +106,7 @@ function openReader(p = prefs.page) {
 
 export function wireHome() {
   $('dailyOpen').onclick = $('dailyMemo').onclick = () => showScreen('today');
-  $('dailyRead').onclick = readNow;
+  $('dailyRead').onclick = () => (reading().set ? readNow() : showScreen('today'));
   $('homePrayer').onclick = () => showScreen('prayer');
   for (const name of ['screen', 'langchange', 'memochange', 'reading']) document.addEventListener(name, paintDaily);
   for (const name of ['screen', 'langchange']) document.addEventListener(name, () => { fitCard(); paintCard(); });

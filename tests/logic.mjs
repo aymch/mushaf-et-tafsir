@@ -28,7 +28,8 @@ import { shrinkEncoder } from '../src/memo/shrink.js';
   assert.ok(portion(finish(r)).done && finish(r).at === 62);
   const end = { ...newReading(604, 'x'), goal: 2 };
   assert.deepEqual([portion(end).pages, go(end, 1).at, finish(end).at], [[604, 1], 1, 2], 'after the last page, the first');
-  assert.deepEqual(upgrade({ goal: 5, start: '05:00', date: 'x', from: 57, read: [57, 58, 300] }), { goal: 5, date: 'x', from: 57, at: 59 });
+  assert.deepEqual(upgrade({ goal: 5, start: '05:00', date: 'x', from: 57, read: [57, 58, 300] }), { goal: 5, date: 'x', from: 57, at: 59, set: true });
+  assert.equal(upgrade({ goal: 2, date: 'x', from: 1, at: 1 }).set, false, 'the old suggestion was not chosen');
   assert.equal(upgrade(at60).at, 60);
 }
 

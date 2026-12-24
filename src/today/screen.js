@@ -3,7 +3,7 @@ import { $, el } from '../dom.js';
 import { core } from '../data.js';
 import { t } from '../i18n.js';
 import { prefs } from '../state.js';
-import { goalRow, label, niceDay, todo, versesLeft } from '../memo/dashboard.js';
+import { fillSurahSelect, goalRow, label, niceDay, todo, versesLeft } from '../memo/dashboard.js';
 import { hifz, store } from '../memo/store.js';
 import { show, syncStudyMode } from '../reader/pages.js';
 import { showScreen } from '../listen/screen.js';
@@ -13,19 +13,29 @@ import { wireNote } from './journal.js';
 import { wireTracking } from './track.js';
 import { canRemind, setReminder } from './reminder.js';
 
+// the choice of the reading: first thing asked, then behind "Modifier ma lecture"
+let editing = false;
+const surahAt = p => core.vp.findIndex(v => v.at(-1) >= p) + 1; // the first one on the page
+function openForm() {
+  const r = reading();
+  editing = true;
+  fillSurahSelect($('readSurah'));
+  $('readFrom').value = r.at; $('readGoal').value = r.goal; $('readSurah').value = surahAt(r.at);
+  $('readSave').textContent = t(r.set ? 'saveClose' : 'resumeStart');
+}
 function renderReading() {
   const r = reading(), p = portion(r), next = r.at;
+  if (!r.set && !editing) openForm();
+  $('readForm').hidden = !editing; $('readPlan').hidden = editing;
   $('readBox').classList.toggle('done', p.done);
   $('readLeft').textContent = p.done ? t('readDone') : t('readLeft')(p.pages.length - p.count);
   $('readBar').max = p.pages.length; $('readBar').value = p.count;
   $('readState').textContent = `${t('readRange')(p.pages[0], p.to)} · ${t('readCount')(p.count, p.pages.length)}`;
   $('readGo').textContent = p.done ? t('readMore')(next) : t('readGo')(next);
   $('readMark').hidden = p.done;
-  $('readSet').textContent = t('readSet')(r.goal);
   // reading elsewhere than in the portion: offer to go on from there
   $('readHere').hidden = p.pages.includes(prefs.page) || prefs.page === next;
   $('readHere').textContent = t('readHere')(prefs.page);
-  for (const [id, v] of [['readGoal', r.goal], ['readFrom', next]]) if (document.activeElement !== $(id)) $(id).value = v;
 }
 
 function renderMemo() {
@@ -56,15 +66,16 @@ function wireReading() {
   $('readGo').onclick = readNow;
   $('readMark').onclick = () => setReading(finish(reading()));
   $('readHere').onclick = () => setReading({ from: prefs.page, at: prefs.page });
-  const number = (id, max, use) => {
-    $(id).onchange = () => {
-      const n = Math.round(+$(id).value);
-      if (n >= 1 && n <= max) use(n);
-      $(id).blur(); renderToday();
-    };
+  $('readEdit').onclick = () => { openForm(); renderToday(); };
+  $('readSurah').onchange = () => { $('readFrom').value = core.vp[$('readSurah').value - 1][0]; };
+  $('readFrom').oninput = () => { const p = +$('readFrom').value; if (p >= 1 && p <= PAGES) $('readSurah').value = surahAt(p); };
+  $('readForm').onsubmit = e => {
+    e.preventDefault(); // the browser has checked both numbers
+    const r = reading(), from = +$('readFrom').value, goal = +$('readGoal').value;
+    editing = false;
+    // same place: what was read today still counts
+    setReading({ goal, set: true, ...(r.set && from === r.at ? {} : { from, at: from }) });
   };
-  number('readGoal', PAGES, goal => setReading({ goal }));
-  number('readFrom', PAGES, from => setReading({ from, at: from }));
 }
 
 export function wireToday() {
@@ -83,8 +94,8 @@ export function wireToday() {
   $('remindOn').onchange = $('remindAt').onchange = remind;
   renderReminder();
 
-  document.addEventListener('screen', e => { if (e.detail === 'today') { $('goalMsg').replaceChildren(); renderToday(); } });
-  document.addEventListener('langchange', () => { renderToday(); renderReminder(); });
+  document.addEventListener('screen', e => { editing = false; if (e.detail === 'today') { $('goalMsg').replaceChildren(); renderToday(); } });
+  document.addEventListener('langchange', () => { editing = false; renderToday(); renderReminder(); });
   document.addEventListener('acquired', sayAcquired);
   for (const name of ['reading', 'memochange']) document.addEventListener(name, renderToday);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderToday(); });

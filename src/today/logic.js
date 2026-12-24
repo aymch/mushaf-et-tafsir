@@ -2,7 +2,7 @@
 export const PAGES = 604;
 const wrap = p => (p - 1 + PAGES) % PAGES + 1; // the last page is followed by the first
 
-// r: { goal, date, from, at }: pages a day, current day, its first page, page where the reader stopped.
+// r: { goal, date, from, at, set }: `set` once the reader has chosen it (only a suggestion before); pages a day, current day, its first page, page where the reader stopped.
 // The page where the reader stopped is still to be read: only those before it count.
 export const newReading = (page, date) => ({ goal: 2, date, from: page, at: page });
 const read = r => wrap(r.at - r.from + 1) - 1;
@@ -20,7 +20,8 @@ export function moveTo(r, page, last) {
   return page !== r.at && (step || ahead <= r.goal) ? { ...r, at: page } : r;
 }
 // readings saved by older versions listed the pages read: { goal, start, date, from, read }
-export function upgrade({ goal, date, from, at, read: pages = [] }) {
+// or had no `set`: the suggestion was 2 pages a day, any other number was chosen
+export function upgrade({ goal, date, from, at, set, read: pages = [] }) {
   if (!at) for (at = from; pages.includes(at) && wrap(at + 1) !== from;) at = wrap(at + 1);
-  return { goal, date, from, at };
+  return { goal, date, from, at, set: set ?? goal !== 2 };
 }
