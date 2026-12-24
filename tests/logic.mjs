@@ -8,6 +8,41 @@ import { finish, moveTo, newDay, newReading, portion, upgrade } from '../src/tod
 import { alignUtterance, cleanWhisperTokens, normalizeAr, skeletonAr, wordSimilarity, wordsMatch } from '../src/memo/align.js';
 import { makeSegmenter } from '../src/memo/segment.js';
 import { shrinkEncoder } from '../src/memo/shrink.js';
+import { gunzipSync } from 'node:zlib';
+import { signs, verseWords } from '../src/reader/tajweed.js';
+
+// tajweed colours: every word of the mushaf keeps its place, its letters and its signs
+if (existsSync('public/data/tajweed.json')) {
+  const read = f => JSON.parse(readFileSync('public/data/' + f, 'utf8'));
+  const core = read('core.json'), tj = JSON.parse(gunzipSync(Buffer.from(read('tajweed.json').z, 'base64')));
+  const page = new Map();
+  for (const f of readdirSync('public/data/p')) for (const p of read('p/' + f)) for (const l of p.l) if (l[0] === 't') for (const w of l[1]) {
+    const k = w[0] + ':' + w[1];
+    if (!page.has(k)) page.set(k, []);
+    page.get(k).push(w);
+  }
+  const asOnPage = [], twoGlyphs = [];
+  let i = 0;
+  core.surahs.forEach((x, n) => {
+    for (let a = 1; a <= x[3]; a++, i++) {
+      const k = `${n + 1}:${a}`, ws = page.get(k), opening = a === 1 && n !== 0 && n !== 8;
+      const words = verseWords(tj.v[i], ws.map(w => w[3]), opening);
+      assert.ok(words, 'same words in ' + k);
+      const own = ws.map((w, j) => [w, words[j]]).filter(([w]) => /[\u0621-\u064A]/.test(w[3]));
+      own.forEach(([w, word]) => {
+        if (!word) { asOnPage.push(k); return; }
+        const number = /[٠-٩]\s*$/.test(w[3]) ? 1 : 0, [before, after] = signs(w[3]);
+        if (w[2].length - number - before - after !== 1) twoGlyphs.push(k);
+      });
+      if (own.every(x => x[1])) {
+        assert.equal(own.map(x => x[1].map(y => y[0]).join('')).join(' '), tj.v[i][0].split(' ').slice(opening ? 4 : 0).join(' '), 'text unchanged in ' + k);
+      }
+    }
+  });
+  assert.equal(i, 6236);
+  assert.deepEqual(asOnPage, ['11:13', '12:39', '12:41'], 'words spelled otherwise keep the letters of the page');
+  assert.deepEqual(twoGlyphs, ['2:181', '8:6', '37:130']);
+}
 
 // the reading of the day follows the page where the reader stops
 {

@@ -129,9 +129,20 @@ footer button{white-space:nowrap}
 .tr-credit a{color:var(--green)}
 
 /* tajweed colors (Dar al-Maarifah inspired, light & dark safe) */
-.tj-ar{font-family:var(--arab);display:block;text-align:right;line-height:2.25;letter-spacing:0}
-.tj-legend{display:flex;flex-wrap:wrap;gap:6px 10px;padding:8px 12px;margin-bottom:10px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;font-size:12px;color:var(--muted)}
-.tj-chip{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tj-ar{display:block;text-align:right;line-height:2.25;letter-spacing:0}
+.tj-legend+.leaf .ln{column-gap:.16em}
+.sg.pause{position:relative;top:-.16em;margin-inline-start:.12em}
+.tj-ar .g{margin-inline-end:.14em}
+.wd.tj{font-family:'Amiri Quran',var(--arab);unicode-bidi:isolate}
+.tj-legend{font-size:12px;color:var(--muted);margin-bottom:10px}
+.tj-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:0 2px}
+.tj-chip{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;min-height:30px;padding:0 5px;border:0;border-radius:8px;background:none;color:inherit;font:inherit}
+.tj-chip[aria-expanded=true]{background:var(--hover);color:var(--ink)}
+.tj-info{margin:2px auto 0;padding:8px 12px;max-width:620px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;font-size:13.5px;line-height:1.5;color:var(--ink);text-align:start}
+#leafWrap .tj-legend{flex:0 0 auto;margin:auto auto 6px;max-width:760px}
+.tj-legend+.leaf{margin-top:0}
+body.chrome-hidden .tj-legend+.leaf{margin-top:auto}
+body.chrome-hidden .tj-legend{display:none}
 .tj-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor}
 .tj-ghunnah,.tj-idghaam_ghunnah,.tj-idghaam_shafawi{color:#15803d}
 .tj-ikhfa,.tj-ikhfa_shafawi,.tj-idghaam_mutajanisayn,.tj-idghaam_mutaqaribayn{color:#0f766e}

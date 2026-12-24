@@ -26,6 +26,9 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - `src/data.js` : chargement des données et des polices. `src/state.js`, `src/storage.js` : réglages (Capacitor Preferences).
 - `src/reader/` : page du mushaf (`leaf.js`), cartes de versets (`study.js`), changement de page (`pages.js`),
   panneau tafsir (`tafsir.js`), navigation (`nav.js`).
+  Tajwid coché seul : la même page, mot pour mot, en Amiri Quran coloré (`tajweed.js`, vérifié sur les 6236 versets par
+  `tests/logic.mjs`) ; pauses, ۞, ۩ et numéros restent les glyphes QPC de la page, de même que trois mots que la source
+  annotée écrit autrement (11:13, 12:39, 12:41). Avec phonétique ou traduction : cartes. En séance : jamais de couleurs.
 - `src/memo/` : suivi (`store.js`), calendrier de révision (`dashboard.js`), séance avec mots masqués (`practice.js`).
   Voix Coran : micro (`whisper.js`), découpage en direct (`segment.js`), modèle dans un worker (`whisper.worker.js`),
   fenêtre d'analyse ramenée de 30 à 8 s (`shrink.js`), comparaison au texte (`align.js`). Micro du système : `voice.js`.
@@ -93,5 +96,5 @@ Vérifier aussi à l'oreille la basmala au début des sourates, selon le récita
 7. Taille de l'app : envisager le téléchargement des tafsirs à la demande.
 8. Politique de confidentialité en ligne, fiches des stores, signature, tests fermés Google Play.
 9. Option : comptes et synchronisation de la mémorisation (`src/memo/store.js`).
-10. Idées non faites : mot à mot, couleurs de tajwid et versets semblables (demandent des données sous
+10. Idées non faites : mot à mot et versets semblables (demandent des données sous
     licence), s'enregistrer et se réécouter (micro), détection des erreurs à la voix.

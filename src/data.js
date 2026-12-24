@@ -62,14 +62,14 @@ export function wordCut(glyphs, text) {
   if (/^[٠-٩\s]+$/.test(text)) return 0;
   return /[٠-٩]\s*$/.test(text) && glyphs.length > 1 ? glyphs.length - 1 : glyphs.length;
 }
-// g: every glyph of the verse; words: the same without the verse-number ornament
+// g: every glyph of the verse; words: the same without the verse-number ornament; t: the text of each
 export function pageVerses(d) {
   const out = [], map = new Map();
   for (const [s, a, g, t] of pageWords(d)) {
     const k = s + ':' + a;
-    if (!map.has(k)) { const v = { s, a, k, g: [], words: [] }; map.set(k, v); out.push(v); }
+    if (!map.has(k)) { const v = { s, a, k, g: [], words: [], t: [] }; map.set(k, v); out.push(v); }
     const v = map.get(k), cut = wordCut(g, t);
-    v.g.push(g);
+    v.g.push(g); v.t.push(t);
     if (cut) v.words.push(g.slice(0, cut));
   }
   return out;
