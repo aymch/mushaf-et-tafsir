@@ -47,7 +47,6 @@ async function renderMood() {
   const tfBtn = el('button', '', `📜 ${t('tafsir')}`);
   tfBtn.type = 'button';
   tfBtn.onclick = async () => {
-    prefs.readCtx = 'tafsir';
     syncStudyMode();
     showScreen('read');
     await go(mood.verse.s, mood.verse.a);
