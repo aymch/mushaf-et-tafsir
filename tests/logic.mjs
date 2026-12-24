@@ -1,6 +1,8 @@
 // Date, progress, and Quranic recitation alignment rules, without a browser.
 import { momentDuas } from '../src/dua/moment.js';
 import { VERSES, verseOfDay } from '../src/home/verses.js';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { FROM_QURAN, NAMES } from '../src/library/names.js';
 import assert from 'node:assert/strict';
 import { finish, moveTo, newDay, newReading, portion, upgrade } from '../src/today/logic.js';
 import { alignUtterance, cleanWhisperTokens, normalizeAr, skeletonAr, wordSimilarity, wordsMatch } from '../src/memo/align.js';
@@ -229,6 +231,19 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.deepEqual(['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(id), ['sleep', 'morning', 'morning', undefined, 'evening', 'evening']);
   assert.notEqual(momentDuas('dhuhr', day).items[0], momentDuas('dhuhr', new Date(2026, 11, 25)).items[0]);
   assert.equal(momentDuas('fajr', day).items.length, 1, 'the words said on waking up are not shown at night');
+}
+
+// names of Allah: each one is found in the verse shown with it (when the data has been built)
+{
+  assert.equal(NAMES.length, 99);
+  assert.ok(NAMES.every((n, i) => Boolean(n.verse) === i < FROM_QURAN));
+  const dir = new URL('../public/data/p/', import.meta.url), words = {};
+  // consonants only, without the letters written differently in the mushaf
+  const bare = s => s.replace(/[^\u0628-\u063A\u0641-\u0648\u064A]/g, '').replace(/[ىي]$/, '').replace(/^ل(?=.)/, '');
+  if (existsSync(dir)) {
+    for (const f of readdirSync(dir)) for (const d of JSON.parse(readFileSync(new URL(f, dir)))) for (const l of d.l) if (l[0] === 't') for (const [s, a, , w] of l[1]) (words[`${s}:${a}`] ??= []).push(w);
+    for (const n of NAMES.slice(0, FROM_QURAN)) assert.ok(words[n.verse]?.some(w => bare(w).includes(bare(n.ar.replace('ؤُو', 'و')))), `${n.ph} is not in ${n.verse}`);
+  }
 }
 
 console.log('logic: ok');

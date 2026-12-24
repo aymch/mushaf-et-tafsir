@@ -1,52 +1,6 @@
 // Trilingual (FR/EN/AR) step-by-step Prayer Guide (Adult) and Kids Guide with simple SVG poses.
 // Marked for scholarly/editorial review in docs/DROITS.md before public release.
 
-export const DAILY_PRAYERS = [
-  { key: 'fajr', rakat: 2, fr: 'Fajr', en: 'Fajr', ar: 'الفجر' },
-  { key: 'dhuhr', rakat: 4, fr: 'Dhuhr', en: 'Dhuhr', ar: 'الظهر' },
-  { key: 'asr', rakat: 4, fr: '‘Asr', en: '‘Asr', ar: 'العصر' },
-  { key: 'maghrib', rakat: 3, fr: 'Maghrib', en: 'Maghrib', ar: 'المغرب' },
-  { key: 'isha', rakat: 4, fr: '‘Isha', en: '‘Isha', ar: 'العشاء' },
-];
-
-export const WUDU_STEPS = [
-  {
-    fr: 'Intention (niyya) dans le cœur et dire « Bismillah ».',
-    en: 'Make the intention in your heart and say “Bismillah”.',
-    ar: 'النية في القلب ثم قول: بسم الله.',
-  },
-  {
-    fr: 'Laver les mains jusqu’aux poignets (3 fois).',
-    en: 'Wash both hands up to the wrists (3 times).',
-    ar: 'غسل اليدين إلى الرسغين (3 مرات).',
-  },
-  {
-    fr: 'Rincer la bouche (3 fois) puis aspirer et rejeter l’eau du nez (3 fois).',
-    en: 'Rinse the mouth (3 times), then rinse the nose (3 times).',
-    ar: 'المضمضة (3 مرات) ثم الاستنشاق والاستنثار (3 مرات).',
-  },
-  {
-    fr: 'Laver tout le visage du front au menton et d’une oreille à l’autre (3 fois).',
-    en: 'Wash the entire face from forehead to chin and ear to ear (3 times).',
-    ar: 'غسل الوجه كاملًا (3 مرات).',
-  },
-  {
-    fr: 'Laver les avant-bras jusqu’aux coudes inclus, droit puis gauche (3 fois).',
-    en: 'Wash both arms including elbows, right then left (3 times).',
-    ar: 'غسل اليدين إلى المرفقين، اليمنى ثم اليسرى (3 مرات).',
-  },
-  {
-    fr: 'Passer les mains mouillées sur la tête puis les oreilles (1 fois).',
-    en: 'Wipe the head once with wet hands, then the ears (1 time).',
-    ar: 'مسح الرأس والأذنين (مرة واحدة).',
-  },
-  {
-    fr: 'Laver les pieds jusqu’aux chevilles incluses, droit puis gauche (3 fois).',
-    en: 'Wash both feet including ankles, right then left (3 times).',
-    ar: 'غسل القدمين مع الكعبين، اليمنى ثم اليسرى (3 مرات).',
-  },
-];
-
 export const SALAH_STEPS = [
   {
     pose: 'qiyam',
@@ -163,44 +117,6 @@ export const SALAH_STEPS = [
     ar: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ',
     ph: 'As-salamu ‘alaykum wa rahmatullah (×2 : droite puis gauche)',
     tr: { fr: 'Que la paix et la miséricorde d’Allah soient sur vous.', en: 'Peace and mercy of Allah be upon you.', ar: '' },
-  },
-];
-
-export const KIDS_STEPS = [
-  {
-    pose: 'qiyam',
-    title: { fr: 'Je me tiens droit et je dis « Allahu Akbar »', en: 'I stand tall and say “Allahu Akbar”', ar: 'أقف مستقيمًا وأقول «الله أكبر»' },
-    tip: { fr: 'Je regarde l’endroit où je vais me prosterner et je lis la sourate Al-Fatiha.', en: 'I look where I will prostrate and read Surah Al-Fatihah.', ar: 'أنظر لمكان السجود وأقرأ سورة الفاتحة.' },
-    say: 'اللَّهُ أَكْبَرُ',
-    ph: 'Allahu Akbar',
-  },
-  {
-    pose: 'ruku',
-    title: { fr: 'Je m’incline avec le dos tout droit', en: 'I bow with a flat back', ar: 'أركع وظهري مستقيم' },
-    tip: { fr: 'Je pose mes mains sur mes genoux et je dis doucement 3 fois :', en: 'I place my hands on my knees and softly say 3 times:', ar: 'أضع يديّ على ركبتيّ وأقول 3 مرات:' },
-    say: 'سُبْحَانَ رَبِّيَ الْعَظِيمِ',
-    ph: 'Subhana Rabbiyal-‘Azim',
-  },
-  {
-    pose: 'qiyam',
-    title: { fr: 'Je me relève bien droit', en: 'I stand back up straight', ar: 'أعتدل قائمًا' },
-    tip: { fr: 'Je remercie Allah en souriant dans mon cœur :', en: 'I thank Allah happily in my heart:', ar: 'أحمد الله تعالى وأقول:' },
-    say: 'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ · رَبَّنَا وَلَكَ الْحَمْدُ',
-    ph: 'Sami‘Allahu liman hamidah · Rabbana wa lakal-hamd',
-  },
-  {
-    pose: 'sujud',
-    title: { fr: 'Je me prosterne (le moment le plus proche d’Allah)', en: 'I prostrate (closest to Allah)', ar: 'أسجد (أقرب ما أكون لله)' },
-    tip: { fr: 'Front, nez, mains, genoux et orteils posés doucement. Je dis 3 fois :', en: 'Forehead, nose, hands, knees, and toes gently down. I say 3 times:', ar: 'الجبهة والأنف واليدان والركبتان والقدمان على الأرض. أقول 3 مرات:' },
-    say: 'سُبْحَانَ رَبِّيَ الْأَعْلَى',
-    ph: 'Subhana Rabbiyal-A‘la',
-  },
-  {
-    pose: 'julus',
-    title: { fr: 'Je m’assieds calmement et je dis Salam', en: 'I sit calmly and say Salam', ar: 'أجلس بهدوء ثم أسلّم' },
-    tip: { fr: 'Je récite le Tashahhud puis je tourne la tête à droite et à gauche :', en: 'I say the Tashahhud, then turn my head right and left:', ar: 'أقرأ التشهد ثم ألتفت يمينًا ويسارًا:' },
-    say: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ',
-    ph: 'As-salamu ‘alaykum wa rahmatullah',
   },
 ];
 

@@ -1,0 +1,32 @@
+// Texts of the library: the 42 hadiths of an-Nawawi and the hadiths quoted with the names of Allah.
+// Copied as they are from HadeethEnc.com (see docs/DROITS.md): never edit the generated files by hand.
+// Run again (node scripts/build_library.mjs) to follow the updates of the source, then compare with git diff.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { NAMES } from '../src/library/names.js';
+
+const API = 'https://hadeethenc.com/api/v1/hadeeths/one/';
+// the number in the collection of an-Nawawi is the rank in this list
+const NAWAWI = [66511, 4563, 66512, 66513, 66514, 66515, 66516, 4211, 66517, 66518, 66519, 65255, 66520, 4714, 5437, 4709, 66521, 4302, 66522, 66523, 66524,
+  66525, 66526, 4810, 4558, 66527, 4308, 66529, 66530, 66510, 4307, 66531, 66532, 65001, 4706, 4801, 66533, 66534, 4216, 4704, 66535, 5456];
+// words missing in the text of the source: the translation is left out until it is corrected there, never completed here
+const INCOMPLETE = { fr: [4709] };
+
+async function get(lang, id) {
+  const r = await fetch(`${API}?language=${lang}&id=${id}`, { signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error(`${r.status} ${lang} ${id}`);
+  const h = await r.json(), clean = x => (x || '').replace(/\r/g, '').trim();
+  if (!h.hadeeth) throw new Error(`empty ${lang} ${id}`);
+  const out = { id, title: clean(h.title), text: clean(h.hadeeth), by: clean(h.attribution), grade: clean(h.grade), about: clean(h.explanation), hints: (h.hints || []).map(clean).filter(Boolean) };
+  if (INCOMPLETE[lang]?.includes(id)) out.text = '';
+  return out;
+}
+const quoted = [...new Set(NAMES.map(n => n.hadith).filter(Boolean))];
+const dir = new URL('../src/library/data/', import.meta.url);
+mkdirSync(dir, { recursive: true });
+for (const lang of ['ar', 'fr', 'en']) {
+  const nawawi = await Promise.all(NAWAWI.map(id => get(lang, id)));
+  const names = await Promise.all(quoted.map(async id => { const { title, text, by } = await get(lang, id); return { id, title, text, by }; }));
+  writeFileSync(new URL(`nawawi.${lang}.json`, dir), JSON.stringify(nawawi, null, 1) + '\n');
+  writeFileSync(new URL(`names.${lang}.json`, dir), JSON.stringify(names, null, 1) + '\n');
+  console.log(lang, nawawi.length, 'hadiths,', names.length, 'quoted');
+}

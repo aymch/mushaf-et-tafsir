@@ -8,7 +8,7 @@ img{max-width:100%}
 :root{
   --desk:#e4ebe6; --surface:#f6f8f5; --leaf:#fdfaef; --ink:#15211b; --muted:#566760;
   --amber:#b45309; --on-amber:#ffffff; --green:#0d6650; --on-green:#ffffff; --gold:#a8842f; --rule:#cdd8d1; --mark:rgba(190,150,50,.26); --hover:rgba(13,102,80,.09);
-  --ui:'Figtree',system-ui,sans-serif; --read:'Source Serif 4',Georgia,serif; --arab:'Amiri','Noto Naskh Arabic',serif;
+  --ui:'Figtree','Amiri',system-ui,sans-serif; --read:'Source Serif 4','Amiri',Georgia,serif; --arab:'Amiri','Noto Naskh Arabic',serif;
   --ar-size:30px; --txt-size:17px; --tf-scale:1;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -298,6 +298,21 @@ html[dir=rtl] .hp-day b{font-size:12.5px}
 #homeVerse.tight .dua-ar{font-size:20px;line-height:1.75}
 #homeVerse.tight .ar{font-size:22px;line-height:1.7}
 #homeVerse.tight .tr{font-size:13px;line-height:1.35}
+.lib-num{flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--mark);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+#nawawi .fq-card summary,#names .fq-card summary{gap:12px;justify-content:flex-start}
+#nawawi .fq-card summary b{flex:1;min-width:0;font-size:15px;line-height:1.4;font-weight:600}
+.lib-names{flex:1;min-width:0}
+.lib-names b{font-size:15px}
+.fq-card summary .lib-ar{font:26px/1.7 var(--arab);color:var(--green)}
+#nawawi .fq-card summary .lib-ar{font:20px/1.8 var(--arab);color:var(--ink)}
+.lib-text{white-space:pre-line}
+.lib-body{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
+.lib-body .fq-cons{margin-top:12px}
+.lib-body h3{margin:16px 0 6px;font-size:14.5px;color:var(--green)}
+.lib-body p{font-size:15px;line-height:1.65}
+.lib-body .dua-ar{font-size:23px;line-height:2}
+.lib-body[dir=rtl]>.lib-text{font-family:var(--arab);font-size:18px;line-height:2}
+.lib-body a{color:var(--green)}
 .back{min-height:36px;margin:0 0 10px;padding:0 12px;font-size:14px;color:var(--muted)}
 .hub-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:8px 5px;border-radius:14px;border:1px solid var(--rule);background:var(--surface);min-height:62px;min-width:0;white-space:normal}
 .dua-ico{width:clamp(26px,7vw,32px);height:clamp(26px,7vw,32px);object-fit:contain;display:block;flex:0 0 auto;pointer-events:none;user-select:none}
@@ -480,21 +495,12 @@ button.option{display:block;width:100%;text-align:left;padding:8px 12px;margin-b
 .pr-angle{margin:0;font-size:24px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
 .pr-heading{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .pr-aligned-pill{margin:0;padding:6px 14px;border-radius:999px;background:#15803d;color:#fff;font-size:13.5px;font-weight:600}
-.pr-rakat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 @media (max-width:460px){.pr-rakat-grid{grid-template-columns:repeat(3,1fr)}}
-.pr-rakat-chip{background:var(--leaf);border:1px solid var(--rule);border-radius:10px;padding:8px 6px;text-align:center}
-.pr-rakat-chip b{display:block;font-size:13.5px}
-.pr-rakat-chip small{color:var(--muted);font-size:12px}
 .pr-step{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .pr-step-head{display:flex;gap:12px;align-items:center;margin-bottom:8px}
 .pr-step-head b{display:block;font-size:15.5px;margin-bottom:2px}
 .pr-pose-wrap{flex:0 0 58px;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;background:var(--leaf);border:1px solid var(--gold);color:var(--green)}
-.pr-pose-wrap.kid{background:linear-gradient(145deg,var(--leaf),color-mix(in srgb,var(--gold) 18%,var(--surface)))}
 .pr-pose{width:46px;height:46px;fill:currentColor}
-.pr-kid-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.pr-kid-pill{flex:1 1 auto;min-height:42px;border-radius:999px;font-weight:600;border:1px solid var(--rule);background:var(--leaf)}
-.pr-kid-pill.on{background:var(--green);border-color:var(--green);color:var(--on-green)}
-.pr-kid-card{border-color:color-mix(in srgb,var(--gold) 55%,var(--rule));background:var(--leaf)}
 
 /* fiqh */
 .fq-schools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 16px}

@@ -83,7 +83,7 @@
       </button>
     </div>
     <!-- plus -->
-    <button type="button" id="hubMore"><span><b data-i18n="moreBtn">Bibliothèque</b><small data-i18n="moreList">Apprendre à prier, fiqh, dou‘a, prophètes</small></span><i aria-hidden="true">›</i></button>
+    <button type="button" id="hubMore"><span><b data-i18n="moreBtn">Bibliothèque</b><small data-i18n="moreList">Apprendre à prier, fiqh, dou‘a, noms d’Allah, hadiths, prophètes</small></span><i aria-hidden="true">›</i></button>
     <!-- /plus -->
   </div>
 </section>
@@ -228,11 +228,36 @@
     <div class="hub-grid more-grid">
       <button type="button" data-more="dua" class="hub-card"><span class="hub-ico" aria-hidden="true"><img class="dua-ico" src="./dua-icon.png" alt=""></span><b data-i18n="hubDua">Dou‘a & Invocations</b></button>
       <button type="button" data-more="mood" class="hub-card"><span class="hub-ico" aria-hidden="true">🤍</span><b data-i18n="hubMood">Comment je me sens ?</b></button>
+      <button type="button" data-more="names" class="hub-card wide-card"><span class="hub-ico" aria-hidden="true">✨</span><b data-i18n="namesTitle">Les 99 noms d’Allah</b></button>
     </div>
     <h2 class="lib-head" data-i18n="libDiscover">Découvrir</h2>
     <div class="hub-grid more-grid">
-      <button type="button" data-more="prophets" class="hub-card gold-card wide-card"><span class="hub-ico" aria-hidden="true">🕌</span><b data-i18n="prophetsTitle">Histoire des prophètes</b></button>
+      <button type="button" data-more="nawawi" class="hub-card gold-card"><span class="hub-ico" aria-hidden="true">📜</span><b data-i18n="nawawiTitle">Les 40 hadiths de Nawawi</b></button>
+      <button type="button" data-more="prophets" class="hub-card gold-card"><span class="hub-ico" aria-hidden="true">🕌</span><b data-i18n="tabProphets">Prophètes</b></button>
     </div>
+  </div>
+</section>
+
+<section id="learn" class="gutter screen" hidden aria-label="Apprendre à prier">
+  <div class="wrap">
+    <h1 data-i18n="learnTitle">Apprendre à prier</h1>
+    <div id="learnContent"></div>
+  </div>
+</section>
+
+<section id="names" class="gutter screen" hidden aria-label="Les 99 noms d’Allah">
+  <div class="wrap">
+    <h1 data-i18n="namesTitle">Les 99 noms d’Allah</h1>
+    <p class="hint" data-i18n="namesNote">Liste du savant Ibn ‘Uthaymîn : 81 noms tirés du Coran et 18 de la Sunna. D’autres savants en donnent une liste un peu différente. Sens en français : IslamHouse, traduction Ibnkhayr. Touchez un nom pour voir le verset ou le hadith où il apparaît.</p>
+    <div id="namesContent"></div>
+  </div>
+</section>
+
+<section id="nawawi" class="gutter screen" hidden aria-label="Les 40 hadiths de Nawawi">
+  <div class="wrap">
+    <h1 data-i18n="nawawiTitle">Les 40 hadiths de Nawawi</h1>
+    <p class="hint" data-i18n="nawawiNote">Le recueil en compte 42. Textes, traductions et explications : HadeethEnc.com, sans modification.</p>
+    <div id="nawawiContent"></div>
   </div>
 </section>
 

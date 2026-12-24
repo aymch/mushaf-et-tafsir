@@ -444,9 +444,6 @@ function renderMosques(host, force = false) {
 }
 
 // tabs of another module: { id, label, render }
-const extraTabs = [];
-export const addPrayerTabs = list => extraTabs.push(...list);
-export const setPrayerTab = id => { activeTab = id; };
 
 function renderPrayer() {
   const host = $('prayerContent'), tabs = $('prayerTabs');
@@ -455,7 +452,6 @@ function renderPrayer() {
     { id: 'times', label: t('prTabTimes') },
     { id: 'qibla', label: t('prTabQibla') },
     { id: 'mosques', label: t('prTabMosques') },
-    ...extraTabs.map(x => ({ id: x.id, label: t(x.label) })),
   ];
   tabs.replaceChildren(...list.map(x => {
     const b = el('button', '', x.label);
@@ -467,8 +463,7 @@ function renderPrayer() {
 
   if (activeTab === 'times') renderTimes(host);
   else if (activeTab === 'qibla') renderQibla(host);
-  else if (activeTab === 'mosques') renderMosques(host);
-  else { clearInterval(tickTimer); stopCompass(); extraTabs.find(x => x.id === activeTab).render(host); }
+  else renderMosques(host);
 }
 
 export function wirePrayer() {

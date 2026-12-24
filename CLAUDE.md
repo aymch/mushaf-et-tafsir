@@ -33,6 +33,9 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   sourates téléchargées (`downloads.js`, application seulement ; les fichiers sur l'appareil font foi, hors sauvegarde), écran et mini-lecteur (`screen.js`).
 - Deux éditions, même code : `src/more.js` et les blocs `<!-- plus -->` de `index.html` (prophètes, fiqh, dou‘a, humeur,
   apprendre à prier) sont absents de l'édition « coran ». Rien d'autre ne doit importer ces modules.
+- `src/library/` : 99 noms d'Allah (`names.js` : liste et références, `namescreen.js`) et 42 hadiths de Nawawi (`hadiths.js`).
+  `src/library/data/` est produit par `node scripts/build_library.mjs` depuis HadeethEnc.com : ne jamais modifier ces fichiers à la main ;
+  relancer le script pour suivre les mises à jour de la source, puis relire `git diff`.
 - `src/home/` : choix de la langue et accueil (prières du jour, carte du moment, quotidien, rubriques).
   Carte du moment : dou‘a selon l’heure (`src/dua/moment.js`, édition complète), verset du jour entre Dhuhr et ‘Asr et dans l’édition « coran ».
   Verset du jour : `verses.js` ne contient que des références ; le verset est affiché entier ou pas du tout.
