@@ -83,7 +83,7 @@
       </button>
     </div>
     <!-- plus -->
-    <button type="button" id="hubMore"><span><b data-i18n="moreBtn">Bibliothèque</b><small data-i18n="moreList">Apprendre à prier, Omra, dou‘a, noms d’Allah, hadiths, prophètes</small></span><i aria-hidden="true">›</i></button>
+    <button type="button" id="hubMore"><span><b data-i18n="moreBtn">Bibliothèque</b><small data-i18n="moreList">Ablutions, prière, Omra, dou‘a, noms d’Allah, hadiths, prophètes</small></span><i aria-hidden="true">›</i></button>
     <!-- /plus -->
   </div>
 </section>
@@ -237,6 +237,8 @@
     <h1 data-i18n="moreBtn">Bibliothèque</h1>
     <h2 class="lib-head" data-i18n="libPractise">Pratiquer</h2>
     <div class="hub-grid more-grid">
+      <button type="button" data-more="wudu" class="hub-card primary-card"><span class="hub-ico" aria-hidden="true">💧</span><b data-i18n="wuduShort">Ablutions</b></button>
+      <button type="button" data-more="ghusl" class="hub-card primary-card"><span class="hub-ico" aria-hidden="true">🚿</span><b data-i18n="ghuslShort">Grandes ablutions</b></button>
       <button type="button" data-more="learn" class="hub-card primary-card"><span class="hub-ico" aria-hidden="true"><svg class="pr-pose" viewBox="0 0 64 64"><circle cx="46" cy="49" r="5"/><path d="M16 54 l11 -9 l14 6" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 44 l-3 -10 q3 -4 8 -2 l14 14" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="10" y1="57" x2="54" y2="57" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/></svg></span><b data-i18n="learnTitle">Apprendre à prier</b></button>
       <button type="button" data-more="omra" class="hub-card primary-card"><span class="hub-ico" aria-hidden="true">🕋</span><b data-i18n="omraShort">La Omra</b></button>
     </div>
@@ -305,6 +307,20 @@
   <div class="dbody" id="prophetBody"></div>
   <div class="dfoot"><button type="button" id="prophetPrev">‹ <span data-i18n="pPrev">Précédent</span></button><button type="button" id="prophetNext" class="primary"><span data-i18n="pNext">Suivant</span> ›</button></div>
 </dialog>
+
+<section id="wudu" class="gutter screen" hidden aria-label="Les ablutions (wudu)">
+  <div class="wrap">
+    <h1 data-i18n="wuduTitle">Les ablutions (wudu)</h1>
+    <div id="wuduContent"></div>
+  </div>
+</section>
+
+<section id="ghusl" class="gutter screen" hidden aria-label="Les grandes ablutions (ghusl)">
+  <div class="wrap">
+    <h1 data-i18n="ghuslTitle">Les grandes ablutions (ghusl)</h1>
+    <div id="ghuslContent"></div>
+  </div>
+</section>
 
 <section id="omra" class="gutter screen" hidden aria-label="La Omra pas à pas">
   <div class="wrap">

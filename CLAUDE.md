@@ -41,6 +41,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   relancer le script pour suivre les mises à jour de la source, puis relire `git diff`.
 - Pas de menu en bas : `#topbar` (Accueil, et Bibliothèque dans ses rubriques) en haut de chaque écran, `#homeBtn` dans l’en-tête du lecteur.
 - `src/omra/` : la Omra pas à pas, d’après le seul guide cité en tête de `data.js` (ne rien ajouter qui n’y soit pas) ; tours comptés dans `prefs.omraTawaf` et `prefs.omraSai`.
+- `src/purify/` : ablutions (`wudu`) et grandes ablutions (`ghusl`) ; chaque étape cite son hadith, rien sans source. `src/library/steps.js` affiche les étapes, aussi pour la Omra.
   `src/library/verse.js` affiche les versets cités dans la bibliothèque depuis les données du Coran.
 - `src/home/` : choix de la langue et accueil (prières du jour, carte du moment, quotidien, rubriques).
   Carte du moment : dou‘a selon l’heure (`src/dua/moment.js`, édition complète), verset du jour entre Dhuhr et ‘Asr et dans l’édition « coran ».

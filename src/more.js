@@ -10,10 +10,11 @@ import { wireMood } from './mood/screen.js';
 import { wireOmra } from './omra/screen.js';
 import { wireLearn } from './prayer/learn.js';
 import { wireProphets } from './prophets/screen.js';
+import { wirePurify } from './purify/screen.js';
 
-const LIBRARY = ['learn', 'omra', 'dua', 'mood', 'names', 'nawawi', 'prophets'];
+const LIBRARY = ['wudu', 'ghusl', 'learn', 'omra', 'dua', 'mood', 'names', 'nawawi', 'prophets'];
 export function wireMore() {
-  wireProphets(); wireOmra(); wireDua(); wireMood(); wireLearn(); wireHadiths(); wireNames();
+  wireProphets(); wireOmra(); wireDua(); wireMood(); wireLearn(); wireHadiths(); wireNames(); wirePurify();
   setMoment(duaCards);
   $('hubMore').onclick = () => showScreen('more');
   document.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => showScreen(b.dataset.more); });
