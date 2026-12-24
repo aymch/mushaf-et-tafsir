@@ -1,12 +1,11 @@
 // Practice on the mushaf page: words of the passage are masked then uncovered.
-import { markActive } from '../today/store.js';
 import { core, getTr, surah, verseIndex } from '../data.js';
 import { $ } from '../dom.js';
 import { t } from '../i18n.js';
 import { toggleRange } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
 import { alignUtterance } from './align.js';
-import { STEPS, day, fillForm, fillSurahSelect, label, niceDay, openMemo, pageRange, refreshMemo } from './dashboard.js';
+import { acquire, day, fillForm, fillSurahSelect, label, niceDay, openMemo, pageRange, refreshMemo } from './dashboard.js';
 import { hifz, store } from './store.js';
 import { isListening, startVoice, stopVoice } from './voice.js';
 import { isWhisperLoaded, isWhisperRecording, preloadWhisper, runWhisperTurn, stopWhisperRecording } from './whisper.js';
@@ -96,6 +95,7 @@ export function startPractice(id) {
     utt: makeUtt(),
     reps: 0,
     sense: false,
+    from: document.body.dataset.screen,
   };
   document.body.classList.add('practising');
   $('memoBar').hidden = false;
@@ -218,13 +218,11 @@ export function reveal(wholeVerse) {
 function rate(kind) {
   const r = hifz.items[practice.id];
   if (!r) return stopPractice('home');
-  const lvl = kind === 'good' ? Math.min(STEPS.length, r.lvl + 1) : kind === 'again' ? 0 : r.lvl;
-  const wait = kind === 'good' ? STEPS[lvl - 1] : kind === 'hard' ? 1 : 0;
-  const next = { ...r, lvl, due: day(wait), last: day(), n: (r.n || 0) + 1 };
-  const id = practice.id;
-  stopPractice('home');
-  store(id, next);
-  markActive();
+  const { id, from } = practice, back = from === 'today' ? 'today' : 'home';
+  stopPractice(back);
+  const next = kind === 'good' ? acquire(id) : { ...r, lvl: kind === 'again' ? 0 : r.lvl, due: day(kind === 'hard' ? 1 : 0), last: day(), n: (r.n || 0) + 1 };
+  if (kind !== 'good') store(id, next);
+  if (back === 'today') return;
   openMemo(t('memoNextReview')(label(next), niceDay(next.due)));
 }
 export function wireMemo() {

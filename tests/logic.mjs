@@ -1,43 +1,32 @@
 // Date, progress, and Quranic recitation alignment rules, without a browser.
 import assert from 'node:assert/strict';
-import { addDays, daysBetween, streak, portion, nextStart, khatmaToday, khatmaRead, PAGES } from '../src/today/logic.js';
+import { daysBetween, newDay, newReading, nextPage, portion, readingDay, readPage } from '../src/today/logic.js';
 import { alignUtterance, cleanWhisperTokens, normalizeAr, skeletonAr, wordSimilarity, wordsMatch } from '../src/memo/align.js';
 import { makeSegmenter } from '../src/memo/segment.js';
 import { shrinkEncoder } from '../src/memo/shrink.js';
 
-assert.equal(addDays('2026-12-31', 1), '2027-01-01');
-assert.equal(addDays('2028-02-28', 1), '2028-02-29');
+// the day of reading begins at the chosen hour
+assert.equal(readingDay(new Date(2026, 11, 24, 4, 59), '05:00'), '2026-12-23');
+assert.equal(readingDay(new Date(2026, 11, 24, 5, 0), '05:00'), '2026-12-24');
+assert.equal(readingDay(new Date(2027, 0, 1, 1, 0), '05:00'), '2026-12-31');
+assert.equal(readingDay(new Date(2026, 11, 24, 0, 0), '00:00'), '2026-12-24');
 assert.equal(daysBetween('2026-03-28', '2026-03-30'), 2); // across a change of summer time
 
-assert.equal(streak([], '2026-11-28'), 0);
-assert.equal(streak(['2026-11-26', '2026-11-27'], '2026-11-28'), 2); // today still open
-assert.equal(streak(['2026-11-26', '2026-11-27', '2026-11-28'], '2026-11-28'), 3);
-assert.equal(streak(['2026-11-25', '2026-11-26'], '2026-11-28'), 0);
-
-assert.deepEqual(portion({ s: 1, a: 6, n: 5 }, 7), { s: 1, a: 6, b: 7 });
-assert.deepEqual(nextStart({ s: 1, a: 1, n: 3 }, 7), { s: 1, a: 4 });
-assert.deepEqual(nextStart({ s: 1, a: 6, n: 3 }, 7), { s: 2, a: 1 });
-assert.deepEqual(nextStart({ s: 114, a: 4, n: 5 }, 6), { s: 1, a: 1 });
-
-// reading exactly what is asked each day finishes on the last day, never later
-for (const days of [30, 60, 90, 180, 365]) {
-  let k = { start: '2026-01-01', days, read: 0, base: null }, d = 0;
-  while (k.read < PAGES) {
-    const today = addDays(k.start, d), t = khatmaToday(k, today);
-    assert.equal(t.from, k.read + 1);
-    k = khatmaRead(k, t.to, today);
-    const after = khatmaToday(k, today);
-    assert.equal(after.to, t.to, 'the goal of the day does not move while reading');
-    assert.ok(after.done);
-    d++;
-    assert.ok(d <= days);
-  }
+// the reading of the day starts where the reader stopped
+{
+  let r = { ...newReading(10, '2026-12-24'), goal: 3 };
+  assert.deepEqual(portion(r), { pages: [10, 11, 12], to: 12, count: 0, done: false });
+  r = readPage(readPage(readPage(r, 10), 10), 300); // twice the same page, and a page elsewhere
+  assert.equal(portion(r).count, 1);
+  assert.equal(nextPage(r), 11);
+  const half = newDay(r, '2026-12-25');
+  assert.deepEqual([half.from, half.read], [11, []], 'an unfinished portion goes on the next day');
+  r = [11, 12, 13].reduce(readPage, r);
+  assert.ok(portion(r).done);
+  assert.equal(newDay(r, '2026-12-24'), r, 'same day, nothing moves');
+  assert.equal(newDay(r, '2026-12-25').from, 14, 'pages read ahead are not asked again');
+  assert.deepEqual(portion({ ...newReading(604, 'x'), goal: 2 }).pages, [604, 1], 'after the last page, the first');
 }
-// late: everything left is due
-assert.equal(khatmaToday({ start: '2026-01-01', days: 30, read: 100, base: null }, '2026-03-01').to, PAGES);
-// part of the goal read: still the same goal, not done
-const part = khatmaRead({ start: '2026-01-01', days: 30, read: 0, base: null }, 5, '2026-01-01');
-assert.deepEqual([khatmaToday(part, '2026-01-01').to, khatmaToday(part, '2026-01-01').done], [21, false]);
 
 // ---------- Quranic Uthmani vs Imla'i normalization & matching ----------
 for (const [spoken, uthmani] of [

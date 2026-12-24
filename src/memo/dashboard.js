@@ -42,7 +42,17 @@ export function fillSurahSelect(sel) {
   }));
   if (val) sel.value = val;
 }
-export const dueCount = () => records().filter(([, r]) => r.due <= day()).length;
+// what is left to work on: passages with a deadline (by) until they are known, and reviews of the day
+export const todo = () => records().filter(([, r]) => r.by || r.due <= day()).sort((x, y) => (x[1].by || x[1].due).localeCompare(y[1].by || y[1].due) || x[1].s - y[1].s || x[1].a - y[1].a);
+export const dueCount = () => todo().length;
+// "Acquis": the deadline is met, the next review moves further away
+export function acquire(id) {
+  const r = { ...hifz.items[id] }, lvl = Math.min(STEPS.length, r.lvl + 1);
+  const next = { ...r, lvl, due: day(STEPS[lvl - 1]), last: day(), n: (r.n || 0) + 1 };
+  delete next.by;
+  store(id, next);
+  return next;
+}
 export function refreshMemo() {
   if (!core) return;
   const all = records(), today = day();

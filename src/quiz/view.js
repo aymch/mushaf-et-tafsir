@@ -5,7 +5,6 @@ import { t } from '../i18n.js';
 import { arabicBlock } from '../ui/elements.js';
 import { translation } from '../reader/study.js';
 import { prefs } from '../state.js';
-import { markActive } from '../today/store.js';
 import { passageQuestions } from './questions.js';
 
 export const quizTexts = async () => { const [tr, ph] = await Promise.all([getTr(), getPh()]); return { tr, ph }; };
@@ -22,7 +21,6 @@ export async function runQuiz(host, questions, onEnd = () => {}) {
   let n = 0, score = 0;
   const ask = async () => {
     if (n === questions.length) {
-      if (questions.length) markActive();
       host.replaceChildren(el('p', 'result', questions.length ? t('quizResult')(score, questions.length) : t('quizNone')));
       return onEnd(score, questions.length);
     }

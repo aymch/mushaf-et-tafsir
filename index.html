@@ -133,72 +133,36 @@
 <section id="today" class="gutter screen" hidden aria-label="Aujourd’hui">
   <div class="wrap">
     <h1 data-i18n="todayTitle">Aujourd’hui</h1>
-    <article class="box">
-      <h2 id="streak"></h2>
-      <p id="streakSub" class="hint"></p>
-      <div id="dots" aria-label="Les 14 derniers jours"></div>
+    <article class="box main-box" id="readBox">
+      <h2 data-i18n="readTitle">Lecture du Coran</h2>
+      <p class="big" id="readRange"></p>
+      <progress id="readBar" max="1" value="0" aria-labelledby="readState"></progress>
+      <p id="readState" class="hint" aria-live="polite"></p>
+      <button type="button" id="readGo" class="primary"></button>
+      <div class="row wrap-row"><button type="button" id="readMark" class="quiet" data-i18n="readMark">Je les ai lues ailleurs</button><button type="button" id="readHere" class="quiet" hidden></button></div>
+      <div class="newp">
+        <label><span data-i18n="readGoal">Pages par jour</span><input type="number" id="readGoal" min="1" max="604" inputmode="numeric"></label>
+        <label><span data-i18n="readFrom">J’en suis à la page</span><input type="number" id="readFrom" min="1" max="604" inputmode="numeric"></label>
+        <label class="wide"><span data-i18n="readStart">Ma journée commence à</span><input type="time" id="readStart"></label>
+      </div>
     </article>
     <article class="box main-box">
-      <h2 data-i18n="todayStreak">Parcours du jour</h2>
-      <p><b id="pathRange"></b></p>
-      <p id="pathState" class="hint"></p>
-      <button id="pathStart" class="primary"></button>
-      <details>
-        <summary data-i18n="todayChooseWhere">Choisir où j’en suis</summary>
-        <div class="newp">
-          <label class="wide"><span data-i18n="surahLabel">Sourate</span><select id="pS"></select></label>
-          <label><span data-i18n="todayFromVerse">À partir du verset</span><input type="number" id="pA" min="1"></label>
-          <label><span data-i18n="todayVersesPerDay">Versets par jour</span><select id="pN"><option>1</option><option>3</option><option>5</option><option>10</option></select></label>
-        </div>
-      </details>
-    </article>
-    <article class="box">
       <h2 data-i18n="memoTitle">Mémorisation</h2>
-      <p id="dueText"></p>
-      <button id="dueOpen" data-i18n="todayMemoOpen">Ouvrir la mémorisation</button>
-    </article>
-    <article class="box">
-      <h2 data-i18n="todayKhatma">Khatma : lire tout le Coran</h2>
-      <div id="khatmaNew" class="newp">
-        <label class="wide"><span data-i18n="khatmaDuration">En combien de temps ?</span><select id="khatmaDays"><option value="30" data-i18n="khatmaOpt30">30 jours</option><option value="60" data-i18n="khatmaOpt60">60 jours</option><option value="90" data-i18n="khatmaOpt90">3 mois</option><option value="180" data-i18n="khatmaOpt180">6 mois</option><option value="365" data-i18n="khatmaOpt365">1 an</option></select></label>
-        <button id="khatmaStart" class="wide" data-i18n="khatmaStart">Démarrer une khatma</button>
-      </div>
-      <div id="khatmaOn" hidden>
-        <progress id="khatmaBar" max="604" value="0" aria-label="Pages lues"></progress>
-        <p id="khatmaState" class="hint"></p>
-        <p id="khatmaDay"></p>
-        <div id="khatmaDo" class="newp">
-          <button id="khatmaRead" class="primary wide" data-i18n="khatmaRead">Lire</button>
-          <label><span data-i18n="khatmaReadUpTo">J’ai lu jusqu’à la page</span><input type="number" id="khatmaPage" min="0" max="604"></label>
-          <button id="khatmaSave" data-i18n="khatmaSave">Valider</button>
-        </div>
-        <button id="khatmaStop" class="quiet" data-i18n="khatmaStop">Arrêter la khatma</button>
-      </div>
-    </article>
-    <article class="box">
-      <h2 data-i18n="todayJournal">Mon journal</h2>
-      <div id="notes" class="list"></div>
-    </article>
-    <article class="box">
-      <h2 data-i18n="todayReminder">Rappel quotidien</h2>
-      <div class="row">
-        <label class="chk"><input type="checkbox" id="remindOn"> <span data-i18n="todayRemindAt">Me le rappeler à</span></label>
-        <input type="time" id="remindAt" aria-label="Heure du rappel">
-      </div>
-      <p id="remindMsg" class="hint"></p>
+      <div id="goalList"></div>
+      <p id="goalMsg" class="hint" aria-live="polite"></p>
+      <details id="goalAdd">
+        <summary data-i18n="goalAdd">+ Ajouter des versets à mémoriser</summary>
+        <form id="goalForm" class="newp" novalidate>
+          <label class="wide"><span data-i18n="surahLabel">Sourate</span><select id="gS"></select></label>
+          <label><span data-i18n="fromVerse">Du verset</span><input type="number" id="gA" min="1" inputmode="numeric"></label>
+          <label><span data-i18n="toVerse">Au verset</span><input type="number" id="gB" min="1" inputmode="numeric"></label>
+          <label class="wide"><span data-i18n="goalBy">À savoir pour le</span><input type="date" id="gBy"></label>
+          <button type="submit" class="primary wide" data-i18n="goalSave">Ajouter</button>
+        </form>
+      </details>
     </article>
   </div>
 </section>
-
-<dialog id="pathDlg" class="tall" aria-label="Parcours du jour">
-  <div class="dhead">
-    <div class="row"><h2 id="pathTitle"></h2><button data-close data-i18n="close">Fermer</button></div>
-    <p id="pathStep" class="hint"></p>
-    <progress id="pathBar" max="5" value="1" aria-label="Avancement"></progress>
-  </div>
-  <div class="dbody" id="pathBody"></div>
-  <div class="dfoot"><button id="pathBack" data-i18n="pPrev">Précédent</button><button id="pathNext" class="primary" data-i18n="pNext">Suivant</button></div>
-</dialog>
 
 <dialog id="quizDlg" class="tall" aria-label="Quiz">
   <div class="dhead"><div class="row"><h2 id="quizTitle"></h2><button data-close data-i18n="close">Fermer</button></div></div>
@@ -444,6 +408,12 @@
     </label>
     <label class="field"><span data-i18n="arSizeLabel">Taille de l’arabe (verset par verset)</span><input type="range" id="arSize" min="22" max="52" step="2"></label>
     <label class="field"><span data-i18n="txtSizeLabel">Taille de la phonétique et de la traduction</span><input type="range" id="txtSize" min="14" max="26" step="1"></label>
+    <h3 data-i18n="todayReminder">Rappel quotidien</h3>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="remindOn"> <span data-i18n="todayRemindAt">Me le rappeler à</span></label>
+      <input type="time" id="remindAt" aria-label="Heure du rappel">
+    </div>
+    <p id="remindMsg" class="hint"></p>
     <h3 data-i18n="backupTitle">Sauvegarde de mes données</h3>
     <p data-i18n="backupDesc">Réglages, mémorisation, notes et suivi, sous forme de texte à garder ou à coller sur un autre appareil.</p>
     <div class="row wrap-row"><button type="button" id="backupMake" data-i18n="backupMake">Préparer la sauvegarde</button><button type="button" id="backupCopy" data-i18n="backupCopy">Copier</button></div>

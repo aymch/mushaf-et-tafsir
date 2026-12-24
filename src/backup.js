@@ -1,7 +1,8 @@
 // Copy of the personal data as text, to keep it or move it to another device. No account needed.
 import { prefs, save } from './state.js';
 import { hifz, valid, saveHifz } from './memo/store.js';
-import { journey, emptyJourney, saveJourney } from './today/store.js';
+import { journey, emptyJourney, fromKhatma, saveJourney } from './today/store.js';
+import { newReading } from './today/logic.js';
 import { day } from './memo/dashboard.js';
 import { core, surah } from './data.js';
 import { setReminder } from './today/reminder.js';
@@ -33,10 +34,9 @@ export async function restoreBackup(text) {
   repairPrefs();
   hifz.items = Object.fromEntries(Object.entries(object(b.hifz) ? b.hifz : {}).filter(([, r]) => valid(r)));
   const j = object(b.journey) ? b.journey : {}, next = emptyJourney();
-  if (Array.isArray(j.days)) next.days = j.days.filter(date);
-  if (object(j.path) && verse(j.path.s, j.path.a) && int(j.path.n, 1, 10)) next.path = { s: j.path.s, a: j.path.a, n: j.path.n, done: date(j.path.done) ? j.path.done : '' };
-  const k = j.khatma;
-  if (object(k) && date(k.start) && int(k.days, 1, 1000) && int(k.read, 0, 604)) next.khatma = { start: k.start, days: k.days, read: k.read, base: object(k.base) && date(k.base.date) && int(k.base.read, 0, 604) ? k.base : null };
+  const r = j.reading, page = x => int(x, 1, 604), time = x => /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
+  if (object(r) && page(r.goal) && time(r.start) && date(r.date) && page(r.from) && Array.isArray(r.read)) next.reading = { goal: r.goal, start: r.start, date: r.date, from: r.from, read: r.read.filter(page) };
+  else if (object(j.khatma) && int(j.khatma.read, 0, 603)) next.reading = newReading(fromKhatma(j.khatma), day());
   for (const [key, n] of Object.entries(object(j.notes) ? j.notes : {})) {
     const [s, a] = key.split(':').map(Number);
     if (verse(s, a) && typeof n?.text === 'string' && date(n.date)) next.notes[key] = { text: n.text, date: n.date };

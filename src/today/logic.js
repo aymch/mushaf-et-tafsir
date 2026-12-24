@@ -1,31 +1,30 @@
-// Pure date and progress rules (no page, no storage). Tested by tests/logic.mjs.
-export const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+// Pure rules of the daily reading (no page, no storage). Tested by tests/logic.mjs.
+export const PAGES = 604;
+export const SECONDS_TO_READ = 20; // a page shown for less is only leafed through
+const after = p => p % PAGES + 1; // the last page is followed by the first
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 export const daysBetween = (from, to) => Math.round((Date.parse(to + 'T12:00:00Z') - Date.parse(from + 'T12:00:00Z')) / 864e5);
 
-// consecutive active days; today still counts as open until it is over
-export function streak(days, today) {
-  const set = new Set(days);
-  let d = set.has(today) ? today : addDays(today, -1), n = 0;
-  while (set.has(d)) { n++; d = addDays(d, -1); }
-  return n;
+// the day a moment belongs to, when days begin at `start` ("05:00"): 2 a.m. is still the day before
+export function readingDay(now, start) {
+  const [h, m] = start.split(':').map(Number), d = new Date(now);
+  if (d.getHours() * 60 + d.getMinutes() < h * 60 + m) d.setDate(d.getDate() - 1);
+  return iso(d);
 }
 
-// daily path: n verses at a time, never across two surahs
-export const portion = (path, length) => ({ s: path.s, a: path.a, b: Math.min(length, path.a + path.n - 1) });
-export function nextStart(path, length) {
-  const { b } = portion(path, length);
-  return b < length ? { s: path.s, a: b + 1 } : { s: path.s % 114 + 1, a: 1 };
+// r: { goal, start, date, from, read }: pages a day, when days begin, current day, its first page, pages read in it
+export const newReading = (page, date) => ({ goal: 2, start: '05:00', date, from: page, read: [] });
+export function nextPage(r) { // the first page not read yet
+  let p = r.from;
+  for (let i = 0; i < PAGES && r.read.includes(p); i++) p = after(p);
+  return p;
 }
-
-// khatma: reading the 604 pages in k.days days, spreading what is left over the days left
-export const PAGES = 604;
-export function khatmaToday(k, today) {
-  const base = k.base?.date === today ? k.base.read : k.read;
-  const daysLeft = Math.max(1, k.days - Math.max(0, daysBetween(k.start, today)));
-  const to = Math.min(PAGES, base + Math.ceil((PAGES - base) / daysLeft));
-  return { from: Math.min(PAGES, base + 1), to, daysLeft, done: k.read >= to, finished: k.read >= PAGES, late: daysBetween(k.start, today) >= k.days };
-}
-export function khatmaRead(k, page, today) {
-  const base = k.base?.date === today ? k.base : { date: today, read: k.read };
-  return { ...k, base, read: Math.min(PAGES, Math.max(0, page)) };
+export const newDay = (r, date) => (r.date === date ? r : { ...r, date, from: nextPage(r), read: [] });
+export const readPage = (r, page) => (r.read.includes(page) ? r : { ...r, read: [...r.read, page] });
+export function portion(r) {
+  const pages = [r.from];
+  while (pages.length < r.goal) pages.push(after(pages.at(-1)));
+  const count = pages.filter(p => r.read.includes(p)).length;
+  return { pages, to: pages.at(-1), count, done: count === pages.length };
 }

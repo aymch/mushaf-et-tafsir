@@ -317,19 +317,21 @@ input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px
 .box p{margin:0 0 8px}
 .main-box{border-color:var(--gold)}
 .main-box>button{width:100%;min-height:46px}
-.main-box summary{cursor:pointer;margin-top:12px;color:var(--muted);font-size:13px;min-height:28px}
-.main-box details .newp{margin-top:8px}
-#dots{display:grid;grid-template-columns:repeat(14,1fr);gap:3px}
-#dots i{font:normal 10px/22px var(--ui);text-align:center;border-radius:5px;border:1px solid var(--rule);color:var(--muted);font-variant-numeric:tabular-nums}
-#dots i.on{background:var(--green);border-color:var(--green);color:var(--on-green)}
-#khatmaNew .wide,#khatmaDo .wide{grid-column:1/-1}
-#khatmaDo{align-items:end}
+.main-box>.newp{margin-top:12px}
+.box .big{font-size:20px;font-weight:600;margin:0}
+.box.done{border-color:var(--green)}
+.box.done #readState{color:var(--green);font-weight:600}
+.goal{border:1px solid var(--rule);border-inline-start:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}
+.goal.late{border-inline-start-color:#dc2626}
+.goal.late small{color:#b91c1c}
+.goal b{display:block;font-size:18px}
+.goal small{color:var(--muted);font-size:13px}
+.goal .row{flex-wrap:wrap}
+.goal button.quiet{margin-top:0}
+#goalAdd summary{cursor:pointer;color:var(--green);font-weight:600;min-height:38px;line-height:38px}
+input[type=date]{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:8px;min-height:38px;padding:0 8px;width:100%;min-width:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .goal.late small{color:#fca5a5}}
 button.quiet{margin-top:12px;font-size:13px;color:var(--muted)}
-.note-row{border-top:1px solid var(--rule);padding-top:8px}
-.note-row .row{flex-wrap:wrap}
-.note-row .row b{flex:1 1 150px;min-width:0}
-.note-row small{color:var(--muted);font-size:12px}
-.note-row p{margin:6px 0 0;font:15px/1.6 var(--read);white-space:pre-wrap;overflow-wrap:anywhere}
 .wrap-row{flex-wrap:wrap;margin-bottom:10px}
 
 /* daily path and quiz */

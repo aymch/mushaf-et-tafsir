@@ -18,3 +18,9 @@ export function fail(host, retry) {
   const b = el('button', '', 'Réessayer'); b.onclick = retry; box.append(b);
   host.replaceChildren(box);
 }
+let toastTimer = 0;
+export function toast(msg) {
+  const n = $('toast');
+  n.textContent = msg; n.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { n.hidden = true; }, 2200);
+}

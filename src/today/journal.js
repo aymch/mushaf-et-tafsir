@@ -1,12 +1,11 @@
-// Personal notes attached to a verse. They never leave the device.
-import { $, el } from '../dom.js';
+// Personal notes attached to a verse, written from its tafsir. They never leave the device.
+import { $ } from '../dom.js';
 import { surahName } from '../data.js';
 import { t } from '../i18n.js';
-import { day, niceDay } from '../memo/dashboard.js';
+import { day } from '../memo/dashboard.js';
 import { journey, saveJourney } from './store.js';
 
-export const getNote = (s, a) => journey.notes[`${s}:${a}`]?.text || '';
-export function setNote(s, a, text) {
+function setNote(s, a, text) {
   const k = `${s}:${a}`;
   if (text.trim()) {
     if (journey.notes[k]?.text !== text) journey.notes[k] = { text, date: day() };
@@ -14,29 +13,14 @@ export function setNote(s, a, text) {
   saveJourney();
 }
 
-let editing = null, after = () => {};
-export function openNote(s, a, onClose = () => {}) {
-  editing = [s, a]; after = onClose;
+let editing = null;
+export function openNote(s, a) {
+  editing = [s, a];
   $('noteTitle').textContent = `${t('myNote')} · ${surahName(s)} ${s}:${a}`;
-  $('noteText').value = getNote(s, a);
+  $('noteText').value = journey.notes[`${s}:${a}`]?.text || '';
   $('noteDlg').showModal();
 }
 export function wireNote() {
   // saved when the dialog closes, however it is closed
-  $('noteDlg').addEventListener('close', () => { if (editing) { setNote(...editing, $('noteText').value); editing = null; after(); } });
-}
-
-export function noteList(onOpen) {
-  const entries = Object.entries(journey.notes).sort((x, y) => y[1].date.localeCompare(x[1].date));
-  if (!entries.length) return [el('p', 'hint', t('journalEmpty'))];
-  return entries.map(([k, n]) => {
-    const [s, a] = k.split(':').map(Number);
-    const row = el('div', 'note-row'), body = el('p', '', n.text), head = el('div', 'row');
-    const read = el('button', '', t('journalVerseBtn')), edit = el('button', '', t('journalEditBtn'));
-    read.onclick = () => onOpen(s, a);
-    edit.onclick = () => openNote(s, a, () => document.dispatchEvent(new Event('journal')));
-    head.append(el('b', '', `${surahName(s)} ${k}`), el('small', '', niceDay(n.date)), read, edit);
-    row.append(head, body);
-    return row;
-  });
+  $('noteDlg').addEventListener('close', () => { if (editing) { setNote(...editing, $('noteText').value); editing = null; } });
 }

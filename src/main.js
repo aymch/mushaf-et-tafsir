@@ -31,7 +31,7 @@ import { paintBookmarks } from './reader/leaf.js';
 import { t as trText } from './i18n.js';
 import { closeTafsir, openTafsir, selected, stepVerse } from './reader/tafsir.js';
 import { loadPrefs, prefs, save } from './state.js';
-import { fail, leafWrap, stage } from './ui/elements.js';
+import { fail, leafWrap, stage, toast } from './ui/elements.js';
 
 /* ---------- wiring ---------- */
 function wire() {
@@ -75,12 +75,6 @@ function wire() {
   $('tfNext').onclick = () => stepVerse(1);
   $('tfPrev').onclick = () => stepVerse(-1);
 
-  let toastTimer = 0;
-  const toast = msg => {
-    const n = $('toast'); if (!n) return;
-    n.textContent = msg; n.hidden = false;
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => { n.hidden = true; }, 2200);
-  };
   let pressTimer = 0, pressOrigin = null, didLongPress = false;
   const cancelPress = () => { clearTimeout(pressTimer); pressTimer = 0; pressOrigin = null; };
   stage.addEventListener('pointerdown', e => {
