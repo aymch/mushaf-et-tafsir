@@ -22,7 +22,7 @@ import { clearCache, core, loadCore, surah } from './data.js';
 import { $, el } from './dom.js';
 import { playRange } from './listen/player.js';
 import { wireListen } from './listen/screen.js';
-import { inspectPracticedWord, passageWords, practice, reveal, stopPractice, togglePracticedWord, turnPractice, wireMemo } from './memo/practice.js';
+import { hideLast, inspectPracticedWord, passageWords, practice, reveal, stopPractice, togglePracticedWord, turnPractice, wireMemo } from './memo/practice.js';
 import { loadHifz } from './memo/store.js';
 import { fit } from './reader/leaf.js';
 import { wireNav } from './reader/nav.js';
@@ -144,8 +144,9 @@ function wire() {
     if (e.target.closest('input,select,textarea') || document.body.dataset.screen !== 'read' || document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowLeft') turn(1);
     else if (e.key === 'ArrowRight') turn(-1);
-    else if (e.key === 'Escape' && practice) stopPractice('home');
+    else if (e.key === 'Escape' && practice) stopPractice();
     else if (e.key === 'Escape' && !$('tafsir').hidden) closeTafsir();
+    else if (e.key === 'Backspace' && practice) { e.preventDefault(); hideLast(); }
     else if (e.key === ' ' && practice && !e.target.closest('button')) { e.preventDefault(); reveal(false); }
   });
   wireMemo();

@@ -1,19 +1,19 @@
 // Practice on the mushaf page: words of the passage are masked then uncovered.
-import { core, getTr, surah, verseIndex } from '../data.js';
+import { core, surah } from '../data.js';
 import { $ } from '../dom.js';
 import { t } from '../i18n.js';
 import { toggleRange } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
 import { alignUtterance } from './align.js';
-import { acquire, day, fillForm, fillSurahSelect, label, niceDay, openMemo, pageRange, refreshMemo } from './dashboard.js';
+import { day, fillForm, fillSurahSelect, label, openMemo, pageRange, refreshMemo } from './dashboard.js';
 import { hifz, store } from './store.js';
 import { isListening, startVoice, stopVoice } from './voice.js';
 import { isWhisperLoaded, isWhisperRecording, preloadWhisper, runWhisperTurn, stopWhisperRecording } from './whisper.js';
-import { current, fit } from '../reader/leaf.js';
+import { current } from '../reader/leaf.js';
 import { page, setMode, show } from '../reader/pages.js';
 import { closeTafsir } from '../reader/tafsir.js';
 import { prefs } from '../state.js';
-import { RTL, leafWrap, stage } from '../ui/elements.js';
+import { leafWrap, stage } from '../ui/elements.js';
 
 export let practice = null;
 let useQuranAi = false;
@@ -49,19 +49,23 @@ function advanceCursorPastManualReveals(words) {
     practice.vCursor++;
     moved = true;
   }
-  if (moved) {
-    const prevId = practice.utt?.id || null;
-    const prevLen = practice.utt?.lastLen || 0;
-    practice.utt = {
-      ...makeUtt(),
-      startCursor: practice.vCursor,
-      baseStatus: { ...practice.vStatus },
-      baseHeard: { ...practice.vHeard },
-      baseOver: { ...practice.over },
-      skipUtt: prevId,
-      skipLen: prevLen,
-    };
-  }
+  if (moved) restartVoiceAt(practice.vCursor);
+}
+
+// the voice is compared from this word on, forgetting what was said before
+function restartVoiceAt(cursor) {
+  const prevId = practice.utt?.id || null;
+  const prevLen = practice.utt?.lastLen || 0;
+  practice.vCursor = cursor;
+  practice.utt = {
+    ...makeUtt(),
+    startCursor: cursor,
+    baseStatus: { ...practice.vStatus },
+    baseHeard: { ...practice.vHeard },
+    baseOver: { ...practice.over },
+    skipUtt: prevId,
+    skipLen: prevLen,
+  };
 }
 
 function syncVoiceButtons() {
@@ -94,7 +98,6 @@ export function startPractice(id) {
     vCursor: 0,
     utt: makeUtt(),
     reps: 0,
-    sense: false,
     from: document.body.dataset.screen,
   };
   document.body.classList.add('practising');
@@ -103,7 +106,8 @@ export function startPractice(id) {
   stage.dataset.mode = 'memo';
   show(pages[0]);
 }
-export function stopPractice(toScreen = 'home') {
+// goes back to where the session was started
+export function stopPractice(toScreen = practice?.from === 'today' ? 'today' : 'home') {
   if (!practice) return;
   if (isListening()) stopVoice();
   if (isWhisperRecording()) stopWhisperRecording();
@@ -160,7 +164,7 @@ export function togglePracticedWord(w) {
 export function paintMask() {
   if (!practice || !current) return;
   const r = hifz.items[practice.id];
-  if (!r) return stopPractice('home'); // removed on another device
+  if (!r) return stopPractice(); // removed on another device
   if (!practice.pages.includes(current.n)) return;
   const words = passageWords();
   words.forEach(w => {
@@ -182,23 +186,13 @@ export function paintMask() {
   $('memoWord').disabled = !left && idx >= practice.pages.length - 1;
   $('memoVerse').disabled = !left;
   document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.level === practice.level));
-  paintSense(words);
+  $('memoBack').disabled = !lastShown(words);
+  clearHint();
 }
-async function paintSense(words) {
-  const box = $('memoHint'), r = hifz.items[practice.id];
-  $('memoSense').setAttribute('aria-pressed', practice.sense);
-  if (!practice.sense) {
-    if (!isListening() && !isWhisperRecording() && !box.textContent.startsWith('🟠')) box.hidden = true;
-    return;
-  }
-  const w = words.find(isHidden) || words[0];
-  if (!w) return;
-  const tr = await getTr();
-  if (!practice || !practice.sense) return;
-  const info = core.tr.find(t => t.id === prefs.tr);
-  box.lang = info.lang; box.dir = RTL.has(info.lang) ? 'rtl' : 'ltr';
-  box.textContent = `${w.a}. ${tr[verseIndex(r.s, w.a)]}`;
-  box.hidden = false;
+// a message about a misread word stays until the next one; the others go away when the microphone is off
+function clearHint() {
+  const box = $('memoHint');
+  if (!isListening() && !isWhisperRecording() && !box.textContent.startsWith('🟠')) box.hidden = true;
 }
 export function turnPractice(d) {
   const next = practice.pages[practice.pages.indexOf(page) + d];
@@ -215,21 +209,25 @@ export function reveal(wholeVerse) {
   paintMask();
   chosen[chosen.length - 1].n.scrollIntoView({ block: 'nearest' });
 }
-function rate(kind) {
-  const r = hifz.items[practice.id];
-  if (!r) return stopPractice('home');
-  const { id, from } = practice, back = from === 'today' ? 'today' : 'home';
-  stopPractice(back);
-  const next = kind === 'good' ? acquire(id) : { ...r, lvl: kind === 'again' ? 0 : r.lvl, due: day(kind === 'hard' ? 1 : 0), last: day(), n: (r.n || 0) + 1 };
-  if (kind !== 'good') store(id, next);
-  if (back === 'today') return;
-  openMemo(t('memoNextReview')(label(next), niceDay(next.due)));
+// covers again the last word uncovered on this page
+const lastShown = words => words.findLast(w => practice.over[w.id] === false);
+export function hideLast() {
+  if (!practice || !current) return;
+  const words = passageWords(), w = lastShown(words);
+  if (!w) return;
+  delete practice.over[w.id];
+  if (!isHidden(w)) practice.over[w.id] = true;
+  delete practice.vStatus[w.id];
+  delete practice.vHeard[w.id];
+  if (practice.vCursor > w.i) restartVoiceAt(w.i);
+  paintMask();
+  w.n.scrollIntoView({ block: 'nearest' });
 }
 export function wireMemo() {
   fillSurahSelect($('mS'));
   document.addEventListener('langchange', () => { fillSurahSelect($('mS')); refreshMemo(); syncVoiceButtons(); if (practice) paintMask(); });
   $('memoBtn').onclick = () => openMemo();
-  if ($('memoMenu')) $('memoMenu').onclick = () => { if (practice) stopPractice('home'); else showScreen('home'); };
+  if ($('memoMenu')) $('memoMenu').onclick = () => { if (practice) stopPractice(); else showScreen('home'); };
   if ($('memoDlgMenu')) $('memoDlgMenu').onclick = () => { $('memoDlg').close(); showScreen('home'); };
   $('mS').onchange = () => { const s = +$('mS').value; fillForm(s, 1, Math.min(5, surah(s)[3])); };
   $('mPage').onclick = () => {
@@ -255,10 +253,10 @@ export function wireMemo() {
   $('memoWord').onclick = () => reveal(false);
   $('memoVerse').onclick = () => reveal(true);
   $('memoAgain').onclick = () => { resetVoiceProgress(); practice.seed++; paintMask(); };
-  $('memoSense').onclick = () => { practice.sense = !practice.sense; paintMask(); fit(); };
+  $('memoBack').onclick = hideLast;
   $('memoRep').onclick = () => {
     const r = hifz.items[practice.id];
-    if (!r) return stopPractice('home');
+    if (!r) return stopPractice();
     practice.reps++;
     resetVoiceProgress();
     practice.seed++;
@@ -270,7 +268,6 @@ export function wireMemo() {
     resetVoiceProgress();
     paintMask();
   });
-  document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => rate(b.dataset.rate));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMemo(); });
   refreshMemo();
   $('memoListen').onclick = () => {

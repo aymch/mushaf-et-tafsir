@@ -29,7 +29,13 @@ function passageRow(id, r, due) {
   test.onclick = () => openQuiz(r.s, r.a, r.b);
   go1.onclick = () => startPractice(id);
   del.onclick = () => { if (del.dataset.sure) return store(id, null); del.dataset.sure = '1'; del.textContent = t('btnConfirm'); };
-  row.append(text, test, go1, del);
+  row.append(text, test, go1);
+  if (due) {
+    const ok = el('button', '', t('rateGood'));
+    ok.onclick = () => acquire(id);
+    row.append(ok);
+  }
+  row.append(del);
   return row;
 }
 export function fillSurahSelect(sel) {
@@ -56,8 +62,8 @@ export function acquire(id) {
 export function refreshMemo() {
   if (!core) return;
   const all = records(), today = day();
-  const due = all.filter(([, r]) => r.due <= today).sort((x, y) => x[1].due.localeCompare(y[1].due) || x[1].s - y[1].s);
-  const later = all.filter(([, r]) => r.due > today).sort((x, y) => x[1].due.localeCompare(y[1].due) || x[1].s - y[1].s);
+  const due = todo();
+  const later = all.filter(([, r]) => !r.by && r.due > today).sort((x, y) => x[1].due.localeCompare(y[1].due) || x[1].s - y[1].s);
   const known = new Set();
   all.forEach(([, r]) => { if (r.lvl >= 1) for (let a = r.a; a <= r.b; a++) known.add(r.s * 1000 + a); });
   $('memoBtn').textContent = due.length ? `${t('tabMemo')} (${due.length})` : t('tabMemo');
@@ -75,14 +81,14 @@ export function fillForm(s, a, b) {
   $('mS').value = s; $('mA').max = $('mB').max = surah(s)[3];
   $('mA').value = a; $('mB').value = b;
 }
-export function openMemo(note) {
+export function openMemo() {
   fillSurahSelect($('mS'));
   const picked = selected && core.vp[selected.s - 1][selected.a - 1] === page ? selected : null;
   const s = picked ? picked.s : core.first[page - 1][0];
   const [first, last] = pageRange(s);
   const a = picked ? picked.a : first;
   fillForm(s, a, Math.min(last, a + 4));
-  $('memoNote').hidden = !note; $('memoNote').textContent = note || '';
+  $('memoNote').hidden = true;
   refreshMemo();
   $('memoDlg').showModal();
   $('memoDlg').querySelector('.dbody').scrollTop = 0;

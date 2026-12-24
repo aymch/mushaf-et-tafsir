@@ -190,7 +190,7 @@ body.practising header,body.practising footer,body.practising #tabs{display:none
 .mrow button{flex:1;min-width:0;padding:0 6px;line-height:1.2}
 .mrow button.narrow{flex:0 0 auto;padding:0 12px}
 .mrow.acts{flex-wrap:wrap;gap:6px}
-.mrow.acts button{flex:1 1 calc(33.33% - 6px);min-width:0;min-height:36px;padding:4px 8px;font-size:13px;white-space:normal}
+.mrow.acts button{flex:1 1 calc(50% - 6px);min-width:0;min-height:36px;padding:4px 8px;font-size:13px;white-space:normal}
 .mrow.acts #memoVoice,.mrow.acts #memoWhisper{flex:1 1 calc(50% - 4px)}
 .mrow h2{margin:0;font-size:15px;flex:1;min-width:0}
 .mrow h2 small{display:block;font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}

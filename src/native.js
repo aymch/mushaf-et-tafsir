@@ -64,7 +64,7 @@ export function wireNative() {
       if (openDlg.id === 'memoDlg' && !practice) showScreen('home');
       return;
     }
-    if (practice) { stopPractice('home'); return; }
+    if (practice) { stopPractice(); return; }
     if (document.body.classList.contains('chrome-hidden')) return toggleChrome();
     if (!$('tafsir').hidden) return closeTafsir();
     const scr = document.body.dataset.screen;
