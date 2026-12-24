@@ -5,7 +5,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { $, el } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
 import { prefs, save } from '../state.js';
-import { CITIES, METHODS, distanceKm } from './cities.js';
+import { CITIES, METHODS, distanceKm, methodNear } from './cities.js';
 import { findMosques, formatDist } from './mosques.js';
 
 let mosqueRadius = 5;
@@ -33,11 +33,13 @@ function buildParams(methodId, asrMadhhab) {
   return params;
 }
 
+// null until the user has given a city or a position: no times are shown for a place nobody chose
 function activeCoords() {
   if (prefs.prayerGps && typeof prefs.prayerGps.lat === 'number') {
     return { lat: prefs.prayerGps.lat, lng: prefs.prayerGps.lng, label: t('prGpsLabel'), isGps: true };
   }
-  const city = CITIES.find(c => c.id === prefs.prayerCity) || CITIES[0];
+  const city = CITIES.find(c => c.id === prefs.prayerCity);
+  if (!city) return null;
   const code = currentLang();
   return { lat: city.lat, lng: city.lng, label: `${city[code] || city.fr} (${city.cc})`, isGps: false };
 }
@@ -79,7 +81,7 @@ async function schedulePrayerNotifs() {
   if (!Capacitor.isNativePlatform()) return;
   try {
     await LocalNotifications.cancel({ notifications: [201, 202, 203, 204, 205].map(id => ({ id })) });
-    if (!prefs.prayerNotifs) return;
+    if (!prefs.prayerNotifs || !activeCoords()) return;
     const perm = await LocalNotifications.requestPermissions();
     if (perm.display !== 'granted') return;
     const { list } = computeSchedule(new Date());
@@ -104,6 +106,7 @@ function makeGpsButton(cls = '') {
     b.textContent = t('statusLoading');
     navigator.geolocation.getCurrentPosition(pos => {
       prefs.prayerGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      if (!prefs.prayerMethodCustom) prefs.prayerMethod = methodNear(prefs.prayerGps.lat, prefs.prayerGps.lng);
       mosqueCache = { key: '', items: null };
       save(); schedulePrayerNotifs(); renderPrayer();
     }, () => {
@@ -122,13 +125,42 @@ const PRAYER_NAMES = {
   isha: { fr: '‘Isha', en: '‘Isha', ar: 'العشاء' },
 };
 
-// for the home screen: the prayers of the day, the next one and the minutes left
+// for the home screen: the prayers of the day, the next one and the minutes left;
+// without a place, only a rough moment of the day, to choose the invocation
 export function dayPrayers() {
-  const now = new Date(), { loc, list, next } = computeSchedule(now), name = key => PRAYER_NAMES[key][currentLang()] || PRAYER_NAMES[key].fr;
+  const now = new Date();
+  if (!activeCoords()) {
+    const h = now.getHours();
+    return { key: h < 5 || h >= 21 ? 'fajr' : h < 13 ? 'dhuhr' : h < 16 ? 'asr' : 'maghrib', place: null };
+  }
+  const { loc, list, next } = computeSchedule(now), name = key => PRAYER_NAMES[key][currentLang()] || PRAYER_NAMES[key].fr;
   return {
     key: next.key, place: loc.label, name: name(next.key), minutes: Math.ceil((next.time - now) / 60000),
     list: list.filter(x => x.key !== 'sunrise').map(x => ({ name: name(x.key), time: fmtTime(x.time), next: x.key === next.key })),
   };
+}
+
+function makeCitySelect() {
+  const code = currentLang(), citySel = el('select');
+  if (!CITIES.some(c => c.id === prefs.prayerCity)) citySel.append(Object.assign(el('option', '', t('prPickCity')), { value: '', disabled: true }));
+  CITIES.forEach(c => citySel.append(Object.assign(el('option', '', `${c[code] || c.fr} (${c.cc})`), { value: c.id })));
+  citySel.value = prefs.prayerCity;
+  citySel.onchange = () => {
+    prefs.prayerCity = citySel.value;
+    prefs.prayerGps = null;
+    if (!prefs.prayerMethodCustom) prefs.prayerMethod = CITIES.find(c => c.id === citySel.value).method;
+    save(); schedulePrayerNotifs(); renderPrayer();
+  };
+  return citySel;
+}
+
+// first visit: where are you?
+function renderAsk(host) {
+  const box = el('article', 'box'), form = el('div', 'newp'), cityLabel = el('label', 'wide', t('prCity'));
+  cityLabel.append(makeCitySelect());
+  form.append(cityLabel, makeGpsButton('wide'));
+  box.append(el('h2', '', t('prAskTitle')), el('p', 'hint', t('prAskText')), form);
+  host.replaceChildren(box);
 }
 
 function renderTimes(host) {
@@ -156,21 +188,7 @@ function renderTimes(host) {
 
   const form = el('div', 'newp');
   const cityLabel = el('label', 'wide', t('prCity'));
-  const citySel = el('select');
-  CITIES.forEach(c => {
-    const o = el('option', '', `${c[code] || c.fr} (${c.cc})`);
-    o.value = c.id;
-    citySel.append(o);
-  });
-  citySel.value = prefs.prayerCity || 'brussels';
-  citySel.onchange = () => {
-    const chosen = CITIES.find(c => c.id === citySel.value);
-    prefs.prayerCity = citySel.value;
-    prefs.prayerGps = null;
-    if (chosen && !prefs.prayerMethodCustom) prefs.prayerMethod = chosen.method;
-    save(); schedulePrayerNotifs(); renderPrayer();
-  };
-  cityLabel.append(citySel);
+  cityLabel.append(makeCitySelect());
 
   const gpsBtn = makeGpsButton('wide');
 
@@ -461,7 +479,8 @@ function renderPrayer() {
     return b;
   }));
 
-  if (activeTab === 'times') renderTimes(host);
+  if (!activeCoords()) renderAsk(host);
+  else if (activeTab === 'times') renderTimes(host);
   else if (activeTab === 'qibla') renderQibla(host);
   else renderMosques(host);
 }

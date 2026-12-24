@@ -25,7 +25,7 @@ Le dossier `.data-cache/` (environ 2,5 Go) peut être supprimé après `npm run 
 |---|---|
 | `npm run dev` | développement avec rechargement automatique |
 | `npm run lint` | vérification du code |
-| `npm test` | teste les règles de dates, construit l'app et lance les tests navigateur (`npx playwright install chromium` la première fois) |
+| `npm test` | teste les règles de dates, construit l'app et lance les tests navigateur (`npx playwright install chromium` la première fois, sinon le Chrome installé est utilisé) |
 | `npm run check:audio` | vérifie que chaque récitateur répond |
 | `npm run build` | version de production dans `dist/` |
 

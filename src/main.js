@@ -99,7 +99,7 @@ function wire() {
 
   stage.addEventListener('click', e => {
     if (didLongPress) { didLongPress = false; return; }
-    if (e.target.closest('.fn, .note, .tr-credit a')) return;
+    if (e.target.closest('.fn, .note, .tr-credit a, .opts')) return; // the boxes above the page are not the page
     const listen = e.target.closest('[data-listen]');
     if (listen) { const [s, a] = listen.dataset.listen.split(':').map(Number); return playRange(s, a, surah(s)[3]); }
     if (practice) { // tap an orange word to see what was heard; otherwise uncover/cover
@@ -159,10 +159,10 @@ function wire() {
 
 function wireBackup() {
   const text = $('backupText'), msg = $('backupMsg'), load = $('backupLoad');
-  $('backupMake').onclick = () => { text.value = makeBackup(); text.select(); msg.textContent = 'Copie ce texte et garde-le en lieu sûr.'; };
+  $('backupMake').onclick = () => { text.value = makeBackup(); text.select(); msg.textContent = 'Copiez ce texte et gardez-le en lieu sûr.'; };
   $('backupCopy').onclick = () => {
     if (!text.value) $('backupMake').onclick();
-    navigator.clipboard.writeText(text.value).then(() => { msg.textContent = 'Copié.'; }, () => { text.select(); msg.textContent = 'Sélectionné : utilise « Copier » de ton appareil.'; });
+    navigator.clipboard.writeText(text.value).then(() => { msg.textContent = 'Copié.'; }, () => { text.select(); msg.textContent = 'Sélectionné : utilisez « Copier » de votre appareil.'; });
   };
   text.oninput = () => { delete load.dataset.sure; load.textContent = 'Restaurer ce texte'; };
   load.onclick = async () => {

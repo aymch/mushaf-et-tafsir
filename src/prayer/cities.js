@@ -37,6 +37,12 @@ export const CITIES = [
 
 export const KAABA = { lat: 21.4225, lng: 39.8262 };
 
+// the method in use around a position: that of the nearest city of the list, or the most common one far from all of them
+export function methodNear(lat, lng) {
+  const [km, city] = CITIES.map(c => [distanceKm(lat, lng, c.lat, c.lng), c]).sort((a, b) => a[0] - b[0])[0];
+  return km < 700 ? city.method : 'MWL';
+}
+
 export function distanceKm(lat1, lng1, lat2 = KAABA.lat, lng2 = KAABA.lng) {
   const R = 6371;
   const toRad = d => (d * Math.PI) / 180;

@@ -75,6 +75,6 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Used only when you tap the microphone button during Hifdh practice to recognize spoken Arabic words.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Used locally only when you tap GPS to compute prayer times and Qiblah direction. Your position is never sent to any server.</string>
+	<string>Used on your device to compute prayer times and Qiblah direction. If you open the Mosques tab, your position is also sent to OpenStreetMap to find nearby mosques.</string>
 </dict>
 </plist>

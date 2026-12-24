@@ -10,6 +10,6 @@ export async function setReminder(on, time) {
   if (!on) return true;
   if ((await LocalNotifications.requestPermissions()).display !== 'granted') return false;
   const [hour, minute] = time.split(':').map(Number);
-  await LocalNotifications.schedule({ notifications: [{ id: 1, title: 'Mushaf et Tafsir', body: 'Ton moment de lecture du jour.', schedule: { on: { hour, minute }, allowWhileIdle: true } }] });
+  await LocalNotifications.schedule({ notifications: [{ id: 1, title: 'Mushaf et Tafsir', body: 'Votre moment de lecture du jour.', schedule: { on: { hour, minute }, allowWhileIdle: true } }] });
   return true;
 }

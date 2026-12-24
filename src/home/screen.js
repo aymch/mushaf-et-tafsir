@@ -49,7 +49,14 @@ function paintDaily() {
   $('dailyMemoBar').hidden = !list.length;
   $('dailyMemoBar').max = total || 1; $('dailyMemoBar').value = total - left;
   $('dailyMemoLeft').textContent = list.length ? t('versesLeftShort')(left) : t('dailyChoose');
-  const pr = dayPrayers(), h = Math.floor(pr.minutes / 60), m = pr.minutes % 60;
+  const pr = dayPrayers();
+  $('prayerDay').hidden = !pr.place;
+  if (!pr.place) {
+    $('prayerPlace').textContent = `🕌 ${t('prTimesTitle')}`;
+    $('prayerNext').textContent = t('prChoose');
+    return;
+  }
+  const h = Math.floor(pr.minutes / 60), m = pr.minutes % 60;
   $('prayerPlace').textContent = `🕌 ${pr.place}`;
   $('prayerNext').textContent = `${pr.name} ${t('inTime')(h, m)}`;
   $('prayerDay').replaceChildren(...pr.list.map(x => {
@@ -64,14 +71,14 @@ let momentCards = () => null; // given by src/more.js, absent from the "coran" e
 export const setMoment = f => { momentCards = f; };
 let cards = [], shown = null, painted = '';
 
-// always whole: the first card that fits on the screen, in smaller type if need be, or none
+// always whole: the first card that fits on the screen, in larger or smaller type as the room allows, or none
 function fitCard() {
   const home = $('home'), box = $('homeVerse'), over = () => home.scrollHeight > home.clientHeight + 1;
   if (home.hidden || !cards.length) return;
   box.hidden = false;
   for (const c of cards) {
     if (c !== shown) { $('verseTitle').textContent = c.title; $('verseRef').textContent = c.ref; $('verseBody').replaceChildren(...c.nodes); shown = c; }
-    for (const tight of [false, true]) { box.classList.toggle('tight', tight); if (!over()) return; }
+    for (const size of ['roomy', '', 'tight']) { for (const x of ['roomy', 'tight']) box.classList.toggle(x, x === size); if (!over()) return; }
   }
   box.hidden = true;
 }

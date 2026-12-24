@@ -308,6 +308,9 @@ html[dir=rtl] .hp-day b{font-size:12.5px}
 #verseBody .ar{font-size:27px;line-height:1.85;margin:0;justify-content:center}
 #verseBody .tr{margin:4px 0 0;font-size:14.5px;line-height:1.45;text-align:center}
 #verseBody .dua-ar{font-size:24px;line-height:1.9;margin:0;text-align:center}
+#homeVerse.roomy .dua-ar{font-size:32px;line-height:1.9}
+#homeVerse.roomy .ar{font-size:33px}
+#homeVerse.roomy .tr{margin-top:10px;font-size:18px;line-height:1.5}
 #homeVerse.tight .dua-ar{font-size:20px;line-height:1.75}
 #homeVerse.tight .ar{font-size:22px;line-height:1.7}
 #homeVerse.tight .tr{font-size:13px;line-height:1.35}
@@ -543,7 +546,7 @@ button.option{display:block;width:100%;text-align:left;padding:8px 12px;margin-b
 .p-node.ulul{border-color:var(--gold);background:linear-gradient(135deg,var(--surface),var(--leaf))}
 .p-node:hover{border-color:var(--green);box-shadow:0 4px 14px rgba(0,0,0,.07)}
 .p-dot{position:absolute;left:-28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--surface);border:2px solid var(--green);color:var(--green);z-index:1}
-.p-node.ulul .p-dot{background:var(--gold);border-color:var(--gold);color:#fff}
+.p-node.ulul .p-dot{background:var(--gold);border-color:var(--gold);color:#15211b}
 .p-body{display:flex;flex-direction:column;gap:3px;min-width:0}
 .p-title{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .p-title b{font-size:16px;font-weight:600}
