@@ -1,14 +1,11 @@
-// Prayer screen: local astronomical prayer times (adhan), Qibla compass, Adult & Kids guides.
+// Prayer screen: local astronomical prayer times (adhan), Qibla compass, mosques nearby.
 import { CalculationMethod, CalculationParameters, Coordinates, Madhab, PrayerTimes, Qibla } from 'adhan';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { $, el } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
 import { prefs, save } from '../state.js';
-import { showScreen } from '../listen/screen.js';
-import { day } from '../memo/dashboard.js';
 import { CITIES, METHODS, distanceKm } from './cities.js';
-import { DAILY_PRAYERS, KIDS_STEPS, SALAH_STEPS, WUDU_STEPS, poseSvg } from './guide.js';
 import { findMosques, formatDist } from './mosques.js';
 
 let mosqueRadius = 5;
@@ -87,17 +84,12 @@ async function schedulePrayerNotifs() {
     if (perm.display !== 'granted') return;
     const { list } = computeSchedule(new Date());
     const code = currentLang();
-    const names = Object.fromEntries(DAILY_PRAYERS.map(p => [p.key, p[code] || p.fr]));
-    const notifs = DAILY_PRAYERS.map((p, i) => {
-      const item = list.find(x => x.key === p.key);
-      if (!item) return null;
-      return {
+    const notifs = list.filter(x => x.key !== 'sunrise').map((item, i) => ({
         id: 201 + i,
-        title: `${names[p.key]} · ${fmtTime(item.time)}`,
+        title: `${PRAYER_NAMES[item.key][code]} · ${fmtTime(item.time)}`,
         body: t('prNotifBody'),
         schedule: { on: { hour: item.time.getHours(), minute: item.time.getMinutes() }, repeats: true, allowWhileIdle: true },
-      };
-    }).filter(Boolean);
+    }));
     if (notifs.length) await LocalNotifications.schedule({ notifications: notifs });
   } catch (e) { console.warn('prayer notif failed', e); }
 }
@@ -130,10 +122,13 @@ const PRAYER_NAMES = {
   isha: { fr: '‘Isha', en: '‘Isha', ar: 'العشاء' },
 };
 
-// for the home screen
-export function nextPrayer() {
-  const { loc, next } = computeSchedule();
-  return { name: PRAYER_NAMES[next.key][currentLang()] || PRAYER_NAMES[next.key].fr, time: fmtTime(next.time), place: loc.label };
+// for the home screen: the prayers of the day, the next one and the minutes left
+export function dayPrayers() {
+  const now = new Date(), { loc, list, next } = computeSchedule(now), name = key => PRAYER_NAMES[key][currentLang()] || PRAYER_NAMES[key].fr;
+  return {
+    place: loc.label, name: name(next.key), minutes: Math.ceil((next.time - now) / 60000),
+    list: list.filter(x => x.key !== 'sunrise').map(x => ({ name: name(x.key), time: fmtTime(x.time), next: x.key === next.key })),
+  };
 }
 
 function renderTimes(host) {
@@ -377,110 +372,6 @@ function renderQibla(host) {
   updateCompassDom(qiblaDeg);
 }
 
-function renderGuide(host) {
-  clearInterval(tickTimer);
-  stopCompass();
-  const code = currentLang();
-  const isAr = code === 'ar';
-  const frag = document.createDocumentFragment();
-  frag.append(el('p', 'hint p-disclaimer', t('prGuideNote')));
-
-  // Daily rakat summary table
-  const tbl = el('article', 'box');
-  tbl.append(el('h2', '', t('prRakatTitle')));
-  const rGrid = el('div', 'pr-rakat-grid');
-  DAILY_PRAYERS.forEach(p => {
-    const c = el('div', 'pr-rakat-chip');
-    c.append(el('b', '', p[code] || p.fr), el('small', '', `${p.rakat} ${t('prRakatWord')}`));
-    rGrid.append(c);
-  });
-  tbl.append(rGrid);
-  frag.append(tbl);
-
-  // Wudu steps
-  const wudu = el('article', 'box');
-  wudu.append(el('h2', '', t('prWuduTitle')));
-  const ol = el('ol', 'fq-list');
-  WUDU_STEPS.forEach(st => ol.append(el('li', '', st[code] || st.fr)));
-  wudu.append(ol);
-  frag.append(wudu);
-
-  // Salah steps
-  SALAH_STEPS.forEach(st => {
-    const card = el('article', 'pr-step');
-    const head = el('div', 'pr-step-head');
-    const iconWrap = el('div', 'pr-pose-wrap');
-    iconWrap.innerHTML = poseSvg(st.pose);
-    const meta = el('div');
-    meta.append(el('b', '', st.title[code] || st.title.fr), el('p', 'hint', st.desc[code] || st.desc.fr));
-    head.append(iconWrap, meta);
-    const ar = el('p', 'dua-ar', st.ar); ar.dir = 'rtl'; ar.lang = 'ar';
-    card.append(head, ar);
-    if (!isAr) {
-      const ph = el('p', 'ph', st.ph);
-      const tr = el('p', 'dua-tr', st.tr[code] || st.tr.fr);
-      card.append(ph, tr);
-    }
-    frag.append(card);
-  });
-
-  const fiqhBtn = el('button', 'primary wide', t('prSeeFiqh'));
-  fiqhBtn.type = 'button';
-  fiqhBtn.onclick = () => showScreen('fiqh');
-  frag.append(fiqhBtn);
-  host.replaceChildren(frag);
-}
-
-function renderKids(host) {
-  clearInterval(tickTimer);
-  stopCompass();
-  const code = currentLang();
-  const isAr = code === 'ar';
-  const todayKey = day();
-  if (!prefs.kidPrayers || prefs.kidPrayers.day !== todayKey) {
-    prefs.kidPrayers = { day: todayKey, done: {} };
-    save();
-  }
-
-  const frag = document.createDocumentFragment();
-  const tracker = el('article', 'box pr-kids-box');
-  tracker.append(el('h2', '', t('prKidsTrackTitle')));
-  const doneCount = Object.values(prefs.kidPrayers.done).filter(Boolean).length;
-  const sub = el('p', 'hint', t('prKidsCount')(doneCount));
-  const row = el('div', 'pr-kid-row');
-  DAILY_PRAYERS.forEach(p => {
-    const on = Boolean(prefs.kidPrayers.done[p.key]);
-    const b = el('button', 'pr-kid-pill' + (on ? ' on' : ''));
-    b.type = 'button';
-    b.setAttribute('aria-pressed', String(on));
-    b.textContent = `${on ? '✓ ' : ''}${p[code] || p.fr}`;
-    b.onclick = () => {
-      prefs.kidPrayers.done[p.key] = !on;
-      save();
-      renderKids(host);
-    };
-    row.append(b);
-  });
-  tracker.append(sub, row);
-  frag.append(tracker);
-
-  KIDS_STEPS.forEach((st, i) => {
-    const card = el('article', 'pr-step pr-kid-card');
-    const head = el('div', 'pr-step-head');
-    const iconWrap = el('div', 'pr-pose-wrap kid');
-    iconWrap.innerHTML = poseSvg(st.pose);
-    const meta = el('div');
-    meta.append(el('b', '', `${i + 1}. ${st.title[code] || st.title.fr}`), el('p', 'hint', st.tip[code] || st.tip.fr));
-    head.append(iconWrap, meta);
-    const ar = el('p', 'dua-ar', st.say); ar.dir = 'rtl'; ar.lang = 'ar';
-    card.append(head, ar);
-    if (!isAr) card.append(el('p', 'ph', st.ph));
-    frag.append(card);
-  });
-
-  host.replaceChildren(frag);
-}
-
 function renderMosques(host, force = false) {
   clearInterval(tickTimer);
   stopCompass();
@@ -552,6 +443,11 @@ function renderMosques(host, force = false) {
     });
 }
 
+// tabs of another module: { id, label, render }
+const extraTabs = [];
+export const addPrayerTabs = list => extraTabs.push(...list);
+export const setPrayerTab = id => { activeTab = id; };
+
 function renderPrayer() {
   const host = $('prayerContent'), tabs = $('prayerTabs');
   if (!host || !tabs) return;
@@ -559,8 +455,7 @@ function renderPrayer() {
     { id: 'times', label: t('prTabTimes') },
     { id: 'qibla', label: t('prTabQibla') },
     { id: 'mosques', label: t('prTabMosques') },
-    { id: 'guide', label: t('prTabGuide') },
-    { id: 'kids', label: t('prTabKids') },
+    ...extraTabs.map(x => ({ id: x.id, label: t(x.label) })),
   ];
   tabs.replaceChildren(...list.map(x => {
     const b = el('button', '', x.label);
@@ -573,8 +468,7 @@ function renderPrayer() {
   if (activeTab === 'times') renderTimes(host);
   else if (activeTab === 'qibla') renderQibla(host);
   else if (activeTab === 'mosques') renderMosques(host);
-  else if (activeTab === 'guide') renderGuide(host);
-  else renderKids(host);
+  else { clearInterval(tickTimer); stopCompass(); extraTabs.find(x => x.id === activeTab).render(host); }
 }
 
 export function wirePrayer() {

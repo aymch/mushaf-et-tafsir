@@ -60,7 +60,10 @@
         <button type="button" id="dailyMemo"><small data-i18n="hubMemo">Mémorisation</small><b id="dailyPassage"></b><progress id="dailyMemoBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyMemoLeft"></span></button>
       </div>
     </section>
-    <button type="button" id="resumePrayer"><small id="resumeCity"></small><b id="resumeNext"></b></button>
+    <button type="button" id="homePrayer">
+      <span class="hp-head"><small id="prayerPlace"></small><b id="prayerNext"></b></span>
+      <span class="hp-day" id="prayerDay"></span>
+    </button>
     <div class="hub-grid">
       <button type="button" id="hubRead" class="hub-card primary-card">
         <span class="hub-ico" aria-hidden="true">📖</span>
@@ -70,31 +73,14 @@
         <span class="hub-ico" aria-hidden="true">🧠</span>
         <b data-i18n="hubMemo">Mémorisation</b>
       </button>
-      <button type="button" id="hubProphets" class="hub-card gold-card">
-        <span class="hub-ico" aria-hidden="true">🕌</span>
-        <b data-i18n="tabProphets">Prophètes</b>
-      </button>
       <button type="button" id="hubListen" class="hub-card">
         <span class="hub-ico" aria-hidden="true">🎧</span>
         <b data-i18n="hubListen">Écouter</b>
       </button>
-      <button type="button" id="hubFiqh" class="hub-card">
-        <span class="hub-ico" aria-hidden="true">⚖️</span>
-        <b data-i18n="hubFiqh">Fiqh al-‘Ibadat</b>
-      </button>
-      <button type="button" id="hubDua" class="hub-card">
-        <span class="hub-ico" aria-hidden="true"><img class="dua-ico" src="./dua-icon.png" alt=""></span>
-        <b data-i18n="hubDua">Dou‘a & Invocations</b>
-      </button>
-      <button type="button" id="hubPrayer" class="hub-card">
-        <span class="hub-ico" aria-hidden="true">🕋</span>
-        <b data-i18n="hubPrayer">Prière &amp; Qibla</b>
-      </button>
-      <button type="button" id="hubMood" class="hub-card gold-card two">
-        <span class="hub-ico" aria-hidden="true">🤍</span>
-        <b data-i18n="hubMood">Comment je me sens ?</b>
-      </button>
     </div>
+    <!-- plus -->
+    <button type="button" id="hubMore"><span><b data-i18n="moreBtn">Plus</b><small data-i18n="moreList">Prophètes, fiqh, dou‘a, apprendre à prier, comment je me sens</small></span><i aria-hidden="true">›</i></button>
+    <!-- /plus -->
   </div>
 </section>
 
@@ -226,6 +212,20 @@
   <button id="miniStop" aria-label="Arrêter l’écoute"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
 </div>
 
+<!-- plus -->
+<section id="more" class="gutter screen" hidden aria-label="Plus">
+  <div class="wrap">
+    <h1 data-i18n="moreBtn">Plus</h1>
+    <div class="hub-grid more-grid">
+      <button type="button" data-more="learn" class="hub-card primary-card"><span class="hub-ico" aria-hidden="true">🕋</span><b data-i18n="learnTitle">Apprendre à prier</b></button>
+      <button type="button" data-more="dua" class="hub-card"><span class="hub-ico" aria-hidden="true"><img class="dua-ico" src="./dua-icon.png" alt=""></span><b data-i18n="hubDua">Dou‘a & Invocations</b></button>
+      <button type="button" data-more="fiqh" class="hub-card"><span class="hub-ico" aria-hidden="true">⚖️</span><b data-i18n="hubFiqh">Fiqh al-‘Ibadat</b></button>
+      <button type="button" data-more="prophets" class="hub-card gold-card"><span class="hub-ico" aria-hidden="true">🕌</span><b data-i18n="tabProphets">Prophètes</b></button>
+      <button type="button" data-more="mood" class="hub-card gold-card two"><span class="hub-ico" aria-hidden="true">🤍</span><b data-i18n="hubMood">Comment je me sens ?</b></button>
+    </div>
+  </div>
+</section>
+
 <section id="prophets" class="gutter screen" hidden aria-label="Histoire des prophètes">
   <div class="wrap">
     <h1 data-i18n="prophetsTitle">Histoire des prophètes</h1>
@@ -273,6 +273,7 @@
   </div>
 </section>
 
+<!-- /plus -->
 <section id="prayer" class="gutter screen" hidden aria-label="Prière et Qibla">
   <div class="wrap">
     <h1 data-i18n="prayerTitle">Prière &amp; Qibla</h1>
@@ -281,6 +282,7 @@
   </div>
 </section>
 
+<!-- plus -->
 <section id="mood" class="gutter screen" hidden aria-label="Comment je me sens">
   <div class="wrap">
     <h1 data-i18n="moodTitle">Comment je me sens aujourd’hui ?</h1>
@@ -289,6 +291,7 @@
     <div id="moodContent"></div>
   </div>
 </section>
+<!-- /plus -->
 
 <nav id="tabs" class="gutter" aria-label="Sections">
   <button data-screen="home" data-i18n="tabHome">Accueil</button>

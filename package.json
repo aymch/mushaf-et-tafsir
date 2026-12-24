@@ -10,6 +10,7 @@
     "data": "node scripts/data.mjs",
     "dev": "vite",
     "build": "vite build",
+    "build:coran": "vite build --mode coran",
     "preview": "vite preview",
     "lint": "eslint src tests",
     "test": "node tests/logic.mjs && vite build && node tests/e2e.mjs",

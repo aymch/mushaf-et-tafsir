@@ -16,7 +16,7 @@ Répondre en français. Application de lecture du Coran, destinée à Google Pla
 
 ## Commandes
 
-`npm run dev`, `npm run lint`, `npm test`, `npm run data`, `npm run check:audio`.
+`npm run dev`, `npm run build` (application complète), `npm run build:coran` (sans les sections « Plus »), `npm run lint`, `npm test`, `npm run data`, `npm run check:audio`.
 Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 
 ## Architecture
@@ -31,6 +31,8 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   fenêtre d'analyse ramenée de 30 à 8 s (`shrink.js`), comparaison au texte (`align.js`). Micro du système : `voice.js`.
 - `src/listen/` : récitateurs (`reciters.js`), lecteur sans interface (`player.js`),
   sourates téléchargées (`downloads.js`, application seulement ; les fichiers sur l'appareil font foi, hors sauvegarde), écran et mini-lecteur (`screen.js`).
+- Deux éditions, même code : `src/more.js` et les blocs `<!-- plus -->` de `index.html` (prophètes, fiqh, dou‘a, humeur,
+  apprendre à prier) sont absents de l'édition « coran ». Rien d'autre ne doit importer ces modules.
 - `src/home/` : choix de la langue et accueil (quotidien, prochaine prière, rubriques).
 - `src/today/` : « Mon quotidien coranique » (`screen.js`) avec deux blocs : lecture du jour et versets à mémoriser.
   Règles sans interface (`logic.js`, testé par `tests/logic.mjs`), la position suit la page où le lecteur s'arrête, sans minuteur

@@ -68,7 +68,8 @@ export function wireNative() {
     if (document.body.classList.contains('chrome-hidden')) return toggleChrome();
     if (!$('tafsir').hidden) return closeTafsir();
     const scr = document.body.dataset.screen;
-    if (scr === 'read' || scr === 'today' || scr === 'prophets' || scr === 'listen' || scr === 'fiqh' || scr === 'dua' || scr === 'prayer' || scr === 'mood') return showScreen('home');
+    if (['prophets', 'fiqh', 'dua', 'mood'].includes(scr)) return showScreen('more');
+    if (['read', 'today', 'listen', 'prayer', 'more'].includes(scr)) return showScreen('home');
     App.exitApp();
   });
 }

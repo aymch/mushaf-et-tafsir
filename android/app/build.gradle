@@ -7,6 +7,10 @@ android {
         applicationId "com.mushaftafsir.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
+        // -Pedition=coran: the edition without the "Plus" sections, installed next to the full one
+        def coran = project.findProperty('edition') == 'coran'
+        if (coran) applicationIdSuffix '.coran'
+        manifestPlaceholders = [appLabel: coran ? 'Al-Khalil Coran' : '@string/app_name']
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

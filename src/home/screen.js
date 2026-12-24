@@ -1,12 +1,12 @@
 // Welcome language picker and main Home Hub screen.
 import { core } from '../data.js';
-import { $ } from '../dom.js';
+import { $, el } from '../dom.js';
 import { applyLang, applyLangDefaults, currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { chrome, redraw, show, syncStudyMode } from '../reader/pages.js';
 import { label, openMemo, refreshMemo, todo, versesLeft } from '../memo/dashboard.js';
 import { hifz } from '../memo/store.js';
-import { nextPrayer } from '../prayer/screen.js';
+import { dayPrayers } from '../prayer/screen.js';
 import { portion } from '../today/logic.js';
 import { readNow } from '../today/screen.js';
 import { reading } from '../today/store.js';
@@ -44,9 +44,14 @@ function paintDaily() {
   $('dailyMemoBar').hidden = !list.length;
   $('dailyMemoBar').max = total || 1; $('dailyMemoBar').value = total - left;
   $('dailyMemoLeft').textContent = list.length ? t('versesLeftShort')(left) : t('dailyChoose');
-  const next = nextPrayer();
-  $('resumeCity').textContent = `${t('prNext')} · ${next.place}`;
-  $('resumeNext').textContent = `${next.name} ${next.time}`;
+  const pr = dayPrayers(), h = Math.floor(pr.minutes / 60), m = pr.minutes % 60;
+  $('prayerPlace').textContent = `🕌 ${pr.place}`;
+  $('prayerNext').textContent = `${pr.name} ${t('inTime')(h, m)}`;
+  $('prayerDay').replaceChildren(...pr.list.map(x => {
+    const cell = el('span', x.next ? 'next' : '');
+    cell.append(el('small', '', x.name), el('b', '', x.time));
+    return cell;
+  }));
 }
 function openReader(p = prefs.page) {
   showScreen('read');
@@ -57,7 +62,7 @@ function openReader(p = prefs.page) {
 export function wireHome() {
   $('dailyOpen').onclick = $('dailyMemo').onclick = () => showScreen('today');
   $('dailyRead').onclick = readNow;
-  $('resumePrayer').onclick = () => showScreen('prayer');
+  $('homePrayer').onclick = () => showScreen('prayer');
   for (const name of ['screen', 'langchange', 'memochange', 'reading']) document.addEventListener(name, paintDaily);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paintDaily(); });
   setInterval(paintDaily, 30000);
@@ -84,12 +89,7 @@ export function wireHome() {
   $('hubMemo').onclick = () => {
     openMemo();
   };
-  $('hubProphets').onclick = () => showScreen('prophets');
   $('hubListen').onclick = () => showScreen('listen');
-  $('hubFiqh').onclick = () => showScreen('fiqh');
-  $('hubDua').onclick = () => showScreen('dua');
-  if ($('hubPrayer')) $('hubPrayer').onclick = () => showScreen('prayer');
-  if ($('hubMood')) $('hubMood').onclick = () => showScreen('mood');
 
   if (prefs.lang) applyLang(prefs.lang);
   else applyLang('fr');

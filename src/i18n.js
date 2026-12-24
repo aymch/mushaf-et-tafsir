@@ -10,6 +10,10 @@ export const LANGS = [
 
 export const STRINGS = {
   fr: {
+    moreBtn: 'Plus',
+    moreList: 'Prophètes, fiqh, dou‘a, apprendre à prier, comment je me sens',
+    learnTitle: 'Apprendre à prier',
+    inTime: (h, m) => `dans ${h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`}`,
     markOk: 'Acquis',
     markHes: 'Hésitant',
     markNone: 'à mémoriser',
@@ -97,7 +101,6 @@ export const STRINGS = {
     pageWord: 'Page',
     juzWord: 'Juz’',
     hizbWord: 'Hizb',
-    hubPrayer: 'Prière & Qibla',
     hubMood: 'Comment je me sens ?',
     moodTitle: 'Comment je me sens aujourd’hui ?',
     moodSub: 'Choisissez ce que vous ressentez pour trouver un verset, un hadith et une invocation.',
@@ -336,6 +339,10 @@ export const STRINGS = {
     ululLong: 'Messager de ferme résolution (Ulul ‘Azm)',
   },
   en: {
+    moreBtn: 'More',
+    moreList: 'Prophets, fiqh, du‘a, learning to pray, how I feel',
+    learnTitle: 'Learn to pray',
+    inTime: (h, m) => `in ${h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`}`,
     markOk: 'Learned',
     markHes: 'Hesitant',
     markNone: 'to memorise',
@@ -423,7 +430,6 @@ export const STRINGS = {
     pageWord: 'Page',
     juzWord: 'Juz’',
     hizbWord: 'Hizb',
-    hubPrayer: 'Prayer & Qiblah',
     hubMood: 'How do I feel?',
     moodTitle: 'How do I feel today?',
     moodSub: 'Choose how you feel to receive a Quran verse, an authentic hadith, and a supplication.',
@@ -662,6 +668,10 @@ export const STRINGS = {
     ululLong: 'Messenger of Firm Resolution (Ulul ‘Azm)',
   },
   ar: {
+    moreBtn: 'المزيد',
+    moreList: 'الأنبياء، الفقه، الأدعية، تعلّم الصلاة، بماذا أشعر',
+    learnTitle: 'تعلّم الصلاة',
+    inTime: (h, m) => `بعد ${h ? `${h} س ${m} د` : `${m} د`}`,
     markOk: 'متقن',
     markHes: 'متردد',
     markNone: 'للحفظ',
@@ -749,7 +759,6 @@ export const STRINGS = {
     pageWord: 'صفحة',
     juzWord: 'الجزء',
     hizbWord: 'الحزب',
-    hubPrayer: 'الصلاة والقبلة',
     hubMood: 'بماذا أشعر اليوم؟',
     moodTitle: 'بماذا أشعر اليوم؟',
     moodSub: 'اختر حالتك لتجد آية من القرآن الكريم وحديثًا صحيحًا ودعاءً مناسبًا.',

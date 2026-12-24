@@ -19,14 +19,8 @@ const reading = () => document.body.dataset.screen === 'read' && !document.query
 export function showScreen(name) {
   document.body.dataset.screen = name;
   $('langScreen').hidden = name !== 'lang';
-  $('home').hidden = name !== 'home';
-  $('listen').hidden = name !== 'listen';
-  $('today').hidden = name !== 'today';
-  $('prophets').hidden = name !== 'prophets';
-  if ($('fiqh')) $('fiqh').hidden = name !== 'fiqh';
-  if ($('dua')) $('dua').hidden = name !== 'dua';
-  if ($('prayer')) $('prayer').hidden = name !== 'prayer';
-  if ($('mood')) $('mood').hidden = name !== 'mood';
+  // the "coran" edition does not have them all
+  for (const id of ['home', 'listen', 'today', 'prayer', 'more', 'prophets', 'fiqh', 'dua', 'mood']) if ($(id)) $(id).hidden = name !== id;
   document.querySelectorAll('[data-screen]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-current', b.dataset.screen === name ? 'page' : 'false'); });
   if (name !== 'read') { stopPractice(null); closeTafsir(); }
   if (name === 'listen' && player.status === 'idle') defaultRange();

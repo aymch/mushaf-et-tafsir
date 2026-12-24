@@ -1,4 +1,4 @@
-# Builds an installable test APK. Start it from the "Actions" tab on GitHub.
+# Builds two installable test APKs: the full app, and the "coran" edition without the "Plus" sections. Start it from the "Actions" tab on GitHub.
 name: Android
 on: [workflow_dispatch]
 jobs:
@@ -19,6 +19,11 @@ jobs:
       - run: npm run build
       - run: test -d android || npx cap add android
       - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - run: mkdir apk && cd android && chmod +x gradlew && ./gradlew assembleDebug && mv app/build/outputs/apk/debug/app-debug.apk ../apk/al-khalil-plus.apk
       - uses: actions/upload-artifact@v5
-        with: { name: mushaf-apk, path: android/app/build/outputs/apk/debug/*.apk }
+        with: { name: al-khalil-plus, path: apk/al-khalil-plus.apk }
+      - run: npm run build:coran
+      - run: npx cap sync android
+      - run: cd android && ./gradlew assembleDebug -Pedition=coran && mv app/build/outputs/apk/debug/app-debug.apk ../apk/al-khalil-coran.apk
+      - uses: actions/upload-artifact@v5
+        with: { name: al-khalil-coran, path: apk/al-khalil-coran.apk }
