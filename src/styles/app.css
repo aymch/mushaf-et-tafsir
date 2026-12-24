@@ -191,6 +191,7 @@ body.practising header,body.practising footer,body.practising #tabs{display:none
 .mrow button.narrow{flex:0 0 auto;padding:0 12px}
 .mrow.acts{flex-wrap:wrap;gap:6px}
 .mrow.acts button{flex:1 1 calc(50% - 6px);min-width:0;min-height:36px;padding:4px 8px;font-size:13px;white-space:normal}
+.mrow.acts #memoVerse,.mrow.acts #memoAgain,.mrow.acts #memoRep{flex-basis:calc(33.33% - 6px)}
 .mrow.acts #memoVoice,.mrow.acts #memoWhisper{flex:1 1 calc(50% - 4px)}
 .mrow h2{margin:0;font-size:15px;flex:1;min-width:0}
 .mrow h2 small{display:block;font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
@@ -228,6 +229,7 @@ progress{width:100%;height:8px;accent-color:var(--green);margin:8px 0 4px}
 #tabs{display:flex;gap:2px;border-top:1px solid var(--rule);background:var(--surface);padding-block:6px}
 #tabs button{flex:1 1 0;min-width:0;max-width:220px;margin-inline:auto;padding:0 3px;background:transparent;border-color:transparent;font-weight:500;font-size:clamp(10.5px,2.75vw,14px);min-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tabs button[aria-current=page]{background:var(--green);color:var(--on-green)}
+@media (max-width:420px){#tabs{padding-inline:4px;gap:1px}#tabs button{padding:0}}
 body:not([data-screen=read]) header,body:not([data-screen=read]) main,body:not([data-screen=read]) footer{display:none}
 body[data-screen=lang] #tabs,body[data-screen=home] #tabs{display:none}
 body.immersive{padding-top:0;padding-bottom:0}
@@ -253,15 +255,22 @@ body.chrome-hidden #showChromeBtn{display:block!important}
 .home-top{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px;flex:0 0 auto}
 #home .home-top h1{margin:0;font-size:clamp(18px,4.8vw,22px);line-height:1.2}
 .lang-pill{border-radius:999px;padding:0 12px;min-height:34px;font-size:12.5px;white-space:nowrap;border-color:var(--gold)}
-.resume{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:9px;flex:0 0 auto}
-.resume button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-width:0;min-height:54px;padding:6px 12px;border-radius:14px;text-align:start}
-.resume small,.resume b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.resume small{font-size:12px;color:var(--muted)}
-.resume b{font-size:15px;font-weight:600}
-.resume .resume-main{grid-column:1/-1;background:var(--green);border-color:var(--green);color:var(--on-green)}
-.resume .resume-main small{color:inherit;opacity:.85}
-.resume .resume-main b{font-size:17px}
-.hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(62px,1fr));gap:9px;flex:1 1 auto}
+.daily{flex:0 0 auto;margin-bottom:9px;padding:10px;border-radius:16px;background:var(--green);color:var(--on-green);box-shadow:0 6px 18px rgba(4,38,30,.18)}
+#dailyOpen{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:36px;padding:0 6px 6px;background:transparent;border:0;color:inherit;text-align:start}
+#dailyOpen b{font-size:18px;font-weight:600}
+#dailyOpen span{font-size:22px;line-height:1}
+html[dir=rtl] #dailyOpen span{transform:scaleX(-1)}
+.daily-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.daily-tiles button{color:var(--ink);display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;min-width:0;padding:8px 10px;border-radius:12px;border:0;text-align:start}
+.daily-tiles small{font-size:12px;color:var(--muted)}
+.daily-tiles b{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.daily-tiles span{font-size:12.5px;color:var(--green);font-weight:600}
+.daily-tiles progress{margin:2px 0}
+#resumePrayer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:0 0 auto;margin-bottom:9px;padding:0 14px;min-height:38px;border-radius:12px}
+#resumePrayer small{font-size:12.5px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#resumePrayer b{font-weight:600;white-space:nowrap}
+.hub-card.two{grid-column:span 2}
+.hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(56px,1fr));gap:9px;flex:1 1 auto}
 .hub-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:8px 5px;border-radius:14px;border:1px solid var(--rule);background:var(--surface);min-height:62px;min-width:0;white-space:normal}
 .dua-ico{width:clamp(26px,7vw,32px);height:clamp(26px,7vw,32px);object-fit:contain;display:block;flex:0 0 auto;pointer-events:none;user-select:none}
 .dua-ico.lg{width:46px;height:46px;flex:0 0 46px}
@@ -318,7 +327,7 @@ input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px
 .main-box{border-color:var(--gold)}
 .main-box>button{width:100%;min-height:46px}
 .main-box>.newp{margin-top:12px}
-.box .big{font-size:20px;font-weight:600;margin:0}
+.box .big{font-size:20px;font-weight:600;margin:0 0 6px}
 .box.done{border-color:var(--green)}
 .box.done #readState{color:var(--green);font-weight:600}
 .goal{border:1px solid var(--rule);border-inline-start:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}
@@ -327,8 +336,18 @@ input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px
 .goal b{display:block;font-size:18px}
 .goal small{color:var(--muted);font-size:13px}
 .goal .row{flex-wrap:wrap}
+.goal .tip,.goal.late .tip{margin-bottom:-4px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:138px;overflow:auto}
+.chips button{flex:0 0 auto;min-width:40px;min-height:38px;padding:0 8px;border-radius:999px;font-variant-numeric:tabular-nums}
+.chips button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.known small{flex:0 0 auto;color:var(--muted);font-size:12.5px}
+#memoVerses{flex:1;min-width:0}
+#memoVerses .chips{flex-wrap:nowrap}
+#memoVerses .chips button{min-height:34px}
+button.add{width:100%;min-height:44px;margin-top:4px;border:1px dashed var(--green);color:var(--green);font-weight:600}
+.dbody details{margin-top:14px}
+.dbody summary,.box summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:34px;line-height:34px}
 .goal button.quiet{margin-top:0}
-#goalAdd summary{cursor:pointer;color:var(--green);font-weight:600;min-height:38px;line-height:38px}
 input[type=date]{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:8px;min-height:38px;padding:0 8px;width:100%;min-width:0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .goal.late small{color:#fca5a5}}
 button.quiet{margin-top:12px;font-size:13px;color:var(--muted)}

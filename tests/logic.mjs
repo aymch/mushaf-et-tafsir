@@ -1,6 +1,6 @@
 // Date, progress, and Quranic recitation alignment rules, without a browser.
 import assert from 'node:assert/strict';
-import { daysBetween, newDay, newReading, nextPage, portion, readingDay, readPage } from '../src/today/logic.js';
+import { newDay, newReading, nextPage, portion, readingDay, readPage } from '../src/today/logic.js';
 import { alignUtterance, cleanWhisperTokens, normalizeAr, skeletonAr, wordSimilarity, wordsMatch } from '../src/memo/align.js';
 import { makeSegmenter } from '../src/memo/segment.js';
 import { shrinkEncoder } from '../src/memo/shrink.js';
@@ -10,7 +10,6 @@ assert.equal(readingDay(new Date(2026, 11, 24, 4, 59), '05:00'), '2026-12-23');
 assert.equal(readingDay(new Date(2026, 11, 24, 5, 0), '05:00'), '2026-12-24');
 assert.equal(readingDay(new Date(2027, 0, 1, 1, 0), '05:00'), '2026-12-31');
 assert.equal(readingDay(new Date(2026, 11, 24, 0, 0), '00:00'), '2026-12-24');
-assert.equal(daysBetween('2026-03-28', '2026-03-30'), 2); // across a change of summer time
 
 // the reading of the day starts where the reader stopped
 {

@@ -20,22 +20,14 @@ export const label = r => `${surahName(r.s)} ${r.s}:${r.a}${r.b > r.a ? '–' + 
 const status = r => !r.n ? t('memoStatusNew') : r.lvl === 0 ? t('memoStatusLearning') : r.lvl < 3 ? t('memoStatusConsolidate') : t('memoStatusSolid');
 const records = () => Object.entries(hifz.items).filter(([, r]) => valid(r));
 
-function passageRow(id, r, due) {
-  const row = el('div', 'pass' + (due ? ' due' : '')), text = el('span');
-  text.append(el('b', '', label(r)), el('small', '', `${status(r)} · ${due ? t('memoDueTodayLabel') : `${t('memoPlannedPrefix')} ${niceDay(r.due)}`} · ${t('memoReps')(r.reps || 0)}`));
-  const go1 = el('button', due ? 'primary' : '', due ? t('btnReview') : t('btnPractice'));
-  const del = el('button', '', t('btnRemove'));
-  const test = el('button', '', t('btnTest'));
+function laterRow(id, r) {
+  const row = el('div', 'pass'), text = el('span');
+  text.append(el('b', '', label(r)), el('small', '', `${status(r)} · ${t('memoPlannedPrefix')} ${niceDay(r.due)} · ${t('memoReps')(r.reps || 0)}`));
+  const go = el('button', '', t('btnPractice')), test = el('button', '', t('btnTest')), del = el('button', '', t('btnRemove'));
   test.onclick = () => openQuiz(r.s, r.a, r.b);
-  go1.onclick = () => startPractice(id);
+  go.onclick = () => startPractice(id);
   del.onclick = () => { if (del.dataset.sure) return store(id, null); del.dataset.sure = '1'; del.textContent = t('btnConfirm'); };
-  row.append(text, test, go1);
-  if (due) {
-    const ok = el('button', '', t('rateGood'));
-    ok.onclick = () => acquire(id);
-    row.append(ok);
-  }
-  row.append(del);
+  row.append(text, test, go, del);
   return row;
 }
 export function fillSurahSelect(sel) {
@@ -50,14 +42,59 @@ export function fillSurahSelect(sel) {
 }
 // what is left to work on: passages with a deadline (by) until they are known, and reviews of the day
 export const todo = () => records().filter(([, r]) => r.by || r.due <= day()).sort((x, y) => (x[1].by || x[1].due).localeCompare(y[1].by || y[1].due) || x[1].s - y[1].s || x[1].a - y[1].a);
-export const dueCount = () => todo().length;
+// Verses of a passage already known: r.ok while it is being learned, all of them once it is acquired.
+const acquired = r => !r.by && r.lvl > 0 && r.due > day();
+const verses = r => Array.from({ length: r.b - r.a + 1 }, (_, i) => r.a + i);
+export const learned = r => (acquired(r) ? verses(r) : r.ok || []);
+export const versesLeft = r => r.b - r.a + 1 - learned(r).length;
+export const nextVerse = r => verses(r).find(a => !learned(r).includes(a)) || r.a;
+
+const before = new Map(); // passage -> its state before "Acquis", to undo it
 // "Acquis": the deadline is met, the next review moves further away
 export function acquire(id) {
-  const r = { ...hifz.items[id] }, lvl = Math.min(STEPS.length, r.lvl + 1);
+  const r = hifz.items[id], lvl = Math.min(STEPS.length, r.lvl + 1);
   const next = { ...r, lvl, due: day(STEPS[lvl - 1]), last: day(), n: (r.n || 0) + 1 };
-  delete next.by;
+  delete next.by; delete next.ok;
+  before.set(id, r);
   store(id, next);
-  return next;
+  document.dispatchEvent(new CustomEvent('acquired', { detail: { id, previous: r, next } }));
+}
+export function toggleVerse(id, a) {
+  const r = hifz.items[id], set = new Set(learned(r));
+  if (!set.delete(a)) set.add(a);
+  if (set.size === r.b - r.a + 1) return acquire(id);
+  // a verse taken back from an acquired passage: the passage has to be learned again
+  const base = acquired(r) ? before.get(id) || { ...r, lvl: 0, due: day() } : r;
+  store(id, { ...base, ok: [...set].sort((x, y) => x - y) });
+}
+export function verseChips(id) {
+  const r = hifz.items[id], known = new Set(learned(r)), box = el('div', 'chips');
+  box.append(...verses(r).map(a => {
+    const b = el('button', '', a); b.type = 'button';
+    b.setAttribute('aria-pressed', known.has(a));
+    b.setAttribute('aria-label', t('verseKnown')(a));
+    b.onclick = () => toggleVerse(id, a);
+    return b;
+  }));
+  return box;
+}
+export function deadline(r) {
+  if (!r.by) return t('memoDueTodayLabel');
+  const n = Math.round((Date.parse(r.by + 'T12:00:00Z') - Date.parse(day() + 'T12:00:00Z')) / 864e5);
+  return `${t('memoFor')} ${niceDay(r.by)}${n > 1 ? ` · ${t('memoDaysLeft')(n)}` : n < 0 ? ` · ${t('memoLate')(-n)}` : ''}`;
+}
+// a passage to work on, the same in the daily screen and in the memorisation window
+export function goalRow(id, r) {
+  const row = el('div', 'goal' + (r.by && r.by < day() ? ' late' : '')), text = el('span'), acts = el('div', 'row');
+  const total = r.b - r.a + 1;
+  text.append(el('b', '', label(r)), el('small', '', `${t('versesDone')(total - versesLeft(r), total)} · ${deadline(r)}`));
+  const go = el('button', 'primary', r.lvl ? t('btnReview') : t('goalLearn')), ok = el('button', '', t('allKnown')), del = el('button', 'quiet', t('btnRemove'));
+  go.onclick = () => startPractice(id);
+  ok.onclick = () => acquire(id);
+  del.onclick = () => { if (del.dataset.sure) return store(id, null); del.dataset.sure = '1'; del.textContent = t('btnConfirm'); };
+  acts.append(go, ok, del);
+  row.append(text, el('small', 'tip', t('chipsTip')), verseChips(id), acts);
+  return row;
 }
 export function refreshMemo() {
   if (!core) return;
@@ -65,31 +102,49 @@ export function refreshMemo() {
   const due = todo();
   const later = all.filter(([, r]) => !r.by && r.due > today).sort((x, y) => x[1].due.localeCompare(y[1].due) || x[1].s - y[1].s);
   const known = new Set();
-  all.forEach(([, r]) => { if (r.lvl >= 1) for (let a = r.a; a <= r.b; a++) known.add(r.s * 1000 + a); });
+  all.forEach(([, r]) => (r.lvl >= 1 ? verses(r) : learned(r)).forEach(a => known.add(r.s * 1000 + a)));
   $('memoBtn').textContent = due.length ? `${t('tabMemo')} (${due.length})` : t('tabMemo');
-  $('stDone').textContent = known.size; $('stDue').textContent = due.length; $('stAll').textContent = all.length;
+  $('stDone').textContent = known.size; $('stAll').textContent = all.length;
   $('stBar').value = known.size;
-  $('memoDue').replaceChildren(...(due.length ? due.map(([id, r]) => passageRow(id, r, true)) : [el('p', '', all.length ? t('memoNothingDue') : t('memoNoneTracked'))]));
-  $('memoLater').replaceChildren(...(later.length ? later.map(([id, r]) => passageRow(id, r, false)) : [el('p', '', t('memoLaterEmpty'))]));
+  $('memoSome').hidden = $('memoMore').hidden = !all.length; $('memoEmpty').hidden = !!all.length;
+  $('memoDue').replaceChildren(...(due.length ? due.map(([id, r]) => goalRow(id, r)) : [el('p', '', t('memoNothingDue'))]));
+  $('memoLater').replaceChildren(...(later.length ? later.map(([id, r]) => laterRow(id, r)) : [el('p', '', t('memoLaterEmpty'))]));
   document.dispatchEvent(new Event('memochange'));
 }
 export function pageRange(s) { // verses of surah s printed on the current page
   const on = core.vp[s - 1].map((p, i) => p === page ? i + 1 : 0).filter(Boolean);
   return on.length ? [on[0], on[on.length - 1]] : null;
 }
-export function fillForm(s, a, b) {
-  $('mS').value = s; $('mA').max = $('mB').max = surah(s)[3];
-  $('mA').value = a; $('mB').value = b;
-}
 export function openMemo() {
-  fillSurahSelect($('mS'));
-  const picked = selected && core.vp[selected.s - 1][selected.a - 1] === page ? selected : null;
-  const s = picked ? picked.s : core.first[page - 1][0];
-  const [first, last] = pageRange(s);
-  const a = picked ? picked.a : first;
-  fillForm(s, a, Math.min(last, a + 4));
-  $('memoNote').hidden = true;
   refreshMemo();
   $('memoDlg').showModal();
   $('memoDlg').querySelector('.dbody').scrollTop = 0;
+}
+
+/* ---------- choosing verses ---------- */
+function fill(s, a, b) {
+  $('mS').value = s; $('mA').max = $('mB').max = surah(s)[3];
+  $('mA').value = a; $('mB').value = b;
+}
+function openAdd() {
+  const picked = selected && core.vp[selected.s - 1][selected.a - 1] === page ? selected : null;
+  const s = picked ? picked.s : core.first[page - 1][0], [first, last] = pageRange(s), a = picked ? picked.a : first;
+  fillSurahSelect($('mS'));
+  fill(s, a, Math.min(last, a + 4));
+  $('mBy').value = day(7); $('mBy').min = day();
+  $('addMsg').textContent = '';
+  $('addDlg').showModal();
+}
+export function wireAdd() {
+  document.querySelectorAll('[data-add]').forEach(b => b.onclick = openAdd);
+  $('mS').onchange = () => { const s = +$('mS').value; fill(s, 1, Math.min(5, surah(s)[3])); };
+  $('addForm').onsubmit = e => {
+    e.preventDefault();
+    const s = +$('mS').value, a = +$('mA').value, b = +$('mB').value, by = $('mBy').value, max = surah(s)[3];
+    if (!(Number.isInteger(a) && Number.isInteger(b) && a >= 1 && a <= b && b <= max)) { $('addMsg').textContent = t('memoInvalidRange')(max); return; }
+    if (!by || by < day()) { $('addMsg').textContent = t('goalDateErr'); return; }
+    const id = `${s}-${a}-${b}`;
+    store(id, { s, a, b, lvl: 0, last: '', n: 0, reps: 0, ...hifz.items[id], due: day(), by });
+    $('addDlg').close();
+  };
 }

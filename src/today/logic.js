@@ -1,10 +1,10 @@
 // Pure rules of the daily reading (no page, no storage). Tested by tests/logic.mjs.
 export const PAGES = 604;
-export const SECONDS_TO_READ = 20; // a page shown for less is only leafed through
+// A page counts as read after 20 s on screen, or 5 s when the reader then turns to the next one.
+// Less than that is leafing through.
+export const SECONDS_TO_READ = 20, SECONDS_BEFORE_NEXT = 5;
 const after = p => p % PAGES + 1; // the last page is followed by the first
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-export const daysBetween = (from, to) => Math.round((Date.parse(to + 'T12:00:00Z') - Date.parse(from + 'T12:00:00Z')) / 864e5);
 
 // the day a moment belongs to, when days begin at `start` ("05:00"): 2 a.m. is still the day before
 export function readingDay(now, start) {

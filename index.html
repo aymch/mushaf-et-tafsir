@@ -53,11 +53,14 @@
       </div>
       <button type="button" id="homeLangBtn" class="lang-pill" data-i18n="changeLang">Langue</button>
     </div>
-    <div class="resume">
-      <button type="button" id="resumeRead" class="resume-main"><small data-i18n="resumeRead">Reprendre la lecture</small><b id="resumePage"></b></button>
-      <button type="button" id="resumeMemo"><small data-i18n="hubMemo">Mémorisation</small><b id="resumeDue"></b></button>
-      <button type="button" id="resumePrayer"><small id="resumeCity"></small><b id="resumeNext"></b></button>
-    </div>
+    <section class="daily" aria-labelledby="dailyOpen">
+      <button type="button" id="dailyOpen"><b data-i18n="todayTitle">Mon quotidien coranique</b><span aria-hidden="true">›</span></button>
+      <div class="daily-tiles">
+        <button type="button" id="dailyRead"><small data-i18n="hubRead">Lecture</small><b id="dailyPage"></b><progress id="dailyReadBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyReadLeft"></span></button>
+        <button type="button" id="dailyMemo"><small data-i18n="hubMemo">Mémorisation</small><b id="dailyPassage"></b><progress id="dailyMemoBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyMemoLeft"></span></button>
+      </div>
+    </section>
+    <button type="button" id="resumePrayer"><small id="resumeCity"></small><b id="resumeNext"></b></button>
     <div class="hub-grid">
       <button type="button" id="hubRead" class="hub-card primary-card">
         <span class="hub-ico" aria-hidden="true">📖</span>
@@ -83,15 +86,11 @@
         <span class="hub-ico" aria-hidden="true"><img class="dua-ico" src="./dua-icon.png" alt=""></span>
         <b data-i18n="hubDua">Dou‘a & Invocations</b>
       </button>
-      <button type="button" id="hubToday" class="hub-card">
-        <span class="hub-ico" aria-hidden="true">📅</span>
-        <b data-i18n="hubToday">Aujourd’hui</b>
-      </button>
       <button type="button" id="hubPrayer" class="hub-card">
         <span class="hub-ico" aria-hidden="true">🕋</span>
         <b data-i18n="hubPrayer">Prière &amp; Qibla</b>
       </button>
-      <button type="button" id="hubMood" class="hub-card gold-card">
+      <button type="button" id="hubMood" class="hub-card gold-card two">
         <span class="hub-ico" aria-hidden="true">🤍</span>
         <b data-i18n="hubMood">Comment je me sens ?</b>
       </button>
@@ -130,39 +129,45 @@
   <button id="prev" aria-label="Page précédente"><span class="word" data-i18n="prevPage">Précédente</span> ›</button>
 </footer>
 
-<section id="today" class="gutter screen" hidden aria-label="Aujourd’hui">
+<section id="today" class="gutter screen" hidden aria-label="Mon quotidien coranique">
   <div class="wrap">
-    <h1 data-i18n="todayTitle">Aujourd’hui</h1>
+    <h1 data-i18n="todayTitle">Mon quotidien coranique</h1>
     <article class="box main-box" id="readBox">
       <h2 data-i18n="readTitle">Lecture du Coran</h2>
-      <p class="big" id="readRange"></p>
+      <p class="big" id="readLeft" aria-live="polite"></p>
       <progress id="readBar" max="1" value="0" aria-labelledby="readState"></progress>
-      <p id="readState" class="hint" aria-live="polite"></p>
+      <p id="readState" class="hint"></p>
       <button type="button" id="readGo" class="primary"></button>
       <div class="row wrap-row"><button type="button" id="readMark" class="quiet" data-i18n="readMark">Je les ai lues ailleurs</button><button type="button" id="readHere" class="quiet" hidden></button></div>
-      <div class="newp">
+      <details><summary id="readSet"></summary><div class="newp">
         <label><span data-i18n="readGoal">Pages par jour</span><input type="number" id="readGoal" min="1" max="604" inputmode="numeric"></label>
         <label><span data-i18n="readFrom">J’en suis à la page</span><input type="number" id="readFrom" min="1" max="604" inputmode="numeric"></label>
         <label class="wide"><span data-i18n="readStart">Ma journée commence à</span><input type="time" id="readStart"></label>
-      </div>
+      </div></details>
     </article>
     <article class="box main-box">
       <h2 data-i18n="memoTitle">Mémorisation</h2>
+      <p class="big" id="goalLeft" aria-live="polite"></p>
       <div id="goalList"></div>
       <p id="goalMsg" class="hint" aria-live="polite"></p>
-      <details id="goalAdd">
-        <summary data-i18n="goalAdd">+ Ajouter des versets à mémoriser</summary>
-        <form id="goalForm" class="newp" novalidate>
-          <label class="wide"><span data-i18n="surahLabel">Sourate</span><select id="gS"></select></label>
-          <label><span data-i18n="fromVerse">Du verset</span><input type="number" id="gA" min="1" inputmode="numeric"></label>
-          <label><span data-i18n="toVerse">Au verset</span><input type="number" id="gB" min="1" inputmode="numeric"></label>
-          <label class="wide"><span data-i18n="goalBy">À savoir pour le</span><input type="date" id="gBy"></label>
-          <button type="submit" class="primary wide" data-i18n="goalSave">Ajouter</button>
-        </form>
-      </details>
+      <button type="button" class="add" data-add data-i18n="goalAdd">+ Ajouter des versets à mémoriser</button>
     </article>
   </div>
 </section>
+
+<dialog id="addDlg" aria-label="Versets à mémoriser">
+  <div class="dhead"><div class="row"><h2 data-i18n="addTitle">Versets à mémoriser</h2><button data-close data-i18n="close">Fermer</button></div></div>
+  <div class="dbody">
+    <form id="addForm" class="newp" novalidate>
+      <label class="wide"><span data-i18n="surahLabel">Sourate</span><select id="mS"></select></label>
+      <label><span data-i18n="fromVerse">Du verset</span><input type="number" id="mA" min="1" inputmode="numeric"></label>
+      <label><span data-i18n="toVerse">Au verset</span><input type="number" id="mB" min="1" inputmode="numeric"></label>
+      <label class="wide"><span data-i18n="goalBy">À savoir pour le</span><input type="date" id="mBy"></label>
+      <p id="addMsg" class="wide" role="alert"></p>
+      <button type="submit" class="primary wide" data-i18n="goalSave">Ajouter</button>
+    </form>
+  </div>
+</dialog>
 
 <dialog id="quizDlg" class="tall" aria-label="Quiz">
   <div class="dhead"><div class="row"><h2 id="quizTitle"></h2><button data-close data-i18n="close">Fermer</button></div></div>
@@ -281,11 +286,11 @@
 
 <nav id="tabs" class="gutter" aria-label="Sections">
   <button data-screen="home" data-i18n="tabHome">Accueil</button>
+  <button data-screen="today" data-i18n="tabToday">Quotidien</button>
   <button data-screen="read" aria-current="page" data-i18n="tabRead">Lire</button>
-  <button data-screen="prayer" data-i18n="tabPrayer">Prière</button>
-  <button data-screen="dua" data-i18n="tabDua">Dou‘a</button>
-  <button data-screen="listen" data-i18n="tabListen">Écouter</button>
   <button id="memoBtn" aria-haspopup="dialog" data-i18n="tabMemo">Mémo</button>
+  <button data-screen="listen" data-i18n="tabListen">Écouter</button>
+  <button data-screen="prayer" data-i18n="tabPrayer">Prière</button>
 </nav>
 
 <section id="memoBar" class="gutter" hidden aria-label="Séance de mémorisation">
@@ -303,6 +308,7 @@
     <button data-level="3" data-i18n="lvlHidden">Caché</button>
   </div>
   <p id="memoHint" hidden></p>
+  <div class="mrow known"><small data-i18n="versesKnown">Versets acquis :</small><div id="memoVerses"></div></div>
   <div class="mrow acts">
     <button id="memoVoice" type="button" aria-pressed="false" data-i18n="memoVoiceBtn">🎤 Réciter</button>
     <button id="memoWhisper" type="button" aria-pressed="false" data-i18n="memoWhisperDlBtn">⬇ Voix Coran (41 Mo)</button>
@@ -317,32 +323,30 @@
 <dialog id="memoDlg" aria-label="Mémorisation">
   <div class="dhead"><div class="row"><h2 data-i18n="memoTitle">Mémorisation</h2><button type="button" id="memoDlgMenu" data-i18n="menuBtn">Menu</button><button data-close data-i18n="close">Fermer</button></div></div>
   <div class="dbody">
-    <p id="memoNote" hidden></p>
-    <div class="stats">
-      <div><b id="stDone">0</b><span data-i18n="memoStatDone">versets acquis sur 6236</span></div>
-      <div><b id="stDue">0</b><span data-i18n="memoStatDue">à réviser aujourd’hui</span></div>
-      <div><b id="stAll">0</b><span data-i18n="memoStatAll">passages suivis</span></div>
+    <div id="memoSome">
+      <h3 data-i18n="memoDueTitle">À réviser aujourd’hui</h3>
+      <div id="memoDue"></div>
     </div>
-    <progress id="stBar" max="6236" value="0" aria-label="Part du Coran acquise"></progress>
-    <p data-i18n="memoLocalNote">Suivi enregistré sur cet appareil.</p>
-    <h3 data-i18n="memoDueTitle">À réviser aujourd’hui</h3>
-    <div class="list" id="memoDue"></div>
-    <h3 data-i18n="memoNewTitle">Nouveau passage</h3>
-    <form id="memoForm" class="newp">
-      <label class="wide"><span data-i18n="surahLabel">Sourate</span><select id="mS"></select></label>
-      <label><span data-i18n="fromVerse">Du verset</span><input type="number" id="mA" min="1" required></label>
-      <label><span data-i18n="toVerse">Au verset</span><input type="number" id="mB" min="1" required></label>
-      <button type="button" id="mPage" data-i18n="pageVerses">Versets de la page</button>
-      <button type="submit" class="primary" data-i18n="start">Commencer</button>
-    </form>
-    <h3 data-i18n="memoLaterTitle">Plus tard</h3>
-    <div class="list" id="memoLater"></div>
-    <h3 data-i18n="memoHowTitle">Comment ça marche</h3>
-    <ul>
-      <li data-i18n="memoHow1">Lisez le passage en « Visible » et répétez-le, puis masquez de plus en plus de mots. Touchez un mot masqué pour le découvrir.</li>
-      <li data-i18n="memoHow2">« Acquis » espace la révision suivante : 1, 3, 7, 14, 30 puis 60 jours.</li>
-      <li data-i18n="memoVoiceTip">Astuce : « Récit. IA » télécharge le modèle une seule fois pour tout le Coran (hors ligne ensuite).</li>
-    </ul>
+    <p id="memoEmpty" data-i18n="memoNoneTracked">Aucun verset choisi pour le moment.</p>
+    <button type="button" class="add" data-add data-i18n="goalAdd">+ Ajouter des versets à mémoriser</button>
+    <details id="memoMore">
+      <summary data-i18n="memoLaterTitle">Mes passages acquis</summary>
+      <div class="stats">
+        <div><b id="stDone">0</b><span data-i18n="memoStatDone">versets acquis sur 6236</span></div>
+        <div><b id="stAll">0</b><span data-i18n="memoStatAll">passages suivis</span></div>
+      </div>
+      <progress id="stBar" max="6236" value="0" aria-label="Part du Coran acquise"></progress>
+      <div class="list" id="memoLater"></div>
+      <p data-i18n="memoLocalNote">Suivi enregistré sur cet appareil.</p>
+    </details>
+    <details>
+      <summary data-i18n="memoHowTitle">Comment ça marche</summary>
+      <ul>
+        <li data-i18n="memoHow1">Lisez le passage en « Visible » et répétez-le, puis masquez de plus en plus de mots. Touchez un mot masqué pour le découvrir.</li>
+        <li data-i18n="memoHow2">« Acquis » espace la révision suivante : 1, 3, 7, 14, 30 puis 60 jours.</li>
+        <li data-i18n="memoVoiceTip">Appuyez sur « 🎤 Réciter » pour commencer.</li>
+      </ul>
+    </details>
   </div>
 </dialog>
 

@@ -1,12 +1,15 @@
 // Welcome language picker and main Home Hub screen.
-import { core, surahName } from '../data.js';
+import { core } from '../data.js';
 import { $ } from '../dom.js';
 import { applyLang, applyLangDefaults, currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { chrome, redraw, show, syncStudyMode } from '../reader/pages.js';
-import { dueCount, openMemo, refreshMemo } from '../memo/dashboard.js';
+import { label, openMemo, refreshMemo, todo, versesLeft } from '../memo/dashboard.js';
 import { hifz } from '../memo/store.js';
 import { nextPrayer } from '../prayer/screen.js';
+import { nextPage, portion } from '../today/logic.js';
+import { readNow } from '../today/screen.js';
+import { reading } from '../today/store.js';
 import { prefs } from '../state.js';
 
 function syncReadCheckboxes() {
@@ -29,14 +32,20 @@ function chooseLang(code) {
   showScreen('home');
 }
 
-// top of the home screen: last page, reviews of the day, next prayer
-function paintResume() {
+// top of the home screen: the daily goals as they stand, and the next prayer
+function paintDaily() {
   if (!core || document.body.dataset.screen !== 'home') return;
-  $('resumePage').textContent = `${surahName(core.first[prefs.page - 1][0])} · ${t('pageWord')} ${prefs.page}`;
-  const due = dueCount();
-  $('resumeDue').textContent = due ? t('resumeDue')(due) : Object.keys(hifz.items).length ? t('resumeUpToDate') : t('resumeStart');
+  const r = reading(), p = portion(r), list = todo();
+  $('dailyPage').textContent = `${t('pageWord')} ${nextPage(r)}`;
+  $('dailyReadBar').max = p.pages.length; $('dailyReadBar').value = p.count;
+  $('dailyReadLeft').textContent = p.done ? t('readDone') : t('readLeftShort')(p.pages.length - p.count);
+  const left = list.reduce((n, [, x]) => n + versesLeft(x), 0), total = list.reduce((n, [, x]) => n + x.b - x.a + 1, 0);
+  $('dailyPassage').textContent = list.length ? label(list[0][1]) : Object.keys(hifz.items).length ? t('resumeUpToDate') : t('resumeStart');
+  $('dailyMemoBar').hidden = !list.length;
+  $('dailyMemoBar').max = total || 1; $('dailyMemoBar').value = total - left;
+  $('dailyMemoLeft').textContent = list.length ? t('versesLeftShort')(left) : t('dailyChoose');
   const next = nextPrayer();
-  $('resumeCity').textContent = next.place;
+  $('resumeCity').textContent = `${t('prNext')} · ${next.place}`;
   $('resumeNext').textContent = `${next.name} ${next.time}`;
 }
 function openReader(p = prefs.page) {
@@ -46,12 +55,12 @@ function openReader(p = prefs.page) {
 }
 
 export function wireHome() {
-  $('resumeRead').onclick = () => openReader();
-  $('resumeMemo').onclick = () => openMemo();
+  $('dailyOpen').onclick = $('dailyMemo').onclick = () => showScreen('today');
+  $('dailyRead').onclick = readNow;
   $('resumePrayer').onclick = () => showScreen('prayer');
-  for (const name of ['screen', 'langchange', 'memochange']) document.addEventListener(name, paintResume);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) paintResume(); });
-  setInterval(paintResume, 30000);
+  for (const name of ['screen', 'langchange', 'memochange', 'reading']) document.addEventListener(name, paintDaily);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) paintDaily(); });
+  setInterval(paintDaily, 30000);
   document.querySelectorAll('[data-pick-lang]').forEach(b => {
     b.onclick = () => chooseLang(b.dataset.pickLang);
   });
@@ -79,7 +88,6 @@ export function wireHome() {
   $('hubListen').onclick = () => showScreen('listen');
   $('hubFiqh').onclick = () => showScreen('fiqh');
   $('hubDua').onclick = () => showScreen('dua');
-  $('hubToday').onclick = () => showScreen('today');
   if ($('hubPrayer')) $('hubPrayer').onclick = () => showScreen('prayer');
   if ($('hubMood')) $('hubMood').onclick = () => showScreen('mood');
 
