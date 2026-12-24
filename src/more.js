@@ -1,6 +1,6 @@
 // The sections that are not about the Quran itself, in the library ("Bibliothèque").
 // The "coran" edition (npm run build:coran) is built without this module nor the texts it brings.
-import { $, el } from './dom.js';
+import { $ } from './dom.js';
 import { duaCards, wireDua } from './dua/screen.js';
 import { wireFiqh } from './fiqh/screen.js';
 import { setMoment } from './home/screen.js';
@@ -17,11 +17,5 @@ export function wireMore() {
   setMoment(duaCards);
   $('hubMore').onclick = () => showScreen('more');
   document.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => showScreen(b.dataset.more); });
-  for (const id of LIBRARY) {
-    const back = el('button', 'back'), text = el('span', '', 'Bibliothèque');
-    back.type = 'button'; text.dataset.i18n = 'moreBtn';
-    back.append('‹ ', text);
-    back.onclick = () => showScreen('more');
-    $(id).querySelector('.wrap').prepend(back);
-  }
+  document.addEventListener('screen', e => { $('toLibrary').hidden = !LIBRARY.includes(e.detail); });
 }

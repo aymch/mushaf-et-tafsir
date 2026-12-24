@@ -25,7 +25,7 @@ export const FIQH_TOPICS = [
           '4 piliers (fard) : visage, bras, quart de la tête, pieds. L’intention (niyya) est une sunna appuyée (condition pour le tayammum).',
           'Ordre (tartib) et continuité (muwalat) : sunnas recommandées.',
           'Le saignement abondant qui s’écoule annule le wudu.',
-          'Toucher une femme avec peau à peau (sans rapport) n’annule pas le wudu.',
+          'Le simple contact peau à peau avec une femme (sans rapport) n’annule pas le wudu.',
         ],
         en: [
           '4 obligatory acts (fard): face, arms, a quarter of the head, feet. Intention (niyyah) is an emphasized sunnah (required for tayammum).',
@@ -64,13 +64,13 @@ export const FIQH_TOPICS = [
         fr: [
           '6 piliers (rukn) : intention, visage, bras, une partie de la tête (même minime), pieds et ordre strict (tartib).',
           'La continuité (muwalat) est une sunna.',
-          'Tout contact peau à peau direct entre un homme et une femme non-mahram annule le wudu.',
+          'Tout contact peau à peau direct entre un homme et une femme non-mahram (épouse comprise) annule le wudu.',
           'Le saignement d’une blessure n’annule pas le wudu.',
         ],
         en: [
           '6 pillars: intention, face, arms, part of the head, feet, and strict sequence (tartib).',
           'Continuity (muwalat) is a sunnah.',
-          'Direct skin-to-skin contact between non-mahram man and woman breaks wudu.',
+          'Direct skin-to-skin contact between a man and a non-mahram woman (spouse included) breaks wudu.',
           'Bleeding from a wound does not break wudu.',
         ],
         ar: [
@@ -108,7 +108,7 @@ export const FIQH_TOPICS = [
     en: { title: 'Prayer (As-Salah)', sub: 'Practical points according to your school' },
     ar: { title: 'الصلاة', sub: 'أهم الفروق العملية حسب المذهب' },
     consensus: {
-      fr: 'Les 5 prières obligatoires quotidiennes, leur orientation vers la Qibla, les conditions de validité (pureté, temps, couverture) et les grands piliers (takbir, récitation, ruku‘, sujud, tashahhud final) font l’unanimité.',
+      fr: 'Les 5 prières obligatoires quotidiennes, leur orientation vers la Qibla, les conditions de validité (pureté, temps, couverture) et les grands piliers (takbir, récitation, ruku‘, sujud, assise finale) font l’unanimité.',
       en: 'The 5 daily obligatory prayers, facing the Qibla, core conditions (purity, time, covering), and main pillars (takbir, recitation, bowing, prostration, final sitting) are agreed upon.',
       ar: 'الصلوات الخمس، استقبال القبلة، شروط الصحة، والأركان الكبرى (تكبيرة الإحرام، القراءة، الركوع، السجود، الجلوس الأخير) محل إجماع.',
     },
@@ -155,7 +155,7 @@ export const FIQH_TOPICS = [
       },
       shafii: {
         fr: [
-          'Mains au-dessus du nombril (sous la poitrine) ; lever les mains au takbir d’entrée, avant/après le ruku‘ et au lever de la 2ᵉ unité.',
+          'Mains au-dessus du nombril (sous la poitrine) ; lever les mains au takbir d’entrée, avant/après le ruku‘ et en se levant pour la 3ᵉ unité.',
           'La basmala est un verset d’Al-Fatiha : récitée à voix haute dans les prières à voix haute.',
           'Al-Fatiha est obligatoire pour l’imam comme pour celui qui prie derrière lui.',
           'Qunut recommandé après le ruku‘ de la 2ᵉ unité du Subh.',
@@ -207,8 +207,8 @@ export const FIQH_TOPICS = [
     },
     schools: {
       hanafi: {
-        fr: ['L’intention de Ramadan peut être formulée jusqu’avant midi solaire (si rien n’a rompu le jeûne).', 'Le jeûne rompu délibérément par nourriture/boisson ou rapport entraîne rattrapage + expiation (kaffara).'],
-        en: ['Intention for Ramadan may be made up to before solar midday if nothing broke the fast.', 'Deliberate breaking by food, drink, or relations requires make-up plus expiation (kaffarah).'],
+        fr: ['L’intention de Ramadan peut être formulée jusqu’à la mi-journée légale, à mi-temps entre l’aube et le coucher du soleil, donc un peu avant midi solaire (si rien n’a rompu le jeûne).', 'Le jeûne rompu délibérément par nourriture/boisson ou rapport entraîne rattrapage + expiation (kaffara).'],
+        en: ['Intention for Ramadan may be made until the Islamic midday (halfway between dawn and sunset, a little before solar noon) if nothing broke the fast.', 'Deliberate breaking by food, drink, or relations requires make-up plus expiation (kaffarah).'],
         ar: ['يصح تبييت نية رمضان أو تجديدها قبل الضحوة الكبرى إن لم يقع مفطّر.', 'الإفطار عمدًا بالأكل أو الشرب أو الجماع يوجب القضاء والكفارة.'],
       },
       maliki: {

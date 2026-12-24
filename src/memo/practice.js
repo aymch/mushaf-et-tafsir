@@ -5,7 +5,7 @@ import { t } from '../i18n.js';
 import { toggleRange } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
 import { alignUtterance } from './align.js';
-import { label, markButtons, nextVerse, openMemo, refreshMemo, verseChips, wireAdd } from './dashboard.js';
+import { label, markButtons, nextVerse, refreshMemo, verseChips, wireAdd } from './dashboard.js';
 import { hifz, store } from './store.js';
 import { isListening, startVoice, stopVoice } from './voice.js';
 import { isWhisperLoaded, isWhisperRecording, preloadWhisper, runWhisperTurn, stopWhisperRecording } from './whisper.js';
@@ -236,7 +236,6 @@ export function hideLast() {
 export function wireMemo() {
   wireAdd();
   document.addEventListener('langchange', () => { refreshMemo(); syncVoiceButtons(); if (practice) paintMask(); });
-  $('memoBtn').onclick = () => openMemo();
   if ($('memoMenu')) $('memoMenu').onclick = () => { if (practice) stopPractice(); else showScreen('home'); };
   if ($('memoDlgMenu')) $('memoDlgMenu').onclick = () => { $('memoDlg').close(); showScreen('home'); };
   $('memoNextPage').onclick = () => turnPractice(1);

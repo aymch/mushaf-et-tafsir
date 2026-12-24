@@ -185,7 +185,7 @@ export const STORIES_A = {
       },
       ar: {
         t: '٢. تحطيم الأصنام والنار الباردة',
-        p: 'أراد إبراهيم أن يُظهر لقومه عجز أصنامهم، فجعلها جذاذًا إلا كبيرًا لهم وواجههم بحقيقة تناقضهم. فغضبوا وأشعلوا له نارًا عظيمة وألقوه فيها، غير أن الله تعالى نصره بأمر خالٍ من التعقيد: «يا نار كوني بردًا وسلامًا على إبراهيم».',
+        p: 'أراد إبراهيم أن يُظهر لقومه عجز أصنامهم، فجعلها جذاذًا إلا كبيرًا لهم وواجههم بحقيقة تناقضهم. فغضبوا وأشعلوا له نارًا عظيمة وألقوه فيها، غير أن الله تعالى نصره بأمره: «يا نار كوني بردًا وسلامًا على إبراهيم».',
       },
     },
     {
@@ -284,15 +284,15 @@ export const STORIES_A = {
       refs: [[12, 83, 101]],
       fr: {
         t: '4. Le pardon et l’accomplissement de la vision',
-        p: 'Lorsque la famine amena ses frères en Égypte, Yusuf les reconnut sans se dévoiler aussitôt. Après avoir fait venir son jeune frère puis ses parents, il se fit connaître et choisit le pardon total au lieu de la vengeance : « Aucun reproche ne pèse sur vous aujourd’hui. » Sa famille se prosterna en marque de respect : le songe de son enfance s’était pleinement réalisé.',
+        p: 'Lorsque la famine amena ses frères en Égypte, Yusuf les reconnut sans se dévoiler aussitôt. Après avoir fait venir son jeune frère, il se fit connaître et choisit le pardon total au lieu de la vengeance : « Aucun reproche ne pèse sur vous aujourd’hui. » Puis ses parents le rejoignirent en Égypte et sa famille se prosterna en marque de respect : le songe de son enfance s’était pleinement réalisé.',
       },
       en: {
         t: '4. Forgiveness and Fulfillment of the Vision',
-        p: 'When drought brought his brothers to Egypt, Yusuf recognized them while keeping his identity hidden for a time. Eventually, after reuniting with his younger brother and parents, he revealed himself and chose complete forgiveness over revenge: “No blame will there be upon you today.” His childhood vision stood fulfilled.',
+        p: 'When drought brought his brothers to Egypt, Yusuf recognized them while keeping his identity hidden for a time. Eventually, after his younger brother had joined him, he revealed himself and chose complete forgiveness over revenge: “No blame will there be upon you today.” His parents then joined him in Egypt, and his childhood vision stood fulfilled.',
       },
       ar: {
         t: '٤. العفو الكريم وتحقق الرؤيا',
-        p: 'عندما جاء إخوته إلى مصر بسبب القحط عرفهم يوسف ولم يكشف عن نفسه فورًا. وبعد أن استقدم أخاه ثم أبويه، عرّفهم بنفسه واختار العفو الجميل قائلًا: «لا تثريب عليكم اليوم». واجتمع الشمل وتحقق تأويل رؤياه القديمة.',
+        p: 'عندما جاء إخوته إلى مصر بسبب القحط عرفهم يوسف ولم يكشف عن نفسه فورًا. وبعد أن استقدم أخاه، عرّفهم بنفسه واختار العفو الجميل قائلًا: «لا تثريب عليكم اليوم». ثم قدم أبواه إلى مصر فاجتمع الشمل وتحقق تأويل رؤياه القديمة.',
       },
     },
     {
@@ -316,7 +316,7 @@ export const STORIES_A = {
       refs: [[28, 3, 13], [20, 38, 40]],
       fr: {
         t: '1. Le fleuve, la sœur de Musa et le retour vers sa mère',
-        p: 'À une époque où Pharaon opprimait les enfants d’Israël et faisait périr les nouveau-nés garçons, Allah inspira à la mère de Musa de le déposer dans un coffret sur le fleuve, lui promettant de le lui rendre. Recueilli par le palais de Pharaon, le bébé refusa toutes les nourrices que l’on lui présenta. Alors sa sœur, qui le suivait discrètement sur l’ordre de sa mère, s’avança avec sagesse et proposa une famille qui prendrait soin de lui avec dévouement : ainsi Musa fut rendu à sa propre mère pour être nourri et rassuré sous la protection d’Allah.',
+        p: 'À une époque où Pharaon opprimait les enfants d’Israël et faisait périr les nouveau-nés garçons, Allah inspira à la mère de Musa de le déposer dans un coffret sur le fleuve, lui promettant de le lui rendre. Recueilli par le palais de Pharaon, le bébé refusa toutes les nourrices qu’on lui présenta. Alors sa sœur, qui le suivait discrètement sur l’ordre de sa mère, s’avança avec sagesse et proposa une famille qui prendrait soin de lui avec dévouement : ainsi Musa fut rendu à sa propre mère pour être nourri et rassuré sous la protection d’Allah.',
       },
       en: {
         t: '1. The River, His Sister, and Returning to His Mother',

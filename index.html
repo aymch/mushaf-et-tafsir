@@ -90,7 +90,15 @@
 
 <div id="toast" hidden role="status" aria-live="polite"></div>
 
+<nav id="topbar" class="gutter" data-i18n-aria="tabHome" aria-label="Accueil">
+  <button type="button" data-screen="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 11.5 4 13l1-.9V21h5.5v-6h3v6H19v-8.9l1 .9 1.5-1.5z"/></svg><span data-i18n="tabHome">Accueil</span></button>
+  <!-- plus -->
+  <button type="button" id="toLibrary" data-screen="more" hidden><span aria-hidden="true">‹</span><span data-i18n="moreBtn">Bibliothèque</span></button>
+  <!-- /plus -->
+</nav>
+
 <header class="gutter">
+  <button type="button" id="homeBtn" data-screen="home" data-i18n-aria="tabHome" aria-label="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 11.5 4 13l1-.9V21h5.5v-6h3v6H19v-8.9l1 .9 1.5-1.5z"/></svg></button>
   <button id="navBtn" aria-haspopup="dialog"><b id="navTitle">Al-Khalil</b><small id="navSub">Sourates, juz’, versets</small></button>
   <div class="tools">
     <button id="fsBtn" data-i18n-aria="fullscreen" title="Plein écran">⛶</button>
@@ -328,15 +336,6 @@
 </section>
 <!-- /plus -->
 
-<nav id="tabs" class="gutter" aria-label="Sections">
-  <button data-screen="home" data-i18n="tabHome">Accueil</button>
-  <button data-screen="today" data-i18n="tabToday">Quotidien</button>
-  <button data-screen="read" aria-current="page" data-i18n="tabRead">Lire</button>
-  <button id="memoBtn" aria-haspopup="dialog" data-i18n="tabMemo">Mémo</button>
-  <button data-screen="listen" data-i18n="tabListen">Écouter</button>
-  <button data-screen="prayer" data-i18n="tabPrayer">Prière</button>
-</nav>
-
 <section id="memoBar" class="gutter" hidden aria-label="Séance de mémorisation">
   <div class="mrow">
     <h2><span id="memoTitle"></span><small id="memoSub"></small></h2>
@@ -365,7 +364,7 @@
 </section>
 
 <dialog id="memoDlg" aria-label="Mémorisation">
-  <div class="dhead"><div class="row"><h2 data-i18n="memoTitle">Mémorisation</h2><button type="button" id="memoDlgMenu" data-i18n="menuBtn">Menu</button><button data-close data-i18n="close">Fermer</button></div></div>
+  <div class="dhead"><div class="row"><h2 data-i18n="memoTitle">Mémorisation</h2><button type="button" id="memoDlgMenu" data-i18n="tabHome">Accueil</button><button data-close data-i18n="close">Fermer</button></div></div>
   <div class="dbody">
     <div id="memoSome">
       <h3 data-i18n="memoDueTitle">À réviser aujourd’hui</h3>

@@ -21,7 +21,6 @@ export function showScreen(name) {
   $('langScreen').hidden = name !== 'lang';
   // the "coran" edition does not have them all
   for (const id of ['home', 'listen', 'today', 'prayer', 'more', 'learn', 'fiqh', 'dua', 'mood', 'names', 'nawawi', 'prophets']) if ($(id)) $(id).hidden = name !== id;
-  document.querySelectorAll('[data-screen]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-current', b.dataset.screen === name ? 'page' : 'false'); });
   if (name !== 'read') { stopPractice(null); closeTafsir(); }
   if (name === 'listen' && player.status === 'idle') defaultRange();
   document.dispatchEvent(new CustomEvent('screen', { detail: name }));

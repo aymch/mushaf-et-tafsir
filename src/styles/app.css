@@ -183,7 +183,7 @@ dialog::backdrop{background:rgba(5,12,9,.55)}
   .views{order:3;flex:1 1 100%}.views .seg{flex:1;min-width:0}.long{display:none}.short{display:inline}
 }
 main[data-mode=memo] #study{display:none}
-body.practising header,body.practising footer,body.practising #tabs{display:none}
+body.practising header,body.practising footer{display:none}
 #memoBar{border-top:1px solid var(--gold);background:var(--surface);padding-block:8px;display:flex;flex-direction:column;gap:7px;max-width:100%;overflow-x:hidden}
 #memoBar>*{width:100%;max-width:760px;margin-inline:auto;min-width:0}
 .mrow{display:flex;gap:6px;align-items:center;min-width:0}
@@ -227,14 +227,16 @@ progress{width:100%;height:8px;accent-color:var(--green);margin:8px 0 4px}
 @media (prefers-reduced-motion:no-preference){button,.card{transition:background-color .15s,border-color .15s}}
 
 /* sections */
-#tabs{display:flex;gap:2px;border-top:1px solid var(--rule);background:var(--surface);padding-block:6px}
-#tabs button{flex:1 1 0;min-width:0;max-width:220px;margin-inline:auto;padding:0 3px;background:transparent;border-color:transparent;font-weight:500;font-size:clamp(10.5px,2.75vw,14px);min-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tabs button[aria-current=page]{background:var(--green);color:var(--on-green)}
-@media (max-width:420px){#tabs{padding-inline:4px;gap:1px}#tabs button{padding:0}}
+/* top bar of every screen but the home page, the language choice and the reader (which has its own header) */
+#topbar{display:flex;gap:8px;padding-block:6px;border-bottom:1px solid var(--rule);background:var(--surface)}
+#topbar button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;font-weight:600;color:var(--green)}
+#topbar svg,#homeBtn svg{width:20px;height:20px;fill:currentColor;flex:0 0 auto}
+#homeBtn{display:grid;place-items:center;flex:0 0 auto;width:46px;min-height:46px;padding:0;color:var(--green)}
+@media (max-width:360px){header{column-gap:6px}#navBtn{flex-basis:64px}}
 body:not([data-screen=read]) header,body:not([data-screen=read]) main,body:not([data-screen=read]) footer{display:none}
-body[data-screen=lang] #tabs,body[data-screen=home] #tabs{display:none}
+body[data-screen=lang] #topbar,body[data-screen=home] #topbar,body[data-screen=read] #topbar{display:none}
 body.immersive{padding-top:0;padding-bottom:0}
-body.chrome-hidden header,body.chrome-hidden footer,body.chrome-hidden #tabs,body.chrome-hidden #study .opts{display:none!important}
+body.chrome-hidden header,body.chrome-hidden footer,body.chrome-hidden #study .opts{display:none!important}
 body.chrome-hidden main[data-mode=page] #study{display:none!important}
 #fsBtn{min-width:38px;padding:0 10px;font-size:16px}
 
@@ -313,7 +315,6 @@ html[dir=rtl] .hp-day b{font-size:12.5px}
 .lib-body .dua-ar{font-size:23px;line-height:2}
 .lib-body[dir=rtl]>.lib-text{font-family:var(--arab);font-size:18px;line-height:2}
 .lib-body a{color:var(--green)}
-.back{min-height:36px;margin:0 0 10px;padding:0 12px;font-size:14px;color:var(--muted)}
 .hub-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:8px 5px;border-radius:14px;border:1px solid var(--rule);background:var(--surface);min-height:62px;min-width:0;white-space:normal}
 .dua-ico{width:clamp(26px,7vw,32px);height:clamp(26px,7vw,32px);object-fit:contain;display:block;flex:0 0 auto;pointer-events:none;user-select:none}
 .dua-ico.lg{width:46px;height:46px;flex:0 0 46px}

@@ -127,7 +127,6 @@ export function refreshMemo() {
   const later = all.filter(([, r]) => !r.by && r.due > today).sort((x, y) => x[1].due.localeCompare(y[1].due) || x[1].s - y[1].s);
   const known = new Set();
   all.forEach(([, r]) => (r.lvl >= 1 ? verses(r) : learned(r)).forEach(a => known.add(r.s * 1000 + a)));
-  $('memoBtn').textContent = due.length ? `${t('tabMemo')} (${due.length})` : t('tabMemo');
   $('stDone').textContent = known.size; $('stAll').textContent = all.length;
   $('stBar').value = known.size;
   $('memoSome').hidden = $('memoMore').hidden = !all.length; $('memoEmpty').hidden = !!all.length;

@@ -19,7 +19,7 @@ export const MOODS = [
       ph: 'Allahumma inni a‘udhu bika minal-hammi wal-hazan, wal-‘ajzi wal-kasal, wal-bukhli wal-jubn, wa dala‘id-dayni wa ghalabatir-rijal.',
       fr: 'Ô Allah, je cherche refuge auprès de Toi contre l’inquiétude et la tristesse, l’incapacité et la paresse, l’avarice et la lâcheté, le poids des dettes et l’oppression des hommes.',
       en: 'O Allah, I seek refuge in You from worry and grief, incapacity and laziness, stinginess and cowardice, the burden of debt, and being overpowered by men.',
-      src: { fr: 'Sahih al-Bukhari 6369', en: 'Sahih al-Bukhari 6369', ar: 'صحيح البخاري 6369' },
+      src: { fr: 'Sahih al-Bukhari 2893', en: 'Sahih al-Bukhari 2893', ar: 'صحيح البخاري 2893' },
     },
   },
   {
@@ -28,9 +28,9 @@ export const MOODS = [
     label: { fr: 'Triste / Éprouvé', en: 'Sad / Tested', ar: 'حزين / مبتلى' },
     verse: { s: 94, a: 5, b: 6 },
     hadith: {
-      fr: 'Étonnante est la situation du croyant : tout son sort est un bien — s’il est éprouvé, il patiente et c’est un bien pour lui.',
-      en: 'Wondrous is the affair of the believer: everything is good for him — if hardship strikes, he is patient and that is good for him.',
-      ar: 'عجبًا لأمر المؤمن إن أمره كله خير: إن أصابته ضراء صبر فكان خيرًا له.',
+      fr: 'Étonnante est la situation du croyant : tout son sort est un bien […] ; s’il est éprouvé, il patiente et c’est un bien pour lui.',
+      en: 'Wondrous is the affair of the believer: everything is good for him […]; if hardship strikes, he is patient and that is good for him.',
+      ar: 'عجبًا لأمر المؤمن إن أمره كله خير […] إن أصابته ضراء صبر فكان خيرًا له.',
       src: { fr: 'Sahih Muslim 2999', en: 'Sahih Muslim 2999', ar: 'صحيح مسلم 2999' },
     },
     dua: {
@@ -50,14 +50,14 @@ export const MOODS = [
       fr: 'Celui qui ne remercie pas les gens ne remercie pas Allah.',
       en: 'Whoever does not thank people does not thank Allah.',
       ar: 'لا يشكر الله من لا يشكر الناس.',
-      src: { fr: 'Jami‘ at-Tirmidhi 1954 (authentique)', en: 'Jami‘ at-Tirmidhi 1954 (sahih)', ar: 'جامع الترمذي 1954 (صحيح)' },
+      src: { fr: 'Abu Dawud 4811 · At-Tirmidhi 1954 (authentique)', en: 'Abu Dawud 4811 · At-Tirmidhi 1954 (sahih)', ar: 'أبو داود 4811 · الترمذي 1954 (صحيح)' },
     },
     dua: {
       ar: 'الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ',
       ph: 'Al-hamdu lillahilladhi bi ni‘matihi tatimmus-salihat.',
       fr: 'Louange à Allah par la grâce de Qui s’accomplissent les bonnes choses.',
       en: 'All praise is due to Allah, by whose grace good deeds are completed.',
-      src: { fr: 'Sunan Ibn Majah 3803 (authentique)', en: 'Sunan Ibn Majah 3803 (sahih)', ar: 'سنن ابن ماجه 3803 (صحيح)' },
+      src: { fr: 'Sunan Ibn Majah 3803 (bon)', en: 'Sunan Ibn Majah 3803 (hasan)', ar: 'سنن ابن ماجه 3803 (حسن)' },
     },
   },
   {
@@ -107,7 +107,7 @@ export const MOODS = [
       fr: 'Les œuvres les plus aimées d’Allah sont celles qui sont accomplies avec régularité, même si elles sont peu nombreuses.',
       en: 'The deeds most beloved to Allah are those done consistently, even if they are small.',
       ar: 'أحب الأعمال إلى الله أدومها وإن قل.',
-      src: { fr: 'Sahih al-Bukhari 6465 · Sahih Muslim 782', en: 'Sahih al-Bukhari 6465 · Sahih Muslim 782', ar: 'صحيح البخاري 6465 · صحيح مسلم 782' },
+      src: { fr: 'Sahih al-Bukhari 6465 · Sahih Muslim 783', en: 'Sahih al-Bukhari 6465 · Sahih Muslim 783', ar: 'صحيح البخاري 6465 · صحيح مسلم 783' },
     },
     dua: {
       ar: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ',
