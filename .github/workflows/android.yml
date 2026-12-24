@@ -1,4 +1,4 @@
-# Builds two installable test APKs: the full app, and the "coran" edition without the "Plus" sections. Start it from the "Actions" tab on GitHub.
+# Builds two installable test APKs: the full app, and the "coran" edition without the library. Start it from the "Actions" tab on GitHub.
 name: Android
 on: [workflow_dispatch]
 jobs:
@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: 21 }
+        with: { distribution: temurin, java-version: 21, cache: gradle }
       - uses: actions/cache@v5
         with: { path: public/data, key: "data-${{ hashFiles('scripts/build_data.py') }}" }
       - run: npm ci
@@ -19,7 +19,17 @@ jobs:
       - run: npm run build
       - run: test -d android || npx cap add android
       - run: npx cap sync android
-      - run: mkdir apk && cd android && chmod +x gradlew && ./gradlew assembleDebug && mv app/build/outputs/apk/debug/app-debug.apk ../apk/al-khalil-plus.apk
+      # Maven Central sometimes refuses GitHub's servers for a while (error 429): fetch the tools first, trying again.
+      # What was already downloaded is kept from one try to the next.
+      - run: |
+          cd android && chmod +x gradlew
+          for wait in 60 120 240 0; do
+            ./gradlew :app:dependencies --configuration debugRuntimeClasspath > /tmp/deps.log 2>&1 && ! grep -q FAILED /tmp/deps.log && exit 0
+            grep -m 3 -E "status code|went wrong" /tmp/deps.log || true
+            sleep $wait
+          done
+          echo "Downloads still incomplete: the build below shows the error."
+      - run: mkdir apk && cd android && ./gradlew assembleDebug && mv app/build/outputs/apk/debug/app-debug.apk ../apk/al-khalil-plus.apk
       - uses: actions/upload-artifact@v5
         with: { name: al-khalil-plus, path: apk/al-khalil-plus.apk }
       - run: npm run build:coran
