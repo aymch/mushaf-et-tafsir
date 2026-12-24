@@ -25,9 +25,9 @@ function wav(seconds) { // silent sound file
 async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, android, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, colorScheme: dark ? 'dark' : 'light', ...options });
   const audio = [], outside = [];
-  await context.route(u => u.hostname !== 'localhost', route => {
+  await context.route(u => u.hostname !== 'localhost', route => { // the three servers of the recitations
     const u = route.request().url();
-    if (!u.startsWith('https://cdn.islamic.network/')) { outside.push(u); return route.abort(); }
+    if (!/^https:\/\/(cdn\.islamic\.network|everyayah\.com|cdn\.mp3quran\.net)\//.test(u)) { outside.push(u); return route.abort(); }
     audio.push(u);
     return route.fulfill({ status: 200, contentType: 'audio/wav', body: wav(seconds) });
   });
@@ -156,6 +156,26 @@ const tests = {
     check('goes on to the next verse', true);
     await p.waitForFunction(() => document.querySelector('#mini').hidden);
     check('stops at the end of the range', audio.every(u => /\/(15|16)\.mp3$/.test(u)), audio);
+    await context.close();
+  },
+  async 'one surah after another'() {
+    const { page: p, context, audio } = await open({}, { seconds: 0.5 });
+    const title = () => p.locator('#miniTitle').textContent(), listen = async (r, s) => { await p.selectOption('#lR', r); await p.selectOption('#lS', String(s)); await p.click('#listenForm button[type=submit]'); };
+    await p.click('#hubListen');
+    await listen('ar.husary', 112);
+    check('verse by verse: goes on', await until(async () => await title() === 'Al-Falaq 113:1'), await title());
+    await p.click('#miniPrev'); check('back to the surah before', await until(async () => await title() === 'Al-Ikhlas 112:1'), await title());
+    await listen('ar.husary', 114);
+    check('stops after the last surah', await until(async () => await p.locator('#mini').isHidden(), 15000));
+    await listen('mp3q.adelrayyan', 113);
+    check('whole surahs: goes on', await until(async () => await title() === 'An-Nas'), await title());
+    await until(async () => await p.locator('#mini').isHidden());
+    await listen('mp3q.hazzaalbalushi', 1);
+    check('jumps to a surah the reciter has', await until(async () => await title() === 'Al-An‘am' || audio.some(u => u.endsWith('hazza-balushi/r1/006.mp3'))), await title());
+    await p.click('#miniStop');
+    await p.uncheck('#lChain'); audio.length = 0;
+    await listen('ar.husary', 112);
+    check('box unticked: stops at the end', await until(async () => audio.some(u => u.endsWith('/6225.mp3')) && await p.locator('#mini').isHidden()) && !audio.some(u => u.endsWith('/6226.mp3')), audio);
     await context.close();
   },
   async 'prayer reminders on Android'() {

@@ -12,7 +12,7 @@ import { practice, stopPractice } from '../memo/practice.js';
 import { wireBackground } from './background.js';
 import { canDownload, download, downloadedOf, downloadState, loadDownloads, offered, onDownloads, removeDownload } from './downloads.js';
 import { RECITERS } from './reciters.js';
-import { player, onPlayer, reciter, playRange, toggle, skip, stop, reload, setSpeed } from './player.js';
+import { player, onPlayer, reciter, playRange, toggle, canSkip, skip, stop, reload, setSpeed } from './player.js';
 
 const key = () => player.status === 'idle' ? '' : `${player.s}:${player.a}`;
 const reading = () => document.body.dataset.screen === 'read' && !document.querySelector('dialog[open]');
@@ -167,8 +167,8 @@ function render() {
   }[player.status];
   $('miniPlay').dataset.playing = busy;
   $('miniPlay').setAttribute('aria-label', busy ? t('listenPauseLabel') : t('listenPlayLabel'));
-  $('miniPrev').disabled = Boolean(r.surahServer) || player.a <= player.from;
-  $('miniNext').disabled = Boolean(r.surahServer) || player.a >= player.to;
+  $('miniPrev').disabled = !canSkip(-1);
+  $('miniNext').disabled = !canSkip(1);
   paintPlaying();
   if (seen !== key()) { seen = key(); follow(); }
 }
@@ -188,7 +188,7 @@ export function wireListen() {
     const ok = Number.isInteger(a) && Number.isInteger(b) && a >= 1 && a <= b && b <= surah(s)[3];
     $('listenMsg').hidden = ok;
     if (!ok) { $('listenMsg').textContent = t('memoInvalidRange')(surah(s)[3]); return; }
-    playRange(s, a, b);
+    playRange(s, a, b, true);
     $('listen').scrollTo({ top: 0, behavior: 'smooth' });
   };
   for (const select of document.querySelectorAll('[data-pref]')) {
@@ -196,6 +196,8 @@ export function wireListen() {
     select.value = prefs[k];
     select.onchange = () => { prefs[k] = +select.value; save(); if (k === 'speed') setSpeed(); render(); };
   }
+  $('lChain').checked = prefs.chain;
+  $('lChain').onchange = e => { prefs.chain = e.target.checked; save(); render(); };
   $('lFollow').checked = prefs.follow;
   $('lFollow').onchange = e => { prefs.follow = e.target.checked; save(); };
 
@@ -222,7 +224,7 @@ export function wireListen() {
   $('miniPrev').onclick = () => skip(-1);
   $('miniNext').onclick = () => skip(1);
   $('miniStop').onclick = stop;
-  $('tfListen').onclick = () => { if (selected) playRange(selected.s, selected.a, surah(selected.s)[3]); };
+  $('tfListen').onclick = () => { if (selected) playRange(selected.s, selected.a, surah(selected.s)[3], true); };
   wireBackground();
   onPlayer(render);
   showScreen(prefs.lang ? 'home' : 'lang');
