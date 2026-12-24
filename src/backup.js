@@ -19,7 +19,7 @@ function repairPrefs() {
   if (!int(prefs.page, 1, 604)) prefs.page = 1;
   prefs.marks = prefs.marks.filter(p => int(p, 1, 604));
   prefs.verseMarks = (Array.isArray(prefs.verseMarks) ? prefs.verseMarks : []).filter(k => typeof k === 'string' && /^\d{1,3}:\d{1,3}$/.test(k));
-  if (!['hanafi', 'maliki', 'shafii', 'hanbali'].includes(prefs.madhhab)) prefs.madhhab = 'maliki';
+  for (const k of ['omraTawaf', 'omraSai']) if (!int(prefs[k], 0, 7)) prefs[k] = 0;
   if (!core.tr.some(t => t.id === prefs.tr)) prefs.tr = 'fr1';
   if (!core.tf.some(t => t.id === prefs.tf)) prefs.tf = 'mukhtasar-fr';
   if (![null, 'page', 'split', 'verses'].includes(prefs.mode)) prefs.mode = null;

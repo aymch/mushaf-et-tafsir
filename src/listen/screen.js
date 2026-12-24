@@ -20,7 +20,7 @@ export function showScreen(name) {
   document.body.dataset.screen = name;
   $('langScreen').hidden = name !== 'lang';
   // the "coran" edition does not have them all
-  for (const id of ['home', 'listen', 'today', 'prayer', 'more', 'learn', 'fiqh', 'dua', 'mood', 'names', 'nawawi', 'prophets']) if ($(id)) $(id).hidden = name !== id;
+  for (const id of ['home', 'listen', 'today', 'prayer', 'more', 'learn', 'omra', 'dua', 'mood', 'names', 'nawawi', 'prophets']) if ($(id)) $(id).hidden = name !== id;
   if (name !== 'read') { stopPractice(null); closeTafsir(); }
   if (name === 'listen' && player.status === 'idle') defaultRange();
   document.dispatchEvent(new CustomEvent('screen', { detail: name }));

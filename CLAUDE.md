@@ -31,12 +31,14 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   fenêtre d'analyse ramenée de 30 à 8 s (`shrink.js`), comparaison au texte (`align.js`). Micro du système : `voice.js`.
 - `src/listen/` : récitateurs (`reciters.js`), lecteur sans interface (`player.js`),
   sourates téléchargées (`downloads.js`, application seulement ; les fichiers sur l'appareil font foi, hors sauvegarde), écran et mini-lecteur (`screen.js`).
-- Deux éditions, même code : `src/more.js` et les blocs `<!-- plus -->` de `index.html` (prophètes, fiqh, dou‘a, humeur,
+- Deux éditions, même code : `src/more.js` et les blocs `<!-- plus -->` de `index.html` (prophètes, Omra, dou‘a, humeur,
   apprendre à prier) sont absents de l'édition « coran ». Rien d'autre ne doit importer ces modules.
 - `src/library/` : 99 noms d'Allah (`names.js` : liste et références, `namescreen.js`) et 42 hadiths de Nawawi (`hadiths.js`).
   `src/library/data/` est produit par `node scripts/build_library.mjs` depuis HadeethEnc.com : ne jamais modifier ces fichiers à la main ;
   relancer le script pour suivre les mises à jour de la source, puis relire `git diff`.
 - Pas de menu en bas : `#topbar` (Accueil, et Bibliothèque dans ses rubriques) en haut de chaque écran, `#homeBtn` dans l’en-tête du lecteur.
+- `src/omra/` : la Omra pas à pas, d’après le seul guide cité en tête de `data.js` (ne rien ajouter qui n’y soit pas) ; tours comptés dans `prefs.omraTawaf` et `prefs.omraSai`.
+  `src/library/verse.js` affiche les versets cités dans la bibliothèque depuis les données du Coran.
 - `src/home/` : choix de la langue et accueil (prières du jour, carte du moment, quotidien, rubriques).
   Carte du moment : dou‘a selon l’heure (`src/dua/moment.js`, édition complète), verset du jour entre Dhuhr et ‘Asr et dans l’édition « coran ».
   Verset du jour : `verses.js` ne contient que des références ; le verset est affiché entier ou pas du tout.

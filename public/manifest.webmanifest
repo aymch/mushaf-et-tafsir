@@ -1,7 +1,7 @@
 {
   "name": "Al-Khalil",
   "short_name": "Al-Khalil",
-  "description": "Coran, tafsir, mémorisation vocale, prophètes, fiqh, dou‘a, horaires de prière, Qibla et mosquées proches — gratuit, sans pub ni compte.",
+  "description": "Coran, tafsir, mémorisation vocale, prophètes, Omra, dou‘a, horaires de prière, Qibla et mosquées proches — gratuit, sans pub ni compte.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0a5442",

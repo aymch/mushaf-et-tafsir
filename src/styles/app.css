@@ -448,6 +448,8 @@ button.option{display:block;width:100%;text-align:left;padding:8px 12px;margin-b
 .dua-tr{margin:6px 0 0;font:15.5px/1.65 var(--read);color:var(--ink)}
 .dua-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--rule)}
 .dua-src{color:var(--muted);font-size:12px}
+.dua-count{width:100%;min-height:52px;margin-top:10px;font-size:19px;font-weight:700;color:var(--green);border-color:var(--green);font-variant-numeric:tabular-nums;touch-action:manipulation}
+.dua-count.done{background:var(--green);color:var(--on-green)}
 .dua-copy{min-height:32px;padding:0 12px;font-size:12.5px}
 #memoVoice[aria-pressed=true],#memoWhisper[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on-green)}
 #memoVoice[aria-pressed=true]{animation:pPulse 1.4s ease-in-out infinite}
@@ -503,14 +505,9 @@ button.option{display:block;width:100%;text-align:left;padding:8px 12px;margin-b
 .pr-step-head b{display:block;font-size:15.5px;margin-bottom:2px}
 .pr-pose-wrap{flex:0 0 58px;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;background:var(--leaf);border:1px solid var(--gold);color:var(--green)}
 .pr-pose{width:46px;height:46px;fill:currentColor}
+.hub-ico .pr-pose{width:34px;height:34px;color:var(--green)}
 
-/* fiqh */
-.fq-schools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 16px}
-@media (max-width:520px){.fq-schools{grid-template-columns:1fr 1fr}}
-.fq-school{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border-radius:12px;border:1px solid var(--rule);background:var(--surface);min-height:58px}
-.fq-school b{font-size:14.5px;font-weight:600}
-.fq-school small{font-size:12px;color:var(--muted)}
-.fq-school[aria-pressed=true]{border-color:var(--gold);background:var(--mark);box-shadow:0 0 0 1px var(--gold)}
+/* cards of the library */
 .fq-card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .fq-card[open]{border-color:var(--green)}
 .fq-card summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}
@@ -592,3 +589,16 @@ button.option{display:block;width:100%;text-align:left;padding:8px 12px;margin-b
   .hub-card:hover{transform:translateY(-2px);border-color:var(--gold)}
 }
 
+/* the ‘Umrah */
+.om-step.fq-body{margin-top:0;padding:14px}
+#omraContent a{color:var(--green)}
+.om-step h2{display:flex;gap:10px;align-items:center;margin:0 0 8px;font-size:17px}
+.om-step .dua-card{margin:10px 0 0;background:var(--leaf)}
+.om-verse{margin:10px 0;padding:8px 12px;border-inline-start:3px solid var(--gold)}
+.om-count{margin-top:12px;padding:12px;border:1px solid var(--green);border-radius:14px;text-align:center}
+.om-num{font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--green)}
+.om-count .hint{margin:4px 0 10px;font-size:15px}
+.om-count .row{gap:8px}
+.om-count button{min-height:56px;font-size:16px;touch-action:manipulation}
+.om-count .primary{flex:1}
+.om-count.done{background:var(--mark);border-color:var(--gold)}

@@ -1,7 +1,6 @@
 // Learning to pray: the steps of the prayer, on their own screen. Only in the edition with the library.
 import { $, el } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
-import { showScreen } from '../listen/screen.js';
 import { SALAH_STEPS, poseSvg } from './guide.js';
 
 function render() {
@@ -29,10 +28,6 @@ function render() {
     frag.append(card);
   });
 
-  const fiqhBtn = el('button', 'primary wide', t('prSeeFiqh'));
-  fiqhBtn.type = 'button';
-  fiqhBtn.onclick = () => showScreen('fiqh');
-  frag.append(fiqhBtn);
   $('learnContent').replaceChildren(frag);
 }
 

@@ -148,5 +148,5 @@ aymen.chamame@gmail.com
 - [ ] Réponse écrite d'**IslamHouse** pour la liste des 99 noms (ou retrait avant sortie publique).
 - [ ] Correction de **HadeethEnc** pour le hadith 4709, puis relancer `node scripts/build_library.mjs`.
 - [ ] Choix pour **`Surahs.ttf`** (autorisation ou remplacement par `Amiri`).
-- [ ] Relecture humaine des contenus pédagogiques (**Histoires des prophètes**, **Fiqh al-‘Ibadat**, **Dou‘a**, **Étapes de la prière**, **sens français des 99 noms**).
+- [ ] Relecture humaine des contenus pédagogiques (**Histoires des prophètes**, **La Omra**, **Dou‘a**, **Étapes de la prière**, **sens français des 99 noms**).
 - [ ] Vérifier périodiquement les versions QuranEnc (`french_rashid v1.0.6`, `french_montada v1.0.0`).

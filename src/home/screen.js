@@ -113,6 +113,7 @@ export function wireHome() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { paintDaily(); paintCard(); } });
   setInterval(() => { paintDaily(); paintCard(); }, 30000);
   addEventListener('resize', fitCard);
+  document.fonts.addEventListener('loadingdone', fitCard); // a font that arrives late changes the heights
   $('homeVerse').onclick = e => { if (!e.target.closest('.note')) shown?.open(); };
   document.querySelectorAll('[data-pick-lang]').forEach(b => {
     b.onclick = () => chooseLang(b.dataset.pickLang);
