@@ -297,10 +297,17 @@ html[dir=rtl] #dailyOpen span{transform:scaleX(-1)}
 .screen h1{margin:0 0 12px;font-size:22px}
 #listen h2{margin:22px 0 10px;font-size:15px}
 #listenMsg{margin:8px 0 0}
-#reciters{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:8px}
-#reciters button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 12px;min-height:60px}
-#reciters button small{color:var(--muted);font-size:12px}
-#reciters button[aria-checked=true]{border-color:var(--gold);background:var(--mark);box-shadow:0 0 0 1px var(--gold)}
+#dlBox{margin-top:14px;border:1px solid var(--rule);border-radius:10px;background:var(--surface);padding:4px 14px}
+.dl{display:flex;align-items:center;gap:8px;padding:8px 0;min-height:56px}
+.dl>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dl b{font-weight:600}
+.dl small{color:var(--muted);font-size:12.5px}
+.dl progress{width:100%}
+.dl button{flex:0 0 auto}
+#dlAll{border-top:1px solid var(--rule)}
+#dlAll summary{cursor:pointer;color:var(--muted);font-size:14px;padding:10px 0}
+#dlList{max-height:50vh;overflow:auto}
+#dlList .dl{border-top:1px solid var(--rule)}
 #now{border:1px solid var(--gold);border-radius:10px;background:var(--leaf);padding:12px 16px}
 #now .row b{flex:1;min-width:0}
 #mini{display:flex;gap:6px;align-items:center;border-top:1px solid var(--gold);background:var(--surface);padding-block:6px}

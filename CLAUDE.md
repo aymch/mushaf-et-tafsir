@@ -29,7 +29,8 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - `src/memo/` : suivi (`store.js`), calendrier de révision (`dashboard.js`), séance avec mots masqués (`practice.js`).
   Voix Coran : micro (`whisper.js`), découpage en direct (`segment.js`), modèle dans un worker (`whisper.worker.js`),
   fenêtre d'analyse ramenée de 30 à 8 s (`shrink.js`), comparaison au texte (`align.js`). Micro du système : `voice.js`.
-- `src/listen/` : récitateurs (`reciters.js`), lecteur sans interface (`player.js`), écran et mini-lecteur (`screen.js`).
+- `src/listen/` : récitateurs (`reciters.js`), lecteur sans interface (`player.js`),
+  sourates téléchargées (`downloads.js`, application seulement ; les fichiers sur l'appareil font foi, hors sauvegarde), écran et mini-lecteur (`screen.js`).
 - `src/home/` : choix de la langue et accueil (quotidien, prochaine prière, rubriques).
 - `src/today/` : « Mon quotidien coranique » (`screen.js`) avec deux blocs : lecture du jour et versets à mémoriser.
   Règles sans interface (`logic.js`, testé par `tests/logic.mjs`), pages lues détectées après 20 s à l'écran, ou 5 s puis page suivante
@@ -62,8 +63,8 @@ une fonction importée au niveau racine.
 ## Récitations
 
 Un fichier MP3 par verset : `https://cdn.islamic.network/quran/audio/<kbps>/<édition>/<1..6236>.mp3`.
-Les tests simulent ce serveur. **La liste des récitateurs n'a pas été vérifiée contre le vrai serveur** :
-lancer `npm run check:audio` en premier et corriger `reciters.js`.
+Les tests simulent ce serveur. La liste des récitateurs a été vérifiée contre les vrais serveurs le 24 décembre 2026
+(premier et dernier verset) : relancer `npm run check:audio` après tout changement de `reciters.js`.
 Vérifier aussi à l'oreille la basmala au début des sourates, selon le récitateur.
 
 ## Feuille de route
@@ -74,8 +75,8 @@ Vérifier aussi à l'oreille la basmala au début des sourates, selon le récita
 2. Choisir `appId`, générer `android/` et `ios/`, les versionner. Icône et écran de démarrage (`@capacitor/assets`).
 3. Audio en arrière-plan : iOS (`UIBackgroundModes` = `audio`, session audio) ; Android (service au premier plan).
    Les pauses programmées en JavaScript peuvent être ralenties écran éteint : prévoir un plugin natif.
-4. Téléchargement des récitations pour l'écoute hors ligne (`@capacitor/filesystem`) ; islamic.network
-   demande aux applications de garder les fichiers chez elles plutôt que de les redemander.
+4. Téléchargement des sourates : fait, à essayer sur de vrais téléphones. Pour l'App Store, `@capacitor/filesystem`
+   demande un fichier `PrivacyInfo.xcprivacy` (NSPrivacyAccessedAPICategoryFileTimestamp, raison C617.1).
 5. Bouton retour Android (fermer tafsir, dialogues, séance) avec `@capacitor/app`.
 6. Garder l'écran allumé pendant la lecture ; zones sûres sur appareils réels.
 7. Taille de l'app : envisager le téléchargement des tafsirs à la demande.

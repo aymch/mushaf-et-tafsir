@@ -9,6 +9,7 @@ import { translation } from '../reader/study.js';
 import { selected, closeTafsir } from '../reader/tafsir.js';
 import { fillSurahSelect, pageRange } from '../memo/dashboard.js';
 import { practice, stopPractice } from '../memo/practice.js';
+import { canDownload, download, downloadedOf, downloadState, loadDownloads, offered, onDownloads, removeDownload } from './downloads.js';
 import { RECITERS } from './reciters.js';
 import { player, onPlayer, reciter, playRange, toggle, skip, stop, reload, setSpeed } from './player.js';
 
@@ -41,6 +42,7 @@ export function paintPlaying() {
 function fill(s, a, b) {
   $('lS').value = s; $('lA').max = $('lB').max = surah(s)[3];
   $('lA').value = a; $('lB').value = b;
+  drawDownloads();
 }
 function defaultRange() {
   const s = core.first[page - 1][0];
@@ -86,18 +88,71 @@ async function drawNow() {
 }
 
 function drawReciters() {
-  $('reciters').replaceChildren(...RECITERS.map(r => {
-    const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.id = r.id;
-    const styleLabel = r.style === 'Enseignement' ? t('styleTeaching') : r.style;
-    const extra = r.surahServer ? ` · ${t('fullSurahTag')}${r.surahs ? ` (${r.surahs.length}/114)` : ''}` : '';
-    const arabic = el('small', '', `${r.ar} · ${styleLabel}${extra}`);
-    b.append(el('b', '', r.name), arabic);
-    b.onclick = () => { prefs.reciter = r.id; save(); markReciter(); reload(); };
-    return b;
-  }));
-  markReciter();
+  const ar = document.documentElement.lang === 'ar';
+  const group = (title, list) => {
+    const g = el('optgroup'); g.label = title;
+    g.append(...list.map(r => {
+      const style = r.style === 'Enseignement' ? t('styleTeaching') : r.style, { count } = downloadedOf(r);
+      const o = el('option', '', `${ar ? r.ar : r.name} · ${style}${r.surahs ? ` (${r.surahs.length}/114)` : ''}${count ? ` · ⬇ ${count}` : ''}`);
+      o.value = r.id;
+      return o;
+    }));
+    return g;
+  };
+  $('lR').replaceChildren(group(t('verseByVerseTag'), RECITERS.filter(r => !r.surahServer)), group(t('fullSurahTag'), RECITERS.filter(r => r.surahServer)));
+  $('lR').value = reciter().id;
 }
-const markReciter = () => $('reciters').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.id === reciter().id));
+
+/* ---------- downloads ---------- */
+const size = bytes => `${(bytes / 1e6).toFixed(bytes < 1e7 ? 1 : 0)} ${t('megabytes')}`;
+// one surah of the chosen reciter: its state and what can be done with it
+function downloadRow(s) {
+  const row = el('div', 'dl'), text = el('span'), state = el('small'), bar = el('progress'), go = el('button'), del = el('button', 'quiet');
+  go.type = del.type = 'button'; bar.max = 1;
+  bar.setAttribute('aria-label', t('dlButton'));
+  text.append(el('b', '', `${s}. ${surahName(s)}`), state, bar);
+  row.append(text, go, del);
+  go.onclick = () => download(reciter(), s);
+  del.onclick = () => {
+    if (!del.dataset.sure && downloadState(reciter(), s).status === 'done') { del.dataset.sure = '1'; del.textContent = t('btnConfirm'); return; }
+    removeDownload(reciter(), s);
+  };
+  row.paint = () => {
+    const r = reciter(), { status, bytes, ratio } = downloadState(r, s), has = offered(r, s), busy = status === 'run' || status === 'wait';
+    state.textContent = !has ? t('statusSurahNA') : {
+      none: t('dlNone'), wait: t('dlWait'), run: `${Math.floor(ratio * 100)} % · ${size(bytes)}`,
+      partial: t('dlPartial'), error: t('dlError'), done: `✓ ${t('dlDone')} · ${size(bytes)}`,
+    }[status];
+    bar.hidden = !busy; bar.value = ratio;
+    go.hidden = !has || busy || status === 'done';
+    go.textContent = status === 'none' ? t('dlButton') : t('dlResume');
+    del.hidden = !has || status === 'none';
+    if (status !== 'done') delete del.dataset.sure;
+    if (!del.dataset.sure) del.textContent = busy ? t('dlCancel') : t('btnRemove');
+  };
+  row.paint();
+  return row;
+}
+let rows = [], counted = '';
+function drawDownloads() { // after a change of reciter, surah or language
+  $('dlBox').hidden = !canDownload;
+  if (!canDownload) return;
+  rows = [downloadRow(+$('lS').value)];
+  $('dlNow').replaceWith(rows[0]); rows[0].id = 'dlNow';
+  if ($('dlAll').open) {
+    const all = Array.from({ length: 114 }, (_, i) => downloadRow(i + 1));
+    $('dlList').replaceChildren(...all);
+    rows.push(...all);
+  } else $('dlList').replaceChildren();
+  paintDownloads();
+}
+function paintDownloads() {
+  rows.forEach(row => row.paint());
+  const { count, bytes } = downloadedOf(reciter());
+  $('dlSum').textContent = t('dlAll')(count, size(bytes));
+  const now = RECITERS.map(r => downloadedOf(r).count).join();
+  if (now !== counted) { counted = now; drawReciters(); }
+}
 
 function render() {
   const idle = player.status === 'idle', busy = ['loading', 'playing', 'gap'].includes(player.status);
@@ -151,7 +206,11 @@ export function wireListen() {
   $('lFollow').onchange = e => { prefs.follow = e.target.checked; save(); };
 
   drawReciters();
-  document.addEventListener('langchange', () => { fillSurahSelect($('lS')); drawReciters(); render(); });
+  $('lR').onchange = () => { prefs.reciter = $('lR').value; save(); drawDownloads(); reload(); };
+  $('dlAll').ontoggle = drawDownloads;
+  onDownloads(paintDownloads);
+  loadDownloads().catch(e => console.warn('downloads', e));
+  document.addEventListener('langchange', () => { const s = $('lS').value; fillSurahSelect($('lS')); $('lS').value = s; drawReciters(); drawDownloads(); render(); });
 
   document.querySelectorAll('button[data-screen]').forEach(b => b.onclick = () => showScreen(b.dataset.screen));
   const toVerse = async () => {

@@ -1,6 +1,7 @@
 // Plays a range of verses of one surah, one file per verse. No page elements here.
 import { surah, verseIndex } from '../data.js';
 import { prefs } from '../state.js';
+import { localUrl } from './downloads.js';
 import { RECITERS, BITRATES, reciterUrl } from './reciters.js';
 
 const audio = new Audio(), ahead = new Audio(); // `ahead` warms the cache for the next verse
@@ -14,7 +15,7 @@ const emit = status => { if (status) player.status = status; listeners.forEach(f
 export const reciter = () => RECITERS.find(r => r.id === prefs.reciter) || RECITERS[0];
 
 const worked = {}; // reciter id -> quality that answered
-let qualities = [], timer = 0;
+let qualities = [], timer = 0, local = ''; // local: the file on the device, if the surah was downloaded
 const url = (a, kbps) => reciterUrl(reciter(), kbps, verseIndex(player.s, a) + 1, player.s, a);
 
 export function playRange(s, from, to) {
@@ -35,11 +36,12 @@ function load() {
     return emit('missing');
   }
   qualities = (r.everyayah || r.surahServer) ? [...r.kbps] : [...new Set([worked[r.id], ...r.kbps, ...BITRATES].filter(Boolean))];
+  local = localUrl(r, player.s, player.a);
   mediaSession();
   attempt();
 }
 function attempt() {
-  audio.src = url(player.a, qualities[0]);
+  audio.src = local || url(player.a, qualities[0]);
   audio.defaultPlaybackRate = audio.playbackRate = +prefs.speed;
   emit('loading');
   start();
@@ -54,13 +56,13 @@ function start() {
 
 audio.addEventListener('error', () => {
   if (player.status === 'idle') return;
-  qualities.shift();
+  if (local) local = ''; else qualities.shift(); // an unreadable file: back to the network
   if (qualities.length && player.status !== 'paused') attempt(); else emit('error');
 });
 audio.addEventListener('playing', () => {
   const r = reciter();
-  worked[r.id] = qualities[0];
-  if (!r.surahServer && player.a < player.to) ahead.src = url(player.a + 1, qualities[0]);
+  if (!local) worked[r.id] = qualities[0];
+  if (!r.surahServer && player.a < player.to && !localUrl(r, player.s, player.a + 1)) ahead.src = url(player.a + 1, qualities[0]);
   emit('playing');
 });
 audio.addEventListener('pause', () => { if (!audio.ended && player.status === 'playing') emit('paused'); });

@@ -66,10 +66,10 @@ for (const [w, h] of [[360, 740], [390, 844], [1024, 700], [1440, 900]]) {
   // listening section
   await p.click('button[data-screen="listen"]');
   l = await layout(p); check(`${t} listen layout`, sound(l), l);
-  check(`${t} reciters`, await num(p, '#reciters button') >= 15 && await num(p, '#reciters [aria-checked="true"]') === 1);
+  check(`${t} reciters`, await num(p, '#lR option') >= 15);
   check(`${t} default range`, (await p.evaluate(() => [lS.value, lA.value, lB.value].join())) === '2,1,286');
   await shot(p, `${t}-listen`);
-  await p.click('#reciters button[data-id="ar.husary"]');
+  await p.selectOption('#lR', 'ar.husary');
   await p.fill('#lA', '8'); await p.fill('#lB', '10'); await p.click('#listenForm button[type=submit]');
   await p.waitForSelector('#mini:not([hidden])'); await p.waitForSelector('#nowVerse .g'); await asked(requests);
   check(`${t} first file`, requests[0]?.endsWith('/128/ar.husary/15.mp3'), requests[0]); // 2:8 is verse 15 of the book

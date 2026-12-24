@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and earlier. Downloaded recitations would exceed the 25 MB limit and block the whole backup. -->
+<full-backup-content>
+    <exclude domain="file" path="recitations/" />
+</full-backup-content>
