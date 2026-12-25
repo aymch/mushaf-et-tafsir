@@ -59,8 +59,8 @@ export function wireNative() {
   });
   document.addEventListener('screen', syncFullscreen);
 
-  // no button over the page: a tap on it brings the menus back
-  $('fsBtn').onclick = () => { toggleChrome(); toast(t('fullscreenHint')); };
+  // no button over the page: a tap on it brings the menus back (with the tafsir: at the top or the bottom)
+  $('fsBtn').onclick = () => { toggleChrome(); toast(t(prefs.readCtx === 'read' ? 'fullscreenHint' : 'fullscreenTafsir')); };
 
   if (!Capacitor.isNativePlatform()) return;
 
@@ -73,8 +73,8 @@ export function wireNative() {
     }
     if (barHidden()) return showBar();
     if (practice) { stopPractice(); return; }
-    if (document.body.classList.contains('chrome-hidden')) return toggleChrome();
     if (!$('tafsir').hidden) return closeTafsir();
+    if (document.body.classList.contains('chrome-hidden')) return toggleChrome();
     const back = up();
     if (back) return showScreen(back);
     App.exitApp();

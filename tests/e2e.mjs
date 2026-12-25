@@ -436,6 +436,30 @@ const tests = {
     check('a tap brings the buttons back', await p.evaluate(() => { const c = phone.calls.filter(([a, , o]) => a === 'SystemBars' && o.bar === 'NavigationBar'); return c.at(-1)[1] === 'show'; }));
     await context.close();
   },
+  async 'the tafsir in full screen'() {
+    const { page: p, context } = await open({ page: 305, readCtx: 'tafsir', rev: 1 }, { w: 360, h: 780 });
+    const alone = () => p.evaluate(() => document.body.classList.contains('chrome-hidden')), sheet = p.locator('#tafsir');
+    await p.click('#hubRead'); await p.waitForSelector('.leaf .g'); await p.click('#fsBtn'); await p.waitForTimeout(400);
+    check('told how it works', (await p.locator('#toast').textContent()).includes('tafsir'));
+    const word = p.locator('.leaf .ln .g').nth(30), verse = await word.getAttribute('data-v');
+    await word.tap(); await p.waitForTimeout(400);
+    check('a verse opens its tafsir, still in full screen', await sheet.isVisible() && await alone() && (await text(p, '#tfTitle')).includes(verse.split(':')[1]), verse);
+    await p.click('#tfNext'); await p.waitForTimeout(300); check('next verse', await sheet.isVisible() && await alone());
+    await p.keyboard.press('Escape'); await p.waitForTimeout(400); check('closed first, the page stays alone', await sheet.isHidden() && await alone());
+    const gap = await p.evaluate(() => { // between two words of a line
+      for (const row of document.querySelectorAll('.leaf .ln')) {
+        const g = [...row.querySelectorAll('.g')].map(x => x.getBoundingClientRect());
+        for (let i = 1; i < g.length; i++) { const x = (g[i - 1].left + g[i].right) / 2, y = g[i].top + g[i].height / 2; if (y > 60 && y < innerHeight - 60 && document.elementFromPoint(x, y) === row) return [x, y]; }
+      }
+      return null;
+    });
+    if (gap) { await p.touchscreen.tap(...gap); await p.waitForTimeout(400); }
+    check('between two words too', gap && await sheet.isVisible() && await alone(), gap);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    await p.touchscreen.tap(180, 14); await p.waitForTimeout(300); check('the top brings the menus back', !await alone() && await sheet.isHidden());
+    await p.click('#fsBtn'); await p.waitForTimeout(300); await p.touchscreen.tap(180, 768); await p.waitForTimeout(300); check('the bottom too', !await alone() && await sheet.isHidden());
+    await context.close();
+  },
   async 'sources of the views of the schools'() {
     const { page: p, context } = await open({});
     for (const [name, n] of [['learn', 4], ['wudu', 2], ['ghusl', 1], ['fasting', 5], ['janaza', 2]]) {

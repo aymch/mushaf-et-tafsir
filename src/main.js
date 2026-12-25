@@ -34,6 +34,15 @@ import { pushDown, wireSheets } from './ui/sheet.js';
 import { applyTheme, wireTheme } from './ui/theme.js';
 
 /* ---------- wiring ---------- */
+const EDGE = 44; // px
+// the verse under the finger, or the nearest one when it falls between two words
+function verseAt(e) {
+  const hit = e.target.closest('[data-v]');
+  if (hit) return hit;
+  const far = n => { const r = n.getBoundingClientRect(); return Math.max(r.left - e.clientX, e.clientX - r.right); };
+  const [near] = [...e.target.closest('.ln')?.querySelectorAll('[data-v]') || []].sort((a, b) => far(a) - far(b));
+  return near && far(near) < 24 ? near : null;
+}
 function wire() {
   const turn = d => { if (practice) return turnPractice(d); const p = page + d; if (p >= 1 && p <= 604) show(p); };
   $('next').onclick = () => turn(1);
@@ -110,12 +119,11 @@ function wire() {
       if (w && !inspectPracticedWord(w)) togglePracticedWord(w);
       return;
     }
-    if (prefs.readCtx === 'read' || document.body.classList.contains('chrome-hidden')) { // reading only, or full screen: tap toggles menus, never pops Tafsir
-      if (!String(getSelection())) toggleChrome();
-      return;
-    }
-    const t = e.target.closest('[data-v]');
-    if (!t || String(getSelection())) return;
+    if (String(getSelection())) return;
+    const alone = document.body.classList.contains('chrome-hidden'), t = verseAt(e);
+    // reading only: a tap shows or hides the menus. With the tafsir, in full screen: the top and the bottom of the screen, or beside the verses.
+    if (prefs.readCtx === 'read' || (alone && (!t || e.clientY < EDGE || e.clientY > innerHeight - EDGE))) return toggleChrome();
+    if (!t) return;
     const [s, a] = t.dataset.v.split(':').map(Number);
     openTafsir(s, a);
   });
@@ -143,8 +151,8 @@ function wire() {
     if (e.key === 'ArrowLeft') turn(1);
     else if (e.key === 'ArrowRight') turn(-1);
     else if (e.key === 'Escape' && practice) stopPractice();
-    else if (e.key === 'Escape' && document.body.classList.contains('chrome-hidden')) toggleChrome();
     else if (e.key === 'Escape' && !$('tafsir').hidden) closeTafsir();
+    else if (e.key === 'Escape' && document.body.classList.contains('chrome-hidden')) toggleChrome();
     else if (e.key === 'Backspace' && practice) { e.preventDefault(); hideLast(); }
     else if (e.key === ' ' && practice && !e.target.closest('button')) { e.preventDefault(); reveal(false); }
   });
