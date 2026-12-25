@@ -1,5 +1,6 @@
 // Date, progress, and Quranic recitation alignment rules, without a browser.
 import { CalculationParameters, Coordinates, PrayerTimes } from 'adhan';
+import { PRAYERS, matchMosque, timesOf } from '../src/prayer/method.js';
 import { planReminders } from '../src/prayer/plan.js';
 import { momentDuas } from '../src/dua/moment.js';
 import { civilDate, hijriDate } from '../src/home/date.js';
@@ -265,6 +266,27 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
     for (const f of readdirSync(dir)) for (const d of JSON.parse(readFileSync(new URL(f, dir)))) for (const l of d.l) if (l[0] === 't') for (const [s, a, , w] of l[1]) (words[`${s}:${a}`] ??= []).push(w);
     for (const n of NAMES.slice(0, FROM_QURAN)) assert.ok(words[n.verse]?.some(w => bare(w).includes(bare(n.ar.replace('ؤُو', 'و')))), `${n.ph} is not in ${n.verse}`);
   }
+}
+
+// the times set on those of a mosque: the method found, and the margins kept
+{
+  const [lat, lng] = [50.85, 4.35], winter = new Date(2026, 11, 25, 12), spring = new Date(2027, 2, 10, 12), hm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const start = { prayerMethod: 'BEL', prayerMadhab: 'shafi', prayerAngles: [], prayerAdjust: {} };
+  const board = (s, date) => { const x = timesOf(lat, lng, date, s); return Object.fromEntries(PRAYERS.map(k => [k, hm(x[k])])); };
+  const near = (a, b) => PRAYERS.every(k => { const [x, y] = [a[k], b[k]].map(z => z.split(':').reduce((h, m) => h * 60 + +m, 0)); return Math.abs(x - y) <= 3; });
+  assert.deepEqual(matchMosque(lat, lng, winter, board(start, winter), start), start, 'nothing changes when the times agree');
+  for (const mosque of [
+    { ...start, prayerAdjust: { dhuhr: 5, maghrib: 3 } }, { ...start, prayerMethod: 'UOIF', prayerAdjust: { maghrib: 4 } }, { ...start, prayerMethod: 'MWL', prayerMadhab: 'hanafi' },
+    { ...start, prayerMethod: 'Turkey' }, { ...start, prayerMethod: 'Custom', prayerAngles: [13.5, 13.5], prayerAdjust: { asr: 2 } },
+  ]) {
+    const found = matchMosque(lat, lng, winter, board(mosque, winter), start), name = JSON.stringify([mosque, found]);
+    assert.deepEqual(board(found, winter), board(mosque, winter), `same times that day: ${name}`);
+    assert.ok(near(board(found, spring), board(mosque, spring)), `still right in spring: ${name}`);
+    assert.equal(found.prayerMadhab, mosque.prayerMadhab, name);
+  }
+  assert.deepEqual(matchMosque(lat, lng, winter, { ...board(start, winter), dhuhr: '13:45' }, start), { wrong: 'dhuhr' }, 'the iqama is not taken for the adhan');
+  const june = new Date(2027, 5, 21, 12), late = { ...start, prayerAdjust: { isha: 12 } };
+  assert.deepEqual(board(matchMosque(lat, lng, june, board(late, june), start), june), board(late, june), '‘Isha around midnight, in June');
 }
 
 // prayer reminders: each one at the time of its own day, none in the past

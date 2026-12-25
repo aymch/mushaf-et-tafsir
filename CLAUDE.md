@@ -66,6 +66,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Verset du jour : `verses.js` ne contient que des références ; le verset est affiché entier ou pas du tout.
 - `src/prayer/` : horaires (`screen.js`, calculés sur l’appareil), mosquées (`mosques.js`, seul envoi de la position, à OpenStreetMap).
   Lieu demandé au téléphone une seule fois, à l’accueil (`findPlace`), puis suivi ; nom de la ville trouvé sur l’appareil (`place.js`, GeoNames, `python scripts/build_places.py`).
+  Méthodes et « Caler sur ma mosquée » : `method.js` (sans interface). L’utilisateur recopie les horaires du jour ; on en déduit la méthode (ou les angles) et des minutes de marge (`prefs.prayerAngles`, `prefs.prayerAdjust`). L’API de Mawaqit est privée : ne pas l’utiliser sans leur accord écrit.
   Aucune ville par défaut : tant que `prefs.prayerCity` est vide et sans GPS, l’app demande le lieu et n’affiche aucun horaire.
   Rappels : une notification datée par prière (`plan.js`), sur 30 jours (12 sur iOS, limité à 64), renouvelées à chaque ouverture.
 - `src/today/` : « Mon quotidien coranique » (`screen.js`) avec deux blocs : lecture du jour et versets à mémoriser.

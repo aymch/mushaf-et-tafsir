@@ -6,7 +6,7 @@ export const prefs = {
   lang: '', theme: 'auto', page: 1, mode: null, readCtx: 'read', tr: 'fr2', tf: 'mukhtasar-fr', showAr: true, showPh: false, showTr: false, showTajweed: false,
   arSize: 30, txtSize: 17, tfScale: 1, marks: [], verseMarks: [],
   reciter: 'ar.alafasy', verseRepeat: 1, rangeRepeat: 1, gap: 0, speed: 1, follow: true, chain: true, omraTawaf: 0, omraSai: 0,
-  prayerCity: '', prayerMethod: 'BEL', prayerMethodCustom: false, prayerMadhab: 'shafi', prayerGps: null, prayerNotifs: false, prayerAsked: false,
+  prayerCity: '', prayerMethod: 'BEL', prayerMethodCustom: false, prayerMadhab: 'shafi', prayerAngles: [], prayerAdjust: {}, prayerGps: null, prayerNotifs: false, prayerAsked: false,
   rev: 2,
 };
 export async function loadPrefs() {

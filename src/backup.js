@@ -5,6 +5,7 @@ import { journey, emptyJourney, fromKhatma, saveJourney, span } from './today/st
 import { EVERY, newReading, upgrade } from './today/logic.js';
 import { day } from './memo/dashboard.js';
 import { core, surah } from './data.js';
+import { MAX_GAP, PRAYERS } from './prayer/method.js';
 import { THEMES } from './ui/theme.js';
 import { setReminder } from './today/reminder.js';
 
@@ -21,6 +22,11 @@ function repairPrefs() {
   if (!THEMES.includes(prefs.theme)) prefs.theme = 'auto';
   prefs.marks = prefs.marks.filter(p => int(p, 1, 604));
   prefs.verseMarks = (Array.isArray(prefs.verseMarks) ? prefs.verseMarks : []).filter(k => typeof k === 'string' && /^\d{1,3}:\d{1,3}$/.test(k));
+  if (!(prefs.prayerAngles.length === 2 && prefs.prayerAngles.every(a => a >= 9 && a <= 20))) {
+    prefs.prayerAngles = [];
+    if (prefs.prayerMethod === 'Custom') { prefs.prayerMethod = 'MWL'; prefs.prayerMethodCustom = false; }
+  }
+  prefs.prayerAdjust = Object.fromEntries(Object.entries(prefs.prayerAdjust || {}).filter(([k, m]) => PRAYERS.includes(k) && int(m, -MAX_GAP, MAX_GAP)));
   for (const k of ['omraTawaf', 'omraSai']) if (!int(prefs[k], 0, 7)) prefs[k] = 0;
   if (!core.tr.some(t => t.id === prefs.tr)) prefs.tr = 'fr1';
   if (!core.tf.some(t => t.id === prefs.tf)) prefs.tf = 'mukhtasar-fr';

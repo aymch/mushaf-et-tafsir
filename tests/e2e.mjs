@@ -367,6 +367,25 @@ const tests = {
     check('box unticked: stops at the end', await until(async () => audio.some(u => u.endsWith('/6225.mp3')) && await p.locator('#mini').isHidden()) && !audio.some(u => u.endsWith('/6226.mp3')), audio);
     await context.close();
   },
+  async 'times set on the mosque'() {
+    const { page: p, context } = await open({ prayerCity: 'paris', prayerMethod: 'UOIF' });
+    const time = i => p.locator('.pr-row b').nth(i).innerText(), later = (x, n) => { const [h, m] = x.split(':').map(Number), v = h * 60 + m + n; return [v / 60 | 0, v % 60].map(y => String(y).padStart(2, '0')).join(':'); };
+    await p.click('#homePrayer'); await p.click('.pr-mosque summary');
+    const was = await time(4), wanted = later(was, 4), field = k => p.locator(`.pr-mosque input[name=${k}]`);
+    check('starts from the times shown', await field('maghrib').inputValue() === was, [await field('maghrib').inputValue(), was]);
+    await field('maghrib').fill(wanted); await p.click('.pr-mosque .primary');
+    const kept = await stored(p, 'prefs');
+    check('Maghrib as in the mosque, the method unchanged', await time(4) === wanted && kept.prayerMethod === 'UOIF' && JSON.stringify(kept.prayerAdjust) === '{"maghrib":4}', [await time(4), wanted, kept.prayerAdjust]);
+    await p.reload(); await p.waitForSelector('#prayerDay > span');
+    check('on the home screen too, and after a restart', (await text(p, '#prayerDay')).includes(wanted), await text(p, '#prayerDay'));
+    await p.click('#homePrayer'); await p.click('.pr-mosque summary');
+    check('told what was changed', (await text(p, '.pr-tuned')).includes('Maghrib +4 min'));
+    await field('dhuhr').fill('14:30'); await p.click('.pr-mosque .primary');
+    check('a time too far is refused', (await text(p, '#toast')).includes('30 min') && (await stored(p, 'prefs')).prayerAdjust.dhuhr === undefined);
+    await p.locator('.pr-mosque button:not(.primary)').click();
+    check('back to the calculation', await time(4) === was && !Object.keys((await stored(p, 'prefs')).prayerAdjust).length);
+    await context.close();
+  },
   async 'prayer reminders on Android'() {
     const names = { prayerCity: 'paris', prayerMethod: 'UOIF', prayerNotifs: true };
     const { page: p, context } = await open(names, { android: { display: 'granted', exact: 'denied' } });
