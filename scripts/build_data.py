@@ -22,11 +22,9 @@ TAFSIR_REPO = ('https://github.com/spa5k/tafsir_api', '311a038bf532fa84566ca1bb2
 EDITIONS = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions'
 NPM = {  # folder name -> tarball
     'muslims-community-quran-1.1.0': 'https://registry.npmjs.org/@muslims-community/quran/-/quran-1.1.0.tgz',
+    'quran-qcf4-1.1.0': 'https://registry.npmjs.org/quran-qcf4/-/quran-qcf4-1.1.0.tgz',
     'quran-json-3.1.2': 'https://registry.npmjs.org/quran-json/-/quran-json-3.1.2.tgz',
 }
-TAJWEED_TEXT_URL = 'https://github.com/cpfair/quran-tajweed/files/7281388/quran-uthmani.txt'
-TAJWEED_JSON_URL = 'https://raw.githubusercontent.com/cpfair/quran-tajweed/496f71cd191da00fa2a37ded79dbbddb033bb0ad/output/tajweed.hafs.uthmani-pause-sajdah.json'
-
 
 TRANSLATIONS = [
     ('fr1', 'fra-muhammadhamidul', 'Français', 'Muhammad Hamidullah', 'fr'),
@@ -111,8 +109,8 @@ def checkout(repo, folder, patterns):
     """Fetch only the needed folders of one commit."""
     url, sha = repo
     folder = Path(folder)
-    done = folder / '.ready'
-    if done.exists() and done.read_text() == sha:
+    done, state = folder / '.ready', ' '.join([sha, *patterns])
+    if done.exists() and done.read_text() == state:
         return
     print('Fetching', url)
     shutil.rmtree(folder, ignore_errors=True)
@@ -128,7 +126,7 @@ def checkout(repo, folder, patterns):
     git('sparse-checkout', 'set', '--no-cone', *patterns)
     git('fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', sha)
     git('checkout', '-q', 'FETCH_HEAD')
-    done.write_text(sha)
+    done.write_text(state)
 
 
 def fetch_sources():
@@ -137,7 +135,7 @@ def fetch_sources():
         if not target.exists():
             with tarfile.open(fileobj=io.BytesIO(download(url)), mode='r:gz') as tar:
                 for m in tar.getmembers():
-                    if m.isfile() and m.name.endswith('.json') and '..' not in m.name:
+                    if m.isfile() and m.name.endswith(('.json', '.woff2')) and '..' not in m.name:
                         out = target / m.name
                         out.parent.mkdir(parents=True, exist_ok=True)
                         out.write_bytes(tar.extractfile(m).read())
@@ -147,9 +145,7 @@ def fetch_sources():
         list(pool.map(lambda n: save_file(f'{EDITIONS}/{n}.json', f'{SP}/ed/{n}.json'), names))
     for _, key, ver, url, *_ in QURANENC_FR:
         save_file(url, f'{CACHE}/quranenc/{key}_v{ver}.csv')
-    save_file(TAJWEED_TEXT_URL, f'{CACHE}/tajweed/quran-uthmani.txt')
-    save_file(TAJWEED_JSON_URL, f'{CACHE}/tajweed/tajweed.json')
-    checkout(MUSHAF_REPO, MUSHAF, ['/mushaf/QPC1/', '/fonts/QPC1/', '/fonts/Surahs.ttf'])
+    checkout(MUSHAF_REPO, MUSHAF, ['/mushaf/QPC2/', '/fonts/Surahs.ttf'])
     checkout(TAFSIR_REPO, CACHE / 'tafsir_api', [f'/tafsir/{t[1]}/' for t in TAFSIRS if t[1]])
 
 
@@ -184,34 +180,89 @@ ORDER = [(s['id'], a['id']) for s in meta['surahs'] for a in s['ayat']]
 COUNT = [len(s['ayat']) for s in meta['surahs']]
 assert len(ORDER) == 6236
 
-# ---------- pages (layout + one QPC V1 font per page) ----------
-verse_page = [[0] * n for n in COUNT]
-chunk = []
-page_first = []
+# ---------- pages: King Fahd Complex font QCF4 (1441 H edition), one font for about 14 pages ----------
+# Each word has its character in that font, its text, and its character in the coloured (tajweed) font of the same edition,
+# which uses the characters of QPC V2. The two sources cut the verses into words the same way, but for a few words corrected
+# below. The signs ۞ and ۩ are kept with their word.
+QCF = f'{SP}/npm/quran-qcf4-1.1.0/package'
+font_map = load(f'{QCF}/font-map.json')
+page_font = [int(font_map[str(p)].rsplit('_', 1)[1]) for p in range(1, 605)]
+layout = {}
 for p in range(1, 605):
-    d = load(f'{MUSHAF}/mushaf/QPC1/page-{p:03d}.json')
-    lines = []
-    first = None
+    for ln in load(f'{MUSHAF}/mushaf/QPC2/page-{p:03d}.json')['lines']:
+        for w in ln.get('words', []):
+            s, a, n = map(int, w['location'].split(':'))
+            text, glyphs = w['word'].replace('\u200f', ''), w['qpcV2'].replace(' ', '')
+            if re.fullmatch(r'[٠-٩ ]+', text):
+                continue
+            if re.search(r'[٠-٩]', text):
+                text, glyphs = re.sub(r'\s*[٠-٩]+\s*$', '', text), glyphs[:-1]
+            layout.setdefault((s, a), []).append([n, text, glyphs])
+# there, one character of the word 5 of 40:77 is given with the word 4
+fix = sorted(layout[40, 77])
+assert [len(w[2]) for w in fix[3:5]] == [2, 1]
+fix[4][2], fix[3][2] = fix[3][2][1] + fix[4][2], fix[3][2][0]
+# and these are given with the word before them: "بعد ما", "إل ياسين"
+for key, n in (((2, 181), 3), ((8, 6), 4), ((13, 37), 8), ((37, 130), 3)):
+    word = next(w for w in layout[key] if w[0] == n)
+    one, two = word[1].split(' ', 1)
+    assert len(word[2]) == 2, key
+    layout[key].append([n + .5, two, word[2][1]])
+    word[1:] = [one, word[2][0]]
+ARABIC = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+
+verse_page = [[0] * n for n in COUNT]
+chunk, page_first, seen = [], [], set()
+for p in range(1, 605):
+    d = load(f'{QCF}/pages/{p:03d}.json')
+    lines, first = [], None
     for ln in d['lines']:
-        if ln['type'] == 'surah-header':
-            lines.append(['h', int(ln['surah'])])
-        elif ln['type'] == 'basmala':
-            lines.append(['b', ln['qpcV1']])
-        else:
-            words = []
-            for w in ln['words']:
-                s, a, _ = map(int, w['location'].split(':'))
-                prev = verse_page[s - 1][a - 1]
-                assert prev in (0, p), ('verse split across pages', s, a)
-                verse_page[s - 1][a - 1] = p
-                first = first or [s, a]
-                words.append([s, a, w['qpcV1'].replace(' ', ''), w['word']])
-            lines.append(['t', words])
+        kinds = {w['type'] for w in ln['words']}
+        if kinds & {'surah_header', 'bismillah'}:
+            assert len(ln['words']) == 1, p
+            w = ln['words'][0]
+            lines.append(['h', w['sura']] if w['type'] == 'surah_header' else ['b', w['char']])
+            continue
+        lines.append(['t', [w for w in ln['words']]])
+    # the words of each verse of the page, in the order of the page: [line, type, character]
+    verses = {}
+    for i, ln in enumerate(lines):
+        if ln[0] == 't':
+            for w in ln[1]:
+                verses.setdefault(tuple(map(int, w['verse_key'].split(':'))), []).append((i, w['type'], w['text'], w['char']))
+            ln[1] = []
+    for (s, a), own in verses.items():
+        assert (s, a) not in seen, ('verse split across pages', s, a)
+        seen.add((s, a))
+        verse_page[s - 1][a - 1] = p
+        first = first or [s, a]
+        assert own[-1][1] == 'end' and own[-1][0] == own[-2][0], (s, a)
+        own, end = own[:-1], own[-1][3]
+        words = sorted(layout[s, a])
+        for n, (_, text, coloured) in enumerate(words):
+            line, glyphs = own[0][0], []
+            for kind, sign in (('quarter', '۞'), ('word', ''), ('word', '۩')):
+                if sign in text:
+                    i, found, plain, char = own.pop(0)
+                    assert i == line and found == kind and (plain == '#1969') == (sign == '۩'), (s, a, text)
+                    glyphs.append(char)
+            if '۞' in text:
+                coloured = coloured[0] + ' ' + coloured[1:]
+            if '۩' in text:
+                coloured = coloured[:-1] + ' ' + coloured[-1]
+            if n == len(words) - 1:
+                lines[line][1].append([s, a, ' '.join(glyphs) + end, f'{text} {a}'.translate(ARABIC), coloured])
+            else:
+                lines[line][1].append([s, a, ' '.join(glyphs), text, coloured])
+        assert not own, ('words left', s, a, own)
     page_first.append(first)
-    chunk.append({'n': p, 'l': lines, 'f': b64(f'{MUSHAF}/fonts/QPC1/p{p:03d}.woff2')})
+    chunk.append({'n': p, 'l': lines})
     if len(chunk) == PAGES_PER_CHUNK or p == 604:
         dump(f'{OUT}/p/{(p - 1) // PAGES_PER_CHUNK}.json', chunk)
         chunk = []
+os.makedirs(f'{OUT}/q', exist_ok=True)
+for n in sorted(set(page_font)):
+    shutil.copyfile(f'{QCF}/fonts-woff2/QCF4_Hafs_{n:02d}_W.woff2', f'{OUT}/q/{n}.woff2')
 assert all(all(x) for x in verse_page), 'verse without page'
 
 # ---------- juz boundaries ----------
@@ -238,23 +289,6 @@ for a, b in zip(la3, ref):
     phon.append(t.replace('AA', '‘').replace('/', '’'))
 print('transliteration verses taken from reference edition:', fallback)
 dump(f'{OUT}/ph.json', phon)
-
-# ---------- tajweed (cpfair/quran-tajweed CC BY 4.0 + matching Tanzil Uthmani text) ----------
-tj_lines = [ln for ln in (CACHE / 'tajweed/quran-uthmani.txt').read_text(encoding='utf-8').splitlines() if ln and not ln.startswith('#')]
-tj_verses = [(int(s), int(a), t) for s, a, t in (ln.split('|', 2) for ln in tj_lines)]
-assert [(s, a) for s, a, _ in tj_verses] == ORDER, 'tajweed text order'
-tj_ann = load(CACHE / 'tajweed/tajweed.json')
-assert [(x['surah'], x['ayah']) for x in tj_ann] == ORDER, 'tajweed annotation order'
-tj_rules = sorted({an['rule'] for e in tj_ann for an in e['annotations']})
-tj_ridx = {r: i for i, r in enumerate(tj_rules)}
-tj_rows = []
-for (_, _, t), e in zip(tj_verses, tj_ann):
-    spans = [[an['start'], an['end'], tj_ridx[an['rule']]] for an in e['annotations']]
-    assert all(0 <= st < en <= len(t) for st, en, _ in spans), 'tajweed bounds'
-    tj_rows.append([t, spans])
-tj_raw = json.dumps({'rules': tj_rules, 'v': tj_rows}, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-dump(f'{OUT}/tajweed.json', {'z': base64.b64encode(gzip.compress(tj_raw, 9, mtime=0)).decode()})
-print(f'tajweed        verses={len(tj_rows)} rules={len(tj_rules)} raw={len(tj_raw)/1e6:.2f} MB')
 
 # ---------- translations ----------
 for code, name, *_ in TRANSLATIONS:
@@ -358,7 +392,7 @@ dump(f'{OUT}/core.json', {
     'tr': tr_catalog,
     'tf': catalog,
     'perChunk': PAGES_PER_CHUNK,
-    'bsml': b64(f'{MUSHAF}/fonts/QPC1/QPC1BSML.ttf'),
+    'pf': page_font,
     'names': b64(f'{MUSHAF}/fonts/Surahs.ttf'),
 })
 

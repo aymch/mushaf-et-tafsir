@@ -7,6 +7,7 @@ import { currentLang, t } from '../i18n.js';
 import { prefs, save } from '../state.js';
 import { CITIES, METHODS, distanceKm, methodNear } from './cities.js';
 import { toast } from '../ui/elements.js';
+import { locate, townNear } from './place.js';
 import { findMosques, formatDist } from './mosques.js';
 import { planReminders } from './plan.js';
 
@@ -38,7 +39,8 @@ function buildParams(methodId, asrMadhhab) {
 // null until the user has given a city or a position: no times are shown for a place nobody chose
 function activeCoords() {
   if (prefs.prayerGps && typeof prefs.prayerGps.lat === 'number') {
-    return { lat: prefs.prayerGps.lat, lng: prefs.prayerGps.lng, label: t('prGpsLabel'), isGps: true };
+    const { lat, lng, town } = prefs.prayerGps, own = CITIES.find(c => c.id === town?.id);
+    return { lat, lng, label: town ? `${own ? own[currentLang()] || own.fr : town.name} (${town.cc})` : t('prGpsLabel'), isGps: true };
   }
   const city = CITIES.find(c => c.id === prefs.prayerCity);
   if (!city) return null;
@@ -113,22 +115,52 @@ async function setPrayerNotifs(ask) {
   });
 }
 
+async function setPosition({ lat, lng }) {
+  const town = await townNear(lat, lng).catch(e => { console.warn(e); return null; });
+  prefs.prayerGps = { lat, lng, town }; prefs.prayerAsked = false;
+  if (!prefs.prayerMethodCustom) prefs.prayerMethod = methodNear(lat, lng);
+  mosqueCache = { key: '', items: null };
+  save(); schedulePrayerNotifs();
+  if (document.body.dataset.screen === 'prayer') renderPrayer();
+  document.dispatchEvent(new Event('place'));
+}
+// Without a place, the phone is asked by itself, once: after a refusal the user chooses a city, or taps the button.
+// A position already given is followed: once per opening in the app, where the web view cannot tell whether the phone
+// still allows it; in a browser, only if it does.
+let looking = false, followed = false;
+export const isLocating = () => looking;
+export async function findPlace() {
+  if (looking) return;
+  const gps = prefs.prayerGps;
+  if (gps) {
+    if (gps.town === undefined) await setPosition(gps); // saved before the towns had names
+    if (Capacitor.isNativePlatform()) {
+      if (followed || prefs.prayerAsked) return;
+      followed = true;
+    } else if ((await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null))?.state !== 'granted') return;
+    const now = await locate().catch(e => { if (e.code === 1) { prefs.prayerAsked = true; save(); } return null; }); // refused since
+    if (now && prefs.prayerGps && distanceKm(now.lat, now.lng, gps.lat, gps.lng) >= 5) await setPosition(now);
+    return;
+  }
+  if (activeCoords() || prefs.prayerAsked) return;
+  looking = true;
+  document.dispatchEvent(new Event('place'));
+  try {
+    const now = await locate();
+    if (!activeCoords()) await setPosition(now); // a city may have been chosen meanwhile
+  } catch (e) {
+    if (e.code === 1) { prefs.prayerAsked = true; save(); } // refused
+  } finally { looking = false; document.dispatchEvent(new Event('place')); }
+}
+
 function makeGpsButton(cls = '') {
   const active = Boolean(prefs.prayerGps && typeof prefs.prayerGps.lat === 'number');
   const b = el('button', cls, active ? `✓ ${t('prUseGps')}` : t('prUseGps'));
   b.type = 'button';
   b.setAttribute('aria-pressed', String(active));
   b.onclick = () => {
-    if (!navigator.geolocation) { b.textContent = t('prGpsErr'); return; }
-    b.textContent = t('statusLoading');
-    navigator.geolocation.getCurrentPosition(pos => {
-      prefs.prayerGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      if (!prefs.prayerMethodCustom) prefs.prayerMethod = methodNear(prefs.prayerGps.lat, prefs.prayerGps.lng);
-      mosqueCache = { key: '', items: null };
-      save(); schedulePrayerNotifs(); renderPrayer();
-    }, () => {
-      b.textContent = t('prGpsErr');
-    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+    b.textContent = t('prLocating');
+    locate().then(setPosition).catch(() => { b.textContent = t('prGpsErr'); });
   };
   return b;
 }

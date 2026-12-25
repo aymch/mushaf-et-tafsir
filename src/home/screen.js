@@ -8,10 +8,12 @@ import { translation } from '../reader/study.js';
 import { openTafsir } from '../reader/tafsir.js';
 import { label, openMemo, refreshMemo, todo, versesLeft } from '../memo/dashboard.js';
 import { hifz } from '../memo/store.js';
-import { dayPrayers } from '../prayer/screen.js';
-import { portion } from '../today/logic.js';
+import { dayPrayers, findPlace, isLocating } from '../prayer/screen.js';
+import { isFriday, portion } from '../today/logic.js';
 import { readNow } from '../today/screen.js';
-import { reading } from '../today/store.js';
+import { reading, surahs, today } from '../today/store.js';
+import { KAHF, readSurah, surahState, surahsLeft } from '../today/surahs.js';
+import { FRIDAY_HADITH } from './friday.js';
 import { prefs } from '../state.js';
 import { arabicBlock } from '../ui/elements.js';
 import { verseOfDay } from './verses.js';
@@ -44,6 +46,9 @@ function paintDaily() {
   $('dailyReadBar').hidden = !r.set;
   $('dailyReadBar').max = p.pages.length; $('dailyReadBar').value = p.count;
   $('dailyReadLeft').textContent = !r.set ? t('readChoose') : p.done ? t('readDone') : t('readLeftShort')(p.pages.length - p.count);
+  const surah = surahsLeft()[0];
+  $('dailySurah').hidden = !surah;
+  if (surah) { $('dailySurahName').textContent = surahName(surah.s); $('dailySurahLeft').textContent = surahState(surah); }
   const left = list.reduce((n, [, x]) => n + versesLeft(x), 0), total = list.reduce((n, [, x]) => n + x.b - x.a + 1, 0);
   $('dailyPassage').textContent = list.length ? label(list[0][1]) : Object.keys(hifz.items).length ? t('resumeUpToDate') : t('resumeStart');
   $('dailyMemoBar').hidden = !list.length;
@@ -53,7 +58,7 @@ function paintDaily() {
   $('prayerDay').hidden = !pr.place;
   if (!pr.place) {
     $('prayerPlace').textContent = `🕌 ${t('prTimesTitle')}`;
-    $('prayerNext').textContent = t('prChoose');
+    $('prayerNext').textContent = t(isLocating() ? 'prLocating' : 'prChoose');
     return;
   }
   const h = Math.floor(pr.minutes / 60), m = pr.minutes % 60;
@@ -93,13 +98,26 @@ async function verseCard([s, a]) {
     open: async () => { await openReader(p); if (prefs.readCtx !== 'read') openTafsir(s, a); },
   };
 }
+// On Friday, until Maghrib and until it is read: the hadith about surah Al-Kahf. The usual card then comes back.
+// Two versions, for small screens: with the Arabic, or the translation alone.
+function fridayCards(next) {
+  if (!isFriday(today()) || next === 'isha' || (next === 'fajr' && new Date().getHours() >= 12) || surahs().some(g => g.s === KAHF && g.done)) return null;
+  const card = (...parts) => {
+    const box = el('div', 'friday');
+    box.append(...parts, el('small', '', t('fridaySource')));
+    return { title: t('fridayTitle'), ref: `${surahName(KAHF)} ›`, nodes: [box], open: () => readSurah(KAHF) };
+  };
+  const ar = el('p', 'dua-ar', FRIDAY_HADITH); ar.dir = 'rtl'; ar.lang = 'ar';
+  if (currentLang() === 'ar') return [card(ar)];
+  return [card(ar, el('p', 'dua-tr', t('fridayText'))), card(el('p', 'dua-tr', t('fridayText')))];
+}
 async function paintCard() {
   if (!core || document.body.dataset.screen !== 'home') return;
-  const verse = verseOfDay(), next = dayPrayers().key, key = [verse, next, prefs.tr, prefs.lang].join();
+  const verse = verseOfDay(), next = dayPrayers().key, friday = fridayCards(next), key = [verse, next, Boolean(friday), prefs.tr, prefs.lang].join();
   if (key === painted) return;
   painted = key;
   try {
-    const list = momentCards(next) || [await verseCard(verse)];
+    const list = friday || momentCards(next) || [await verseCard(verse)];
     if (key !== painted) return;
     cards = list;
     fitCard();
@@ -115,8 +133,13 @@ function openReader(p = prefs.page) {
 export function wireHome() {
   $('dailyOpen').onclick = $('dailyMemo').onclick = () => showScreen('today');
   $('dailyRead').onclick = () => (reading().set ? readNow() : showScreen('today'));
+  $('dailySurah').onclick = () => { const g = surahsLeft()[0]; if (g) readSurah(g.s); };
   $('homePrayer').onclick = () => showScreen('prayer');
-  for (const name of ['screen', 'langchange', 'memochange', 'reading']) document.addEventListener(name, paintDaily);
+  // the phone is asked where it is on the home screen, where the prayer times are
+  document.addEventListener('screen', () => { if (document.body.dataset.screen === 'home') findPlace(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && document.body.dataset.screen === 'home') findPlace(); });
+  document.addEventListener('place', paintCard);
+  for (const name of ['screen', 'langchange', 'memochange', 'reading', 'place']) document.addEventListener(name, paintDaily);
   for (const name of ['screen', 'langchange']) document.addEventListener(name, () => { fitCard(); paintCard(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { paintDaily(); paintCard(); } });
   setInterval(() => { paintDaily(); paintCard(); }, 30000);
@@ -150,4 +173,5 @@ export function wireHome() {
 
   if (prefs.lang) applyLang(prefs.lang);
   else applyLang('fr');
+  if (document.body.dataset.screen === 'home') findPlace(); // the app opens here
 }

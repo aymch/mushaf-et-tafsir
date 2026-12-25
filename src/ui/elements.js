@@ -1,15 +1,27 @@
-import { surah } from '../data.js';
+import { pageFont, surah, wordCut } from '../data.js';
 import { $, el } from '../dom.js';
 
 export const stage = $('stage'), leafWrap = $('leafWrap'), cards = $('cards');
 export const RTL = new Set(['ur', 'fa', 'ar']);
 export const glyph = (g, k) => { const n = el('span', 'g', g); n.dataset.v = k; return n; };
-export function arabicBlock(v, p, { numbered = true } = {}) {
+/** One word of page p: its letters (tj: the same in the coloured font), then the verse number if it follows. */
+export function wordNodes(g, text, p, tj) {
+  const cut = wordCut(g, text), out = [];
+  if (cut) {
+    const w = el('span', 'wd', tj || g.slice(0, cut));
+    if (tj) { w.classList.add('tj'); w.style.fontFamily = 'qtj' + p; }
+    out.push(w);
+  }
+  if (cut < g.length) out.push(el('span', 'mk', g.slice(cut)));
+  return out;
+}
+export function arabicBlock(v, p, { numbered = true, tj = false } = {}) {
   const n = el('div', 'ar');
-  n.style.fontFamily = 'qpc' + p;
+  n.style.fontFamily = pageFont(p);
   n.lang = 'ar';
   n.setAttribute('aria-label', `Texte arabe du verset ${v.k}`);
-  (numbered ? v.g : v.words).forEach(g => n.append(el('span', 'g', g)));
+  if (!numbered) v.words.forEach(g => n.append(el('span', 'g', g)));
+  else v.g.forEach((g, i) => { const w = el('span', 'g'); w.append(...wordNodes(g, v.t[i], p, tj && v.tj[i])); n.append(w); });
   return n;
 }
 export const sname = s => { const n = el('span', 'sname', String(s).padStart(3, '0')); n.setAttribute('aria-label', 'Sourate ' + surah(s)[1]); return n; };

@@ -67,6 +67,7 @@
         <button type="button" id="dailyRead"><small data-i18n="hubRead">Lecture</small><b id="dailyPage"></b><progress id="dailyReadBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyReadLeft"></span></button>
         <button type="button" id="dailyMemo"><small data-i18n="hubMemo">Mémorisation</small><b id="dailyPassage"></b><progress id="dailyMemoBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyMemoLeft"></span></button>
       </div>
+      <button type="button" id="dailySurah" hidden><b id="dailySurahName"></b><span id="dailySurahLeft"></span></button>
     </section>
     <div class="hub-grid">
       <button type="button" id="hubRead" class="hub-card primary-card">
@@ -148,6 +149,18 @@
         <button type="button" id="readGo" class="primary"></button>
         <div class="row wrap-row"><button type="button" id="readEdit" data-i18n="readEdit">Modifier ma lecture</button><button type="button" id="readMark" class="quiet" data-i18n="readMark">Je les ai lues ailleurs</button><button type="button" id="readHere" class="quiet" hidden></button></div>
       </div>
+    </article>
+    <article class="box main-box">
+      <h2 data-i18n="surahTitle">Une sourate en entier</h2>
+      <p class="hint" data-i18n="surahHint">En plus de votre lecture du jour, sans la déplacer.</p>
+      <div id="surahList"></div>
+      <button type="button" id="surahKahf" data-i18n="surahKahf">+ Al-Kahf chaque vendredi</button>
+      <button type="button" id="surahAdd" aria-expanded="false" aria-controls="surahForm" data-i18n="surahAdd">+ Choisir une sourate</button>
+      <form id="surahForm" class="newp" hidden>
+        <label><span data-i18n="surahPick">Sourate</span><select id="surahPick"></select></label>
+        <label><span data-i18n="surahWhen">Quand</span><select id="surahEvery"><option value="once" data-i18n="every_once">Une fois</option><option value="friday" data-i18n="every_friday">Chaque vendredi</option><option value="day" data-i18n="every_day">Chaque jour</option></select></label>
+        <button type="submit" class="primary wide" data-i18n="goalSave">Ajouter</button>
+      </form>
     </article>
     <article class="box main-box">
       <h2 data-i18n="memoTitle">Mémorisation</h2>
@@ -519,16 +532,17 @@
     </ul>
     <h3 data-i18n="sourcesTitle">Sources des textes</h3>
     <ul>
-      <li>Mise en page et polices : mushaf de Médine (Complexe du Roi Fahd, KFGQPC, QPC V1, Hafs ‘an ‘Asim), via zonetecde/mushaf-layout (Quran.com).</li>
+      <li>Mise en page et polices : mushaf de Médine (Complexe du Roi Fahd, KFGQPC, QCF4, édition 1441 H, Hafs ‘an ‘Asim), via quran-qcf4 (mise en page © Mohamad Hajj Rabee, licence MIT) et zonetecde/mushaf-layout (Quran.com).</li>
       <li>Métadonnées Hizb / Rub‘ al-Hizb et texte Uthmani (Tajwid) : <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil (tanzil.net)</a>.</li>
       <li>Récitations : <a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noopener noreferrer">islamic.network (alquran.cloud)</a>, <a href="https://everyayah.com" target="_blank" rel="noopener noreferrer">everyayah.com</a> (Yasser Al-Dosari) et <a href="https://www.mp3quran.net" target="_blank" rel="noopener noreferrer">mp3quran.net</a> (Adel Rayyan, Haitham Al-Dukhin, Hazza Al-Balushi) ; propriété des récitateurs.</li>
       <li>Traductions et translittération : fawazahmed0/quran-api (origines : <a href="https://tanzil.net/trans/" target="_blank" rel="noopener noreferrer">Tanzil</a> et <a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc</a>).</li>
       <li>Traductions françaises avec notes (sans modification) : <a href="https://quranenc.com/en/browse/french_rashid" target="_blank" rel="noopener noreferrer">QuranEnc — Rashid Maach (v1.0.6)</a> et <a href="https://quranenc.com/en/browse/french_montada" target="_blank" rel="noopener noreferrer">Centre International Nûr / Dr. Nabîl Ridwân (v1.0.0)</a>.</li>
       <li>Tafsir Al-Mukhtasar, français (V1.0.0) et anglais, sans modification, avec l’accord de l’éditeur : Al-Mukhtasar fi Tafsir al-Qur'an al-Karim – Tafsir Center for Quranic Studies. <a href="https://quranenc.com/en/browse/french_mokhtasar" target="_blank" rel="noopener noreferrer">Édition française sur QuranEnc</a>.</li>
       <li>Autres tafsirs : spa5k/tafsir_api (origines : Quran.com, altafsir.com, QUL Tarteel). Al-Jalalayn en arabe : <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a>.</li>
-      <li>Couleurs de tajwid : <a href="https://github.com/cpfair/quran-tajweed" target="_blank" rel="noopener noreferrer">cpfair/quran-tajweed</a> (licence <strong>CC BY 4.0</strong>) avec le texte Uthmani de Tanzil (Hafs ‘an ‘Asim).</li>
+      <li>Tajwid en couleurs : police du Complexe du Roi Fahd (QPC V4). Polices fournies par <a href="https://quran.foundation" target="_blank" rel="noopener noreferrer">Quran Foundation</a> — Quran fonts provided by Quran Foundation.</li>
       <li>Reconnaissance vocale coranique locale (facultative) : <a href="https://huggingface.co/emadjumaah/mishkat-whisper-tiny-ar-quran-onnx" target="_blank" rel="noopener noreferrer">emadjumaah/mishkat-whisper-tiny-ar-quran-onnx</a> (licence <strong>Apache 2.0</strong>, basé sur tarteel-ai/whisper-tiny-ar-quran).</li>
       <li>Calcul astronomique des horaires de prière et Qibla : <a href="https://github.com/batoulapps/adhan-js" target="_blank" rel="noopener noreferrer">adhan</a> (licence <strong>MIT</strong>).</li>
+      <li>Noms des villes : <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer">GeoNames</a> (licence <strong>CC BY 4.0</strong>).</li>
       <li>Mosquées proches (à la demande) : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (licence ODbL, via Overpass API).</li>
       <li>Ces fichiers sont des numérisations. Pour une étude ou une citation, vérifiez le passage dans une édition imprimée.</li>
     </ul>

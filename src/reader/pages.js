@@ -1,11 +1,12 @@
 // Which page is shown, in which layout.
-import { core, getPage, getTajweed, juzOf, surahName } from '../data.js';
+import { core, getPage, juzOf, surahName } from '../data.js';
 import { hizbInfo } from '../hizb.js';
 import { t } from '../i18n.js';
 import { $ } from '../dom.js';
 import { practice } from '../memo/practice.js';
 import { drawLeaf, paintBookmarks } from './leaf.js';
 import { drawCards } from './study.js';
+import { tajweedFont } from './tajweed.js';
 import { prefs, save } from '../state.js';
 import { syncFullscreen } from '../native.js';
 import { fail, leafWrap, stage } from '../ui/elements.js';
@@ -24,12 +25,6 @@ export function chrome() {
   $('next').disabled = page >= 604; $('prev').disabled = page <= 1;
   paintBookmarks();
 }
-async function tajweed() {
-  try {
-    const [tj] = await Promise.all([getTajweed(), document.fonts.load('30px "Amiri Quran"', 'بسم')]);
-    return tj;
-  } catch (e) { console.error(e); return null; } // the page is then shown without colours
-}
 export async function show(p, { top = true } = {}) {
   page = Math.min(604, Math.max(1, Math.round(p) || 1));
   prefs.page = page; save();
@@ -40,15 +35,14 @@ export async function show(p, { top = true } = {}) {
   try {
     const d = await getPage(page);
     if (mine !== token) return;
-    // coloured letters need another script than the page's own, which has one glyph per word
-    const tj = !practice && prefs.showTajweed && stage.dataset.mode === 'page' ? await tajweed() : null;
+    const tj = !practice && prefs.showTajweed && stage.dataset.mode === 'page' && await tajweedFont(page);
     if (mine !== token) return;
     drawLeaf(d, tj);
     if (!practice) await drawCards(d, mine);
     if (mine !== token) return;
     if (top) [stage, leafWrap, $('study')].forEach(n => n.scrollTop = 0);
     if (practice) leafWrap.querySelector('.ln .g:not(.dim)')?.scrollIntoView({ block: 'start' });
-    for (const q of [page + 1, page - 1]) if (q >= 1 && q <= 604) getPage(q).catch(() => {});
+    for (const q of [page + 1, page - 1]) if (q >= 1 && q <= 604) { getPage(q).catch(() => {}); if (tj) tajweedFont(q, true); }
   } catch (e) {
     console.error(e);
     if (mine === token) fail(leafWrap, () => show(page));

@@ -6,44 +6,26 @@ import { VERSES, verseOfDay } from '../src/home/verses.js';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { FROM_QURAN, NAMES } from '../src/library/names.js';
 import assert from 'node:assert/strict';
-import { finish, moveTo, newDay, newReading, portion, upgrade } from '../src/today/logic.js';
+import { finish, isFriday, moveSurah, moveTo, newDay, newReading, newSurah, portion, surahDay, surahDue, upgrade } from '../src/today/logic.js';
 import { alignUtterance, cleanWhisperTokens, normalizeAr, skeletonAr, wordSimilarity, wordsMatch } from '../src/memo/align.js';
 import { makeSegmenter } from '../src/memo/segment.js';
 import { shrinkEncoder } from '../src/memo/shrink.js';
-import { gunzipSync } from 'node:zlib';
-import { signs, verseWords } from '../src/reader/tajweed.js';
 
-// tajweed colours: every word of the mushaf keeps its place, its letters and its signs
-if (existsSync('public/data/tajweed.json')) {
-  const read = f => JSON.parse(readFileSync('public/data/' + f, 'utf8'));
-  const core = read('core.json'), tj = JSON.parse(gunzipSync(Buffer.from(read('tajweed.json').z, 'base64')));
-  const page = new Map();
-  for (const f of readdirSync('public/data/p')) for (const p of read('p/' + f)) for (const l of p.l) if (l[0] === 't') for (const w of l[1]) {
-    const k = w[0] + ':' + w[1];
-    if (!page.has(k)) page.set(k, []);
-    page.get(k).push(w);
-  }
-  const asOnPage = [], twoGlyphs = [];
-  let i = 0;
-  core.surahs.forEach((x, n) => {
-    for (let a = 1; a <= x[3]; a++, i++) {
-      const k = `${n + 1}:${a}`, ws = page.get(k), opening = a === 1 && n !== 0 && n !== 8;
-      const words = verseWords(tj.v[i], ws.map(w => w[3]), opening);
-      assert.ok(words, 'same words in ' + k);
-      const own = ws.map((w, j) => [w, words[j]]).filter(([w]) => /[\u0621-\u064A]/.test(w[3]));
-      own.forEach(([w, word]) => {
-        if (!word) { asOnPage.push(k); return; }
-        const number = /[٠-٩]\s*$/.test(w[3]) ? 1 : 0, [before, after] = signs(w[3]);
-        if (w[2].length - number - before - after !== 1) twoGlyphs.push(k);
-      });
-      if (own.every(x => x[1])) {
-        assert.equal(own.map(x => x[1].map(y => y[0]).join('')).join(' '), tj.v[i][0].split(' ').slice(opening ? 4 : 0).join(' '), 'text unchanged in ' + k);
-      }
-    }
-  });
-  assert.equal(i, 6236);
-  assert.deepEqual(asOnPage, ['11:13', '12:39', '12:41'], 'words spelled otherwise keep the letters of the page');
-  assert.deepEqual(twoGlyphs, ['2:181', '8:6', '37:130']);
+// a surah read in full, beside the daily reading
+{
+  const kahf = [293, 304], g = newSurah(18, 'friday', '2026-12-25', 293);
+  assert.ok(isFriday('2026-12-25') && !isFriday('2026-12-24'));
+  assert.deepEqual([surahDue(g, '2026-12-25'), surahDue(g, '2026-12-26'), surahDue({ ...g, every: 'day' }, '2026-12-26')], [true, false, true]);
+  const at294 = moveSurah(g, 294, 293, kahf, false);
+  assert.equal(at294.at, 294, 'page after page');
+  assert.equal(moveSurah(at294, 300, 57, kahf, false), at294, 'a page opened elsewhere does not move it');
+  assert.equal(moveSurah(at294, 300, 57, kahf, true).at, 300, 'but any page does once it was opened from its button');
+  assert.equal(moveSurah(at294, 57, 294, kahf, true), at294);
+  assert.ok(moveSurah({ ...g, at: 304 }, 305, 304, kahf, true).done, 'finished when the page after the last one is reached');
+  assert.deepEqual(surahDay(at294, '2027-01-01', 293), newSurah(18, 'friday', '2027-01-01', 293), 'from the beginning the week after');
+  const once = newSurah(2, 'once', '2026-12-25', 2);
+  assert.equal(surahDay({ ...once, at: 9 }, '2026-12-26', 2).at, 9, 'a long surah goes on the next day');
+  assert.equal(surahDay({ ...once, done: true }, '2026-12-26', 2), null, 'and leaves the list the day after it is finished');
 }
 
 // the reading of the day follows the page where the reader stops

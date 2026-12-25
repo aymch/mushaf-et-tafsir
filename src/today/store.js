@@ -2,10 +2,11 @@
 import { read, write } from '../storage.js';
 import { prefs } from '../state.js';
 import { day } from '../memo/dashboard.js';
-import { newDay, newReading, upgrade } from './logic.js';
+import { core } from '../data.js';
+import { newDay, newReading, newSurah, surahDay, upgrade } from './logic.js';
 
 const KEY = 'mushaf-journey-v1';
-export const emptyJourney = () => ({ reading: null, notes: {}, reminder: { on: false, time: '08:00' } });
+export const emptyJourney = () => ({ reading: null, surahs: [], notes: {}, reminder: { on: false, time: '08:00' } });
 export const journey = emptyJourney();
 // Older versions also saved `days`, `path` and `khatma`: they are left as they are.
 export async function loadJourney() {
@@ -30,3 +31,23 @@ export function setReading(change) {
   saveJourney();
   document.dispatchEvent(new Event('reading'));
 }
+
+// surahs read in full, beside the daily reading
+export const today = () => day();
+export const span = s => [core.vp[s - 1][0], core.vp[s - 1].at(-1)]; // first and last page
+export function surahs() {
+  const now = journey.surahs.map(g => surahDay(g, day(), span(g.s)[0])).filter(Boolean);
+  if (now.length !== journey.surahs.length || now.some((g, i) => g !== journey.surahs[i])) { journey.surahs = now; saveJourney(); }
+  return journey.surahs;
+}
+function putSurahs(list) {
+  journey.surahs = list;
+  saveJourney();
+  document.dispatchEvent(new Event('reading'));
+}
+export function addSurah(s, every) {
+  const old = surahs().find(g => g.s === s); // the same surah again: only when it is read changes
+  putSurahs(old && !old.done ? surahs().map(g => (g === old ? { ...g, every } : g)) : [...surahs().filter(g => g !== old), old ? { ...old, every } : newSurah(s, every, day(), span(s)[0])]);
+}
+export const removeSurah = s => putSurahs(surahs().filter(g => g.s !== s));
+export const setSurah = (s, change) => putSurahs(surahs().map(g => (g.s === s ? { ...g, ...change } : g)));

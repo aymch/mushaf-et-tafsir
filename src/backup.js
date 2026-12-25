@@ -1,8 +1,8 @@
 // Copy of the personal data as text, to keep it or move it to another device. No account needed.
 import { prefs, save } from './state.js';
 import { hifz, valid, saveHifz } from './memo/store.js';
-import { journey, emptyJourney, fromKhatma, saveJourney } from './today/store.js';
-import { newReading, upgrade } from './today/logic.js';
+import { journey, emptyJourney, fromKhatma, saveJourney, span } from './today/store.js';
+import { EVERY, newReading, upgrade } from './today/logic.js';
 import { day } from './memo/dashboard.js';
 import { core, surah } from './data.js';
 import { setReminder } from './today/reminder.js';
@@ -37,6 +37,11 @@ export async function restoreBackup(text) {
   const r = j.reading, page = x => int(x, 1, 604);
   if (object(r) && page(r.goal) && date(r.date) && page(r.from) && (page(r.at) || Array.isArray(r.read))) next.reading = upgrade({ ...r, at: page(r.at) ? r.at : 0 });
   else if (object(j.khatma) && int(j.khatma.read, 0, 603)) next.reading = newReading(fromKhatma(j.khatma), day());
+  for (const g of Array.isArray(j.surahs) ? j.surahs : []) {
+    if (!object(g) || !int(g.s, 1, 114) || !EVERY.includes(g.every) || !date(g.date) || next.surahs.some(x => x.s === g.s)) continue;
+    const [first, last] = span(g.s);
+    if (int(g.at, first, last)) next.surahs.push({ s: g.s, every: g.every, date: g.date, at: g.at, done: g.done === true });
+  }
   for (const [key, n] of Object.entries(object(j.notes) ? j.notes : {})) {
     const [s, a] = key.split(':').map(Number);
     if (verse(s, a) && typeof n?.text === 'string' && date(n.date)) next.notes[key] = { text: n.text, date: n.date };

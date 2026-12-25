@@ -26,9 +26,9 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - `src/data.js` : chargement des données et des polices. `src/state.js`, `src/storage.js` : réglages (Capacitor Preferences).
 - `src/reader/` : page du mushaf (`leaf.js`), cartes de versets (`study.js`), changement de page (`pages.js`),
   panneau tafsir (`tafsir.js`), navigation (`nav.js`).
-  Tajwid coché seul : la même page, mot pour mot, en Amiri Quran coloré (`tajweed.js`, vérifié sur les 6236 versets par
-  `tests/logic.mjs`) ; pauses, ۞, ۩ et numéros restent les glyphes QPC de la page, de même que trois mots que la source
-  annotée écrit autrement (11:13, 12:39, 12:41). Avec phonétique ou traduction : cartes. En séance : jamais de couleurs.
+  Police de la page : QCF4, édition 1441 H (`qpc1` à `qpc47`, `core.pf` : celle de chaque page). Tajwid : même dessin et mêmes largeurs dans la
+  police QPC V4 colorée (`qtjN`, une par page, `tajweed.js`), dont les couleurs sont des palettes ; téléchargée page par page depuis
+  Quran Foundation puis gardée (IndexedDB), sinon la page reste sans couleurs. En séance : jamais de couleurs.
 - `src/memo/` : suivi (`store.js`), calendrier de révision (`dashboard.js`), séance avec mots masqués (`practice.js`).
   Voix Coran : micro (`whisper.js`), découpage en direct (`segment.js`), modèle dans un worker (`whisper.worker.js`),
   fenêtre d'analyse ramenée de 30 à 8 s (`shrink.js`), comparaison au texte (`align.js`). Micro du système : `voice.js`.
@@ -49,8 +49,10 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   `src/library/verse.js` affiche les versets cités dans la bibliothèque depuis les données du Coran.
 - `src/home/` : choix de la langue et accueil (prières du jour, carte du moment, quotidien, rubriques).
   Carte du moment : dou‘a selon l’heure (`src/dua/moment.js`, édition complète), verset du jour entre Dhuhr et ‘Asr et dans l’édition « coran ».
+  Le vendredi jusqu’à Maghrib, tant qu’Al-Kahf n’est pas lue : hadith sur cette sourate (`friday.js`).
   Verset du jour : `verses.js` ne contient que des références ; le verset est affiché entier ou pas du tout.
 - `src/prayer/` : horaires (`screen.js`, calculés sur l’appareil), mosquées (`mosques.js`, seul envoi de la position, à OpenStreetMap).
+  Lieu demandé au téléphone une seule fois, à l’accueil (`findPlace`), puis suivi ; nom de la ville trouvé sur l’appareil (`place.js`, GeoNames, `python scripts/build_places.py`).
   Aucune ville par défaut : tant que `prefs.prayerCity` est vide et sans GPS, l’app demande le lieu et n’affiche aucun horaire.
   Rappels : une notification datée par prière (`plan.js`), sur 30 jours (12 sur iOS, limité à 64), renouvelées à chaque ouverture.
 - `src/today/` : « Mon quotidien coranique » (`screen.js`) avec deux blocs : lecture du jour et versets à mémoriser.
@@ -58,6 +60,8 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Règles sans interface (`logic.js`, testé par `tests/logic.mjs`), la position suit la page où le lecteur s'arrête, sans minuteur
   (`track.js`), suivi (`store.js`), notes écrites depuis le tafsir (`journal.js`), rappel local (`reminder.js`, dans
   les réglages). Un passage à mémoriser est un élément de `mushaf-hifz-v1` avec une échéance `by` et ses versets acquis `ok` et hésitants `hes`, retirés quand tout est acquis.
+  Une sourate en entier (`surahs.js`, `journey.surahs`) : une fois, chaque vendredi ou chaque jour, sans déplacer la lecture du jour ;
+  ouverte par son bouton, elle seule avance (`follow` dans `track.js`).
 - `src/quiz/` : tirage des questions (`questions.js`) et affichage (`view.js`).
 - `src/backup.js` : export et import des données personnelles. Toute nouvelle donnée enregistrée doit y être
   ajoutée, avec sa validation.
@@ -71,7 +75,7 @@ une fonction importée au niveau racine.
 ## Données (`public/data`, générées, non versionnées)
 
 - `core.json` : sourates, page de chaque verset, juz’, catalogues, polices communes.
-- `p/N.json` : 4 pages par fichier, lignes et glyphes, avec la police QPC V1 de chaque page (base64).
+- `p/N.json` : 4 pages par fichier, lignes et mots `[sourate, verset, glyphe, texte, glyphe coloré]`. `q/N.woff2` : les 47 polices.
   Le texte arabe est affiché par glyphes propres à chaque page : ne pas le remplacer par du texte Unicode
   sans changer de police.
 - `ph.json` : translittération. `t/<id>.json` : 6236 versets par traduction.

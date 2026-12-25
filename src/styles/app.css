@@ -9,14 +9,15 @@ img{max-width:100%}
   --desk:#e4ebe6; --surface:#f6f8f5; --leaf:#fdfaef; --ink:#15211b; --muted:#566760;
   --amber:#b45309; --on-amber:#ffffff; --green:#0d6650; --on-green:#ffffff; --gold:#a8842f; --rule:#cdd8d1; --mark:rgba(190,150,50,.26); --hover:rgba(13,102,80,.09);
   --ui:'Figtree','Amiri',system-ui,sans-serif; --read:'Source Serif 4','Amiri',Georgia,serif; --arab:'Amiri','Noto Naskh Arabic',serif;
+  --mk:#8a5a2b; --tj:--tj-light; --tj-ghunnah:#09b000; --tj-qalqalah:#2fadff; --tj-heavy:#3f48e6; --tj-madd-2:#ce9e00; --tj-madd-stop:#ff7b00; --tj-madd-long:#f40000; --tj-madd-must:#b50000; --tj-silent:#a5a5a5;
   --ar-size:30px; --txt-size:17px; --tf-scale:1;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --desk:#0b110e; --surface:#121a16; --leaf:#161f1a; --ink:#e9e4d2; --muted:#92a69b;
-  --amber:#fb923c; --on-amber:#1c0f02; --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark}}
+  --amber:#fb923c; --on-amber:#1c0f02; --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark; --mk:#d3ae63; --tj:--tj-dark; --tj-ghunnah:#26b55d; --tj-qalqalah:#00deff; --tj-heavy:#3c84d5; --tj-madd-2:#ffc1e0; --tj-madd-stop:#ff8e3b; --tj-madd-long:#ff5e8e; --tj-madd-must:#e30000; --tj-silent:#999999;}}
 :root[data-theme="dark"]{
   --desk:#0b110e; --surface:#121a16; --leaf:#161f1a; --ink:#e9e4d2; --muted:#92a69b;
-  --amber:#fb923c; --on-amber:#1c0f02; --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark}
+  --amber:#fb923c; --on-amber:#1c0f02; --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark; --mk:#d3ae63; --tj:--tj-dark; --tj-ghunnah:#26b55d; --tj-qalqalah:#00deff; --tj-heavy:#3c84d5; --tj-madd-2:#ffc1e0; --tj-madd-stop:#ff8e3b; --tj-madd-long:#ff5e8e; --tj-madd-must:#e30000; --tj-silent:#999999;}
 html,body{height:100%}
 *{box-sizing:border-box}
 body{background:var(--desk);color:var(--ink);font:15px/1.4 var(--ui);display:flex;flex-direction:column;overflow:hidden}
@@ -63,9 +64,10 @@ main[data-ctx=read] .card-head button{display:none}
 .leaf{background:var(--leaf);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-6px;border-radius:4px;padding:14px 14px 10px;margin:auto;max-width:none}
 .leaf-head{display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--muted);padding:0 4px 6px;border-bottom:1px solid var(--rule)}
 .lines{direction:rtl;margin:4px auto}
-.ln{display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
+.ln{column-gap:.1em;display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
 .ln.mid{justify-content:center}
 .g{direction:rtl;unicode-bidi:bidi-override;display:inline-block;line-height:inherit}
+.mk{color:var(--mk)}
 .ln .g{cursor:pointer}
 main[data-ctx=read] .ln .g{cursor:default}
 main[data-ctx=read] .g.hv{background:transparent}
@@ -76,7 +78,7 @@ main[data-ctx=read] .g.hv{background:transparent}
 .g.sel{background:var(--mark)}
 .title{justify-content:center;border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-4px;background:var(--hover);border-radius:3px;height:84%;margin-block:auto}
 .sname{font-family:'surahnames',var(--arab);direction:ltr;line-height:1;color:var(--green)}
-.bsm{font-family:'bsml',var(--arab);direction:ltr;unicode-bidi:bidi-override}
+.bsm{font-family:'qpc1',var(--arab);direction:rtl}
 .leaf-foot{text-align:center;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);border-top:1px solid var(--rule);padding-top:6px}
 
 html[lang=ar] #trSelField,html[lang=ar] .opts label:has(#showPh),html[lang=ar] .opts label:has(#showTr){display:none}
@@ -128,12 +130,10 @@ footer button{white-space:nowrap}
 .tr-credit{margin:12px 2px 4px;overflow-wrap:anywhere}
 .tr-credit a{color:var(--green)}
 
-/* tajweed colors (Dar al-Maarifah inspired, light & dark safe) */
-.tj-ar{display:block;text-align:right;line-height:2.25;letter-spacing:0}
-.tj-legend+.leaf .ln{column-gap:.16em}
-.sg.pause{position:relative;top:-.16em;margin-inline-start:.12em}
-.tj-ar .g{margin-inline-end:.14em}
-.wd.tj{font-family:'Amiri Quran',var(--arab);unicode-bidi:isolate}
+/* tajweed: the colours are in the font (src/reader/tajweed.js), those below are for the legend */
+.wd{white-space:pre;word-spacing:.1em}
+.wd.tj{font-palette:var(--tj)}
+.tj-keep{display:block;margin:4px auto 0;min-height:32px;padding:0 12px;font-size:12px;border-radius:999px}
 .tj-legend{font-size:12px;color:var(--muted);margin-bottom:10px}
 .tj-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:0 2px}
 .tj-chip{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;min-height:30px;padding:0 5px;border:0;border-radius:8px;background:none;color:inherit;font:inherit}
@@ -144,24 +144,15 @@ footer button{white-space:nowrap}
 body.chrome-hidden .tj-legend+.leaf{margin-top:auto}
 body.chrome-hidden .tj-legend{display:none}
 .tj-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor}
-.tj-ghunnah,.tj-idghaam_ghunnah,.tj-idghaam_shafawi{color:#15803d}
-.tj-ikhfa,.tj-ikhfa_shafawi,.tj-idghaam_mutajanisayn,.tj-idghaam_mutaqaribayn{color:#0f766e}
-.tj-iqlab{color:#0369a1}
-.tj-qalqalah{color:#1d4ed8}
-.tj-madd_2{color:#b45309}
-.tj-madd_246{color:#c2410c}
-.tj-madd_muttasil,.tj-madd_munfasil{color:#be123c}
-.tj-madd_6{color:#9f1239}
-.tj-hamzat_wasl,.tj-lam_shamsiyyah,.tj-silent,.tj-idghaam_no_ghunnah{color:#8b9a92}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tj-ghunnah,:root:not([data-theme="light"]) .tj-idghaam_ghunnah,:root:not([data-theme="light"]) .tj-idghaam_shafawi{color:#4ade80}
-:root:not([data-theme="light"]) .tj-ikhfa,:root:not([data-theme="light"]) .tj-ikhfa_shafawi,:root:not([data-theme="light"]) .tj-idghaam_mutajanisayn,:root:not([data-theme="light"]) .tj-idghaam_mutaqaribayn{color:#2dd4bf}
-:root:not([data-theme="light"]) .tj-iqlab{color:#38bdf8}
-:root:not([data-theme="light"]) .tj-qalqalah{color:#60a5fa}
-:root:not([data-theme="light"]) .tj-madd_2{color:#fbbf24}
-:root:not([data-theme="light"]) .tj-madd_246{color:#fb923c}
-:root:not([data-theme="light"]) .tj-madd_muttasil,:root:not([data-theme="light"]) .tj-madd_munfasil{color:#fb7185}
-:root:not([data-theme="light"]) .tj-madd_6{color:#f43f5e}
-:root:not([data-theme="light"]) .tj-hamzat_wasl,:root:not([data-theme="light"]) .tj-lam_shamsiyyah,:root:not([data-theme="light"]) .tj-silent,:root:not([data-theme="light"]) .tj-idghaam_no_ghunnah{color:#6f8378}}
+.tj-ghunnah{color:var(--tj-ghunnah)}
+.tj-qalqalah{color:var(--tj-qalqalah)}
+.tj-heavy{color:var(--tj-heavy)}
+.tj-madd-2{color:var(--tj-madd-2)}
+.tj-madd-stop{color:var(--tj-madd-stop)}
+.tj-madd-long{color:var(--tj-madd-long)}
+.tj-madd-must{color:var(--tj-madd-must)}
+.tj-dot.tj-stop{border:1px solid var(--ink);border-radius:2px;background:none}
+.tj-silent{color:var(--tj-silent)}
 #tafsir .bottom{display:flex;justify-content:space-between;gap:10px;padding-block:8px;border-top:1px solid var(--rule)}
 @media (max-width:899px){#tafsir{width:100%;border:0}#tfVerse .ar{font-size:calc(var(--ar-size)*.8);line-height:1.95}#tfVerse .tr{font-size:calc(var(--txt-size)*.92)}}
 
@@ -383,6 +374,13 @@ body.practising #mini{border-top-color:var(--rule)}
 .newp label.chk{flex-direction:row;align-items:center;gap:8px}
 .newp .chk input{width:17px}
 
+#homeVerse .friday p{margin:0 0 3px}
+#homeVerse .friday .dua-ar{font-size:19px;line-height:1.7}
+#homeVerse .friday .dua-tr{font-size:14.5px;line-height:1.4}
+#homeVerse .friday small{display:block;font-size:11.5px;color:var(--muted)}
+#homeVerse.tight .friday .dua-ar{font-size:18px;line-height:1.55}
+#homeVerse.tight .friday .dua-tr{font-size:13.5px;line-height:1.35}
+
 /* today */
 textarea{font:16px/1.5 var(--read);color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;width:100%;resize:vertical}
 input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:8px;min-height:38px;padding:0 8px}
@@ -397,6 +395,16 @@ input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px
 .box.done{border-color:var(--green)}
 .box.done #readState{color:var(--green);font-weight:600}
 .goal{border:1px solid var(--rule);border-inline-start:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}
+.goal.surah small{display:block;color:var(--muted);font-size:13px}
+.goal.surah progress{margin:0}
+.goal.surah .row{flex-wrap:wrap}.goal.surah .row .primary{flex:1 1 130px}
+#surahForm{margin-top:10px}
+#surahKahf{width:100%;min-height:42px;margin-bottom:8px;border-color:var(--gold)}
+#surahAdd{width:100%;min-height:42px}
+#dailySurah{width:100%;display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 12px;min-height:40px;border:0;border-radius:12px;color:var(--ink);text-align:start}
+#dailySurah b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dailySurah span{font-size:12.5px;color:var(--green);font-weight:600}
+#home .daily:has(#dailySurah:not([hidden])){max-height:215px}
 .goal.late{border-inline-start-color:#dc2626}
 .goal.late small{color:#b91c1c}
 .goal{cursor:pointer}

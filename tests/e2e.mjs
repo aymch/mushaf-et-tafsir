@@ -21,12 +21,18 @@ function wav(seconds) { // silent sound file
   return b;
 }
 
+const anyFont = readFileSync('public/data/q/1.woff2');
 // prefs: null for a first launch. hour: fixed local time, for what depends on the time of day.
-async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, android, ...options } = {}) {
+async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, android, offline, day = 24, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, colorScheme: dark ? 'dark' : 'light', ...options });
-  const audio = [], outside = [];
+  const audio = [], outside = [], fonts = [];
   await context.route(u => u.hostname !== 'localhost', route => { // the three servers of the recitations
-    const u = route.request().url();
+    const u = route.request().url(), colours = /^https:\/\/verses\.quran\.foundation\/fonts\/quran\/hafs\/v4\/colrv1\/woff2\/p(\d+)\.woff2$/.exec(u);
+    if (colours) {
+      if (offline) return route.abort();
+      fonts.push(+colours[1]);
+      return route.fulfill({ contentType: 'font/woff2', headers: { 'access-control-allow-origin': '*' }, body: anyFont });
+    }
     if (!/^https:\/\/(cdn\.islamic\.network|everyayah\.com|cdn\.mp3quran\.net)\//.test(u)) { outside.push(u); return route.abort(); }
     audio.push(u);
     // part by part, as the real servers do: needed to move inside a file
@@ -37,11 +43,11 @@ async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
   page.on('pageerror', e => errors.push(String(e)));
-  if (hour !== undefined) await page.clock.install({ time: new Date(2026, 11, 24, hour, 0) });
+  if (hour !== undefined) await page.clock.install({ time: new Date(2026, 11, day, hour, 0) });
   if (prefs) await page.addInitScript(([K, p]) => { if (!localStorage.length) localStorage.setItem(K + 'prefs-v1', JSON.stringify(p)); }, [K, { lang: 'fr', page: 3, rev: 2, ...prefs }]);
   await page.goto(URL_);
   await page.waitForSelector('.leaf', { state: 'attached' });
-  return { page, context, audio, outside };
+  return { page, context, audio, outside, fonts };
 }
 // silent MP3, 128 kbps: an empty frame lasts 26 ms
 function mp3(seconds) {
@@ -89,11 +95,11 @@ const sound = l => !l.over && !l.cut.length;
 
 const tests = {
   async 'first launch'() {
-    const { page: p, context, outside } = await open(null);
+    const { page: p, context, outside } = await open(null, { permissions: [] }); // the position is refused
     check('language asked', await screen(p) === 'lang');
     await p.click('[data-pick-lang=fr]');
     check('then home', await screen(p) === 'home');
-    check('no prayer times before a place is chosen', await p.locator('#prayerDay').isHidden() && await text(p, '#prayerNext') === 'Choisir ma ville', await text(p, '#homePrayer'));
+    check('no prayer times before a place is chosen', await p.locator('#prayerDay').isHidden() && await until(async () => await text(p, '#prayerNext') === 'Choisir ma ville'), await text(p, '#homePrayer'));
     await p.click('#homePrayer');
     for (const i of [0, 1, 2]) {
       await p.locator('#prayerTabs button').nth(i).click();
@@ -113,16 +119,32 @@ const tests = {
     await context.close();
   },
   async 'position'() {
-    for (const [name, latitude, longitude, method] of [['Cairo', 30.1, 31.3, 'Egyptian'], ['Jakarta', -6.2, 106.8, 'MWL']]) {
+    for (const [name, latitude, longitude, method, town] of [['Cairo', 30.05, 31.24, 'Egyptian', 'Le Caire (EG)'], ['Jakarta', -6.2, 106.8, 'MWL', '(ID)'], ['Namur', 50.467, 4.867, 'BEL', 'Namur (BE)']]) {
       const { page: p, context, outside } = await open({}, { geolocation: { latitude, longitude }, permissions: ['geolocation'] });
-      await p.click('#homePrayer'); await p.locator('#prayerContent button', { hasText: 'position' }).click();
-      await p.waitForSelector('.pr-row');
+      await p.waitForSelector('#prayerDay > span');
+      check(`town found by itself near ${name}`, (await text(p, '#prayerPlace')).includes(town), await text(p, '#prayerPlace'));
+      await p.click('#homePrayer'); await p.waitForSelector('.pr-row');
       check(`method near ${name}`, (await stored(p, 'prefs')).prayerMethod === method, await stored(p, 'prefs'));
       check('position stays on the device', !outside.length, outside);
       await p.locator('#prayerTabs button').nth(2).click();
       check('sent to OpenStreetMap from the mosques tab only', await until(() => outside.length > 0) && outside.every(u => u.includes('overpass')), outside);
       await context.close();
     }
+  },
+  async 'travelling, or saying no'() {
+    const { page: p, context } = await open({ prayerGps: { lat: 48.8566, lng: 2.3522 } }, { geolocation: { latitude: 50.467, longitude: 4.867 }, permissions: ['geolocation'] });
+    check('the place follows', await until(async () => (await text(p, '#prayerPlace')).includes('Namur')), await text(p, '#prayerPlace'));
+    await context.close();
+    const { page: n, context: app } = await open({ prayerGps: { lat: 48.8566, lng: 2.3522, town: { cc: 'FR', id: 'paris' } } }, { android: { display: 'denied' }, permissions: [] });
+    check('in the app, a refusal is remembered and the place kept', await until(async () => (await stored(n, 'prefs')).prayerAsked === true) && (await text(n, '#prayerPlace')).includes('Paris'));
+    await app.close();
+    const { page: q, context: other } = await open({}, { permissions: [] });
+    check('refused: not asked again', await until(async () => (await stored(q, 'prefs')).prayerAsked === true) && await text(q, '#prayerNext') === 'Choisir ma ville');
+    await other.close();
+    const { page: r, context: third } = await open({ prayerCity: 'paris' }, { geolocation: { latitude: 50.467, longitude: 4.867 }, permissions: ['geolocation'] });
+    await r.waitForTimeout(500);
+    check('a chosen city stays', (await text(r, '#prayerPlace')).includes('Paris'));
+    await third.close();
   },
   async 'settings of before'() {
     const place = async prefs => { const { page: p, context } = await open(prefs); await p.waitForFunction(() => document.querySelector('#prayerPlace').textContent); const x = await p.locator('#prayerDay').isVisible(); await context.close(); return x; };
@@ -261,6 +283,56 @@ const tests = {
     check('goes on by itself', await last('update', 'Al-Ikhlas 112:3', true), await calls());
     await press('stop'); check('stop', await last('stop', null, null) && await p.locator('#mini').isHidden(), await calls());
     await context.close();
+  },
+  async 'tajweed in the letters of the page'() {
+    const { page: p, context, fonts } = await open({ page: 56 });
+    const words = () => p.$$eval('.leaf .ln', l => l.map(x => [x.offsetHeight, x.style.fontSize, ...[...x.querySelectorAll('.g')].map(w => w.dataset.v)].join()).join('|')), family = () => p.$eval('.leaf .wd', x => getComputedStyle(x).fontFamily);
+    const tick = on => p.evaluate(v => { const b = document.querySelector('#showTajweed'); if (b.checked !== v) b.click(); }, on);
+    await p.click('#hubRead');
+    const before = await words(), height = await p.$eval('.lines', x => x.offsetHeight);
+    check('usual letters', await family() === 'qpc5', await family());
+    await tick(true); await p.waitForSelector('.leaf .wd.tj');
+    check('same lines, same sizes', await words() === before && await p.$eval('.lines', x => x.offsetHeight) === height);
+    check('coloured font', await family() === 'qtj56' && fonts.includes(56), [await family(), fonts]);
+    check('its palette', await p.$eval('.leaf .wd', x => getComputedStyle(x).fontPalette) === '--tj-light');
+    check('legend', await num(p, '.tj-chip') === 9);
+    check('lines within the page', await p.$$eval('.leaf .ln', l => l.every(x => x.scrollWidth <= x.clientWidth + 1)));
+    await p.waitForTimeout(400); const asked = fonts.length;
+    await p.reload(); await p.waitForSelector('.leaf .wd.tj', { state: 'attached' });
+    check('kept on the device', fonts.length === asked, fonts);
+    await context.close();
+    const { page: q, context: other } = await open({ page: 56, showTajweed: true }, { offline: true });
+    await q.click('#hubRead');
+    check('without a connection: the page, and a word about it', await num(q, '.leaf .wd') > 50 && !await num(q, '.leaf .wd.tj') && (await q.locator('#toast').textContent()).includes('connexion'));
+    await other.close();
+  },
+  async 'a surah in full, on Friday'() {
+    const { page: p, context } = await open({ page: 57 }, { hour: 10, day: 25 });
+    const foot = n => p.waitForFunction(x => document.querySelector('.leaf-foot').textContent === x, String(n));
+    check('Friday card', (await text(p, '#homeVerse')).includes('أضاء له من النور ما بين الجمعتين') && (await text(p, '#homeVerse')).includes('entre les deux vendredis'), await text(p, '#homeVerse'));
+    await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');
+    await p.click('#surahKahf');
+    check('added, every Friday', (await text(p, '#surahList')).includes('Chaque vendredi') && await p.locator('#surahKahf').isHidden(), await text(p, '#surahList'));
+    await p.click('#surahList .primary'); await foot(293);
+    await p.click('#next'); await foot(294); await p.click('#next'); await foot(295);
+    await home(p);
+    check('the surah went on', (await text(p, '#dailySurah')).includes('2 pages lues sur 12'), await text(p, '#dailySurah'));
+    check('the daily reading did not move', await text(p, '#dailyPage') === 'Page 57', await text(p, '#dailyPage'));
+    await p.click('#dailyRead'); await foot(57); await p.click('#next'); await foot(58); await home(p);
+    check('and goes on by itself', await text(p, '#dailyPage') === 'Page 58' && (await text(p, '#dailySurah')).includes('2 pages'), await text(p, '#dailyPage'));
+    await p.click('#homeVerse #verseOpen'); await foot(295);
+    await p.evaluate(() => { location.hash = '#page-304'; }); await foot(304); await p.click('#next'); await foot(305);
+    check('finished', (await p.locator('#toast').textContent()).includes('lecture terminée'));
+    await home(p);
+    check('the usual card comes back', await p.locator('#dailySurah').isHidden() && await until(async () => !(await text(p, '#homeVerse')).includes('الجمعتين')), await text(p, '#homeVerse'));
+    await p.click('#dailyOpen'); await p.click('#surahAdd'); await p.selectOption('#surahPick', '67'); await p.selectOption('#surahEvery', 'day'); await p.click('#surahForm .primary');
+    check('another one, every day', await num(p, '.goal.surah') === 2 && (await text(p, '#surahList')).includes('Chaque jour'));
+    await p.locator('.goal.surah').nth(1).locator('.quiet').click();
+    check('removed', await num(p, '.goal.surah') === 1);
+    await context.close();
+    const { page: q, context: other } = await open({}, { hour: 10 });
+    check('nothing on a Thursday', !(await text(q, '#homeVerse')).includes('الجمعتين'));
+    await other.close();
   },
   async 'daily reading and memorisation'() {
     const { page: p, context } = await open({});

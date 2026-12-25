@@ -10,7 +10,8 @@ import { showScreen } from '../listen/screen.js';
 import { journey, reading, saveJourney, setReading } from './store.js';
 import { PAGES, finish, portion } from './logic.js';
 import { wireNote } from './journal.js';
-import { wireTracking } from './track.js';
+import { follow, wireTracking } from './track.js';
+import { renderSurahs, wireSurahs } from './surahs.js';
 import { canRemind, setReminder } from './reminder.js';
 
 // the choice of the reading: first thing asked, then behind "Modifier ma lecture"
@@ -53,6 +54,7 @@ function sayAcquired({ detail: { id, previous, next } }) {
 export function renderToday() {
   if (!core || document.body.dataset.screen !== 'today') return;
   renderReading();
+  renderSurahs();
   renderMemo();
 }
 function renderReminder() {
@@ -61,7 +63,7 @@ function renderReminder() {
   if (!canRemind()) $('remindMsg').textContent = t('remindNativeOnly');
 }
 
-export function readNow() { const p = reading().at; showScreen('read'); syncStudyMode(); show(p); }
+export function readNow() { const p = reading().at; showScreen('read'); syncStudyMode(); show(p); follow('daily'); }
 function wireReading() {
   $('readGo').onclick = readNow;
   $('readMark').onclick = () => setReading(finish(reading()));
@@ -79,7 +81,7 @@ function wireReading() {
 }
 
 export function wireToday() {
-  wireNote(); wireReading(); wireTracking();
+  wireNote(); wireReading(); wireSurahs(); wireTracking();
   const remind = async () => {
     journey.reminder = { on: $('remindOn').checked, time: $('remindAt').value || '08:00' };
     $('remindMsg').textContent = '';

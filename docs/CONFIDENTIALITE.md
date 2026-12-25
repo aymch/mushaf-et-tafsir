@@ -16,6 +16,8 @@ Dernière mise à jour : [date]. Éditeur : [nom]. Contact : [adresse e-mail].
 - L'écoute télécharge les récitations depuis islamic.network (cdn.islamic.network), everyayah.com (pour Yasser Al-Dosari) et mp3quran.net (sourates complètes).
   Les sourates que vous choisissez de télécharger restent sur l'appareil, jusqu'à ce que vous les retiriez. Ces services reçoivent alors votre
   adresse IP et des informations techniques sur la requête, selon leur propre politique de confidentialité.
+- Les couleurs du tajwid (facultatives) téléchargent la police de chaque page depuis Quran Foundation (verses.quran.foundation), qui reçoit alors
+  votre adresse IP et le numéro de la page. La police reste ensuite sur l'appareil.
 - Toute évolution de ces pratiques sera indiquée ici avant sa mise en service.
 
 À vérifier avant publication : que cette description correspond toujours au code, et la déclaration de
