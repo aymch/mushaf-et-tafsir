@@ -312,7 +312,7 @@ const tests = {
     check('Friday card', (await text(p, '#homeVerse')).includes('أضاء له من النور ما بين الجمعتين') && (await text(p, '#homeVerse')).includes('entre les deux vendredis'), await text(p, '#homeVerse'));
     await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');
     await p.click('#surahKahf');
-    check('added, every Friday', (await text(p, '#surahList')).includes('Chaque vendredi') && await p.locator('#surahKahf').isHidden(), await text(p, '#surahList'));
+    check('added, every Friday', await p.locator('.goal.surah select').inputValue() === 'friday' && (await p.locator('#toast').textContent()).includes('Al-Kahf') && await p.locator('#surahKahf').isHidden(), await text(p, '#surahList'));
     await p.click('#surahList .primary'); await foot(293);
     await p.click('#next'); await foot(294); await p.click('#next'); await foot(295);
     await home(p);
@@ -324,14 +324,22 @@ const tests = {
     await p.evaluate(() => { location.hash = '#page-304'; }); await foot(304); await p.click('#next'); await foot(305);
     check('finished', (await p.locator('#toast').textContent()).includes('lecture terminée'));
     await home(p);
-    check('the usual card comes back', await p.locator('#dailySurah').isHidden() && await until(async () => !(await text(p, '#homeVerse')).includes('الجمعتين')), await text(p, '#homeVerse'));
-    await p.click('#dailyOpen'); await p.click('#surahAdd'); await p.selectOption('#surahPick', '67'); await p.selectOption('#surahEvery', 'day'); await p.click('#surahForm .primary');
-    check('another one, every day', await num(p, '.goal.surah') === 2 && (await text(p, '#surahList')).includes('Chaque jour'));
+    check('the usual card comes back', (await text(p, '#dailySurah')).includes('Lue') && await until(async () => !(await text(p, '#homeVerse')).includes('الجمعتين')), await text(p, '#homeVerse'));
+    await p.click('#dailyOpen'); await p.selectOption('#surahPick', '67');
+    check('another one, just by choosing it', await num(p, '.goal.surah') === 2 && await p.locator('#surahPick').inputValue() === '');
+    await home(p); check('on the home screen', (await text(p, '#dailySurah')).includes('Al-Mulk') && await layout(p).then(sound), await text(p, '#dailySurah'));
+    await p.click('#dailyOpen'); await p.locator('.goal.surah select').nth(1).selectOption('day'); await p.selectOption('#surahPick', '36');
+    check('three surahs, one every day', await num(p, '.goal.surah') === 3 && await p.locator('.goal.surah select').nth(1).inputValue() === 'day');
+    await home(p); check('all named on the home screen', /Al-Mulk, .*2 sourates/s.test(await text(p, '#dailySurah')), await text(p, '#dailySurah'));
+    await p.click('#dailySurah'); check('several: the list opens', await screen(p) === 'today');
+    await p.locator('.goal.surah').nth(2).locator('.quiet').click();
     await p.locator('.goal.surah').nth(1).locator('.quiet').click();
     check('removed', await num(p, '.goal.surah') === 1);
     await context.close();
     const { page: q, context: other } = await open({}, { hour: 10 });
     check('nothing on a Thursday', !(await text(q, '#homeVerse')).includes('الجمعتين'));
+    await q.setViewportSize({ width: 320, height: 568 }); await q.click('#dailyOpen'); await q.click('#surahKahf'); await home(q);
+    check('a Friday surah is still seen on a Thursday', (await text(q, '#dailySurah')).includes('Chaque vendredi') && await until(() => q.evaluate(() => { const h = document.querySelector('#home'); return h.scrollHeight <= h.clientHeight + 1; })), await text(q, '#dailySurah'));
     await other.close();
   },
   async 'daily reading and memorisation'() {

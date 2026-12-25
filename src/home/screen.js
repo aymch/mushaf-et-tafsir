@@ -12,7 +12,7 @@ import { dayPrayers, findPlace, isLocating } from '../prayer/screen.js';
 import { isFriday, portion } from '../today/logic.js';
 import { readNow } from '../today/screen.js';
 import { reading, surahs, today } from '../today/store.js';
-import { KAHF, readSurah, surahState, surahsLeft } from '../today/surahs.js';
+import { KAHF, readSurah, surahsLine } from '../today/surahs.js';
 import { FRIDAY_HADITH } from './friday.js';
 import { prefs } from '../state.js';
 import { arabicBlock } from '../ui/elements.js';
@@ -46,9 +46,9 @@ function paintDaily() {
   $('dailyReadBar').hidden = !r.set;
   $('dailyReadBar').max = p.pages.length; $('dailyReadBar').value = p.count;
   $('dailyReadLeft').textContent = !r.set ? t('readChoose') : p.done ? t('readDone') : t('readLeftShort')(p.pages.length - p.count);
-  const surah = surahsLeft()[0];
+  const surah = surahsLine();
   $('dailySurah').hidden = !surah;
-  if (surah) { $('dailySurahName').textContent = surahName(surah.s); $('dailySurahLeft').textContent = surahState(surah); }
+  if (surah) { $('dailySurahName').textContent = surah.name; $('dailySurahLeft').textContent = surah.state; }
   const left = list.reduce((n, [, x]) => n + versesLeft(x), 0), total = list.reduce((n, [, x]) => n + x.b - x.a + 1, 0);
   $('dailyPassage').textContent = list.length ? label(list[0][1]) : Object.keys(hifz.items).length ? t('resumeUpToDate') : t('resumeStart');
   $('dailyMemoBar').hidden = !list.length;
@@ -133,7 +133,7 @@ function openReader(p = prefs.page) {
 export function wireHome() {
   $('dailyOpen').onclick = $('dailyMemo').onclick = () => showScreen('today');
   $('dailyRead').onclick = () => (reading().set ? readNow() : showScreen('today'));
-  $('dailySurah').onclick = () => { const g = surahsLeft()[0]; if (g) readSurah(g.s); };
+  $('dailySurah').onclick = () => { surahsLine()?.open(); };
   $('homePrayer').onclick = () => showScreen('prayer');
   // the phone is asked where it is on the home screen, where the prayer times are
   document.addEventListener('screen', () => { if (document.body.dataset.screen === 'home') findPlace(); });

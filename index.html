@@ -155,12 +155,7 @@
       <p class="hint" data-i18n="surahHint">En plus de votre lecture du jour, sans la déplacer.</p>
       <div id="surahList"></div>
       <button type="button" id="surahKahf" data-i18n="surahKahf">+ Al-Kahf chaque vendredi</button>
-      <button type="button" id="surahAdd" aria-expanded="false" aria-controls="surahForm" data-i18n="surahAdd">+ Choisir une sourate</button>
-      <form id="surahForm" class="newp" hidden>
-        <label><span data-i18n="surahPick">Sourate</span><select id="surahPick"></select></label>
-        <label><span data-i18n="surahWhen">Quand</span><select id="surahEvery"><option value="once" data-i18n="every_once">Une fois</option><option value="friday" data-i18n="every_friday">Chaque vendredi</option><option value="day" data-i18n="every_day">Chaque jour</option></select></label>
-        <button type="submit" class="primary wide" data-i18n="goalSave">Ajouter</button>
-      </form>
+      <select id="surahPick" data-i18n-aria="surahAdd" aria-label="Choisir une sourate"></select>
     </article>
     <article class="box main-box">
       <h2 data-i18n="memoTitle">Mémorisation</h2>
