@@ -92,7 +92,7 @@ function submitGo(e) {
 }
 
 export function wireNav() {
-  $('navBtn').onclick = () => { filter = ''; $('go').value = ''; $('goMsg').hidden = true; drawNav(); $('navDlg').showModal(); };
+  $('navBtn').onclick = () => { filter = ''; $('go').value = ''; $('goMsg').hidden = true; drawNav(); $('navDlg').showModal(); if (matchMedia('(pointer: coarse)').matches) $('go').blur(); };
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; filter = tab === 'search' ? $('go').value : ''; drawNav(); });
   $('goForm').onsubmit = submitGo;
   let wait = 0;

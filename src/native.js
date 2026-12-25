@@ -6,6 +6,7 @@ import { StatusBar } from '@capacitor/status-bar';
 import { $ } from './dom.js';
 import { t } from './i18n.js';
 import { showScreen, up } from './listen/screen.js';
+import { barHidden, showBar } from './memo/bar.js';
 import { practice, stopPractice } from './memo/practice.js';
 import { closeTafsir } from './reader/tafsir.js';
 import { prefs } from './state.js';
@@ -24,11 +25,12 @@ async function requestWake() {
 
 export function syncFullscreen() {
   const readingPage = document.body.dataset.screen === 'read' && prefs.readCtx === 'read' && !practice;
-  const fs = readingPage || document.body.classList.contains('chrome-hidden');
+  const alone = document.body.classList.contains('chrome-hidden') || document.body.classList.contains('memo-min'); // the page alone
+  const fs = readingPage || alone;
   document.body.classList.toggle('immersive', fs);
   if (!fs) document.body.classList.remove('chrome-hidden');
   // without the menus: neither the clock nor the buttons of the phone (a swipe from the edge brings them back for a moment)
-  const bars = document.body.classList.contains('chrome-hidden') ? 'none' : fs ? 'buttons' : 'all';
+  const bars = alone ? 'none' : fs ? 'buttons' : 'all';
   if (bars === lastBars) return;
   lastBars = bars;
   if (Capacitor.isNativePlatform()) {
@@ -69,6 +71,7 @@ export function wireNative() {
       if (openDlg.id === 'memoDlg' && !practice) showScreen('home');
       return;
     }
+    if (barHidden()) return showBar();
     if (practice) { stopPractice(); return; }
     if (document.body.classList.contains('chrome-hidden')) return toggleChrome();
     if (!$('tafsir').hidden) return closeTafsir();

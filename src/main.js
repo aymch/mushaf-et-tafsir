@@ -14,7 +14,7 @@ import { wireToday } from './today/screen.js';
 import { wirePrayer } from './prayer/screen.js';
 import { cardReady, wireHome } from './home/screen.js';
 import { toggleChrome, wireNative } from './native.js';
-import { clearCache, core, loadCore, surah } from './data.js';
+import { clearCache, core, loadCore, surah, surahName } from './data.js';
 import { $, buzz, el } from './dom.js';
 import { playRange } from './listen/player.js';
 import { wireListen } from './listen/screen.js';
@@ -28,15 +28,17 @@ import { t as trText } from './i18n.js';
 import { closeTafsir, openTafsir, selected, stepVerse } from './reader/tafsir.js';
 import { loadPrefs, prefs, save } from './state.js';
 import { fail, leafWrap, stage, toast } from './ui/elements.js';
+import { wirePicker } from './ui/picker.js';
+import { pushDown, wireSheets } from './ui/sheet.js';
+import { applyTheme, wireTheme } from './ui/theme.js';
 
 /* ---------- wiring ---------- */
 function wire() {
   const turn = d => { if (practice) return turnPractice(d); const p = page + d; if (p >= 1 && p <= 604) show(p); };
   $('next').onclick = () => turn(1);
   $('prev').onclick = () => turn(-1);
-  $('slider').oninput = e => { $('pageNum').value = e.target.value; };
+  $('slider').oninput = e => { const p = +e.target.value; toast(`${trText('pageWord')} ${p} · ${surahName(core.first[p - 1][0])}`); };
   $('slider').onchange = e => show(+e.target.value);
-  $('pageNum').onchange = e => show(+e.target.value);
 
   const groups = (select, list, label, text) => {
     const g = new Map();
@@ -149,8 +151,11 @@ function wire() {
 
   $('setBtn').onclick = $('homeSet').onclick = () => $('setDlg').showModal();
   document.addEventListener('touchstart', () => {}, { passive: true }); // iPhone: buttons react to the finger only with this
-  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
-  document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+  wireSheets();
+  wirePicker();
+  wireTheme();
+  pushDown(document.querySelector('#tafsir .top'), $('tafsir'), closeTafsir);
+  $('tafsir').onclick = e => { if (e.target === $('tafsir')) closeTafsir(); }; // beside the sheet
   let frame = 0;
   new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); }).observe(stage);
   addEventListener('hashchange', () => { const m = location.hash.match(/^#page-(\d+)$/); if (m && +m[1] !== page) { stopPractice(null); show(+m[1]); } });
@@ -183,6 +188,7 @@ async function lift() {
 async function boot() {
   try {
     await Promise.all([loadPrefs(), loadHifz(), loadJourney()]);
+    applyTheme();
     await loadCore();
     if (!core.tr.some(t => t.id === prefs.tr)) prefs.tr = 'fr2';
     if (!core.tf.some(t => t.id === prefs.tf)) prefs.tf = 'mukhtasar-fr';

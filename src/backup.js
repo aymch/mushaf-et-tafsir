@@ -5,6 +5,7 @@ import { journey, emptyJourney, fromKhatma, saveJourney, span } from './today/st
 import { EVERY, newReading, upgrade } from './today/logic.js';
 import { day } from './memo/dashboard.js';
 import { core, surah } from './data.js';
+import { THEMES } from './ui/theme.js';
 import { setReminder } from './today/reminder.js';
 
 export const makeBackup = () => JSON.stringify({ app: 'mushaf-tafsir', version: 1, date: day(), prefs, hifz: hifz.items, journey });
@@ -17,6 +18,7 @@ const verse = (s, a) => int(s, 1, 114) && int(a, 1, surah(s)[3]);
 // values that would stop the app from opening go back to their default
 function repairPrefs() {
   if (!int(prefs.page, 1, 604)) prefs.page = 1;
+  if (!THEMES.includes(prefs.theme)) prefs.theme = 'auto';
   prefs.marks = prefs.marks.filter(p => int(p, 1, 604));
   prefs.verseMarks = (Array.isArray(prefs.verseMarks) ? prefs.verseMarks : []).filter(k => typeof k === 'string' && /^\d{1,3}:\d{1,3}$/.test(k));
   for (const k of ['omraTawaf', 'omraSai']) if (!int(prefs[k], 0, 7)) prefs[k] = 0;

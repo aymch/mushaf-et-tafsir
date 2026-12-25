@@ -26,7 +26,7 @@ export function chrome() {
   const here = core.surahs.map((_, i) => i + 1).filter(n => core.vp[n - 1].includes(page));
   $('navTitle').textContent = here.map(n => surahName(n)).join(' · ');
   $('navSub').textContent = `${t('pageWord')} ${page} · ${t('juzWord')} ${juzOf(s, a)} · ${qSym}${t('hizbWord')} ${hz.hizb} ▾`;
-  $('slider').value = page; $('pageNum').value = page;
+  $('slider').value = page;
   $('next').disabled = page >= 604; $('prev').disabled = page <= 1;
   paintBookmarks();
 }

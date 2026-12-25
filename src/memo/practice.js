@@ -5,6 +5,7 @@ import { t } from '../i18n.js';
 import { toggleRange } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
 import { alignUtterance } from './align.js';
+import { showBar, wireBar } from './bar.js';
 import { label, markButtons, nextVerse, refreshMemo, verseChips, wireAdd } from './dashboard.js';
 import { hifz, store } from './store.js';
 import { isListening, startVoice, stopVoice } from './voice.js';
@@ -86,6 +87,7 @@ export function startPractice(id) {
   if (!r) return;
   $('memoDlg').close(); closeTafsir();
   document.body.classList.remove('chrome-hidden');
+  showBar();
   const pages = [...new Set(core.vp[r.s - 1].slice(r.a - 1, r.b))];
   practice = {
     id,
@@ -115,6 +117,7 @@ export function stopPractice(toScreen = practice?.from === 'today' ? 'today' : '
   if (isWhisperRecording()) stopWhisperRecording();
   syncVoiceButtons();
   practice = null;
+  showBar();
   document.body.classList.remove('practising');
   $('memoBar').hidden = true;
   setMode(prefs.mode);
@@ -146,6 +149,7 @@ export function inspectPracticedWord(w) {
   const expected = w.n.dataset.ar || '';
   const hint = $('memoHint');
   if (!hint) return false;
+  showBar();
   hint.hidden = false;
   hint.dir = document.documentElement.dir;
   hint.removeAttribute('lang');
@@ -235,9 +239,9 @@ export function hideLast() {
 }
 export function wireMemo() {
   wireAdd();
+  wireBar();
   document.addEventListener('langchange', () => { refreshMemo(); syncVoiceButtons(); if (practice) paintMask(); });
   if ($('memoMenu')) $('memoMenu').onclick = () => { if (practice) stopPractice(); else showScreen('home'); };
-  if ($('memoDlgMenu')) $('memoDlgMenu').onclick = () => { $('memoDlg').close(); showScreen('home'); };
   $('memoNextPage').onclick = () => turnPractice(1);
   $('memoPrevPage').onclick = () => turnPractice(-1);
   $('memoWord').onclick = () => reveal(false);

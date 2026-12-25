@@ -12,9 +12,7 @@ img{max-width:100%}
   --mk:#8a5a2b; --tj:--tj-light; --tj-ghunnah:#09b000; --tj-qalqalah:#2fadff; --tj-heavy:#3f48e6; --tj-madd-2:#ce9e00; --tj-madd-stop:#ff7b00; --tj-madd-long:#f40000; --tj-madd-must:#b50000; --tj-silent:#a5a5a5;
   --ar-size:30px; --txt-size:17px; --tf-scale:1;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --desk:#0b110e; --surface:#121a16; --leaf:#161f1a; --ink:#e9e4d2; --muted:#92a69b;
-  --amber:#fb923c; --on-amber:#1c0f02; --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark; --mk:#d3ae63; --tj:--tj-dark; --tj-ghunnah:#26b55d; --tj-qalqalah:#00deff; --tj-heavy:#3c84d5; --tj-madd-2:#ffc1e0; --tj-madd-stop:#ff8e3b; --tj-madd-long:#ff5e8e; --tj-madd-must:#e30000; --tj-silent:#999999;}}
+/* set by src/ui/theme.js, from the setting or from the phone */
 :root[data-theme="dark"]{
   --desk:#0b110e; --surface:#121a16; --leaf:#161f1a; --ink:#e9e4d2; --muted:#92a69b;
   --amber:#fb923c; --on-amber:#1c0f02; --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark; --mk:#d3ae63; --tj:--tj-dark; --tj-ghunnah:#26b55d; --tj-qalqalah:#00deff; --tj-heavy:#3c84d5; --tj-madd-2:#ffc1e0; --tj-madd-stop:#ff8e3b; --tj-madd-long:#ff5e8e; --tj-madd-must:#e30000; --tj-silent:#999999;}
@@ -64,8 +62,8 @@ main[data-ctx=read] .card-head button{display:none}
 .leaf-head{display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--muted);padding:0 4px 6px;border-bottom:1px solid var(--rule)}
 .lines{direction:rtl;margin:4px auto}
 /* phones: the page takes the whole width, and the whole screen without the menus */
-@media (max-width:899px){main[data-mode=page].gutter{padding:6px max(6px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px))}main[data-mode=page] .leaf{padding-inline:11px}
-  body.chrome-hidden main[data-mode=page].gutter{padding:4px max(4px,env(safe-area-inset-right,0px)) 4px max(4px,env(safe-area-inset-left,0px))}}
+@media (max-width:899px){main:is([data-mode=page],[data-mode=memo]).gutter{padding:6px max(6px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px))}main:is([data-mode=page],[data-mode=memo]) .leaf{padding-inline:11px}
+  body.chrome-hidden main[data-mode=page].gutter,body.memo-min main[data-mode=memo].gutter{padding:4px max(4px,env(safe-area-inset-right,0px)) 4px max(4px,env(safe-area-inset-left,0px))}}
 .ln{column-gap:.1em;display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
 .ln.mid{justify-content:center}
 .g{direction:rtl;unicode-bidi:bidi-override;display:inline-block;line-height:inherit}
@@ -89,7 +87,6 @@ html[lang=ar] #trSelField,html[lang=ar] .opts label:has(#showPh),html[lang=ar] .
 .opts select{flex:1 1 220px;min-width:0}
 @media (max-width:899px){.opts{position:static}.opts select{flex-basis:100%}}
 .chk{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:38px}
-.chk input{width:17px;height:17px;accent-color:var(--green)}
 /* what goes with the page: pills, green when on (the box itself is there, unseen) */
 .opts .chk{position:relative;min-height:34px;padding:0 13px;border-radius:999px;background:var(--soft);font-size:13.5px;font-weight:500}
 .opts .chk input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
@@ -110,11 +107,9 @@ html[lang=ar] #trSelField,html[lang=ar] .opts label:has(#showPh),html[lang=ar] .
 .chapter .bsm{font-size:30px;display:block;margin-top:8px}
 .chapter small{color:var(--muted)}
 
-footer{display:flex;gap:12px;align-items:center;padding-block:8px}
+footer{display:flex;gap:6px;align-items:center;padding-block:4px;direction:ltr} /* the book turns the same way in every language */
 footer input[type=range]{flex:1;min-width:0;accent-color:var(--green);direction:rtl}
-#pageNum{width:74px;text-align:center;font-variant-numeric:tabular-nums}
-footer button{white-space:nowrap}
-@media (max-width:520px){footer{gap:8px}footer .word{display:none}}
+.ico.flip{transform:scaleX(-1)}
 
 /* tafsir panel */
 #tafsir{position:fixed;top:0;bottom:0;left:0;width:min(620px,52vw);z-index:5;background:var(--surface);border-right:1px solid var(--gold);display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.25);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -214,11 +209,9 @@ button.primary{background:var(--green);border-color:var(--green);color:var(--on-
 .g.v-mis .wd{color:#c2410c!important}
 .g.v-err{color:#b91c1c!important;background:rgba(220,38,38,.16);border-radius:3px;box-shadow:inset 0 -2px 0 #dc2626}
 .g.v-err .wd{color:#b91c1c!important}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .g.v-ok{background:rgba(74,222,128,.2);box-shadow:inset 0 -2px 0 #4ade80}
-  :root:not([data-theme="light"]) .g.v-mis,:root:not([data-theme="light"]) .g.v-mis .wd{color:#fdba74!important;background:rgba(251,146,60,.22);box-shadow:inset 0 -2px 0 #fb923c}
-  :root:not([data-theme="light"]) .g.v-err,:root:not([data-theme="light"]) .g.v-err .wd{color:#fca5a5!important;background:rgba(248,113,113,.22);box-shadow:inset 0 -2px 0 #f87171}
-}
+:root[data-theme="dark"] .g.v-ok{background:rgba(74,222,128,.2);box-shadow:inset 0 -2px 0 #4ade80}
+:root[data-theme="dark"] .g.v-mis,:root[data-theme="dark"] .g.v-mis .wd{color:#fdba74!important;background:rgba(251,146,60,.22);box-shadow:inset 0 -2px 0 #fb923c}
+:root[data-theme="dark"] .g.v-err,:root[data-theme="dark"] .g.v-err .wd{color:#fca5a5!important;background:rgba(248,113,113,.22);box-shadow:inset 0 -2px 0 #f87171}
 .stats{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
 .stats b{display:block;font-size:22px;font-weight:600}
 .stats span{font-size:12px;color:var(--muted)}
@@ -382,7 +375,6 @@ html[dir=rtl] .hp-day b{font-size:12.5px}
 #tafsir .row select{flex:1;min-width:0}
 body.practising #mini{border-top-color:var(--rule)}
 .newp label.chk{flex-direction:row;align-items:center;gap:8px}
-.newp .chk input{width:17px}
 
 #homeVerse .friday p{margin:0 0 3px}
 #homeVerse .friday .dua-ar{font-size:19px;line-height:1.7}
@@ -442,7 +434,7 @@ button.add{width:100%;min-height:44px;margin-top:4px;border:1px dashed var(--gre
 .dbody summary,.box summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:34px;line-height:34px}
 .goal button.quiet{margin-top:0}
 input[type=date]{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:8px;min-height:38px;padding:0 8px;width:100%;min-width:0}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .goal.late small{color:#fca5a5}}
+:root[data-theme="dark"] .goal.late small{color:#fca5a5}
 button.quiet{margin-top:12px;font-size:13px;color:var(--muted)}
 .wrap-row{flex-wrap:wrap;margin-bottom:10px}
 
@@ -662,3 +654,59 @@ html[dir=rtl] body{--from:-28px}
   body[data-move=back] .screen>.wrap{animation:goBack .22s cubic-bezier(.2,.7,.2,1)}
   body[data-move=in] main,body[data-move=back] main{animation:appear .2s ease-out}
 }
+
+/* switches: every box but the pills under the page */
+label.chk:not(.opts .chk){gap:12px;min-height:44px}
+label.chk:not(.opts .chk) span{flex:1}
+label.chk:not(.opts .chk) input{-webkit-appearance:none;appearance:none;order:2;flex:0 0 auto;width:48px;min-height:28px;height:28px;margin:0;padding:3px;border:0;border-radius:999px;background:color-mix(in srgb,var(--muted) 45%,var(--surface));cursor:pointer}
+label.chk:not(.opts .chk) input::before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+label.chk:not(.opts .chk) input:checked{background:var(--green)}
+label.chk:not(.opts .chk) input:checked::before{translate:20px 0}
+html[dir=rtl] label.chk:not(.opts .chk) input:checked::before{translate:-20px 0}
+
+/* lists of choices: the arrow of the app, and under the finger the sheet of src/ui/picker.js */
+select{-webkit-appearance:none;appearance:none;padding-inline-end:34px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8f86' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:18px;background-position:right 10px center}
+html[dir=rtl] select{background-position:left 10px center}
+@media (pointer:coarse){select{pointer-events:none}}
+#pickBody{padding:6px 10px 18px}
+#pickBody h3{margin:14px 10px 4px;color:var(--green)}
+.pick{display:block;width:100%;min-height:48px;padding:8px 12px;background:transparent;text-align:start;white-space:normal;font-size:16px}
+.pick[aria-current]{background:var(--soft);font-weight:600}
+.pick[aria-current]::after{content:"✓";float:inline-end;color:var(--green)}
+
+/* windows: on a phone, sheets that come up from the bottom */
+.dhead .round{margin-block:-6px;margin-inline-end:-8px}
+.dhead .row h2{font-size:18px}
+@media (max-width:899px){
+  dialog,dialog.tall{width:100%;max-width:100%;max-height:92%;margin:auto 0 0;border:0;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  dialog.tall{height:92%}
+  .dhead,#tafsir .top{position:relative;padding-top:24px;touch-action:none}
+  .dhead{border-bottom:0}
+  .dhead::before,#tafsir .top::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:9px;background:color-mix(in srgb,var(--muted) 45%,transparent)}
+  #tafsir{top:max(64px,calc(env(safe-area-inset-top,0px) + 24px));width:100%;border:0;border-radius:22px 22px 0 0;padding-top:0;box-shadow:0 0 0 100vmax rgba(5,12,9,.55)}
+  #tafsir::after{content:"";position:absolute;inset:auto 0 100%;height:100vh} /* a tap on the page behind closes it */
+  .dragging{transition:none!important}
+}
+@media (max-width:899px) and (prefers-reduced-motion:no-preference){
+  dialog,#tafsir{transition:translate .26s cubic-bezier(.2,.7,.2,1),display .26s allow-discrete,overlay .26s allow-discrete,box-shadow .26s}
+  dialog:not([open]),#tafsir[hidden]{translate:0 100%}
+  #tafsir[hidden]{box-shadow:0 0 0 100vmax rgba(5,12,9,0)}
+  dialog::backdrop{transition:background-color .26s,display .26s allow-discrete,overlay .26s allow-discrete}
+  dialog:not([open])::backdrop{background:rgba(5,12,9,0)}
+  @starting-style{
+    dialog[open],#tafsir:not([hidden]){translate:0 100%}
+    #tafsir:not([hidden]){box-shadow:0 0 0 100vmax rgba(5,12,9,0)}
+    dialog[open]::backdrop{background:rgba(5,12,9,0)}
+  }
+}
+
+/* the bar of the memorisation session, and its grip */
+#memoBar{touch-action:pan-x;border-top:0;border-radius:20px 20px 0 0;box-shadow:0 -4px 18px rgba(4,38,30,.12);padding-top:0}
+#memoGrip{position:relative;flex:0 0 auto;min-height:22px;height:22px;margin-bottom:-6px;padding:0;background:transparent}
+#memoGrip::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:9px;background:color-mix(in srgb,var(--muted) 45%,transparent)}
+body.memo-min #memoBar{padding-block:0;box-shadow:none;background:transparent}
+body.memo-min #memoBar>:not(#memoGrip){display:none}
+body.memo-min #memoGrip{height:30px;margin:0 auto}
+body.memo-min #memoGrip::before{top:12px;width:56px;height:5px;margin-left:-28px;background:var(--green)}
+body.memo-min:has(#memoVoice[aria-pressed=true]) #memoGrip::before{background:#dc2626} /* the microphone is listening */
+@media (prefers-reduced-motion:no-preference){body.memo-min:has(#memoVoice[aria-pressed=true]) #memoGrip::before{animation:pPulse 1.4s ease-in-out infinite}}

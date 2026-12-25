@@ -83,6 +83,13 @@ const text = (p, s) => p.locator(s).innerText();
 const num = (p, s) => p.locator(s).count();
 const screen = p => p.evaluate(() => document.body.dataset.screen);
 const home = async p => { for (let i = 0; i < 3 && await screen(p) !== 'home'; i++) await p.click('#backBtn:visible, #homeBtn:visible'); };
+// a finger that slides, as the phone reports it
+const drag = async (p, [x, y], [x2, y2]) => {
+  const c = await p.context().newCDPSession(p), send = (type, ...at) => c.send('Input.dispatchTouchEvent', { type, touchPoints: at.length ? [{ x: at[0], y: at[1] }] : [] });
+  await send('touchStart', x, y);
+  for (let i = 1; i <= 8; i++) { await send('touchMove', x + (x2 - x) * i / 8, y + (y2 - y) * i / 8); await p.waitForTimeout(16); }
+  await send('touchEnd'); // the session stays open: closing it would end the simulation of a touch screen
+};
 const stored = (p, name) => p.evaluate(k => JSON.parse(localStorage.getItem(k)), K + name + '-v1');
 const until = async (what, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end;) { if (await what()) return true; await new Promise(r => setTimeout(r, 50)); } return false; };
 const shot = (p, name) => SHOTS ? p.screenshot({ path: `${SHOTS}/${name}.png` }) : null;
@@ -133,6 +140,55 @@ const tests = {
     const drawn = await p.evaluate(() => [...document.querySelectorAll('use')].filter(u => !document.querySelector(u.getAttribute('href'))).map(u => u.getAttribute('href')));
     check('every drawing exists', !drawn.length, drawn);
     check('no emoji left in the cards', !await p.evaluate(() => /\p{Extended_Pictographic}/u.test([...document.querySelectorAll('.hub-card, #homePrayer, #hubMore, header, #topbar')].map(x => x.textContent).join(''))));
+    await context.close();
+  },
+  async 'sheets, switches and lists'() {
+    const { page: p, context } = await open({});
+    const at = s => p.$eval(s, x => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.width, r.bottom].map(Math.round); });
+    await p.click('#homeSet'); await p.waitForTimeout(350);
+    const [left, top, width, bottom] = await at('#setDlg');
+    check('settings at the bottom, on the whole width', left === 0 && width === 390 && bottom === 844 && top > 40, [left, top, width, bottom]);
+    await drag(p, [195, top + 12], [195, top + 40]); await p.waitForTimeout(350);
+    check('hardly pushed: stays', await p.locator('#setDlg').isVisible());
+    await drag(p, [195, top + 12], [195, top + 300]);
+    check('pushed down: closes', await until(async () => !await p.locator('#setDlg').isVisible()));
+    await p.click('#homeSet'); await p.click('[data-pick-theme=dark]');
+    check('dark on a light phone', await p.evaluate(() => document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.body).backgroundColor === 'rgb(11, 17, 14)') && (await stored(p, 'prefs')).theme === 'dark');
+    await p.emulateMedia({ colorScheme: 'dark' }); await p.click('[data-pick-theme=light]');
+    check('light on a dark phone', await p.evaluate(() => document.documentElement.dataset.theme) === 'light');
+    await p.click('[data-pick-theme=auto]'); check('as the phone', await p.evaluate(() => document.documentElement.dataset.theme) === 'dark');
+    await p.emulateMedia({ colorScheme: 'light' }); check('and it follows', await until(() => p.evaluate(() => document.documentElement.dataset.theme === 'light')));
+    await p.click('#setDlg [data-close]'); await p.click('#hubListen');
+    const tap = async s => { const b = await p.locator(s).boundingBox(); await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
+    await tap('#lS'); await p.waitForSelector('#pickDlg[open]');
+    check('surahs in a sheet', await num(p, '.pick') === 114 && await text(p, '#pickTitle') === 'Sourate' && await p.locator('#pickSearch').isVisible());
+    await p.fill('#pickSearch', 'yasin'); check('found by name', await p.locator('.pick:visible').count() === 1, await p.locator('.pick:visible').count());
+    await p.locator('.pick:visible').click();
+    check('chosen', await p.$eval('#lS', x => x.value) === '36' && await p.$eval('#lB', x => x.value) === '83', await p.$eval('#lB', x => x.value));
+    const was = await p.$eval('#lChain', x => x.checked); await p.click('#lChain'); check('switch', await p.$eval('#lChain', x => x.checked) !== was);
+    await home(p); await p.click('#hubRead'); await p.check('#showTafsir'); await p.locator('.ln .g').nth(8).click(); await p.waitForTimeout(350);
+    const t = await at('#tafsir'); check('tafsir in a sheet', t[1] >= 60 && t[3] === 844, t);
+    await p.touchscreen.tap(195, 30); check('a tap beside closes it', await until(async () => !await p.locator('#tafsir').isVisible()) && await screen(p) === 'read');
+    await p.$eval('#slider', x => { x.value = 305; x.dispatchEvent(new Event('input')); });
+    check('the slider says where it leads', await text(p, '#toast') === 'Page 305 · Maryam', await text(p, '#toast'));
+    await context.close();
+  },
+  async 'memorisation on the whole screen'() {
+    const { page: p, context } = await open({ page: 604 }, { w: 360, h: 780, android: { display: 'granted', exact: 'granted' } });
+    await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mS', '112'); await p.fill('#mA', '1'); await p.fill('#mB', '4'); await p.click('#addForm .primary');
+    await p.locator('#goalList .open').first().click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.waitForTimeout(400);
+    const bar = () => p.$eval('#memoBar', x => Math.round(x.getBoundingClientRect().height)), leaf = () => p.$eval('.leaf', x => x.getBoundingClientRect().height / innerHeight);
+    const high = await bar(), small = await leaf(), y = 780 - high;
+    await p.click('[data-level="3"]');
+    await drag(p, [60, y + 40], [60, y + 200]); await p.waitForTimeout(300);
+    check('pushed down: the page has the screen', await bar() < 40 && await leaf() > .93, [high, await bar(), small, await leaf()]);
+    check('nothing cut', await p.$eval('#leafWrap', x => x.scrollHeight <= x.clientHeight + 1 && x.scrollWidth <= x.clientWidth + 1));
+    check('without the bars of the phone', await p.evaluate(() => phone.calls.filter(([a, , o]) => a === 'SystemBars' && o.bar === 'NavigationBar').at(-1)[1]) === 'hide');
+    const hidden = await num(p, '.g.hid'); await p.locator('.g.hid').first().click(); check('words still uncovered by a tap', await num(p, '.g.hid') === hidden - 1);
+    await drag(p, [180, 500], [180, 380]); check('pulled up from the page: the bar is back', await until(async () => await bar() === high), [high, await bar()]);
+    await p.click('#memoGrip'); check('a tap on the grip too', await until(async () => await bar() < 40)); await p.click('#memoGrip'); check('both ways', await until(async () => await bar() === high));
+    await p.click('#memoGrip'); await p.evaluate(() => { document.querySelector('#memoMenu').click(); });
+    check('leaving puts everything back', await screen(p) === 'today' && !await p.evaluate(() => document.body.classList.contains('memo-min')));
     await context.close();
   },
   async 'first launch'() {
