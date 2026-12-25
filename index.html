@@ -168,14 +168,24 @@
     <h1 data-i18n="todayTitle">Mon quotidien coranique</h1>
     <article class="box main-box" id="readBox">
       <h2 data-i18n="readTitle">Lecture du Coran</h2>
-      <form id="readForm" hidden>
-        <p class="big" data-i18n="readAsk">Que souhaitez-vous lire aujourd’hui ?</p>
-        <p class="hint" data-i18n="readKept">Votre choix reste pour les jours suivants. Vous pouvez le changer quand vous voulez.</p>
+      <form id="readForm" hidden novalidate>
+        <p class="big" data-i18n="readAsk">Que souhaitez-vous lire ?</p>
+        <p id="readHint" class="hint"></p>
         <div class="newp">
-          <label class="wide"><span data-i18n="readSurah">À partir de la sourate</span><select id="readSurah"></select></label>
-          <label><span data-i18n="readFrom">Ou de la page</span><input type="number" id="readFrom" min="1" max="604" required inputmode="numeric"></label>
-          <label><span data-i18n="readGoal">Pages par jour</span><input type="number" id="readGoal" min="1" max="604" required inputmode="numeric"></label>
+          <label class="wide"><span data-i18n="readBy">Lire par</span><select id="readBy"><option value="page" data-i18n="pageUnit">Pages</option><option value="hizb" data-i18n="hizbUnit">Hizb</option><option value="juz" data-i18n="juzUnit">Juz’</option><option value="surah" data-i18n="surahUnit">Sourate ou versets</option></select></label>
+          <label data-for="page"><span data-i18n="readFrom">À partir de la page</span><input type="number" id="readFrom" min="1" max="604" inputmode="numeric"></label>
+          <label data-for="page"><span data-i18n="readGoal">Pages par jour</span><input type="number" id="readGoal" min="1" max="604" inputmode="numeric"></label>
+          <label class="wide" data-for="hizb juz" hidden><span id="readUnitName"></span><select id="readUnit"></select></label>
+          <label class="wide" data-for="hizb juz" hidden><span data-i18n="readAmount">Chaque jour</span><select id="readAmount"></select></label>
+          <label class="wide" data-for="surah" hidden><span data-i18n="surahLabel">Sourate</span><select id="readSurah"></select></label>
+          <label data-for="surah" hidden><span data-i18n="fromVerse">Du verset</span><input type="number" id="readA" min="1" inputmode="numeric"></label>
+          <label data-for="surah" hidden><span data-i18n="toVerse">Au verset</span><input type="number" id="readB" min="1" inputmode="numeric"></label>
+          <label class="wide" data-for="surah" hidden><span data-i18n="surahWhen">Quand</span><select id="readEvery"><option value="once" data-i18n="every_once">Une fois</option><option value="day" data-i18n="every_day">Chaque jour</option><option value="friday" data-i18n="every_friday">Chaque vendredi</option></select></label>
+          <p id="readSum" class="wide hint" aria-live="polite"></p>
+          <p id="readMsg" class="wide" role="alert"></p>
           <button type="submit" id="readSave" class="primary wide"></button>
+          <button type="button" id="surahKahf" class="wide" data-for="surah" data-i18n="surahKahf" hidden>+ Al-Kahf chaque vendredi</button>
+          <button type="button" id="readCancel" class="quiet wide" data-i18n="goalUndo">Annuler</button>
         </div>
       </form>
       <div id="readPlan">
@@ -183,15 +193,10 @@
         <progress id="readBar" max="1" value="0" aria-labelledby="readState"></progress>
         <p id="readState" class="hint"></p>
         <button type="button" id="readGo" class="primary"></button>
-        <div class="row wrap-row"><button type="button" id="readEdit" data-i18n="readEdit">Modifier ma lecture</button><button type="button" id="readMark" class="quiet" data-i18n="readMark">Je les ai lues ailleurs</button><button type="button" id="readHere" class="quiet" hidden></button></div>
+        <div class="row wrap-row"><button type="button" id="readEdit" data-i18n="readEdit">Modifier ma lecture</button><button type="button" id="readMark" class="quiet" data-i18n="readMark">Je les ai lues ailleurs</button><button type="button" id="readHere" class="quiet" hidden></button><button type="button" id="readStop" class="quiet" data-i18n="btnRemove">Retirer</button></div>
       </div>
-    </article>
-    <article class="box main-box">
-      <h2 data-i18n="surahTitle">Une sourate en entier</h2>
-      <p class="hint" data-i18n="surahHint">En plus de votre lecture du jour, sans la déplacer.</p>
       <div id="surahList"></div>
-      <button type="button" id="surahKahf" data-i18n="surahKahf">+ Al-Kahf chaque vendredi</button>
-      <select id="surahPick" data-i18n-aria="surahAdd" aria-label="Choisir une sourate"></select>
+      <button type="button" id="readAdd" class="add" data-i18n="readAdd">+ Ajouter une lecture</button>
     </article>
     <article class="box main-box">
       <h2 data-i18n="memoTitle">Mémorisation</h2>

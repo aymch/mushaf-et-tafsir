@@ -47,6 +47,13 @@ import { shrinkEncoder } from '../src/memo/shrink.js';
   assert.equal(newDay(over, '2026-12-24'), over, 'same day, nothing moves');
   assert.deepEqual([newDay(at60, '2026-12-25').from, newDay(over, '2026-12-25').from], [60, 64], 'the next day starts where the reader stopped');
   assert.ok(portion(finish(r)).done && finish(r).at === 62);
+  // by hizb: 10 pages each here, the last one shared with the next
+  const bounds = (q, n) => ({ from: 1 + q * 9 / 4, goal: n * 9 / 4 + 1 }), hizb = { ...newReading(1, 'x'), set: true, u: 'hizb', n: 4, q: 0, ...bounds(0, 4) };
+  assert.deepEqual(newDay({ ...hizb, at: 6 }, 'y', bounds), { ...hizb, at: 6, date: 'y' }, 'an unfinished hizb goes on the next day');
+  assert.deepEqual(newDay(finish(hizb), 'y', bounds), { ...hizb, date: 'y', q: 4, from: 10, at: 10 }, 'then the next one, from the page they share');
+  assert.deepEqual(newDay({ ...hizb, at: 23 }, 'y', bounds), { ...hizb, date: 'y', q: 8, from: 19, at: 23 }, 'the reader went further');
+  assert.equal(newDay(finish({ ...hizb, q: 236 }), 'y', bounds).q, 0, 'after the last one, the first');
+  assert.deepEqual(upgrade(hizb), hizb);
   const end = { ...newReading(604, 'x'), goal: 2 };
   assert.deepEqual([portion(end).pages, go(end, 1).at, finish(end).at], [[604, 1], 1, 2], 'after the last page, the first');
   assert.deepEqual(upgrade({ goal: 5, start: '05:00', date: 'x', from: 57, read: [57, 58, 300] }), { goal: 5, date: 'x', from: 57, at: 59, set: true });

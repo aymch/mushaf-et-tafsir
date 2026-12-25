@@ -2,7 +2,7 @@
 import { verseIndex } from '../data.js';
 import { $ } from '../dom.js';
 import { t } from '../i18n.js';
-import { toggleParts } from '../listen/player.js';
+import { stop, toggleParts } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
 import { alignUtterance } from './align.js';
 import { showBar, wireBar } from './bar.js';
@@ -87,6 +87,7 @@ export function startPractice(id) {
   const r = hifz.items[id];
   if (!r) return;
   $('memoDlg').close(); closeTafsir();
+  stop(); // a recitation under way would turn the pages
   document.body.classList.remove('chrome-hidden');
   showBar();
   const pages = pagesOf(r);

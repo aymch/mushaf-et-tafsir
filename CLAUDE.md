@@ -75,11 +75,12 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Aucune ville par défaut : tant que `prefs.prayerCity` est vide et sans GPS, l’app demande le lieu et n’affiche aucun horaire.
   Rappels : une notification datée par prière (`plan.js`), sur 30 jours (12 sur iOS, limité à 64), renouvelées à chaque ouverture.
 - `src/today/` : « Mon quotidien coranique » (`screen.js`) avec deux blocs : lecture du jour et versets à mémoriser.
-  La lecture se choisit d’abord (`readForm`) : sans `set`, ce n’est qu’une suggestion, ni comptée ni suivie.
+  Une seule question pour la lecture (`readForm`, « Lire par ») : pages, hizb ou juz’ (la lecture du jour, une seule ; `u`, `n`, `q` en quarts de hizb), sourate ou versets (en plus).
+  Un hizb non terminé reste celui du lendemain. La lecture se choisit d’abord : sans `set`, ce n’est qu’une suggestion, ni comptée ni suivie.
   Règles sans interface (`logic.js`, testé par `tests/logic.mjs`), la position suit la page où le lecteur s'arrête, sans minuteur
   (`track.js`), suivi (`store.js`), notes écrites depuis le tafsir (`journal.js`), rappel local (`reminder.js`, dans
   les réglages). Un passage à mémoriser est un élément de `mushaf-hifz-v1` avec une échéance `by` et ses versets acquis `ok` et hésitants `hes`, retirés quand tout est acquis.
-  Une sourate en entier (`surahs.js`, `journey.surahs`) : une fois, chaque vendredi ou chaque jour, sans déplacer la lecture du jour ;
+  Une sourate, en entier ou de tel verset à tel verset (`surahs.js`, `journey.surahs`, repérée par `surahKey`) : une fois, chaque vendredi ou chaque jour, sans déplacer la lecture du jour ;
   ouverte par son bouton, elle seule avance (`follow` dans `track.js`).
 - `src/quiz/` : tirage des questions (`questions.js`) et affichage (`view.js`).
 - `src/backup.js` : export et import des données personnelles. Toute nouvelle donnée enregistrée doit y être

@@ -2,8 +2,8 @@
 import { prefs, save } from './state.js';
 import { UNITS } from './memo/passage.js';
 import { hifz, valid, saveHifz } from './memo/store.js';
-import { journey, emptyJourney, fromKhatma, saveJourney, span } from './today/store.js';
-import { EVERY, newReading, upgrade } from './today/logic.js';
+import { SIZE, bounds, journey, emptyJourney, fromKhatma, saveJourney, span } from './today/store.js';
+import { EVERY, newReading, newSurah, surahKey, upgrade } from './today/logic.js';
 import { day } from './memo/dashboard.js';
 import { core, surah } from './data.js';
 import { MAX_GAP, PRAYERS } from './prayer/method.js';
@@ -45,12 +45,13 @@ export async function restoreBackup(text) {
   hifz.items = Object.fromEntries(Object.entries(object(b.hifz) ? b.hifz : {}).filter(([, r]) => valid(r)));
   const j = object(b.journey) ? b.journey : {}, next = emptyJourney();
   const r = j.reading, page = x => int(x, 1, 604);
-  if (object(r) && page(r.goal) && date(r.date) && page(r.from) && (page(r.at) || Array.isArray(r.read))) next.reading = upgrade({ ...r, at: page(r.at) ? r.at : 0 });
+  const byUnit = object(r) && Object.hasOwn(SIZE, r.u) && int(r.n, 1, 240) && int(r.q, 0, 239);
+  if (object(r) && (r.u === undefined || byUnit) && page(r.goal) && date(r.date) && page(r.from) && (page(r.at) || Array.isArray(r.read))) next.reading = upgrade({ ...r, ...(byUnit && bounds(r.q, r.n)), at: page(r.at) ? r.at : 0 });
   else if (object(j.khatma) && int(j.khatma.read, 0, 603)) next.reading = newReading(fromKhatma(j.khatma), day());
   for (const g of Array.isArray(j.surahs) ? j.surahs : []) {
-    if (!object(g) || !int(g.s, 1, 114) || !EVERY.includes(g.every) || !date(g.date) || next.surahs.some(x => x.s === g.s)) continue;
-    const [first, last] = span(g.s);
-    if (int(g.at, first, last)) next.surahs.push({ s: g.s, every: g.every, date: g.date, at: g.at, done: g.done === true });
+    if (!object(g) || !int(g.s, 1, 114) || !EVERY.includes(g.every) || !date(g.date) || !(g.a === undefined || (verse(g.s, g.a) && int(g.b, g.a, surah(g.s)[3]))) || next.surahs.some(x => surahKey(x) === surahKey(g))) continue;
+    const [first, last] = span(g);
+    if (int(g.at, first, last)) next.surahs.push({ ...newSurah(g.s, g.every, g.date, g.at, g.a, g.b), done: g.done === true });
   }
   for (const [key, n] of Object.entries(object(j.notes) ? j.notes : {})) {
     const [s, a] = key.split(':').map(Number);

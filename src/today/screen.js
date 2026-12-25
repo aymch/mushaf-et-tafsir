@@ -1,42 +1,95 @@
 // "Mon quotidien coranique": the reading of the day and the passages to memorise.
 import { $, el } from '../dom.js';
-import { core } from '../data.js';
+import { core, surah } from '../data.js';
 import { t } from '../i18n.js';
 import { prefs } from '../state.js';
-import { fillSurahSelect, goalRow, leftText, niceDay, todo } from '../memo/dashboard.js';
+import { fillSurahSelect, fillUnits, goalRow, leftText, niceDay, todo } from '../memo/dashboard.js';
 import { label } from '../memo/passage.js';
 import { hifz, store } from '../memo/store.js';
 import { show, syncStudyMode } from '../reader/pages.js';
 import { showScreen } from '../listen/screen.js';
-import { journey, reading, saveJourney, setReading } from './store.js';
+import { SIZE, addSurah, bounds, journey, reading, saveJourney, setReading, span, surahLabel, surahs, unitName } from './store.js';
 import { PAGES, finish, portion } from './logic.js';
 import { wireNote } from './journal.js';
 import { follow, wireTracking } from './track.js';
-import { renderSurahs, wireSurahs } from './surahs.js';
+import { KAHF, renderSurahs } from './surahs.js';
+import { toast } from '../ui/elements.js';
 import { canRemind, setReminder } from './reminder.js';
 
-// the choice of the reading: first thing asked, then behind "Modifier ma lecture"
+// What to read: one question, the same way as for the memorisation. By pages, hizb or juz’, it is the daily reading, which
+// goes on from day to day; surahs or verses come beside it. Asked first, then behind "Modifier" and "+ Ajouter une lecture".
 let editing = false;
-const surahAt = p => core.vp.findIndex(v => v.at(-1) >= p) + 1; // the first one on the page
-function openForm() {
+const AMOUNTS = { hizb: [1, 2, 4, 8, 12, 16], juz: [4, 8, 16, 24, 40] }; // a day, in quarters of hizb
+const option = (value, text) => Object.assign(el('option', '', text), { value });
+function fillForm(u) {
   const r = reading();
-  editing = true;
-  fillSurahSelect($('readSurah'));
-  $('readFrom').value = r.at; $('readGoal').value = r.goal; $('readSurah').value = surahAt(r.at);
-  $('readSave').textContent = t(r.set ? 'saveClose' : 'resumeStart');
+  $('readBy').value = u;
+  $('readForm').querySelectorAll('[data-for]').forEach(n => { n.hidden = !n.dataset.for.split(' ').includes(u); });
+  if (u === 'page') { $('readFrom').value = r.at; $('readGoal').value = r.u ? 2 : r.goal; }
+  if (u === 'surah') {
+    fillSurahSelect($('readSurah')); $('readSurah').value = core.first[prefs.page - 1][0]; wholeSurah();
+    $('readEvery').value = 'once';
+  }
+  if (SIZE[u]) {
+    fillUnits($('readUnit'), u, r.at);
+    if (r.u) $('readUnit').value = Math.floor(r.q / SIZE[u]) + 1;
+    $('readUnitName').textContent = t(u === 'hizb' ? 'fromHizb' : 'fromJuz');
+    $('readAmount').replaceChildren(...AMOUNTS[u].map(n => option(n, t('unitAmount')(u, n / SIZE[u]))));
+    $('readAmount').value = r.u === u ? r.n : SIZE[u];
+  }
+  $('readHint').textContent = !r.set ? t('readKept') : u === 'surah' ? t('surahHint') : t('readReplaces');
+  $('readHint').hidden = !r.set && u === 'surah';
+  $('readSave').textContent = t(u === 'surah' ? 'goalSave' : r.set ? 'saveClose' : 'resumeStart');
+  $('readMsg').textContent = '';
+  sumUp();
 }
+function wholeSurah() {
+  const n = surah(+$('readSurah').value)[3];
+  $('readA').max = $('readB').max = n; $('readA').value = 1; $('readB').value = n;
+}
+// the form as it stands, or null: a surah { s, a, b }, or what changes in the daily reading
+const whole = (x, min, max) => Number.isInteger(x) && x >= min && x <= max;
+function chosen() {
+  const u = $('readBy').value, r = reading();
+  if (u === 'surah') {
+    const s = +$('readSurah').value, a = +$('readA').value, b = +$('readB').value, n = surah(s)[3];
+    return whole(a, 1, n) && whole(b, a, n) ? (a === 1 && b === n ? { s } : { s, a, b }) : null;
+  }
+  if (u === 'page') {
+    const from = +$('readFrom').value, goal = +$('readGoal').value;
+    if (!whole(from, 1, PAGES) || !whole(goal, 1, PAGES)) return null;
+    // same place: what was read today still counts
+    return { u: undefined, n: undefined, q: undefined, goal, ...(r.set && !r.u && from === r.at ? { from: r.from } : { from, at: from }) };
+  }
+  const i = +$('readUnit').value, n = +$('readAmount').value, same = r.set && r.u === u && Math.floor(r.q / SIZE[u]) === i - 1;
+  const q = same && r.q % n === 0 ? r.q : (i - 1) * SIZE[u], part = bounds(q, n);
+  return { u, n, q, ...part, ...(same && q === r.q ? {} : { at: part.from }) };
+}
+// says it in pages, and in how many days the whole Quran is read
+function sumUp() {
+  const x = chosen(), out = [];
+  if (x?.s) { const [a, b] = span(x); out.push(t('readRange')(a, b), t('readPages')(b - a + 1)); }
+  else if (x) {
+    if (x.u) out.push(unitName(x));
+    const { pages, to } = portion({ at: x.from, ...x });
+    out.push(t('readRange')(pages[0], to), t('readWhole')(Math.ceil(x.u ? 240 / x.n : PAGES / x.goal)));
+  }
+  $('readSum').textContent = out.join(' · ');
+}
+function openForm(u) { editing = true; fillForm(u); }
 function renderReading() {
-  const r = reading(), p = portion(r), next = r.at;
-  if (!r.set && !editing) openForm();
-  $('readForm').hidden = !editing; $('readPlan').hidden = editing;
-  $('readBox').classList.toggle('done', p.done);
+  const r = reading(), p = portion(r), next = r.at, any = r.set || surahs().length > 0;
+  if (!any && !editing) openForm('page');
+  $('readForm').hidden = !editing; $('readPlan').hidden = editing || !r.set;
+  $('surahList').hidden = $('readAdd').hidden = editing; $('readCancel').hidden = !any;
+  $('readBox').classList.toggle('done', r.set && p.done);
   $('readLeft').textContent = p.done ? t('readDone') : t('readLeft')(p.pages.length - p.count);
   $('readBar').max = p.pages.length; $('readBar').value = p.count;
-  $('readState').textContent = `${t('readRange')(p.pages[0], p.to)} · ${t('readCount')(p.count, p.pages.length)}`;
+  $('readState').textContent = [r.u && unitName(r), t('readRange')(p.pages[0], p.to), t('readCount')(p.count, p.pages.length)].filter(Boolean).join(' · ');
   $('readGo').textContent = p.done ? t('readMore')(next) : t('readGo')(next);
   $('readMark').hidden = p.done;
   // reading elsewhere than in the portion: offer to go on from there
-  $('readHere').hidden = p.pages.includes(prefs.page) || prefs.page === next;
+  $('readHere').hidden = Boolean(r.u) || p.pages.includes(prefs.page) || prefs.page === next;
   $('readHere').textContent = t('readHere')(prefs.page);
 }
 
@@ -64,25 +117,38 @@ function renderReminder() {
   if (!canRemind()) $('remindMsg').textContent = t('remindNativeOnly');
 }
 
-export function readNow() { const p = reading().at; showScreen('read'); syncStudyMode(); show(p); follow('daily'); }
+export function readNow() { const p = reading().at; showScreen('read'); syncStudyMode(); follow('daily'); show(p); }
 function wireReading() {
   $('readGo').onclick = readNow;
   $('readMark').onclick = () => setReading(finish(reading()));
   $('readHere').onclick = () => setReading({ from: prefs.page, at: prefs.page });
-  $('readEdit').onclick = () => { openForm(); renderToday(); };
-  $('readSurah').onchange = () => { $('readFrom').value = core.vp[$('readSurah').value - 1][0]; };
-  $('readFrom').oninput = () => { const p = +$('readFrom').value; if (p >= 1 && p <= PAGES) $('readSurah').value = surahAt(p); };
+  const close = () => { editing = false; renderToday(); };
+  $('readEdit').onclick = () => { openForm(reading().u || 'page'); renderToday(); };
+  $('readAdd').onclick = () => { openForm(reading().set ? 'surah' : 'page'); renderToday(); };
+  $('readCancel').onclick = close;
+  $('readStop').onclick = e => {
+    const b = e.currentTarget;
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = t('btnConfirm'); return; }
+    delete b.dataset.sure; b.textContent = t('btnRemove');
+    setReading({ set: false });
+  };
+  $('readBy').onchange = () => fillForm($('readBy').value);
+  $('readSurah').onchange = () => { wholeSurah(); sumUp(); };
+  $('readUnit').onchange = $('readAmount').onchange = $('readFrom').oninput = $('readGoal').oninput = $('readA').oninput = $('readB').oninput = sumUp;
+  const added = (g, every) => { addSurah(g.s, every, g.a, g.b); close(); toast(t('surahAdded')(surahLabel(g))); };
+  $('surahKahf').onclick = () => added({ s: KAHF }, 'friday');
   $('readForm').onsubmit = e => {
-    e.preventDefault(); // the browser has checked both numbers
-    const r = reading(), from = +$('readFrom').value, goal = +$('readGoal').value;
+    e.preventDefault();
+    const x = chosen();
+    if (!x) { $('readMsg').textContent = $('readBy').value === 'surah' ? t('memoInvalidRange')(surah(+$('readSurah').value)[3]) : t('readInvalid'); return; }
+    if (x.s) return added(x, $('readEvery').value);
     editing = false;
-    // same place: what was read today still counts
-    setReading({ goal, set: true, ...(r.set && from === r.at ? {} : { from, at: from }) });
+    setReading({ ...x, set: true });
   };
 }
 
 export function wireToday() {
-  wireNote(); wireReading(); wireSurahs(); wireTracking();
+  wireNote(); wireReading(); wireTracking();
   const remind = async () => {
     journey.reminder = { on: $('remindOn').checked, time: $('remindAt').value || '08:00' };
     $('remindMsg').textContent = '';

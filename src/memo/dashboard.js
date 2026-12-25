@@ -165,15 +165,16 @@ function fill(s, a, b) {
   $('mS').value = s; $('mA').max = $('mB').max = surah(s)[3];
   $('mA').value = a; $('mB').value = b;
 }
-function fillUnits(u) { // the 60 hizb or the 30 juz’, from the one of the page on the screen
-  const [s, a] = core.first[page - 1];
-  $('mI').replaceChildren(...Array.from({ length: u === 'hizb' ? 60 : 30 }, (_, i) => {
+/** The 60 hizb or the 30 juz’, from the one of page p. */
+export function fillUnits(sel, u, p) {
+  const [s, a] = core.first[p - 1];
+  sel.replaceChildren(...Array.from({ length: u === 'hizb' ? 60 : 30 }, (_, i) => {
     const [fs, fa] = startOf(u, i + 1);
     return Object.assign(el('option', '', `${i + 1} · ${surahName(fs)} ${fs}:${fa}`), { value: i + 1 });
   }));
-  $('mI').value = u === 'hizb' ? hizbInfo(s, a).hizb : juzOf(s, a);
-  $('mIName').textContent = t(u + 'Word');
+  sel.value = u === 'hizb' ? hizbInfo(s, a).hizb : juzOf(s, a);
 }
+function showUnits(u) { fillUnits($('mI'), u, page); $('mIName').textContent = t(u + 'Word'); }
 // the passage as the form stands
 function chosen() {
   const u = $('mU').value;
@@ -194,7 +195,7 @@ function openAdd() {
   fill(s, a, Math.min(last, a + 4));
   $('mP').value = $('mQ').value = page;
   $('mU').value = prefs.hifzBy;
-  if (['hizb', 'juz'].includes(prefs.hifzBy)) fillUnits(prefs.hifzBy);
+  if (['hizb', 'juz'].includes(prefs.hifzBy)) showUnits(prefs.hifzBy);
   dated = false; $('mBy').min = day();
   $('addMsg').textContent = '';
   paintAdd();
@@ -205,7 +206,7 @@ export function wireAdd() {
   $('mU').replaceChildren(...UNITS.map(u => { const o = el('option', '', t(u + 'Unit')); o.value = u; o.dataset.i18n = u + 'Unit'; return o; }));
   $('mU').onchange = () => {
     prefs.hifzBy = $('mU').value; save(); // the next passage is chosen the same way
-    if (['hizb', 'juz'].includes(prefs.hifzBy)) fillUnits(prefs.hifzBy);
+    if (['hizb', 'juz'].includes(prefs.hifzBy)) showUnits(prefs.hifzBy);
     $('addMsg').textContent = '';
     paintAdd();
   };

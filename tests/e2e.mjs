@@ -503,8 +503,8 @@ const tests = {
     const foot = n => p.waitForFunction(x => document.querySelector('.leaf-foot').textContent === x, String(n));
     check('Friday card', (await text(p, '#homeVerse')).includes('أضاء له من النور ما بين الجمعتين') && (await text(p, '#homeVerse')).includes('entre les deux vendredis'), await text(p, '#homeVerse'));
     await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');
-    await p.click('#surahKahf');
-    check('added, every Friday', await p.locator('.goal.surah select').inputValue() === 'friday' && (await p.locator('#toast').textContent()).includes('Al-Kahf') && await p.locator('#surahKahf').isHidden(), await text(p, '#surahList'));
+    await p.click('#readAdd'); check('beside a reading: a surah is offered', await p.inputValue('#readBy') === 'surah'); await p.click('#surahKahf');
+    check('added, every Friday', await p.locator('.goal.surah select').inputValue() === 'friday' && (await p.locator('#toast').textContent()).includes('Al-Kahf') && await p.locator('#readForm').isHidden(), await text(p, '#surahList'));
     await p.click('#surahList .primary'); await foot(293);
     await p.click('#next'); await foot(294); await p.click('#next'); await foot(295);
     await home(p);
@@ -517,10 +517,10 @@ const tests = {
     check('finished', (await p.locator('#toast').textContent()).includes('lecture terminée'));
     await home(p);
     check('the usual card comes back', (await text(p, '#dailySurah')).includes('Lue') && await until(async () => !(await text(p, '#homeVerse')).includes('الجمعتين')), await text(p, '#homeVerse'));
-    await p.click('#dailyOpen'); await p.selectOption('#surahPick', '67');
-    check('another one, just by choosing it', await num(p, '.goal.surah') === 2 && await p.locator('#surahPick').inputValue() === '');
+    await p.click('#dailyOpen'); await p.click('#readAdd'); await p.selectOption('#readSurah', '67'); await p.click('#readSave');
+    check('another one', await num(p, '.goal.surah') === 2);
     await home(p); check('on the home screen', (await text(p, '#dailySurah')).includes('Al-Mulk') && await layout(p).then(sound), await text(p, '#dailySurah'));
-    await p.click('#dailyOpen'); await p.locator('.goal.surah select').nth(1).selectOption('day'); await p.selectOption('#surahPick', '36');
+    await p.click('#dailyOpen'); await p.locator('.goal.surah select').nth(1).selectOption('day'); await p.click('#readAdd'); await p.selectOption('#readSurah', '36'); await p.click('#readSave');
     check('three surahs, one every day', await num(p, '.goal.surah') === 3 && await p.locator('.goal.surah select').nth(1).inputValue() === 'day');
     await home(p); check('all named on the home screen', /Al-Mulk, .*2 sourates/s.test(await text(p, '#dailySurah')), await text(p, '#dailySurah'));
     await p.click('#dailySurah'); check('several: the list opens', await screen(p) === 'today');
@@ -530,7 +530,7 @@ const tests = {
     await context.close();
     const { page: q, context: other } = await open({}, { hour: 10 });
     check('nothing on a Thursday', !(await text(q, '#homeVerse')).includes('الجمعتين'));
-    await q.setViewportSize({ width: 320, height: 568 }); await q.click('#dailyOpen'); await q.click('#surahKahf'); await home(q);
+    await q.setViewportSize({ width: 320, height: 568 }); await q.click('#dailyOpen'); await q.selectOption('#readBy', 'surah'); await q.click('#surahKahf'); await home(q);
     check('a Friday surah is still seen on a Thursday', (await text(q, '#dailySurah')).includes('Chaque vendredi') && await until(() => q.evaluate(() => { const h = document.querySelector('#home'); return h.scrollHeight <= h.clientHeight + 1; })), await text(q, '#dailySurah'));
     await other.close();
   },
@@ -609,6 +609,37 @@ const tests = {
     check('not found: try again', await until(async () => (await text(r, '.pr-gps')).includes('Réessayer')), await text(r, '.pr-gps'));
     await r.evaluate(() => { phone.granted.place = { lat: 48.8566, lng: 2.3522 }; }); await r.click('.pr-gps');
     check('found the second time', await until(async () => await num(r, '.pr-row') === 6)); await third.close();
+  },
+  async 'reading by hizb, juz or verses'() {
+    const { page: p, context } = await open({ page: 42 }, { hour: 9 });
+    const foot = n => p.waitForFunction(n => document.querySelector('.leaf-foot').textContent === String(n), n), sum = () => text(p, '#readSum');
+    await p.click('#dailyOpen');
+    check('by pages: how long for the whole', (await sum()).includes('Pages 42 à 43 · tout le Coran en 302 jours') && await p.locator('#readCancel').isHidden(), await sum());
+    await p.selectOption('#readBy', 'hizb');
+    check('by hizb: one a day, the one of the page', await p.inputValue('#readUnit') === '5' && await p.inputValue('#readAmount') === '4' && (await sum()).startsWith('Hizb 5 · Pages 42 à ') && (await sum()).endsWith('en 60 jours') && await p.locator('#readFrom').isHidden() && await p.locator('#readA').isHidden(), await sum());
+    await p.selectOption('#readAmount', '2'); check('half a hizb', (await sum()).startsWith('Hizb 5, 1ʳᵉ moitié') && (await sum()).endsWith('120 jours'), await sum());
+    const l = await layout(p); check('fits', sound(l), l);
+    await p.selectOption('#readAmount', '4'); await p.click('#readSave');
+    check('the plan', (await text(p, '#readState')).startsWith('Hizb 5 · Pages 42 à '), await text(p, '#readState'));
+    await p.click('#readGo'); await foot(42); await p.click('#next'); await foot(43); await home(p);
+    check('home: the hizb and what is left', await text(p, '#dailyPage') === 'Hizb 5' && /reste \d+ pages/.test(await text(p, '#dailyReadLeft')), await text(p, '#dailyRead'));
+    await p.click('#dailyOpen'); await p.click('#readEdit'); check('the present choice is shown', await p.inputValue('#readBy') === 'hizb' && (await text(p, '#readHint')).includes('remplace'));
+    await p.click('#readSave'); check('saved as it was: nothing lost', (await text(p, '#readState')).includes('1 page lue'), await text(p, '#readState'));
+    await p.click('#readAdd'); await p.selectOption('#readSurah', '2'); await p.fill('#readA', '285'); await p.fill('#readB', '290'); await p.click('#readSave');
+    check('verses that do not exist', (await text(p, '#readMsg')).includes('286'), await text(p, '#readMsg'));
+    await p.fill('#readB', '286'); await p.selectOption('#readEvery', 'day'); await p.click('#readSave');
+    check('verses every day, beside the reading', (await text(p, '#surahList')).includes('Al-Baqarah 2:285–286') && await p.locator('#readPlan').isVisible(), await text(p, '#surahList'));
+    await p.locator('.goal.surah .primary').click(); await foot(49); await p.click('#next'); await foot(50);
+    check('read once the page is turned', (await stored(p, 'journey')).surahs[0].done && (await stored(p, 'journey')).reading.at === 43, await stored(p, 'journey'));
+    const saved = await p.evaluate(() => { document.querySelector('#backupMake').click(); return document.querySelector('#backupText').value; });
+    await home(p); await p.click('#dailyOpen'); await p.click('#readStop'); await p.click('#readStop');
+    check('the daily reading can be taken away', await p.locator('#readPlan').isHidden() && await p.locator('#readForm').isHidden() && await num(p, '.goal.surah') === 1);
+    await context.close();
+    const { page: q, context: other } = await open({}, { hour: 9 });
+    await q.evaluate(v => { document.querySelector('#backupText').value = v; document.querySelector('#backupLoad').click(); }, saved);
+    await Promise.all([q.waitForEvent('load'), q.evaluate(() => document.querySelector('#backupLoad').click())]); await q.waitForSelector('.leaf', { state: 'attached' });
+    check('kept in the backup', await until(async () => await text(q, '#dailyPage') === 'Hizb 5' && (await text(q, '#dailySurah')).includes('2:285–286')), await text(q, '#home'));
+    await other.close();
   },
   async 'daily reading and memorisation'() {
     const { page: p, context } = await open({});

@@ -12,7 +12,7 @@ import { hifz } from '../memo/store.js';
 import { dayPrayers, findPlace, isLocating, placeTrouble } from '../prayer/screen.js';
 import { isFriday, portion } from '../today/logic.js';
 import { readNow } from '../today/screen.js';
-import { reading, surahs, today } from '../today/store.js';
+import { reading, surahs, today, unitName } from '../today/store.js';
 import { KAHF, readSurah, surahsLine } from '../today/surahs.js';
 import { civilDate, hijriDate } from './date.js';
 import { FRIDAY_HADITH } from './friday.js';
@@ -46,7 +46,7 @@ function paintDaily() {
   const now = new Date(), days = [civilDate(now, currentLang()), hijriDate(now, currentLang())].filter(Boolean);
   if ($('homeDate').textContent !== days.join('')) $('homeDate').replaceChildren(...days.map(d => el('span', '', d)));
   const r = reading(), p = portion(r), list = todo();
-  $('dailyPage').textContent = r.set ? `${t('pageWord')} ${r.at}` : t('resumeStart');
+  $('dailyPage').textContent = !r.set ? t('resumeStart') : r.u ? unitName(r, true) : `${t('pageWord')} ${r.at}`;
   $('dailyReadBar').hidden = !r.set;
   $('dailyReadBar').max = p.pages.length; $('dailyReadBar').value = p.count;
   $('dailyReadLeft').textContent = !r.set ? t('readChoose') : p.done ? t('readDone') : t('readLeftShort')(p.pages.length - p.count);
@@ -105,7 +105,7 @@ async function verseCard([s, a]) {
 // On Friday, until Maghrib and until it is read: the hadith about surah Al-Kahf. The usual card then comes back.
 // Two versions, for small screens: with the Arabic, or the translation alone.
 function fridayCards(next) {
-  if (!isFriday(today()) || next === 'isha' || (next === 'fajr' && new Date().getHours() >= 12) || surahs().some(g => g.s === KAHF && g.done)) return null;
+  if (!isFriday(today()) || next === 'isha' || (next === 'fajr' && new Date().getHours() >= 12) || surahs().some(g => g.s === KAHF && !g.a && g.done)) return null;
   const card = (...parts) => {
     const box = el('div', 'friday');
     box.append(...parts, el('small', '', t('fridaySource')));

@@ -6,7 +6,7 @@
 // A verse is known here by its rank in the Quran, from 0 to 6235.
 import { core, surah, surahName, verseIndex } from '../data.js';
 import { HIZB_QUARTERS } from '../hizb.js';
-import { t } from '../i18n.js';
+import { currentLang, t } from '../i18n.js';
 
 export const UNITS = ['verses', 'page', 'hizb', 'juz'];
 const COUNT = { hizb: 60, juz: 30 }, VERSES = 6236, PAGES = 604;
@@ -50,7 +50,8 @@ export function surahsOf(first, last) {
 }
 
 export const idOf = r => (r.u === 'page' ? `page-${r.p}-${r.q}` : r.u ? `${r.u}-${r.i}` : `${r.s}-${r.a}-${r.b}`);
-export const label = r => (r.u === 'page' ? t('readRange')(r.p, r.q) : r.u ? `${t(r.u + 'Word')} ${r.i}` : `${surahName(r.s)} ${r.s}:${r.a}${r.b > r.a ? '–' + r.b : ''}`);
+const ref = r => { const x = `${r.s}:${r.a}${r.b > r.a ? '–' + r.b : ''}`; return currentLang() === 'ar' ? `\u2066${x}\u2069` : x; }; // from left to right, inside Arabic too
+export const label = r => (r.u === 'page' ? t('readRange')(r.p, r.q) : r.u ? `${t(r.u + 'Word')} ${r.i}` : `${surahName(r.s)} ${ref(r)}`);
 
 const int = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
 /** Does it name a passage that exists? */

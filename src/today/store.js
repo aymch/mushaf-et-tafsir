@@ -2,8 +2,11 @@
 import { read, write } from '../storage.js';
 import { prefs } from '../state.js';
 import { day } from '../memo/dashboard.js';
-import { core } from '../data.js';
-import { newDay, newReading, newSurah, surahDay, upgrade } from './logic.js';
+import { core, surah, surahName, verseIndex } from '../data.js';
+import { HIZB_QUARTERS } from '../hizb.js';
+import { t } from '../i18n.js';
+import { label, verseOf } from '../memo/passage.js';
+import { newDay, newReading, newSurah, surahDay, surahKey, upgrade } from './logic.js';
 
 const KEY = 'mushaf-journey-v1';
 export const emptyJourney = () => ({ reading: null, surahs: [], notes: {}, reminder: { on: false, time: '08:00' } });
@@ -18,10 +21,23 @@ export const saveJourney = () => write(KEY, journey);
 // a khatma of the previous version goes on from the page it had reached
 export const fromKhatma = k => (k?.read >= 0 && k.read < 604 ? k.read + 1 : 0);
 
+/** Pages of n quarters of hizb, from quarter q (0 to 239), up to the end of the Quran at most. */
+export function bounds(q, n) {
+  const first = i => verseIndex(...HIZB_QUARTERS[i]), from = verseOf(first(q))[2];
+  return { from, goal: (q + n < 240 ? verseOf(first(q + n) - 1)[2] : 604) - from + 1 };
+}
+export const SIZE = { hizb: 4, juz: 8 }; // in quarters of hizb
+/** "Hizb 5", "Juz’ 1 – 2", "Hizb 5, 2ᵉ moitié". */
+export function unitName({ u, n, q }, short = false) {
+  const size = SIZE[u], i = Math.floor(q / size) + 1, name = `${t(u + 'Word')} ${i}`;
+  if (n > size) return `${name} – ${Math.min(240 / size, i + n / size - 1)}`;
+  return n === size || short ? name : `${name}, ${t(n * 2 === size ? 'unitHalf' : 'unitQuarter')(q % size / n)}`;
+}
+
 // the reading of the current day; the portion moves on when a new day begins
 export function reading() {
   const r = journey.reading || newReading(fromKhatma(journey.khatma) || prefs.page, day());
-  const today = newDay(r, day());
+  const today = newDay(r, day(), bounds);
   if (!today.set) return today; // a suggestion, until the reader chooses
   if (today !== journey.reading) { journey.reading = today; saveJourney(); }
   return today;
@@ -32,11 +48,12 @@ export function setReading(change) {
   document.dispatchEvent(new Event('reading'));
 }
 
-// surahs read in full, beside the daily reading
+// surahs, or some of their verses, read beside the daily reading
 export const today = () => day();
-export const span = s => [core.vp[s - 1][0], core.vp[s - 1].at(-1)]; // first and last page
+export const span = ({ s, a = 1, b = surah(s)[3] }) => [core.vp[s - 1][a - 1], core.vp[s - 1][b - 1]]; // first and last page
+export const surahLabel = g => (g.a ? label(g) : surahName(g.s));
 export function surahs() {
-  const now = journey.surahs.map(g => surahDay(g, day(), span(g.s)[0])).filter(Boolean);
+  const now = journey.surahs.map(g => surahDay(g, day(), span(g)[0])).filter(Boolean);
   if (now.length !== journey.surahs.length || now.some((g, i) => g !== journey.surahs[i])) { journey.surahs = now; saveJourney(); }
   return journey.surahs;
 }
@@ -45,9 +62,11 @@ function putSurahs(list) {
   saveJourney();
   document.dispatchEvent(new Event('reading'));
 }
-export function addSurah(s, every) {
-  const old = surahs().find(g => g.s === s); // the same surah again: only when it is read changes
-  putSurahs(old && !old.done ? surahs().map(g => (g === old ? { ...g, every } : g)) : [...surahs().filter(g => g !== old), old ? { ...old, every } : newSurah(s, every, day(), span(s)[0])]);
+export function addSurah(s, every, a, b) {
+  const fresh = newSurah(s, every, day(), span({ s, a, b })[0], a, b), old = surahs().find(g => surahKey(g) === surahKey(fresh));
+  // the same again: only when it is read changes, unless it was finished
+  putSurahs(old && !old.done ? surahs().map(g => (g === old ? { ...g, every } : g)) : [...surahs().filter(g => g !== old), fresh]);
 }
-export const removeSurah = s => putSurahs(surahs().filter(g => g.s !== s));
-export const setSurah = (s, change) => putSurahs(surahs().map(g => (g.s === s ? { ...g, ...change } : g)));
+// k: see surahKey
+export const removeSurah = k => putSurahs(surahs().filter(g => surahKey(g) !== k));
+export const setSurah = (k, change) => putSurahs(surahs().map(g => (surahKey(g) === k ? { ...g, ...change } : g)));

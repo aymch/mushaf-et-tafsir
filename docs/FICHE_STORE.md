@@ -42,7 +42,7 @@ Cette aide ne remplace pas un enseignant.
 • Sourates à télécharger pour écouter sans connexion
 
 CHAQUE JOUR
-• Votre lecture du jour et vos versets à mémoriser, à votre rythme
+• Votre lecture du jour et votre mémorisation, par page, hizb, juz’ ou versets, à votre rythme
 • Horaires de prière calculés sur votre téléphone, à caler sur ceux de votre mosquée
 • Direction de la Qibla, mosquées proches et rappels, si vous les activez
 
@@ -100,7 +100,7 @@ LISTEN
 • Download surahs to listen offline
 
 EVERY DAY
-• Your daily reading and your verses to memorize, at your own pace
+• Your daily reading and memorization, by page, hizb, juz’ or verses, at your own pace
 • Prayer times calculated on your phone, which you can match to your mosque
 • Qibla direction, nearby mosques, and reminders if you turn them on
 
@@ -157,7 +157,7 @@ Found a mistake, or have an idea? Write to us: every message helps improve the a
 • تنزيل السور للاستماع دون اتصال
 
 كل يوم
-• وردك اليومي والآيات التي تحفظها، بالقدر الذي يناسبك
+• وردك اليومي وحفظك، بالصفحة أو الحزب أو الجزء أو الآيات، بالقدر الذي يناسبك
 • مواقيت الصلاة محسوبة على هاتفك، ويمكن ضبطها على مسجدك
 • اتجاه القبلة والمساجد القريبة، والتذكير بالصلاة إن فعّلته
 
