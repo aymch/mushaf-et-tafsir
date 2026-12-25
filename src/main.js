@@ -14,7 +14,7 @@ import { wireToday } from './today/screen.js';
 import { wirePrayer } from './prayer/screen.js';
 import { playIntro } from './home/intro.js';
 import { cardReady, wireHome } from './home/screen.js';
-import { toggleChrome, wireNative } from './native.js';
+import { openedByReminder, toggleChrome, wireNative } from './native.js';
 import { clearCache, core, loadCore, surah, surahName } from './data.js';
 import { $, buzz, el } from './dom.js';
 import { playRange } from './listen/player.js';
@@ -187,15 +187,19 @@ function wireBackup() {
 }
 
 // The opening screen leaves once the first screen is whole, fonts and card included, and never waits long for them.
-async function lift() {
-  const splash = $('splash');
-  if (document.body.dataset.screen === 'lang') await playIntro(splash); // the first time only
-  else await Promise.race([Promise.all([cardReady, document.fonts.ready]), new Promise(r => { setTimeout(r, 700); })]);
+async function lift(reminded) {
+  const splash = $('splash'), first = document.body.dataset.screen === 'lang';
+  const ready = Promise.race([Promise.all([cardReady, document.fonts.ready]), new Promise(r => { setTimeout(r, 700); })]);
+  // whole the first time, short afterwards; none when a reminder opened the app, or when the data could not be read
+  if (first || (document.body.dataset.screen === 'home' && !reminded.now)) await playIntro(splash, { short: !first, skip: reminded.tap });
+  if (!first) await ready;
   splash.classList.add('gone');
   setTimeout(() => splash.remove(), 600);
 }
 
 async function boot() {
+  const reminded = { now: false };
+  reminded.tap = openedByReminder().then(() => { reminded.now = true; });
   try {
     await Promise.all([loadPrefs(), loadHifz(), loadJourney()]);
     applyTheme();
@@ -225,6 +229,6 @@ async function boot() {
     stage.dataset.mode = 'page';
     fail(leafWrap, () => { clearCache(); location.reload(); });
   }
-  lift();
+  lift(reminded);
 }
 boot();

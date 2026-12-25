@@ -23,7 +23,7 @@ function wav(seconds) { // silent sound file
 
 const anyFont = readFileSync('public/data/q/1.woff2');
 // prefs: null for a first launch. hour: fixed local time, for what depends on the time of day.
-async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, android, offline, day = 24, ...options } = {}) {
+async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, android, offline, day = 24, scene = false, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, colorScheme: dark ? 'dark' : 'light', ...options });
   const audio = [], outside = [], fonts = [];
   await context.route(u => u.hostname !== 'localhost', route => { // the three servers of the recitations
@@ -47,6 +47,7 @@ async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6
   if (prefs) await page.addInitScript(([K, p]) => { if (!localStorage.length) localStorage.setItem(K + 'prefs-v1', JSON.stringify(p)); }, [K, { lang: 'fr', page: 3, rev: 2, ...prefs }]);
   await page.goto(URL_);
   await page.waitForSelector('.leaf', { state: 'attached' });
+  if (prefs && !scene) await page.evaluate(() => document.querySelector('#splash')?.click()); // the opening scene has its own test
   return { page, context, audio, outside, fonts };
 }
 // silent MP3, 128 kbps: an empty frame lasts 26 ms
@@ -62,7 +63,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
   const answers = {
     Preferences: { get: o => ({ value: localStorage.getItem('CapacitorStorage.' + o.key) }), set: o => { localStorage.setItem('CapacitorStorage.' + o.key, o.value); } },
     LocalNotifications: {
-      checkPermissions: () => ({ display: phone.granted.display }), requestPermissions: () => ({ display: phone.granted.display }),
+      addListener() {}, checkPermissions: () => ({ display: phone.granted.display }), requestPermissions: () => ({ display: phone.granted.display }),
       checkExactNotificationSetting: () => ({ exact_alarm: phone.granted.exact }),
       cancel: o => { for (const n of o.notifications) delete phone.pending[n.id]; }, schedule: o => { for (const n of o.notifications) phone.pending[n.id] = n; return { notifications: [] }; },
     },
@@ -74,7 +75,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
   window.androidBridge = { postMessage(json) {
     const { callbackId, pluginId, methodName, options } = JSON.parse(json), f = answers[pluginId]?.[methodName];
     phone.calls.push([pluginId, methodName, options]);
-    if (methodName === 'addListener') { phone.listeners[pluginId + ':' + options.eventName] = callbackId; return; }
+    if (methodName === 'addListener') { phone.listeners[pluginId + ':' + options.eventName] = callbackId; if (phone.granted.reminder && options.eventName === 'localNotificationActionPerformed') setTimeout(() => Capacitor.fromNative({ callbackId, pluginId, methodName, success: true, save: true, data: {} })); return; }
     if (callbackId && callbackId !== '-1' && f) { const data = f(options) || {}; setTimeout(() => Capacitor.fromNative({ callbackId, pluginId, methodName, success: true, data })); }
   } };
   window.Capacitor = { DEBUG: false, isLoggingEnabled: false, Plugins: {}, PluginHeaders: Object.entries(answers).map(([name, m]) => ({ name, methods: Object.keys(m).map(x => ({ name: x, rtype: x === 'addListener' ? 'callback' : 'promise' })) })) };
@@ -199,13 +200,20 @@ const tests = {
     check('lasts 3 to 5 seconds', ms > 3000 && ms < 5000, ms);
     check('then the language', await screen(p) === 'lang' && await p.locator('[data-pick-lang=fr]').isVisible());
     await p.click('[data-pick-lang=fr]'); await p.reload();
-    await p.waitForSelector('#splash.gone, body:not(:has(#splash))', { state: 'attached' });
-    check('not a second time', !await num(p, '#splash.intro') && await screen(p) === 'home');
+    await p.waitForSelector('#splash.intro'); const again = Date.now();
+    check('then short, without the greeting', await num(p, '#splash.short .in-sky') === 1 && !await num(p, '.in-words'));
+    await p.waitForSelector('#splash', { state: 'detached' }); const brief = Date.now() - again;
+    check('2 seconds, up to the home screen', brief > 1200 && brief < 3000 && await screen(p) === 'home', brief);
     await context.close();
     const { page: q, context: other } = await open(null, { permissions: [] });
     await q.waitForSelector('#splash.intro'); const from = Date.now(); await q.mouse.click(195, 300);
     await q.waitForSelector('#splash', { state: 'detached' }); check('a tap skips it', Date.now() - from < 2000, Date.now() - from);
     await other.close();
+    for (const [name, options] of [['opened by a reminder: straight to the home screen', { android: { display: 'granted', exact: 'granted', reminder: true } }], ['fewer animations asked: no scene', { reducedMotion: 'reduce' }]]) {
+      const { page: r, context: third } = await open({}, { scene: true, ...options });
+      const none = !await num(r, '#splash.intro'); await r.waitForSelector('#splash', { state: 'detached' });
+      check(name, none && await screen(r) === 'home'); await third.close();
+    }
   },
   async 'first launch'() {
     const { page: p, context, outside } = await open(null, { permissions: [] }); // the position is refused

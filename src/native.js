@@ -2,6 +2,7 @@
 // Uses only official Capacitor plugins (no custom @JavascriptInterface bridge).
 import { App } from '@capacitor/app';
 import { Capacitor, SystemBarType, SystemBars } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { StatusBar } from '@capacitor/status-bar';
 import { $ } from './dom.js';
 import { t } from './i18n.js';
@@ -47,6 +48,11 @@ export function toggleChrome() {
   syncFullscreen();
   requestAnimationFrame(() => dispatchEvent(new Event('resize')));
 }
+
+/** Resolves if a tap on a reminder opened the app; the phone keeps the tap until it is asked for. */
+export const openedByReminder = () => new Promise(done => {
+  if (Capacitor.isNativePlatform()) LocalNotifications.addListener('localNotificationActionPerformed', () => done()).catch(() => {});
+});
 
 export function wireNative() {
   requestWake();
