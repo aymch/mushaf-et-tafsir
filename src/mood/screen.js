@@ -1,7 +1,7 @@
 // "Comment je me sens aujourd'hui ?" — comforting card combining an authentic live-loaded Quran verse
 // (with one-tap listen & tafsir), an authentic hadith, and a prophetic du'a in FR / EN / AR.
 import { core, getPage, getPh, getTr, getTrNotes, pageVerses, surahName, verseIndex } from '../data.js';
-import { $, el } from '../dom.js';
+import { $, el, icon } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
 import { playRange } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
@@ -24,7 +24,7 @@ async function renderMood() {
   const mine = ++loadToken;
 
   chips.replaceChildren(...MOODS.map(m => {
-    const b = el('button', 'mood-chip', `${m.ico} ${m.label[code] || m.label.fr}`);
+    const b = el('button', 'mood-chip', m.label[code] || m.label.fr);
     b.type = 'button';
     b.setAttribute('aria-pressed', String(m.id === mood.id));
     b.onclick = () => { activeMood = m.id; renderMood(); };
@@ -41,10 +41,12 @@ async function renderMood() {
   const vBody = el('div', 'mood-verse-body');
   vBody.append(el('p', 'hint', t('statusLoading')));
   const acts = el('div', 'row wrap-row mood-acts');
-  const listenBtn = el('button', 'primary', `🎧 ${t('listen')}`);
+  const listenBtn = el('button', 'primary', t('listen'));
+  listenBtn.prepend(icon('headphones'));
   listenBtn.type = 'button';
   listenBtn.onclick = () => playRange(mood.verse.s, mood.verse.a, vEnd);
-  const tfBtn = el('button', '', `📜 ${t('tafsir')}`);
+  const tfBtn = el('button', '', t('tafsir'));
+  tfBtn.prepend(icon('book'));
   tfBtn.type = 'button';
   tfBtn.onclick = async () => {
     syncStudyMode();

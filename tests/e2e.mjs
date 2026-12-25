@@ -82,7 +82,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
 const text = (p, s) => p.locator(s).innerText();
 const num = (p, s) => p.locator(s).count();
 const screen = p => p.evaluate(() => document.body.dataset.screen);
-const home = p => p.click('button[data-screen=home]:visible');
+const home = async p => { for (let i = 0; i < 3 && await screen(p) !== 'home'; i++) await p.click('#backBtn:visible, #homeBtn:visible'); };
 const stored = (p, name) => p.evaluate(k => JSON.parse(localStorage.getItem(k)), K + name + '-v1');
 const until = async (what, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end;) { if (await what()) return true; await new Promise(r => setTimeout(r, 50)); } return false; };
 const shot = (p, name) => SHOTS ? p.screenshot({ path: `${SHOTS}/${name}.png` }) : null;
@@ -116,6 +116,24 @@ const tests = {
     await q.goto(URL_);
     check('leaves too when the data cannot be read', await until(async () => !await num(q, '#splash')));
     await broken.close();
+  },
+  async 'moving about'() {
+    const { page: p, context } = await open({ prayerCity: 'paris' });
+    const back = () => p.click('#backBtn:visible, #homeBtn:visible'), title = () => text(p, '#topTitle');
+    await p.click('#hubMore'); check('title in the bar', await title() === 'Bibliothèque' && await p.locator('#topHome').isHidden(), await title());
+    await p.click('[data-more=mood]'); check('section', (await title()).startsWith('Comment je me sens') && await p.evaluate(() => document.body.dataset.move) === 'in', await title());
+    await p.waitForSelector('.mood-verse-body .ar'); await p.locator('.mood-acts button').nth(1).click();
+    check('to the reader', await until(async () => await screen(p) === 'read')); await p.click('#tfClose');
+    await back(); check('back where it came from', await screen(p) === 'mood' && await p.evaluate(() => document.body.dataset.move) === 'back');
+    await back(); check('then the library', await screen(p) === 'more');
+    await p.click('[data-more=wudu]'); await p.click('#topHome'); check('home in one touch', await screen(p) === 'home');
+    await p.click('#homeSet'); check('settings from home, with the language', await p.locator('#appLangSel').isVisible());
+    await p.selectOption('#appLangSel', 'ar'); await p.click('#setDlg [data-close]');
+    await p.click('#hubMore'); check('title in the language of the app', await title() === 'المكتبة', await title());
+    const drawn = await p.evaluate(() => [...document.querySelectorAll('use')].filter(u => !document.querySelector(u.getAttribute('href'))).map(u => u.getAttribute('href')));
+    check('every drawing exists', !drawn.length, drawn);
+    check('no emoji left in the cards', !await p.evaluate(() => /\p{Extended_Pictographic}/u.test([...document.querySelectorAll('.hub-card, #homePrayer, #hubMore, header, #topbar')].map(x => x.textContent).join(''))));
+    await context.close();
   },
   async 'first launch'() {
     const { page: p, context, outside } = await open(null, { permissions: [] }); // the position is refused
@@ -351,7 +369,7 @@ const tests = {
     for (const [name, n] of [['learn', 4], ['wudu', 2], ['ghusl', 1], ['fasting', 5], ['janaza', 2]]) {
       await p.click('#hubMore'); await p.click(`[data-more=${name}]`);
       check(`${name}: views with their sources`, await until(async () => await num(p, `#${name} .om-views a[href^="https://"]`) >= n), await num(p, `#${name} .om-views`));
-      await p.click('#toLibrary'); await home(p);
+      await home(p);
     }
     await context.close();
   },
@@ -434,7 +452,7 @@ for (const [tag, lang, prefs, options] of [
   }
   await p.click('#hubMore'); await look('library');
   check(`${tag} library complete`, await num(p, '[data-more]') === sections.length);
-  for (const name of sections) { await p.click(`[data-more=${name}]`); check(`${tag} opens ${name}`, await screen(p) === name); await look(name); await p.click('#toLibrary'); }
+  for (const name of sections) { await p.click(`[data-more=${name}]`); check(`${tag} opens ${name}`, await screen(p) === name); await look(name); await p.click('#backBtn'); }
   check(`${tag} nothing asked outside`, !outside.length, outside);
   await context.close();
 };

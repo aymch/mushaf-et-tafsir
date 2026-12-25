@@ -14,6 +14,11 @@ import { fail, leafWrap, stage } from '../ui/elements.js';
 export let page = 1, token = 0;
 export const setPage = p => { page = Math.min(604, Math.max(1, Math.round(p) || 1)); };
 /* ---------- page change ---------- */
+// The next page comes from the left, as in an Arabic book.
+function slide(node, way) {
+  if (!way || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  node.animate([{ opacity: 0.15, transform: `translateX(${-48 * way}px)` }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.7,.2,1)' });
+}
 export function chrome() {
   const [s, a] = core.first[page - 1];
   const hz = hizbInfo(s, a);
@@ -26,20 +31,22 @@ export function chrome() {
   paintBookmarks();
 }
 export async function show(p, { top = true } = {}) {
+  const was = page;
   page = Math.min(604, Math.max(1, Math.round(p) || 1));
   prefs.page = page; save();
   document.dispatchEvent(new Event('page'));
   try { history.replaceState(null, '', '#page-' + page); } catch {}
   chrome();
-  const mine = ++token;
+  const mine = ++token, way = top && !practice && Math.abs(page - was) === 1 ? page - was : 0;
   try {
     const d = await getPage(page);
     if (mine !== token) return;
     const tj = !practice && prefs.showTajweed && stage.dataset.mode === 'page' && await tajweedFont(page);
     if (mine !== token) return;
-    drawLeaf(d, tj);
+    drawLeaf(d, tj); slide(leafWrap.querySelector('.leaf'), way);
     if (!practice) await drawCards(d, mine);
     if (mine !== token) return;
+    slide($('cards'), way);
     if (top) [stage, leafWrap, $('study')].forEach(n => n.scrollTop = 0);
     if (practice) leafWrap.querySelector('.ln .g:not(.dim)')?.scrollIntoView({ block: 'start' });
     for (const q of [page + 1, page - 1]) if (q >= 1 && q <= 604) { getPage(q).catch(() => {}); if (tj) tajweedFont(q, true); }

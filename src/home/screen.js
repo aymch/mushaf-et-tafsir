@@ -1,6 +1,6 @@
 // Welcome language picker and main Home Hub screen.
 import { core, getPage, getTr, getTrNotes, pageVerses, surahName, verseIndex } from '../data.js';
-import { $, el } from '../dom.js';
+import { $, el, icon } from '../dom.js';
 import { applyLang, applyLangDefaults, currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { chrome, redraw, show, syncStudyMode } from '../reader/pages.js';
@@ -60,12 +60,12 @@ function paintDaily() {
   const pr = dayPrayers();
   $('prayerDay').hidden = !pr.place;
   if (!pr.place) {
-    $('prayerPlace').textContent = `🕌 ${t('prTimesTitle')}`;
+    $('prayerPlace').replaceChildren(icon('mosque'), t('prTimesTitle'));
     $('prayerNext').textContent = t(isLocating() ? 'prLocating' : 'prChoose');
     return;
   }
   const h = Math.floor(pr.minutes / 60), m = pr.minutes % 60;
-  $('prayerPlace').textContent = `🕌 ${pr.place}`;
+  $('prayerPlace').replaceChildren(icon('mosque'), pr.place);
   $('prayerNext').textContent = `${pr.name} ${t('inTime')(h, m)}`;
   $('prayerDay').replaceChildren(...pr.list.map(x => {
     const cell = el('span', x.next ? 'next' : '');
@@ -157,7 +157,6 @@ export function wireHome() {
   document.querySelectorAll('[data-pick-lang]').forEach(b => {
     b.onclick = () => chooseLang(b.dataset.pickLang);
   });
-  if ($('homeLangBtn')) $('homeLangBtn').onclick = () => showScreen('lang');
   if ($('appLangSel')) {
     $('appLangSel').value = currentLang();
     $('appLangSel').onchange = e => {

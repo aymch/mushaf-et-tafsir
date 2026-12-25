@@ -386,7 +386,7 @@ export function wireMemo() {
               showHint(t('memoWhisperRec'));
             } else if (status === 'loading') {
               vb.setAttribute('aria-pressed', 'true');
-              vb.textContent = `⬇ ${info || 0} %`;
+              vb.textContent = `↓ ${info || 0} %`;
               showHint(`${t('memoWhisperLoading')} ${info || 0} %`);
             } else {
               vb.setAttribute('aria-pressed', 'false');
@@ -438,11 +438,11 @@ export function wireMemo() {
         return;
       }
       wb.disabled = true;
-      wb.textContent = '⬇ 0 %';
+      wb.textContent = '↓ 0 %';
       showHint(`${t('memoWhisperLoading')} 0 %`);
       try {
         await preloadWhisper(pct => {
-          wb.textContent = `⬇ ${pct} %`;
+          wb.textContent = `↓ ${pct} %`;
           showHint(`${t('memoWhisperLoading')} ${pct} %`);
         });
         useQuranAi = true;

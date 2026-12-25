@@ -5,7 +5,6 @@
 export const MOODS = [
   {
     id: 'anxious',
-    ico: '🤍',
     label: { fr: 'Anxieux / Stressé', en: 'Anxious / Stressed', ar: 'قلق / متوتر' },
     verse: { s: 13, a: 28 },
     hadith: {
@@ -24,7 +23,6 @@ export const MOODS = [
   },
   {
     id: 'sad',
-    ico: '🌧️',
     label: { fr: 'Triste / Éprouvé', en: 'Sad / Tested', ar: 'حزين / مبتلى' },
     verse: { s: 94, a: 5, b: 6 },
     hadith: {
@@ -43,7 +41,6 @@ export const MOODS = [
   },
   {
     id: 'grateful',
-    ico: '🌿',
     label: { fr: 'Reconnaissant', en: 'Grateful', ar: 'شاكر / ممتن' },
     verse: { s: 14, a: 7 },
     hadith: {
@@ -62,7 +59,6 @@ export const MOODS = [
   },
   {
     id: 'angry',
-    ico: '🔥',
     label: { fr: 'En colère', en: 'Angry', ar: 'غاضب' },
     verse: { s: 3, a: 134 },
     hadith: {
@@ -81,7 +77,6 @@ export const MOODS = [
   },
   {
     id: 'lost',
-    ico: '🧭',
     label: { fr: 'Perdu / En doute', en: 'Lost / Seeking guidance', ar: 'تائه / أبحث عن الهداية' },
     verse: { s: 29, a: 69 },
     hadith: {
@@ -100,7 +95,6 @@ export const MOODS = [
   },
   {
     id: 'tired',
-    ico: '🌙',
     label: { fr: 'Fatigué / Découragé', en: 'Tired / Discouraged', ar: 'متعب / منهك' },
     verse: { s: 2, a: 286 },
     hadith: {
@@ -119,7 +113,6 @@ export const MOODS = [
   },
   {
     id: 'lonely',
-    ico: '🕊️',
     label: { fr: 'Seul / Isolé', en: 'Lonely', ar: 'وحيد' },
     verse: { s: 50, a: 16 },
     hadith: {
@@ -138,7 +131,6 @@ export const MOODS = [
   },
   {
     id: 'hopeful',
-    ico: '✨',
     label: { fr: 'Plein d’espoir', en: 'Hopeful / Joyful', ar: 'متفائل / سعيد' },
     verse: { s: 39, a: 53 },
     hadith: {

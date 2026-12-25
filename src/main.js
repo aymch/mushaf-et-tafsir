@@ -15,7 +15,7 @@ import { wirePrayer } from './prayer/screen.js';
 import { cardReady, wireHome } from './home/screen.js';
 import { toggleChrome, wireNative } from './native.js';
 import { clearCache, core, loadCore, surah } from './data.js';
-import { $, el } from './dom.js';
+import { $, buzz, el } from './dom.js';
 import { playRange } from './listen/player.js';
 import { wireListen } from './listen/screen.js';
 import { hideLast, inspectPracticedWord, passageWords, practice, reveal, stopPractice, togglePracticedWord, turnPractice, wireMemo } from './memo/practice.js';
@@ -84,7 +84,7 @@ function wire() {
       const i = prefs.verseMarks.indexOf(k);
       if (i < 0) { prefs.verseMarks.push(k); toast(`${trText('toastMarked')} ${k}`); }
       else { prefs.verseMarks.splice(i, 1); toast(`${trText('toastUnmarked')} ${k}`); }
-      navigator.vibrate?.(25);
+      buzz(25);
       save(); paintBookmarks(); chrome();
     }, 520);
   });
@@ -147,7 +147,8 @@ function wire() {
   });
   wireMemo();
 
-  $('setBtn').onclick = () => $('setDlg').showModal();
+  $('setBtn').onclick = $('homeSet').onclick = () => $('setDlg').showModal();
+  document.addEventListener('touchstart', () => {}, { passive: true }); // iPhone: buttons react to the finger only with this
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
   document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
   let frame = 0;

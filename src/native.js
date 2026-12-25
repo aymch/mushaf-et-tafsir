@@ -5,7 +5,7 @@ import { Capacitor, SystemBarType, SystemBars } from '@capacitor/core';
 import { StatusBar } from '@capacitor/status-bar';
 import { $ } from './dom.js';
 import { t } from './i18n.js';
-import { showScreen } from './listen/screen.js';
+import { showScreen, up } from './listen/screen.js';
 import { practice, stopPractice } from './memo/practice.js';
 import { closeTafsir } from './reader/tafsir.js';
 import { prefs } from './state.js';
@@ -72,9 +72,8 @@ export function wireNative() {
     if (practice) { stopPractice(); return; }
     if (document.body.classList.contains('chrome-hidden')) return toggleChrome();
     if (!$('tafsir').hidden) return closeTafsir();
-    const scr = document.body.dataset.screen;
-    if (['wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'mood', 'names', 'nawawi', 'prophets'].includes(scr)) return showScreen('more');
-    if (['read', 'today', 'listen', 'prayer', 'more'].includes(scr)) return showScreen('home');
+    const back = up();
+    if (back) return showScreen(back);
     App.exitApp();
   });
 }

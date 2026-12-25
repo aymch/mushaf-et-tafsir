@@ -2,7 +2,7 @@
 import { CalculationMethod, CalculationParameters, Coordinates, Madhab, PrayerTimes, Qibla } from 'adhan';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { $, el } from '../dom.js';
+import { $, el, icon } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
 import { prefs, save } from '../state.js';
 import { CITIES, METHODS, distanceKm, methodNear } from './cities.js';
@@ -153,9 +153,10 @@ export async function findPlace() {
   } finally { looking = false; document.dispatchEvent(new Event('place')); }
 }
 
+const withPin = (tag, cls, text) => { const n = el(tag, cls, text); n.prepend(icon('pin')); return n; };
 function makeGpsButton(cls = '') {
   const active = Boolean(prefs.prayerGps && typeof prefs.prayerGps.lat === 'number');
-  const b = el('button', cls, active ? `✓ ${t('prUseGps')}` : t('prUseGps'));
+  const b = active ? el('button', cls, `✓ ${t('prUseGps')}`) : withPin('button', cls, t('prUseGps'));
   b.type = 'button';
   b.setAttribute('aria-pressed', String(active));
   b.onclick = () => {
@@ -221,7 +222,7 @@ function renderTimes(host) {
   hero.append(
     el('small', '', `${t('prNext')} · ${PRAYER_NAMES[next.key][code] || PRAYER_NAMES[next.key].fr} (${fmtTime(next.time)})`),
     cd,
-    el('span', 'pr-loc', `📍 ${loc.label}`)
+    withPin('span', 'pr-loc', loc.label)
   );
 
   const grid = el('div', 'pr-grid');
@@ -415,7 +416,7 @@ function renderQibla(host) {
   const deg = Math.round(qiblaDeg);
   const wrap = el('article', 'box pr-qibla-box');
   wrap.id = 'qiblaBox';
-  wrap.append(el('p', 'hint', `📍 ${loc.label} · ${dist.toLocaleString()} km → Makkah`));
+  wrap.append(withPin('p', 'hint', `${loc.label} · ${dist.toLocaleString()} km → Makkah`));
 
   const compass = el('div');
   compass.innerHTML = buildCompassSvg(deg, code);
@@ -447,7 +448,7 @@ function renderMosques(host, force = false) {
   const frag = document.createDocumentFragment();
 
   const top = el('article', 'box');
-  const locLine = el('p', 'hint', `📍 ${loc.label}`);
+  const locLine = withPin('p', 'hint', loc.label);
   const row = el('div', 'row wrap-row');
   const seg = el('div', 'seg');
   [5, 10].forEach(r => {

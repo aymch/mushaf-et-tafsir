@@ -1,5 +1,5 @@
 // Dou'a (Invocations) screen organized by daily theme, in FR / EN / AR.
-import { $, el } from '../dom.js';
+import { $, buzz, el } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { verses } from '../library/verse.js';
@@ -10,7 +10,7 @@ import { momentDuas } from './moment.js';
 function repeat(max) {
   const b = el('button', 'dua-count', `0 / ${max}`); let n = 0;
   b.type = 'button'; b.dir = 'ltr';
-  b.onclick = () => { n = n === max ? 0 : n + 1; b.textContent = `${n === max ? '✓ ' : ''}${n} / ${max}`; b.classList.toggle('done', n === max); };
+  b.onclick = () => { buzz(); n = n === max ? 0 : n + 1; b.textContent = `${n === max ? '✓ ' : ''}${n} / ${max}`; b.classList.toggle('done', n === max); };
   return b;
 }
 // `item.verses` come from the Quran data, any other text from the item itself

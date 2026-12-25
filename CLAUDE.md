@@ -41,7 +41,10 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - `src/library/` : 99 noms d'Allah (`names.js` : liste et références, `namescreen.js`) et 42 hadiths de Nawawi (`hadiths.js`).
   `src/library/data/` est produit par `node scripts/build_library.mjs` depuis HadeethEnc.com : ne jamais modifier ces fichiers à la main ;
   relancer le script pour suivre les mises à jour de la source, puis relire `git diff`.
-- Pas de menu en bas : `#topbar` (Accueil, et Bibliothèque dans ses rubriques) en haut de chaque écran, `#homeBtn` dans l’en-tête du lecteur.
+- Pas de menu en bas : `#topbar` en haut de chaque écran (flèche retour, titre repris du `h1` de l’écran, accueil dans les rubriques), `#homeBtn` (retour) dans l’en-tête du lecteur.
+  `up` dans `src/listen/screen.js` dit où mène le retour, aussi pour le bouton du téléphone ; le lecteur revient à l’écran d’où il a été ouvert. Réglages : `#homeSet` et `#setBtn`.
+- Ressenti d’application (fin de `app.css`) : appui (`scale`, jamais `transform`), pas de sélection de texte dans les menus, glissement d’un écran à l’autre (`data-move`), page qui glisse (`slide` dans `pages.js`), `buzz` pour vibrer. Rien de tout cela si le téléphone demande moins d’animations.
+- Pas d’émoji comme icône : dessins `#i-…` en tête de `index.html` (ceux de la bibliothèque dans le bloc `plus`), `icon()` dans `dom.js`. Boutons sans cadre, fond `--soft`.
 - `src/omra/` : la Omra pas à pas, d’après le seul guide cité en tête de `data.js` (ne rien ajouter qui n’y soit pas) ; tours comptés dans `prefs.omraTawaf` et `prefs.omraSai`.
 - `src/purify/` : ablutions (`wudu`) et grandes ablutions (`ghusl`) ; chaque étape cite son hadith, rien sans source. `src/library/steps.js` affiche les étapes, aussi pour la Omra.
 - `src/library/sources.js` : aussi les pages qui appuient les avis d’écoles (`views` d’une carte, lien sous le texte) ; lire la page avant de l’ajouter.

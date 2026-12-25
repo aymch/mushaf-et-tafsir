@@ -12,11 +12,9 @@ import { wireOmra } from './omra/screen.js';
 import { wireLearn } from './prayer/learn.js';
 import { wireProphets } from './prophets/screen.js';
 
-const LIBRARY = ['wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'mood', 'names', 'nawawi', 'prophets'];
 export function wireMore() {
   wireProphets(); wireOmra(); wireDua(); wireMood(); wireLearn(); wireHadiths(); wireNames(); wireGuides();
   setMoment(duaCards);
   $('hubMore').onclick = () => showScreen('more');
   document.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => showScreen(b.dataset.more); });
-  document.addEventListener('screen', e => { $('toLibrary').hidden = !LIBRARY.includes(e.detail); });
 }

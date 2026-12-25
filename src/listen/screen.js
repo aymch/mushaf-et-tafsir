@@ -17,13 +17,30 @@ import { player, onPlayer, reciter, playRange, toggle, canSkip, skip, stop, relo
 const key = () => player.status === 'idle' ? '' : `${player.s}:${player.a}`;
 const reading = () => document.body.dataset.screen === 'read' && !document.querySelector('dialog[open]');
 
+const LIBRARY = ['wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'mood', 'names', 'nawawi', 'prophets'];
+let readFrom = 'home'; // the reader goes back to the screen it was opened from
+/** Where the back arrow, or the back button of the phone, leads; null: out of the app. */
+export const up = (name = document.body.dataset.screen) => (name === 'home' || name === 'lang' ? null : name === 'read' ? readFrom : LIBRARY.includes(name) ? 'more' : 'home');
+const depth = name => { const p = up(name); return p ? depth(p) + 1 : 0; };
+function paintTopbar() {
+  const name = document.body.dataset.screen, back = up(name) || 'home';
+  $('topTitle').textContent = $(name)?.querySelector('h1')?.textContent || '';
+  $('backBtn').dataset.screen = $('homeBtn').dataset.screen = back;
+  $('topHome').hidden = back === 'home';
+}
+
 export function showScreen(name) {
+  const was = document.body.dataset.screen, before = was ? depth(was) : 0;
+  if (name === 'read' && was && was !== 'read' && was !== 'lang') readFrom = was;
+  document.body.dataset.move = !was || was === name ? '' : depth(name) < before ? 'back' : 'in';
   document.body.dataset.screen = name;
   $('langScreen').hidden = name !== 'lang';
   // the "coran" edition does not have them all
   for (const id of ['home', 'listen', 'today', 'prayer', 'more', 'wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'mood', 'names', 'nawawi', 'prophets']) if ($(id)) $(id).hidden = name !== id;
   if (name !== 'read') { stopPractice(null); closeTafsir(); }
   if (name === 'listen' && player.status === 'idle') defaultRange();
+  if (document.body.dataset.move === 'in' && $(name)) $(name).scrollTop = 0; // back: where it was left
+  paintTopbar();
   document.dispatchEvent(new CustomEvent('screen', { detail: name }));
 }
 
@@ -86,7 +103,7 @@ function drawReciters() {
     const g = el('optgroup'); g.label = title;
     g.append(...list.map(r => {
       const style = r.style === 'Enseignement' ? t('styleTeaching') : r.style, { count } = downloadedOf(r);
-      const o = el('option', '', `${ar ? r.ar : r.name} · ${style}${r.surahs ? ` (${r.surahs.length}/114)` : ''}${count ? ` · ⬇ ${count}` : ''}`);
+      const o = el('option', '', `${ar ? r.ar : r.name} · ${style}${r.surahs ? ` (${r.surahs.length}/114)` : ''}${count ? ` · ↓ ${count}` : ''}`);
       o.value = r.id;
       return o;
     }));
@@ -208,6 +225,7 @@ export function wireListen() {
   loadDownloads().catch(e => console.warn('downloads', e));
   document.addEventListener('langchange', () => { const s = $('lS').value; fillSurahSelect($('lS')); $('lS').value = s; drawReciters(); drawDownloads(); render(); });
 
+  document.addEventListener('langchange', paintTopbar);
   document.querySelectorAll('button[data-screen]').forEach(b => b.onclick = () => showScreen(b.dataset.screen));
   const toVerse = async () => {
     const { s, a } = player;
