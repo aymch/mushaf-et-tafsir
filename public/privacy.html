@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Politique de confidentialité — Al-Khalil</title>
+<title>Al-Khalil — Politique de confidentialité / Privacy policy</title>
 <style>
   :root{--bg:#e4ebe6;--card:#f6f8f5;--ink:#15211b;--muted:#566760;--green:#0d6650;--gold:#a8842f;--rule:#cdd8d1}
   @media (prefers-color-scheme:dark){:root{--bg:#0b110e;--card:#121a16;--ink:#e9e4d2;--muted:#92a69b;--green:#58c7a0;--gold:#c7a455;--rule:#28362f}}
@@ -15,33 +15,96 @@
   ul{padding-left:20px;margin:8px 0}
   li{margin:8px 0}
   a{color:var(--green)}
+  section+section{margin-top:40px;border-top:1px solid var(--rule);padding-top:28px}
 </style>
 </head>
 <body>
 <main>
+<section>
   <h1>Politique de confidentialité</h1>
-  <p class="meta"><strong>Al-Khalil</strong> · Dernière mise à jour : 23 décembre 2026<br>
+  <p class="meta"><strong>Al-Khalil</strong> · Dernière mise à jour : 25 décembre 2026 · <a href="#en">English</a><br>
   Éditeur : Aymen · Contact : <a href="mailto:aymen.chamame@gmail.com">aymen.chamame@gmail.com</a></p>
 
+  <p>L’application ne demande <strong>aucun compte</strong>, n’affiche <strong>aucune publicité</strong> et n’utilise <strong>aucun outil de mesure d’audience ni traceur</strong>. Nous n’avons pas de serveur : nous ne recevons et ne conservons aucune donnée sur vous.</p>
+
+  <h2>Ce qui reste sur votre appareil</h2>
   <ul>
-    <li>L’application ne demande <strong>aucun compte</strong>, n’affiche <strong>aucune publicité</strong> et n’utilise <strong>aucun outil de mesure d’audience ni traceur</strong>.</li>
-    <li>Vos réglages, langue, marque-pages, progrès de mémorisation, notes personnelles et suivi de lecture restent enregistrés <strong>uniquement sur votre appareil</strong>. Pour les supprimer, désinstallez l’application ou effacez ses données.</li>
-    <li>La fonction de sauvegarde proposée dans les réglages génère un texte local contenant vos données personnelles. Il ne quitte jamais l’appareil tant que vous ne le copiez pas vous-même.</li>
-    <li>Le rappel quotidien, désactivé par défaut, utilise uniquement les notifications locales de votre appareil avec votre autorisation. Aucun serveur distant n’intervient.</li>
-    <li>Dans la mémorisation (Hifdh), le bouton micro (facultatif) utilise le service de reconnaissance vocale de votre appareil (Google / Apple) uniquement lorsque vous l’activez, pour vous aider à dévoiler les mots masqués. Aucun enregistrement n’est stocké par l’application.</li>
-    <li>L’option « Voix Coran » (facultative) télécharge une seule fois le modèle open source <em>mishkat-whisper-tiny-ar-quran-onnx</em> depuis Hugging Face (~41 Mo), puis analyse votre récitation <strong>100 % localement</strong> sur votre appareil : aucun audio n’est transmis à un serveur.</li>
-    <li>Dans la section « Prière &amp; Qibla », les horaires et l’angle de la Qibla sont calculés <strong>100 % localement</strong> (bibliothèque open source <em>adhan</em>). Au premier affichage de l’accueil, l’application demande au téléphone l’accès à votre position, pour trouver votre ville ; son nom est cherché sur l’appareil. Vous pouvez refuser et choisir une ville vous-même. Si vous acceptez, la position est relue à l’ouverture pour suivre vos déplacements. Pour ces horaires, vos coordonnées ne sont <strong>jamais transmises</strong> à nos serveurs.</li>
-    <li>Si vous ouvrez l’onglet « Mosquées », les coordonnées de votre ville ou de votre GPS sont envoyées uniquement au service communautaire <strong>OpenStreetMap / Overpass API</strong> afin d’afficher les mosquées dans un rayon de 5 ou 10 km.</li>
-    <li>Les textes du Coran, les traductions, les notes et les tafsirs sont inclus directement dans l’application.</li>
-    <li>Les couleurs du tajwid (facultatives) téléchargent la police de chaque page depuis <strong>Quran Foundation (verses.quran.foundation)</strong>, qui reçoit alors votre adresse IP et le numéro de la page. La police reste ensuite sur l’appareil.</li>
-    <li>Lors de l’écoute audio, l’application charge les récitations depuis <a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noopener noreferrer">islamic.network (cdn.islamic.network)</a>, <strong>everyayah.com</strong> et <strong>mp3quran.net</strong>. Ces services reçoivent alors votre adresse IP et des informations techniques standard liées à la requête HTTP, selon leurs propres politiques de confidentialité.</li>
+    <li>Vos réglages, marque-pages, notes, progrès de mémorisation et suivi de lecture. Si la sauvegarde d’Android ou d’iOS est activée sur votre téléphone, elle peut en garder une copie dans votre propre compte Google ou Apple.</li>
+    <li>Le texte de sauvegarde proposé dans les réglages : il ne quitte l’appareil que si vous le copiez ailleurs.</li>
+    <li>Les rappels de lecture et de prière : ils sont programmés sur le téléphone, avec votre autorisation, sans serveur.</li>
+    <li>Le Coran, les traductions et les tafsirs, inclus dans l’application, et les récitations que vous téléchargez.</li>
   </ul>
 
-  <h2>Suppression des données et contact</h2>
-  <p>Comme aucune donnée personnelle n’est collectée ni stockée sur nos serveurs, vous gardez un contrôle total sur vos données directement depuis votre appareil. Pour toute question, vous pouvez écrire à <a href="mailto:aymen.chamame@gmail.com">aymen.chamame@gmail.com</a>.</p>
+  <h2>Votre position</h2>
+  <ul>
+    <li>L’application demande votre position <strong>approximative</strong> pour trouver votre ville et calculer les horaires de prière et la Qibla. Tout est calculé sur l’appareil. Vous pouvez refuser et choisir une ville vous-même. Si vous acceptez, elle est relue à l’ouverture pour suivre vos déplacements, jamais quand l’application est fermée.</li>
+    <li>Si vous ouvrez l’onglet « Mosquées », cette position ou celle de la ville choisie est envoyée au service de cartes <strong>OpenStreetMap</strong> (Overpass API ou l’un de ses miroirs), pour trouver les mosquées proches. Elle n’est envoyée à personne d’autre.</li>
+  </ul>
+
+  <h2>Votre voix</h2>
+  <ul>
+    <li>Le micro ne sert que si vous choisissez de réciter. L’application n’enregistre et ne conserve aucun son.</li>
+    <li>Avec « Voix Coran », votre récitation est analysée entièrement sur l’appareil.</li>
+    <li>Avec le micro standard, c’est la reconnaissance vocale de votre téléphone (Google ou Apple) qui écoute ; elle peut envoyer le son à ce service, selon ses propres règles.</li>
+  </ul>
+
+  <h2>Ce que l’application télécharge</h2>
+  <p>Comme tout site consulté, ces services reçoivent votre adresse IP et des informations techniques, selon leurs propres règles :</p>
+  <ul>
+    <li><strong>islamic.network</strong> (<a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noopener noreferrer">conditions</a>), <strong>everyayah.com</strong> et <strong>mp3quran.net</strong> : les récitations que vous écoutez ou téléchargez ;</li>
+    <li><strong>Quran Foundation</strong> (verses.quran.foundation) : les couleurs du tajwid, si vous les activez ;</li>
+    <li><strong>Hugging Face</strong> : le modèle « Voix Coran » (41 Mo), si vous le demandez, une seule fois.</li>
+  </ul>
+
+  <h2>Supprimer vos données</h2>
+  <p>Désinstallez l’application ou effacez ses données dans les réglages du téléphone. Nous n’avons rien à supprimer de notre côté. Une question : <a href="mailto:aymen.chamame@gmail.com">aymen.chamame@gmail.com</a>.</p>
 
   <h2>Évolutions</h2>
   <p>Toute modification de ces pratiques sera indiquée sur cette page avant sa mise en service.</p>
+</section>
+
+<section id="en" lang="en">
+  <h1>Privacy policy</h1>
+  <p class="meta"><strong>Al-Khalil</strong> · Last updated: 25 December 2026<br>
+  Publisher: Aymen · Contact: <a href="mailto:aymen.chamame@gmail.com">aymen.chamame@gmail.com</a></p>
+
+  <p>The app asks for <strong>no account</strong>, shows <strong>no ads</strong> and uses <strong>no analytics or trackers</strong>. We have no server: we neither receive nor keep any data about you.</p>
+
+  <h2>What stays on your device</h2>
+  <ul>
+    <li>Your settings, bookmarks, notes, memorization progress and reading history. If Android or iOS backup is turned on, your phone may keep a copy in your own Google or Apple account.</li>
+    <li>The backup text offered in the settings: it only leaves the device if you copy it elsewhere.</li>
+    <li>Reading and prayer reminders: scheduled on the phone, with your permission, without any server.</li>
+    <li>The Quran, translations and tafsirs, included in the app, and the recitations you download.</li>
+  </ul>
+
+  <h2>Your location</h2>
+  <ul>
+    <li>The app asks for your <strong>approximate</strong> location to find your town and calculate prayer times and the Qibla. Everything is calculated on the device. You can refuse and choose a city yourself. If you accept, it is read again when the app opens, to follow you when you travel, and never while the app is closed.</li>
+    <li>If you open the “Mosques” tab, this location, or that of the chosen city, is sent to the <strong>OpenStreetMap</strong> map service (Overpass API or one of its mirrors) to find nearby mosques. It is sent to no one else.</li>
+  </ul>
+
+  <h2>Your voice</h2>
+  <ul>
+    <li>The microphone is only used if you choose to recite. The app records and keeps no sound.</li>
+    <li>With “Voix Coran”, your recitation is analysed entirely on the device.</li>
+    <li>With the standard microphone, the speech recognition of your phone (Google or Apple) listens; it may send the sound to that service, under its own rules.</li>
+  </ul>
+
+  <h2>What the app downloads</h2>
+  <p>As with any website you visit, these services receive your IP address and technical information, under their own rules:</p>
+  <ul>
+    <li><strong>islamic.network</strong> (<a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noopener noreferrer">terms</a>), <strong>everyayah.com</strong> and <strong>mp3quran.net</strong>: the recitations you play or download;</li>
+    <li><strong>Quran Foundation</strong> (verses.quran.foundation): the tajweed colours, if you turn them on;</li>
+    <li><strong>Hugging Face</strong>: the “Voix Coran” model (41 MB), if you ask for it, once.</li>
+  </ul>
+
+  <h2>Deleting your data</h2>
+  <p>Uninstall the app, or clear its data in the phone settings. There is nothing for us to delete on our side. Any question: <a href="mailto:aymen.chamame@gmail.com">aymen.chamame@gmail.com</a>.</p>
+
+  <h2>Changes</h2>
+  <p>Any change to these practices will be announced on this page before it takes effect.</p>
+</section>
 </main>
 </body>
 </html>

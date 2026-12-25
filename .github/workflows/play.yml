@@ -1,0 +1,53 @@
+# Builds the signed file for Google Play (.aab), full edition. Start it from the "Actions" tab on GitHub.
+# Needs two secrets, made by scripts/make_upload_key.sh: UPLOAD_KEY_BASE64 and UPLOAD_KEY_PASSWORD. See docs/PLAY_CONSOLE.md.
+name: Play
+on: [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: The two secrets are there
+        env:
+          KEY: ${{ secrets.UPLOAD_KEY_BASE64 }}
+          PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          [ -n "$KEY" ] && [ -n "$PASSWORD" ] || { echo "::error::Secrets UPLOAD_KEY_BASE64 and UPLOAD_KEY_PASSWORD are missing: see docs/PLAY_CONSOLE.md"; exit 1; }
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - uses: actions/cache@v5
+        with: { path: public/data, key: "data-${{ hashFiles('scripts/build_data.py') }}" }
+      - run: npm ci
+      - run: test -f public/data/core.json || npm run data
+      - run: npm run build
+      - run: npx cap sync android
+      # Maven Central sometimes refuses GitHub's servers for a while (error 429): same patience as in android.yml
+      - run: |
+          cd android && chmod +x gradlew
+          for wait in 60 120 240 0; do
+            ./gradlew :app:dependencies --configuration releaseRuntimeClasspath > /tmp/deps.log 2>&1 && ! grep -q FAILED /tmp/deps.log && exit 0
+            grep -m 3 -E "status code|went wrong" /tmp/deps.log || true
+            sleep $wait
+          done
+          echo "Downloads still incomplete: the build below shows the error."
+      - name: Build and sign
+        env:
+          KEY: ${{ secrets.UPLOAD_KEY_BASE64 }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+          UPLOAD_KEY_FILE: ${{ runner.temp }}/upload.p12
+        run: |
+          trap 'rm -f "$UPLOAD_KEY_FILE"' EXIT
+          printf %s "$KEY" | base64 -d > "$UPLOAD_KEY_FILE"
+          cd android && ./gradlew bundleRelease -PplayNumber=${{ github.run_number }}
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | tee /tmp/signed.txt
+          grep -q "jar verified" /tmp/signed.txt
+          mkdir ../aab && mv app/build/outputs/bundle/release/app-release.aab ../aab/al-khalil-${{ github.run_number }}.aab
+          ls -lh ../aab
+      - uses: actions/upload-artifact@v5
+        with: { name: al-khalil-play, path: aab/ }

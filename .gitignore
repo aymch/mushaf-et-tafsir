@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# images of the store page, made by scripts/build_store.mjs
+store/
 public/data/
 .data-cache/
 __pycache__/

@@ -153,7 +153,8 @@ const tests = {
     check('hardly pushed: stays', await p.locator('#setDlg').isVisible());
     await drag(p, [195, top + 12], [195, top + 300]);
     check('pushed down: closes', await until(async () => !await p.locator('#setDlg').isVisible()));
-    await p.click('#homeSet'); await p.click('[data-pick-theme=dark]');
+    await p.click('#homeSet'); check('privacy policy within the app', (await p.locator('#privacyLink').getAttribute('href')).endsWith('/privacy.html') && await p.locator('#privacyLink').isVisible());
+    await p.click('[data-pick-theme=dark]');
     check('dark on a light phone', await p.evaluate(() => document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.body).backgroundColor === 'rgb(11, 17, 14)') && (await stored(p, 'prefs')).theme === 'dark');
     await p.emulateMedia({ colorScheme: 'dark' }); await p.click('[data-pick-theme=light]');
     check('light on a dark phone', await p.evaluate(() => document.documentElement.dataset.theme) === 'light');

@@ -1,6 +1,7 @@
 # Fiche du Play Store et de l'App Store
 
 Nom sous l'icône et dans l'app : **Al-Khalil**. Catégorie proposée : Livres et références.
+Images : `npm run build && node scripts/build_store.mjs`, puis dossier `store/` (icône, bannière et sept captures par langue).
 Limites de Google Play : titre 30 caractères, description courte 80, description complète 4000.
 
 ## Français

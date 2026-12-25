@@ -1,0 +1,54 @@
+// Images for the Google Play page: icon, banner, and screenshots of the real app in the three languages.
+// Run: npm run build && node scripts/build_store.mjs → store/. Texts of the page: docs/FICHE_STORE.md.
+import { mkdirSync, readFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { preview } from 'vite';
+import { SKYLINE } from '../src/home/intro.js';
+
+const server = await preview({ preview: { port: 4899 } }), url = server.resolvedUrls.local[0];
+const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
+mkdirSync('store', { recursive: true });
+
+const art = await browser.newPage({ viewport: { width: 1024, height: 512 } });
+await art.setContent(`<style>body{margin:0}svg{display:block;width:512px;height:512px}</style>${readFileSync('assets/icon.svg', 'utf8')}`);
+await art.screenshot({ path: 'store/icone-512.png', clip: { x: 0, y: 0, width: 512, height: 512 } });
+
+await art.goto(url); // for the fonts of the app
+const words = { fr: 'Lire · Comprendre · Mémoriser', en: 'Read · Understand · Memorize', ar: 'اقرأ · تدبّر · احفظ' };
+for (const [lang, line] of Object.entries(words)) {
+  await art.evaluate(([sky, drawing, line, lang]) => {
+    document.body.innerHTML = `<div id="ban" dir="ltr"><div class="in-stars" style="animation:none"></div>${sky}<div class="mark">${drawing}</div><div class="say"><b>Al-Khalil</b><span lang="${lang}" dir="auto">${line}</span></div></div>
+      <style>#ban{position:fixed;inset:0 0 auto;width:1024px;height:500px;overflow:hidden;background:#0a4a3a;z-index:999}#ban *{animation:none!important}#ban .in-sky{position:absolute;left:664px;bottom:0;width:460px;height:345px;overflow:visible;opacity:.95}
+      #ban .mark{position:absolute;left:14px;top:62px}#ban .mark svg{width:350px;height:350px}#ban .say{position:absolute;left:346px;top:150px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+      #ban b{font:600 76px/1.1 Figtree,sans-serif;color:#fcf6e6;letter-spacing:-1px}#ban span{font:500 31px/1.4 Figtree,Amiri,sans-serif;color:#f0d78e}#ban span[lang=ar]{font:700 40px/1.5 Amiri,serif}</style>`;
+    document.querySelector('#ban .mark svg > path').remove(); // the square behind the drawing
+  }, [SKYLINE, readFileSync('assets/icon.svg', 'utf8'), line, lang]);
+  await art.evaluate(() => Promise.all(['600 76px Figtree', '500 31px Figtree', '700 40px Amiri'].map(f => document.fonts.load(f, 'Aا'))));
+  await art.screenshot({ path: `store/banniere-${lang}.png`, clip: { x: 0, y: 0, width: 1024, height: 500 } });
+}
+
+const cities = { fr: 'paris', en: 'london', ar: 'makkah' }, methods = { fr: 'UOIF', en: 'MWL', ar: 'UmmAlQura' };
+const zones = { fr: 'Europe/Paris', en: 'Europe/London', ar: 'Asia/Riyadh' };
+for (const lang of ['fr', 'en', 'ar']) {
+  const context = await browser.newContext({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true, timezoneId: zones[lang], reducedMotion: 'reduce' }), p = await context.newPage();
+  await p.clock.install({ time: new Date('2027-01-12T09:20:00Z') });
+  await p.addInitScript(x => { if (!localStorage.length) localStorage.setItem('CapacitorStorage.mushaf-prefs-v1', JSON.stringify(x)); },
+    { lang, rev: 2, page: 293, theme: 'light', readCtx: 'tafsir', prayerCity: cities[lang], prayerMethod: methods[lang], tr: lang === 'en' ? 'en1' : 'fr2', tf: { fr: 'mukhtasar-fr', en: 'mukhtasar-en', ar: 'saadi' }[lang] });
+  await p.goto(url); await p.waitForSelector('#splash', { state: 'detached' });
+  mkdirSync(`store/${lang}`, { recursive: true });
+  const shot = async name => { await p.waitForTimeout(700); await p.evaluate(() => { document.querySelector('#toast').hidden = true; document.activeElement?.blur(); }); await p.screenshot({ path: `store/${lang}/${name}.png` }); };
+  const home = async () => { for (let i = 0; i < 4 && await p.evaluate(() => document.body.dataset.screen) !== 'home'; i++) await p.locator('#backBtn:visible, #homeBtn:visible').first().click(); };
+  await shot('1-accueil');
+  await p.click('#hubRead'); await p.waitForSelector('.leaf .g'); await p.click('#fsBtn'); await shot('2-lecture');
+  await p.locator('.leaf .ln .g').nth(40).tap(); await shot('3-tafsir');
+  await p.click('#tfClose'); await p.touchscreen.tap(216, 14); await p.waitForTimeout(300); await home();
+  await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mS', '112'); await p.fill('#mA', '1'); await p.fill('#mB', '4'); await p.click('#addForm .primary');
+  await p.locator('#goalList .open').first().click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.locator('#memoBar .seg button').nth(1).click(); await shot('4-memorisation');
+  await p.click('#memoMenu'); await home();
+  await p.click('#hubListen'); await shot('5-ecoute'); await home();
+  await p.click('#homePrayer'); await shot('6-priere'); await home();
+  await p.click('#hubMore'); await shot('7-bibliotheque');
+  await context.close();
+}
+await browser.close(); await server.close();
+process.exit(0);

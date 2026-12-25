@@ -11,7 +11,8 @@ android {
         def coran = project.findProperty('edition') == 'coran'
         if (coran) applicationIdSuffix '.coran'
         manifestPlaceholders = [appLabel: coran ? 'Al-Khalil Coran' : '@string/app_name']
-        versionCode 1
+        // Google Play refuses a number already sent: the workflow play.yml gives the number of its run
+        versionCode((project.findProperty('playNumber') ?: '1') as Integer)
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -20,8 +21,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // The upload key is never in the repository: play.yml writes it from the secrets of GitHub for the time of a build
+    def uploadKey = System.getenv('UPLOAD_KEY_FILE')
+    signingConfigs {
+        upload {
+            if (uploadKey) {
+                storeFile file(uploadKey)
+                storeType 'pkcs12'
+                storePassword System.getenv('UPLOAD_KEY_PASSWORD')
+                keyAlias 'upload'
+                keyPassword System.getenv('UPLOAD_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (uploadKey) signingConfig signingConfigs.upload
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

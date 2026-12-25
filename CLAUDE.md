@@ -17,6 +17,8 @@ Répondre en français. Application de lecture du Coran, destinée à Google Pla
 
 ## Commandes
 
+Publication : `docs/PLAY_CONSOLE.md` (étapes et réponses aux formulaires), `.github/workflows/play.yml` (fichier `.aab` signé), `scripts/build_store.mjs` (icône, bannière, captures dans `store/`, non versionné).
+Position approximative seulement (`MainActivity.java`) : ne pas redemander `ACCESS_FINE_LOCATION`. Toute donnée envoyée ailleurs change `public/privacy.html` et la fiche « Sécurité des données ».
 `npm run dev`, `npm run build` (application complète), `npm run build:coran` (sans la bibliothèque), `npm run lint`, `npm test`, `npm run data`, `npm run check:audio`.
 Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 
