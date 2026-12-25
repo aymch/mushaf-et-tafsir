@@ -12,6 +12,7 @@ import { loadJourney } from './today/store.js';
 import { openNote } from './today/journal.js';
 import { wireToday } from './today/screen.js';
 import { wirePrayer } from './prayer/screen.js';
+import { playIntro } from './home/intro.js';
 import { cardReady, wireHome } from './home/screen.js';
 import { toggleChrome, wireNative } from './native.js';
 import { clearCache, core, loadCore, surah, surahName } from './data.js';
@@ -180,9 +181,10 @@ function wireBackup() {
 // The opening screen leaves once the first screen is whole, fonts and card included, and never waits long for them.
 async function lift() {
   const splash = $('splash');
-  await Promise.race([Promise.all([cardReady, document.fonts.ready]), new Promise(r => { setTimeout(r, 700); })]);
+  if (document.body.dataset.screen === 'lang') await playIntro(splash); // the first time only
+  else await Promise.race([Promise.all([cardReady, document.fonts.ready]), new Promise(r => { setTimeout(r, 700); })]);
   splash.classList.add('gone');
-  setTimeout(() => splash.remove(), 300);
+  setTimeout(() => splash.remove(), 600);
 }
 
 async function boot() {

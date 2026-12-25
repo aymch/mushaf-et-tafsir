@@ -191,6 +191,22 @@ const tests = {
     check('leaving puts everything back', await screen(p) === 'today' && !await p.evaluate(() => document.body.classList.contains('memo-min')));
     await context.close();
   },
+  async 'the first opening, once'() {
+    const { page: p, context } = await open(null, { permissions: [] });
+    await p.waitForSelector('#splash.intro'); const start = Date.now();
+    check('starts from the drawing of the phone', await num(p, '#splash > svg:not(.in-sky)') === 1 && await p.locator('.in-words').isVisible());
+    await p.waitForSelector('#splash', { state: 'detached' }); const ms = Date.now() - start;
+    check('lasts 3 to 5 seconds', ms > 3000 && ms < 5000, ms);
+    check('then the language', await screen(p) === 'lang' && await p.locator('[data-pick-lang=fr]').isVisible());
+    await p.click('[data-pick-lang=fr]'); await p.reload();
+    await p.waitForSelector('#splash.gone, body:not(:has(#splash))', { state: 'attached' });
+    check('not a second time', !await num(p, '#splash.intro') && await screen(p) === 'home');
+    await context.close();
+    const { page: q, context: other } = await open(null, { permissions: [] });
+    await q.waitForSelector('#splash.intro'); const from = Date.now(); await q.mouse.click(195, 300);
+    await q.waitForSelector('#splash', { state: 'detached' }); check('a tap skips it', Date.now() - from < 2000, Date.now() - from);
+    await other.close();
+  },
   async 'first launch'() {
     const { page: p, context, outside } = await open(null, { permissions: [] }); // the position is refused
     check('language asked', await screen(p) === 'lang');

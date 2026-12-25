@@ -57,6 +57,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   `src/library/verse.js` affiche les versets cités dans la bibliothèque depuis les données du Coran.
 - Ouverture : `assets/splash.svg` et `assets/icon.svg` sont les seuls dessins à modifier, puis `node scripts/build_icons.mjs` (icônes Android 7 et iPhone, écran d’ouverture, copie dans `#splash` de `index.html`).
   Le téléphone montre ce dessin, puis la page montre le même au même endroit (couleur `#0a4a3a` partout) ; `lift` dans `main.js` le retire quand l’accueil est prêt, 0,7 s au plus après le démarrage. Aucune attente ajoutée.
+  Seule exception, la toute première ouverture : scène animée de 3,6 s avant le choix de la langue (`src/home/intro.js`), qu’un toucher passe.
 - `src/home/` : choix de la langue et accueil (prières du jour, carte du moment, quotidien, rubriques).
   Carte du moment : dou‘a selon l’heure (`src/dua/moment.js`, édition complète), verset du jour entre Dhuhr et ‘Asr et dans l’édition « coran ».
   Date dans les deux calendriers (`date.js`, Umm al-Qura, calculée : peut différer d’un jour de l’observation de la lune).
