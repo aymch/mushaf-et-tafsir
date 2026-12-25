@@ -16,7 +16,8 @@ audio.preload = spare.preload = 'auto';
 const LEAD = 0.08; // seconds: starting takes a moment, so the next verse is started slightly before the end
 
 // status: idle, loading, playing, paused, gap (silence between verses), error, missing
-export const player = { status: 'idle', s: 0, a: 0, from: 0, to: 0, verseRound: 1, rangeRound: 1, chain: false };
+// parts: a range over several surahs, [[surah, from, to], …]; part: the one under way, whose bounds are s, from and to
+export const player = { status: 'idle', s: 0, a: 0, from: 0, to: 0, verseRound: 1, rangeRound: 1, chain: false, parts: [], part: 0 };
 const listeners = new Set();
 export const onPlayer = fn => listeners.add(fn);
 const emit = status => { if (status) player.status = status; listeners.forEach(fn => fn(player)); };
@@ -34,14 +35,25 @@ const url = (s, a, kbps) => reciterUrl(reciter(), kbps, verseIndex(s, a) + 1, s,
 const qualitiesOf = r => (r.everyayah || r.surahServer) ? [...r.kbps] : [...new Set([worked[r.id], ...r.kbps, ...BITRATES].filter(Boolean))];
 
 // chain: at the end of the surah, go on with the next one if the setting says so
-export function playRange(s, from, to, chain = false) {
-  Object.assign(player, { s, from, to, chain, a: from, verseRound: 1, rangeRound: 1 });
+export function playRange(s, from, to, chain = false, parts = [[s, from, to]]) {
+  Object.assign(player, { s, from, to, chain, a: from, verseRound: 1, rangeRound: 1, parts, part: 0 });
   load();
 }
 // the same button starts a range, then pauses and resumes it
 export function toggleRange(s, from, to) {
-  if (player.status !== 'idle' && player.s === s && player.from === from && player.to === to) toggle();
+  if (player.status !== 'idle' && player.parts.length === 1 && player.s === s && player.from === from && player.to === to) toggle();
   else playRange(s, from, to);
+}
+/** The same for a range over several surahs: [[surah, from, to], …]. */
+export function toggleParts(parts) {
+  if (parts.length === 1) return toggleRange(...parts[0]);
+  if (player.status !== 'idle' && String(player.parts) === String(parts)) toggle();
+  else playRange(...parts[0], false, parts);
+}
+// the part after or before the one under way, from its first or its last verse
+function nearPart(d, p = player) {
+  const at = p.part + d, x = player.parts[at];
+  return x ? { s: x[0], from: x[1], to: x[2], a: d > 0 ? x[1] : x[2], part: at, verseRound: 1 } : null;
 }
 
 /* ---------- what comes next ---------- */
@@ -56,14 +68,16 @@ function neighbour(d, p = player) {
 const playSurah = s => playRange(s, 1, surah(s)[3], true);
 
 function following(p = player) {
-  const { s, a, from, to, verseRound, rangeRound, chain } = p, same = { s, a, from, to, verseRound, rangeRound, chain };
+  const { s, a, from, to, verseRound, rangeRound, chain, part } = p, same = { s, a, from, to, verseRound, rangeRound, chain, part };
   if (byVerse()) {
     if (verseRound < +prefs.verseRepeat) return { ...same, verseRound: verseRound + 1 };
     if (a < to) return { ...same, a: a + 1, verseRound: 1 };
   }
-  if (+prefs.rangeRepeat === 0 || rangeRound < +prefs.rangeRepeat) return { ...same, a: from, verseRound: 1, rangeRound: rangeRound + 1 };
+  const after = nearPart(1, p);
+  if (after) return { ...same, ...after };
+  if (+prefs.rangeRepeat === 0 || rangeRound < +prefs.rangeRepeat) return { ...same, a: from, ...nearPart(1, { part: -1 }), verseRound: 1, rangeRound: rangeRound + 1 };
   const n = neighbour(1, p);
-  return n ? { s: n, a: 1, from: 1, to: surah(n)[3], verseRound: 1, rangeRound: 1, chain } : null;
+  return n ? { s: n, a: 1, from: 1, to: surah(n)[3], verseRound: 1, rangeRound: 1, chain, part } : null;
 }
 function advance(handover = false) {
   const next = following();
@@ -135,9 +149,9 @@ function startStream() {
   const mine = live = openStream(audio, { ...player }, {
     next: p => +prefs.gap ? null : following(p),
     bytes: verseBytes,
-    changed: ({ s, a, from, to, verseRound, rangeRound }) => {
+    changed: ({ s, a, from, to, verseRound, rangeRound, part }) => {
       if (live && live !== mine) return;
-      Object.assign(player, { s, a, from, to, verseRound, rangeRound });
+      Object.assign(player, { s, a, from, to, verseRound, rangeRound, part });
       mediaSession(); emit();
     },
     failed: (e, next) => {
@@ -146,8 +160,8 @@ function startStream() {
       if (!e?.network) noStream = true;
       closeStream();
       if (!next) return stop();
-      const { s, a, from, to, verseRound, rangeRound } = next;
-      Object.assign(player, { s, a, from, to, verseRound, rangeRound });
+      const { s, a, from, to, verseRound, rangeRound, part } = next;
+      Object.assign(player, { s, a, from, to, verseRound, rangeRound, part });
       if (player.status === 'paused') return emit('error');
       loadFile();
     },
@@ -204,6 +218,7 @@ function followWhole() {
   const next = following(), last = ts.length - 1;
   if (player.a === last && next?.s !== player.s) return; // the recording ends by itself
   if (!next) return stop();
+  if (next.s !== player.s) return advance(); // a range over several surahs, back to its beginning
   const goesOn = next.a === player.a + 1 && next.rangeRound === player.rangeRound;
   // timers are late with the screen off: more than one verse may have gone by
   if (goesOn && +prefs.verseRepeat <= 1 && !+prefs.gap) while (next.a < next.to && now >= ts[next.a]) next.a++;
@@ -258,10 +273,15 @@ export function toggle() {
 }
 // the next or previous verse, then the next or previous surah
 const inside = d => byVerse() && player.a + d >= player.from && player.a + d <= player.to;
-export const canSkip = d => inside(d) || neighbour(d) > 0;
+export const canSkip = d => inside(d) || Boolean(nearPart(d)) || neighbour(d) > 0;
 export function skip(d) {
   if (player.status === 'idle' || !canSkip(d)) return;
-  if (!inside(d)) return playSurah(neighbour(d));
+  if (!inside(d)) {
+    const near = nearPart(d);
+    if (!near) return playSurah(neighbour(d));
+    Object.assign(player, near);
+    return load();
+  }
   if (times() && player.status !== 'error') { player.status = 'loading'; return jump({ a: player.a + d, verseRound: 1 }); }
   player.a += d; player.verseRound = 1;
   load();

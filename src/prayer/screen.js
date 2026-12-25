@@ -7,7 +7,7 @@ import { currentLang, t } from '../i18n.js';
 import { prefs, save } from '../state.js';
 import { CITIES, METHODS, distanceKm, methodNear } from './cities.js';
 import { toast } from '../ui/elements.js';
-import { locate, townNear } from './place.js';
+import { locate, openPlaceSettings, townNear } from './place.js';
 import { findMosques, formatDist } from './mosques.js';
 import { PRAYERS, matchMosque, timesOf } from './method.js';
 import { planReminders } from './plan.js';
@@ -113,8 +113,10 @@ async function setPosition({ lat, lng }) {
 // Without a place, the phone is asked by itself, once: after a refusal the user chooses a city, or taps the button.
 // A position already given is followed: once per opening in the app, where the web view cannot tell whether the phone
 // still allows it; in a browser, only if it does.
-let looking = false, followed = false;
+let looking = false, followed = false, trouble = '', fixing = false; // trouble: why the last search found nothing; fixing: the user went to the settings of the phone
 export const isLocating = () => looking;
+/** 'DENIED', 'OFF', 'TIMEOUT', or nothing. */
+export const placeTrouble = () => trouble;
 export async function findPlace() {
   if (looking) return;
   const gps = prefs.prayerGps;
@@ -124,32 +126,46 @@ export async function findPlace() {
       if (followed || prefs.prayerAsked) return;
       followed = true;
     } else if ((await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null))?.state !== 'granted') return;
-    const now = await locate().catch(e => { if (e.code === 1) { prefs.prayerAsked = true; save(); } return null; }); // refused since
+    const now = await locate().catch(e => { if (e.code === 'DENIED') { prefs.prayerAsked = true; save(); } return null; }); // refused since
     if (now && prefs.prayerGps && distanceKm(now.lat, now.lng, gps.lat, gps.lng) >= 5) await setPosition(now);
     return;
   }
   if (activeCoords() || prefs.prayerAsked) return;
-  looking = true;
-  document.dispatchEvent(new Event('place'));
+  await search(() => !activeCoords()); // a city may have been chosen meanwhile
+}
+async function search(wanted = () => true) {
+  if (looking) return;
+  looking = true; trouble = '';
+  tellPlace();
   try {
     const now = await locate();
-    if (!activeCoords()) await setPosition(now); // a city may have been chosen meanwhile
+    if (wanted()) await setPosition(now);
   } catch (e) {
-    if (e.code === 1) { prefs.prayerAsked = true; save(); } // refused
-  } finally { looking = false; document.dispatchEvent(new Event('place')); }
+    console.warn('place', e);
+    trouble = ['DENIED', 'OFF'].includes(e.code) ? e.code : 'TIMEOUT';
+    if (trouble === 'DENIED') { prefs.prayerAsked = true; save(); }
+  } finally { looking = false; tellPlace(); }
+}
+function tellPlace() {
+  document.querySelectorAll('.pr-gps').forEach(paintGpsButton);
+  document.dispatchEvent(new Event('place'));
 }
 
 const withPin = (tag, cls, text) => { const n = el(tag, cls, text); n.prepend(icon('pin')); return n; };
 function makeGpsButton(cls = '') {
-  const active = Boolean(prefs.prayerGps && typeof prefs.prayerGps.lat === 'number');
-  const b = active ? el('button', cls, `✓ ${t('prUseGps')}`) : withPin('button', cls, t('prUseGps'));
-  b.type = 'button';
-  b.setAttribute('aria-pressed', String(active));
-  b.onclick = () => {
-    b.textContent = t('prLocating');
-    locate().then(setPosition).catch(() => { b.textContent = t('prGpsErr'); });
-  };
+  const b = el('button', `pr-gps ${cls}`); b.type = 'button';
+  paintGpsButton(b);
   return b;
+}
+// The button says what went wrong, and leads to where it can be put right.
+function paintGpsButton(b) {
+  const active = !trouble && Boolean(prefs.prayerGps && typeof prefs.prayerGps.lat === 'number');
+  const fixable = Capacitor.getPlatform() === 'android' && ['DENIED', 'OFF'].includes(trouble);
+  b.textContent = looking ? t('prLocating') : active ? `✓ ${t('prUseGps')}` : t({ OFF: 'prGpsOff', DENIED: fixable ? 'prGpsDenied' : 'prGpsErr', TIMEOUT: 'prGpsRetry' }[trouble] || 'prUseGps');
+  if (!looking && !active) b.prepend(icon('pin'));
+  b.disabled = looking;
+  b.setAttribute('aria-pressed', String(active));
+  b.onclick = () => { if (fixable) fixing = openPlaceSettings(trouble); else search(); };
 }
 
 const PRAYER_NAMES = {
@@ -565,6 +581,7 @@ export function wirePrayer() {
   });
   // also sent when the app starts: the reminders of the coming days are renewed
   document.addEventListener('langchange', () => schedulePrayerNotifs());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && fixing) { fixing = false; search(); } }); // back from the settings of the phone
   document.addEventListener('visibilitychange', () => { if (!document.hidden && remindedOn !== new Date().toDateString()) schedulePrayerNotifs(); });
   document.addEventListener('langchange', () => {
     if (document.body.dataset.screen === 'prayer') renderPrayer();

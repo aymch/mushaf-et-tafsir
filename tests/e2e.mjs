@@ -69,6 +69,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
     },
     CapacitorHttp: { get: o => { phone.asked.push(o.url); return phone.sound ? { status: 200, data: phone.sound, headers: {}, url: o.url } : { status: 404, data: '', headers: {}, url: o.url }; } },
     Playback: { update() {}, stop() {}, addListener() {} }, App: { addListener() {}, exitApp() {} },
+    Place: { find: () => typeof phone.granted.place === 'object' ? phone.granted.place : { refused: phone.granted.place || 'DENIED' }, settings() {} },
     StatusBar: { setOverlaysWebView() {} }, SystemBars: { hide() {}, show() {} },
     Filesystem: { getUri: () => ({ uri: 'file:///data/recitations' }), readdir: () => ({ files: [] }), addListener() {} },
   };
@@ -76,7 +77,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
     const { callbackId, pluginId, methodName, options } = JSON.parse(json), f = answers[pluginId]?.[methodName];
     phone.calls.push([pluginId, methodName, options]);
     if (methodName === 'addListener') { phone.listeners[pluginId + ':' + options.eventName] = callbackId; if (phone.granted.reminder && options.eventName === 'localNotificationActionPerformed') setTimeout(() => Capacitor.fromNative({ callbackId, pluginId, methodName, success: true, save: true, data: {} })); return; }
-    if (callbackId && callbackId !== '-1' && f) { const data = f(options) || {}; setTimeout(() => Capacitor.fromNative({ callbackId, pluginId, methodName, success: true, data })); }
+    if (callbackId && callbackId !== '-1' && f) { const data = f(options) || {}, refused = data.refused; setTimeout(() => Capacitor.fromNative({ callbackId, pluginId, methodName, success: !refused, ...(refused ? { error: { message: 'no position', code: refused } } : { data }) })); }
   } };
   window.Capacitor = { DEBUG: false, isLoggingEnabled: false, Plugins: {}, PluginHeaders: Object.entries(answers).map(([name, m]) => ({ name, methods: Object.keys(m).map(x => ({ name: x, rtype: x === 'addListener' ? 'callback' : 'promise' })) })) };
 ` + bridge });
@@ -293,7 +294,7 @@ const tests = {
     await p.check('#showTr'); await p.waitForSelector('.card .tr');
     check('ticking a box leaves the menus in place', await p.locator('#homeBtn').isVisible() && await p.locator('#showTafsir').isVisible());
     check('translation', await num(p, '.card .tr') > 5);
-    await p.check('#showTafsir'); await p.click('.card[data-v="2:7"] .ref');
+    await p.check('#showTafsir'); await p.click('.card[data-v="2:7"] .tr');
     await p.waitForSelector('#tafsir:not([hidden]) #tfBody p');
     check('tafsir', await until(async () => (await text(p, '#tfBody')).length > 60), await text(p, '#tfBody'));
     check('nothing asked outside', !outside.length, outside);
@@ -532,6 +533,82 @@ const tests = {
     await q.setViewportSize({ width: 320, height: 568 }); await q.click('#dailyOpen'); await q.click('#surahKahf'); await home(q);
     check('a Friday surah is still seen on a Thursday', (await text(q, '#dailySurah')).includes('Chaque vendredi') && await until(() => q.evaluate(() => { const h = document.querySelector('#home'); return h.scrollHeight <= h.clientHeight + 1; })), await text(q, '#dailySurah'));
     await other.close();
+  },
+  async 'the verses one under the other'() {
+    const { page: p, context, audio } = await open({ page: 604, showTr: true, showPh: true });
+    await p.click('#hubRead'); await p.waitForSelector('.card .tr');
+    const seen = await p.evaluate(() => { const x = s => document.querySelector('.card[data-v="112:2"] ' + s).getBoundingClientRect(), c = x('.card-side').x, r = document.querySelector('.card').getBoundingClientRect(); return { wide: r.x === 0 && r.width === innerWidth, side: c < x('.ar').x, order: x('.ar').y < x('.ph').y && x('.ph').y < x('.tr').y, inFrame: Math.abs(x('.vnum span').x + x('.vnum span').width / 2 - x('.vnum .ico').x - x('.vnum .ico').width / 2) < 1, tints: new Set([...document.querySelectorAll('.card')].slice(0, 4).map(n => getComputedStyle(n).backgroundColor)).size }; });
+    check('over the whole width, number beside, two tints', seen.wide && seen.side && seen.order && seen.inFrame && seen.tints === 2, seen);
+    check('15 verses, numbered', await num(p, '.card') === 15 && (await p.locator('.vnum').allInnerTexts()).join() === '1,2,3,4,1,2,3,4,5,1,2,3,4,5,6');
+    await p.click('.card[data-v="112:2"] .vnum'); check('the number opens the tafsir', await until(async () => await p.locator('#tafsir').isVisible() && await text(p, '#tfTitle') === 'Al-Ikhlas, verset 2'), await text(p, '#tfTitle'));
+    await p.click('#tfClose'); await p.click('.card[data-v="113:1"] .vplay');
+    check('the recitation starts from the verse', await until(() => audio.some(u => u.endsWith('/6226.mp3'))), audio);
+    await context.close();
+  },
+  async 'memorising by page, hizb or juz'() {
+    const { page: p, context, audio } = await open({ page: 604 });
+    const add = async (unit, fill) => { await p.click('#today [data-add]'); await p.selectOption('#mU', unit); await fill?.(); };
+    const goal = i => p.locator('#goalList .goal').nth(i), open_ = i => goal(i).locator('.open').innerText();
+    await p.click('#dailyOpen');
+    await add('page'); check('only the fields of the choice', await p.locator('#mP').isVisible() && !await p.locator('#mA').isVisible() && !await p.locator('#mI').isVisible() && await p.inputValue('#mP') === '604' && !await p.locator('#mSum').isVisible());
+    await p.click('#addForm .primary');
+    check('one page: its verses', (await open_(0)).startsWith('Page 604') && await goal(0).locator('.chips button').count() === 15 && await text(p, '#goalLeft') === 'Il vous reste 15 versets à acquérir', await open_(0));
+    await goal(0).locator('.chips button').nth(4).click();
+    check('the verse of the right surah', (await stored(p, 'hifz')).items['page-604-604'].ok.join() === '6226', (await stored(p, 'hifz')).items);
+    await goal(0).locator('.open').click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.waitForTimeout(300);
+    check('three surahs in the session', !await num(p, '.ln .g.dim') && await num(p, '#memoVerses button') === 15);
+    await p.click('[data-level="3"]'); await p.click('#memoVerse');
+    check('a whole verse, not its namesakes', await p.evaluate(() => { const shown = new Set([...document.querySelectorAll('.ln .g:not(.hid)')].filter(n => n.querySelector('.wd')).map(n => n.dataset.v)); return [...shown].join(); }) === '112:1');
+    await p.click('#memoListen'); check('the page is recited from one surah to the next', await until(() => [6222, 6225, 6226].every(n => audio.some(u => u.endsWith(`/${n}.mp3`)))), audio);
+    await p.click('#memoMenu');
+    await add('page', async () => { await p.fill('#mP', '9'); await p.fill('#mQ', '3'); }); await p.click('#addForm .primary');
+    check('pages in the wrong order refused', (await text(p, '#addMsg')).includes('entre 1 et 604'), await text(p, '#addMsg'));
+    await p.selectOption('#mU', 'juz'); check('the juz’ of the page is offered', await p.inputValue('#mI') === '30' && (await text(p, '#mSum')).includes('Pages 582 à 604 · 23 pages · 1 page par jour'), await text(p, '#mSum'));
+    await p.click('#addForm .primary');
+    await add('hizb', () => p.selectOption('#mI', '1')); check('the choice is kept, and the hizb said in pages', (await text(p, '#mSum')).startsWith('Pages 1 à '), await text(p, '#mSum')); await p.click('#addForm .primary');
+    const juz = p.locator('#goalList .goal', { hasText: 'Juz’ 30' }), items = async () => (await stored(p, 'hifz')).items;
+    check('a juz’: page by page', await juz.locator('.chips button').count() === 23 && (await juz.innerText()).includes('0 page acquise sur 23') && (await juz.innerText()).includes('par jour'), await juz.innerText());
+    await juz.locator('.chips button').first().click(); await juz.locator('[data-mark=hes]').click(); await juz.locator('.chips button').nth(1).click();
+    check('pages known and hesitant', (await items())['juz-30'].ok.join() === '582' && (await items())['juz-30'].hes.join() === '583' && (await juz.innerText()).includes('1 page acquise sur 23 · 1 hésitante'), await juz.innerText());
+    await juz.locator('.open').click(); await p.waitForFunction(() => document.querySelector('.leaf-foot').textContent === '583');
+    check('goes on at the next page', await p.locator('#memoVerses [aria-current]').innerText() === '583' && (await text(p, '#memoSub')).includes('(2/23)'), await text(p, '#memoSub'));
+    const l = await layout(p); check('fits', sound(l), l);
+    await p.click('#memoMenu'); await home(p);
+    check('home: verses and pages together are counted in verses', (await text(p, '#dailyMemoLeft')).includes('versets'), await text(p, '#dailyMemo'));
+    await p.click('#dailyOpen'); await juz.locator('.quiet').first().click();
+    check('acquired: reviewed later', (await items())['juz-30'].lvl === 1 && (await text(p, '#goalMsg')).includes('Juz’ 30'), await text(p, '#goalMsg'));
+    const saved = await p.evaluate(() => { document.querySelector('#backupMake').click(); return document.querySelector('#backupText').value; });
+    await home(p); await p.click('#hubMemo'); check('its 564 verses are counted', await p.locator('#stDone').textContent() === '564', await p.locator('#stDone').textContent());
+    await p.click('#memoMore summary'); await p.locator('#memoLater .pass button').first().click();
+    check('quiz on the juz’', await until(async () => await num(p, '#quizBody .option') === 4) && (await text(p, '#quizTitle')).includes('Juz’ 30'), await text(p, '#quizTitle'));
+    await context.close();
+    const { page: q, context: other } = await open({});
+    const bad = JSON.parse(saved); Object.assign(bad.hifz, { 'juz-31': { ...bad.hifz['juz-30'], i: 31 }, 'toString-1': { ...bad.hifz['juz-30'], u: 'toString', i: 1 }, 'hizb-2': { ...bad.hifz['hizb-1'], i: 2, ok: [604] } });
+    await q.evaluate(v => { document.querySelector('#backupText').value = v; document.querySelector('#backupLoad').click(); }, JSON.stringify(bad));
+    await Promise.all([q.waitForEvent('load'), q.evaluate(() => document.querySelector('#backupLoad').click())]);
+    await q.waitForSelector('.leaf', { state: 'attached' });
+    check('restored, without what does not exist', Object.keys((await stored(q, 'hifz')).items).sort().join() === 'hizb-1,juz-30,page-604-604', Object.keys((await stored(q, 'hifz')).items));
+    await other.close();
+  },
+  async 'the town, asked to the Android phone'() {
+    const phoneWith = place => open({}, { android: { display: 'granted', exact: 'granted', place }, permissions: [] });
+    const asked = p => p.evaluate(() => phone.calls.filter(([a]) => a === 'Place').map(([, b, o]) => b + (o.why || '')).join());
+    const { page: p, context } = await phoneWith({ lat: 50.467, lng: 4.867 });
+    check('found', await until(async () => (await text(p, '#prayerPlace')).includes('Namur')), await text(p, '#homePrayer')); await context.close();
+    const { page: q, context: other } = await phoneWith('OFF');
+    check('switched off: said at once', await until(async () => await text(q, '#prayerNext') === 'Localisation éteinte'), await text(q, '#prayerNext'));
+    await q.click('#homePrayer'); check('and how to put it right', (await text(q, '.pr-gps')).includes('éteinte. L’activer'), await text(q, '.pr-gps'));
+    const l = await layout(q); check('fits', sound(l), l);
+    await q.click('.pr-gps'); check('leads to the right settings', (await asked(q)).endsWith('settingsOFF'), await asked(q));
+    await q.evaluate(() => { phone.granted.place = { lat: 50.467, lng: 4.867 }; document.dispatchEvent(new Event('visibilitychange')); });
+    check('found on the way back', await until(async () => await num(q, '.pr-row') === 6 && (await text(q, '.pr-loc')).includes('Namur')) && (await text(q, '.pr-gps >> nth=0')).startsWith('✓'), await text(q, '#prayerContent')); await other.close();
+    const { page: r, context: third } = await phoneWith('DENIED');
+    await until(async () => (await stored(r, 'prefs')).prayerAsked === true); await r.click('#homePrayer'); await r.click('.pr-gps');
+    check('refused: the settings of the app', (await asked(r)).endsWith('settingsDENIED'), await asked(r));
+    await r.evaluate(() => { phone.granted.place = 'TIMEOUT'; document.dispatchEvent(new Event('visibilitychange')); });
+    check('not found: try again', await until(async () => (await text(r, '.pr-gps')).includes('Réessayer')), await text(r, '.pr-gps'));
+    await r.evaluate(() => { phone.granted.place = { lat: 48.8566, lng: 2.3522 }; }); await r.click('.pr-gps');
+    check('found the second time', await until(async () => await num(r, '.pr-row') === 6)); await third.close();
   },
   async 'daily reading and memorisation'() {
     const { page: p, context } = await open({});

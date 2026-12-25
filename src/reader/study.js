@@ -1,6 +1,6 @@
 import { core, getPh, getTr, getTrNotes, pageVerses, surah, verseIndex } from '../data.js';
 import { t } from '../i18n.js';
-import { el } from '../dom.js';
+import { el, icon } from '../dom.js';
 import { paintPlaying } from '../listen/screen.js';
 import { paintBookmarks } from './leaf.js';
 import { token } from './pages.js';
@@ -60,16 +60,19 @@ export async function drawCards(d, mine) {
       out.append(c);
     }
     const card = el('article', 'card'); card.dataset.v = v.k;
-    const head = el('div', 'card-head'), listen = el('button', '', t('listen')), btn = el('button', '', t('tafsir'));
-    listen.dataset.listen = v.k;
-    listen.setAttribute('aria-label', 'Écouter à partir du verset ' + v.k);
-    btn.setAttribute('aria-label', 'Tafsir du verset ' + v.k);
-    head.append(el('span', 'ref', `${surah(v.s)[1]} ${v.k}`), listen, btn);
-    card.append(head);
+    // beside the verse: its number, which opens the tafsir, and the recitation from there
+    const side = el('div', 'card-side'), num = el('button', 'vnum'), listen = el('button', 'vplay'), body = el('div', 'card-body');
+    num.type = listen.type = 'button';
+    num.append(icon('verse'), el('span', '', v.a)); num.dataset.tafsir = v.k;
+    num.setAttribute('aria-label', `${t('tafsir')} ${v.k}`);
+    listen.append(icon('headphones')); listen.dataset.listen = v.k;
+    listen.setAttribute('aria-label', `${t('listen')} ${v.k}`);
+    side.append(num, listen);
     const i = verseIndex(v.s, v.a);
-    card.append(arabicBlock(v, d.n, { tj }));
-    if (showPh) { const p = el('p', 'ph', ph[i]); p.lang = 'ar-Latn'; card.append(p); }
-    if (showTr) card.append(translation(tr[i], info, trNotes?.[v.k] || null));
+    body.append(arabicBlock(v, d.n, { tj }));
+    if (showPh) { const p = el('p', 'ph', ph[i]); p.lang = 'ar-Latn'; body.append(p); }
+    if (showTr) body.append(translation(tr[i], info, trNotes?.[v.k] || null));
+    card.append(side, body);
     out.append(card);
   }
   cards.replaceChildren(out);

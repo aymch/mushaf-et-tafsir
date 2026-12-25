@@ -6,9 +6,10 @@ import { showScreen } from '../listen/screen.js';
 import { chrome, redraw, show, syncStudyMode } from '../reader/pages.js';
 import { translation } from '../reader/study.js';
 import { openTafsir } from '../reader/tafsir.js';
-import { label, openMemo, refreshMemo, todo, versesLeft } from '../memo/dashboard.js';
+import { leftText, openMemo, refreshMemo, todo, versesLeft } from '../memo/dashboard.js';
+import { label, size } from '../memo/passage.js';
 import { hifz } from '../memo/store.js';
-import { dayPrayers, findPlace, isLocating } from '../prayer/screen.js';
+import { dayPrayers, findPlace, isLocating, placeTrouble } from '../prayer/screen.js';
 import { isFriday, portion } from '../today/logic.js';
 import { readNow } from '../today/screen.js';
 import { reading, surahs, today } from '../today/store.js';
@@ -52,16 +53,16 @@ function paintDaily() {
   const surah = surahsLine();
   $('dailySurah').hidden = !surah;
   if (surah) { $('dailySurahName').textContent = surah.name; $('dailySurahLeft').textContent = surah.state; }
-  const left = list.reduce((n, [, x]) => n + versesLeft(x), 0), total = list.reduce((n, [, x]) => n + x.b - x.a + 1, 0);
+  const left = list.reduce((n, [, x]) => n + versesLeft(x), 0), total = list.reduce((n, [, x]) => n + size(x), 0);
   $('dailyPassage').textContent = list.length ? label(list[0][1]) : Object.keys(hifz.items).length ? t('resumeUpToDate') : t('resumeStart');
   $('dailyMemoBar').hidden = !list.length;
   $('dailyMemoBar').max = total || 1; $('dailyMemoBar').value = total - left;
-  $('dailyMemoLeft').textContent = list.length ? t('versesLeftShort')(left) : t('dailyChoose');
+  $('dailyMemoLeft').textContent = list.length ? leftText(list, true) : t('dailyChoose');
   const pr = dayPrayers();
   $('prayerDay').hidden = !pr.place;
   if (!pr.place) {
     $('prayerPlace').replaceChildren(icon('mosque'), t('prTimesTitle'));
-    $('prayerNext').textContent = t(isLocating() ? 'prLocating' : 'prChoose');
+    $('prayerNext').textContent = t(isLocating() ? 'prLocating' : placeTrouble() === 'OFF' ? 'prGpsOffShort' : 'prChoose');
     return;
   }
   const h = Math.floor(pr.minutes / 60), m = pr.minutes % 60;

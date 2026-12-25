@@ -1,5 +1,6 @@
 // Copy of the personal data as text, to keep it or move it to another device. No account needed.
 import { prefs, save } from './state.js';
+import { UNITS } from './memo/passage.js';
 import { hifz, valid, saveHifz } from './memo/store.js';
 import { journey, emptyJourney, fromKhatma, saveJourney, span } from './today/store.js';
 import { EVERY, newReading, upgrade } from './today/logic.js';
@@ -20,6 +21,7 @@ const verse = (s, a) => int(s, 1, 114) && int(a, 1, surah(s)[3]);
 function repairPrefs() {
   if (!int(prefs.page, 1, 604)) prefs.page = 1;
   if (!THEMES.includes(prefs.theme)) prefs.theme = 'auto';
+  if (!UNITS.includes(prefs.hifzBy)) prefs.hifzBy = 'verses';
   prefs.marks = prefs.marks.filter(p => int(p, 1, 604));
   prefs.verseMarks = (Array.isArray(prefs.verseMarks) ? prefs.verseMarks : []).filter(k => typeof k === 'string' && /^\d{1,3}:\d{1,3}$/.test(k));
   if (!(prefs.prayerAngles.length === 2 && prefs.prayerAngles.every(a => a >= 9 && a <= 20))) {

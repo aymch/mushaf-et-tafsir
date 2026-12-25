@@ -1,12 +1,13 @@
 // Practice on the mushaf page: words of the passage are masked then uncovered.
-import { core } from '../data.js';
+import { verseIndex } from '../data.js';
 import { $ } from '../dom.js';
 import { t } from '../i18n.js';
-import { toggleRange } from '../listen/player.js';
+import { toggleParts } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
 import { alignUtterance } from './align.js';
 import { showBar, wireBar } from './bar.js';
-import { label, markButtons, nextVerse, refreshMemo, verseChips, wireAdd } from './dashboard.js';
+import { markButtons, nextPage, refreshMemo, verseChips, wireAdd } from './dashboard.js';
+import { byPage, label, pagesOf, partVerses, span, surahsOf } from './passage.js';
 import { hifz, store } from './store.js';
 import { isListening, startVoice, stopVoice } from './voice.js';
 import { isWhisperLoaded, isWhisperRecording, preloadWhisper, runWhisperTurn, stopWhisperRecording } from './whisper.js';
@@ -88,7 +89,7 @@ export function startPractice(id) {
   $('memoDlg').close(); closeTafsir();
   document.body.classList.remove('chrome-hidden');
   showBar();
-  const pages = [...new Set(core.vp[r.s - 1].slice(r.a - 1, r.b))];
+  const pages = pagesOf(r);
   practice = {
     id,
     pages,
@@ -108,7 +109,7 @@ export function startPractice(id) {
   stage.dataset.mode = 'memo';
   $('memoVerses').replaceChildren();
   $('memoMarks').replaceChildren(markButtons());
-  show(core.vp[r.s - 1][nextVerse(r) - 1]);
+  show(nextPage(r));
 }
 // goes back to where the session was started
 export function stopPractice(toScreen = practice?.from === 'today' ? 'today' : 'home') {
@@ -125,15 +126,14 @@ export function stopPractice(toScreen = practice?.from === 'today' ? 'today' : '
 }
 // the words of the passage on the displayed page, in reading order
 export function passageWords() {
-  const r = hifz.items[practice.id], out = [], seen = new Set();
+  const r = hifz.items[practice.id], out = [], seen = new Set(), [from, to] = r ? span(r) : [];
   leafWrap.querySelectorAll('.ln .g').forEach(n => {
-    const [s, a] = n.dataset.v.split(':').map(Number);
-    const inside = r && s === r.s && a >= r.a && a <= r.b;
+    const v = n.dataset.v, at = verseIndex(...v.split(':').map(Number)), inside = at >= from && at <= to;
     n.classList.toggle('dim', !inside);
     if (!inside || !n.querySelector('.wd')) return;
     const i = out.length;
-    out.push({ n, a, id: current.n + ':' + i, i, ar: n.dataset.ar || '', first: !seen.has(a) });
-    seen.add(a);
+    out.push({ n, v, id: current.n + ':' + i, i, ar: n.dataset.ar || '', first: !seen.has(v) });
+    seen.add(v);
   });
   return out;
 }
@@ -210,18 +210,19 @@ export function reveal(wholeVerse) {
   const allWords = passageWords();
   const hidden = allWords.filter(isHidden);
   if (!hidden.length) return wholeVerse ? null : turnPractice(1);
-  const chosen = wholeVerse ? hidden.filter(w => w.a === hidden[0].a) : [hidden[0]];
+  const chosen = wholeVerse ? hidden.filter(w => w.v === hidden[0].v) : [hidden[0]];
   chosen.forEach(w => { practice.over[w.id] = false; });
   advanceCursorPastManualReveals(allWords);
   paintMask();
   chosen[chosen.length - 1].n.scrollIntoView({ block: 'nearest' });
 }
-// the verses of the passage, to mark the ones that are known
+// the verses or pages of the passage, to mark the ones that are known
 function paintKnown() {
   const chips = verseChips(practice.id), old = $('memoVerses').firstChild, left = old?.scrollLeft || 0;
   $('memoVerses').replaceChildren(chips);
+  if (byPage(hifz.items[practice.id])) chips.querySelector(`[data-page="${page}"]`)?.setAttribute('aria-current', 'page');
   if (old) chips.scrollLeft = left;
-  else chips.querySelector('button:not([data-state=ok])')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  else (chips.querySelector('[aria-current]') || chips.querySelector('button:not([data-state=ok])'))?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 // covers again the last word uncovered on this page
 const lastShown = words => words.findLast(w => practice.over[w.id] === false);
@@ -268,7 +269,9 @@ export function wireMemo() {
   refreshMemo();
   $('memoListen').onclick = () => {
     const r = hifz.items[practice.id];
-    if (r) toggleRange(r.s, r.a, r.b);
+    if (!r) return;
+    const all = byPage(r) ? partVerses(r, page) : span(r); // page by page: the one on the screen
+    toggleParts(surahsOf(all[0], all.at(-1)));
   };
 
   let lastPage = null;

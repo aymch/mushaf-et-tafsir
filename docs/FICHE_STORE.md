@@ -31,7 +31,7 @@ COMPRENDRE
 • Vos notes personnelles sur chaque verset
 
 MÉMORISER
-• Choisissez un passage et une échéance, puis masquez les mots pour vous tester
+• Par versets, par page, par hizb ou par juz’ : choisissez une échéance, puis masquez les mots pour vous tester
 • Récitez à voix haute : les mots se dévoilent au fil de votre récitation. L’analyse peut se faire entièrement sur votre téléphone, après le téléchargement d’un modèle de 41 Mo
 • Un calendrier de révision et des quiz faits de vrais versets
 Cette aide ne remplace pas un enseignant.
@@ -89,7 +89,7 @@ UNDERSTAND
 • Your own notes on any verse
 
 MEMORIZE
-• Choose a passage and a target date, then hide the words to test yourself
+• By verses, page, hizb or juz’: choose a target date, then hide the words to test yourself
 • Recite aloud: the words appear as you recite. The analysis can run entirely on your phone, after downloading a 41 MB model
 • A revision calendar, and quizzes made of real verses
 This help does not replace a teacher.
@@ -146,7 +146,7 @@ Found a mistake, or have an idea? Write to us: every message helps improve the a
 • ملاحظاتك الخاصة على كل آية
 
 الحفظ
-• اختر مقطعًا وموعدًا، ثم أخفِ الكلمات لتختبر حفظك
+• بالآيات أو الصفحة أو الحزب أو الجزء: اختر موعدًا، ثم أخفِ الكلمات لتختبر حفظك
 • اقرأ بصوتك فتظهر الكلمات مع تلاوتك، ويمكن أن يجري التحليل كله على هاتفك بعد تنزيل نموذج حجمه 41 م.ب
 • جدول للمراجعة، واختبارات من آيات حقيقية
 هذه المساعدة لا تغني عن المعلّم.

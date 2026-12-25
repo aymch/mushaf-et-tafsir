@@ -1,4 +1,5 @@
 // Where is the user? Asked once from the phone, then followed; the name of the town is found on the device.
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { CITIES, distanceKm } from './cities.js';
 
 let places = null;
@@ -18,7 +19,13 @@ export async function townNear(lat, lng) {
   return town && distanceKm(lat, lng, town.lat, town.lng) <= 40 ? { cc: town.cc, name: town.name } : null;
 }
 
-export const locate = () => new Promise((done, fail) => {
-  if (!navigator.geolocation) { fail(new Error('no geolocation')); return; }
-  navigator.geolocation.getCurrentPosition(p => done({ lat: p.coords.latitude, lng: p.coords.longitude }), fail, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+const Place = registerPlugin('Place'); // PlacePlugin.java
+const onAndroid = () => Capacitor.getPlatform() === 'android';
+/** The position. Fails with a code: 'DENIED', 'OFF' (location switched off on the phone, Android only) or 'TIMEOUT'. */
+export const locate = () => onAndroid() ? Place.find() : new Promise((done, fail) => {
+  const say = code => fail(Object.assign(new Error('no position'), { code }));
+  if (!navigator.geolocation) { say('DENIED'); return; }
+  navigator.geolocation.getCurrentPosition(p => done({ lat: p.coords.latitude, lng: p.coords.longitude }), e => say(e.code === 1 ? 'DENIED' : 'TIMEOUT'), { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
 });
+/** Opens the settings of the phone where this can be put right; false where the app cannot. */
+export const openPlaceSettings = why => onAndroid() && (Place.settings({ why }).catch(e => console.warn(e)), true);

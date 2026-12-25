@@ -35,10 +35,13 @@ export function nextQuestion(s, a, texts) {
   if (texts.ph.slice(first, first + surah(s)[3]).filter(t => t === texts.ph[i]).length > 1) return null;
   return { kind: 'next', s, a, options: choices(i + 1, others(i + 1, [i], texts)) };
 }
-// questions on a memorised passage: what comes next, then meanings if the passage is short
-export function passageQuestions(s, a, b, texts, max = 5) {
-  const verses = Array.from({ length: b - a + 1 }, (_, k) => a + k);
-  const next = shuffle(verses.slice(0, -1)).map(v => nextQuestion(s, v, texts)).filter(Boolean);
-  const meaning = shuffle(verses).map(v => meaningQuestion(s, v, texts));
-  return [...next.slice(0, max - 1), ...meaning].slice(0, max);
+// questions on a memorised passage, from its first verse to its last one (0 to 6235): what comes next, then meanings if the passage is short
+export function passageQuestions(first, last, texts, max = 5) {
+  const verses = Array.from({ length: last - first + 1 }, (_, k) => first + k), next = [];
+  for (const i of shuffle(verses.slice(0, -1))) {
+    if (next.length === max - 1) break;
+    const { s, a } = ref(i), q = nextQuestion(s, a, texts);
+    if (q) next.push(q);
+  }
+  return [...next, ...shuffle(verses).slice(0, max - next.length).map(i => { const { s, a } = ref(i); return meaningQuestion(s, a, texts); })];
 }

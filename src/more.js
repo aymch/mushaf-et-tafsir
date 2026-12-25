@@ -11,10 +11,12 @@ import { wireMood } from './mood/screen.js';
 import { wireOmra } from './omra/screen.js';
 import { wireLearn } from './prayer/learn.js';
 import { wireProphets } from './prophets/screen.js';
+import shelf from './library/shelf.svg';
 
 export function wireMore() {
   wireProphets(); wireOmra(); wireDua(); wireMood(); wireLearn(); wireHadiths(); wireNames(); wireGuides();
   setMoment(duaCards);
   $('hubMore').onclick = () => showScreen('more');
+  $('hubShelf').style.backgroundImage = `url("${shelf}")`;
   document.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => showScreen(b.dataset.more); });
 }

@@ -27,6 +27,7 @@
   <symbol id="i-mosque" viewBox="0 0 24 24"><path d="M3.5 20.5h17M5 20.5v-7c0-3.3 3.5-3.5 7-7 3.5 3.5 7 3.7 7 7v7"/><path style="stroke:var(--gold)" d="M12 3.2v3.3M9.8 20.5v-3a2.2 2.2 0 0 1 4.4 0v3"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" stroke-width="2.6" stroke-dasharray="3.22" stroke-dashoffset="1.61" stroke-linecap="butt"/><circle cx="12" cy="12" r="6.3"/><circle style="stroke:var(--gold)" cx="12" cy="12" r="2.3"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4.5 9V4.5H9M19.5 9V4.5H15M4.5 15v4.5H9M19.5 15v4.5H15"/></symbol>
+  <symbol id="i-verse" viewBox="0 0 48 48"><path d="M24 2.5q2.5 4.5 8 4.5a9 9 0 0 1 9 9q0 5.5 4.5 8-4.5 2.5-4.5 8a9 9 0 0 1-9 9q-5.5 0-8 4.5-2.5-4.5-8-4.5a9 9 0 0 1-9-9q0-5.5-4.5-8 4.5-2.5 4.5-8a9 9 0 0 1 9-9q5.5 0 8-4.5z"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7" stroke-width="2"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11" stroke-width="2"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.5 12 4.2l8.5 7.3M6 9.8v9.7h12V9.8"/><path style="stroke:var(--gold)" d="M10 19.5v-5h4v5"/></symbol>
@@ -121,7 +122,7 @@
       </button>
     </div>
     <!-- plus -->
-    <button type="button" id="hubMore"><span><b data-i18n="moreBtn">Bibliothèque</b><small data-i18n="moreList">Ablutions, prière, Omra, dou‘a, noms d’Allah, hadiths, prophètes</small></span><i aria-hidden="true">›</i></button>
+    <button type="button" id="hubMore"><span class="lib-text"><b data-i18n="moreBtn">Bibliothèque</b><small data-i18n="moreList">Ablutions, prière, Omra, dou‘a, noms d’Allah, hadiths, prophètes</small></span><i aria-hidden="true">›</i><span id="hubShelf" aria-hidden="true"></span></button>
     <!-- /plus -->
   </div>
 </section>
@@ -197,19 +198,24 @@
       <p class="big" id="goalLeft" aria-live="polite"></p>
       <div id="goalList"></div>
       <p id="goalMsg" class="hint" aria-live="polite"></p>
-      <button type="button" class="add" data-add data-i18n="goalAdd">+ Ajouter des versets à mémoriser</button>
+      <button type="button" class="add" data-add data-i18n="goalAdd">+ Ajouter un passage à mémoriser</button>
     </article>
   </div>
 </section>
 
-<dialog id="addDlg" aria-label="Versets à mémoriser">
-  <div class="dhead"><div class="row"><h2 data-i18n="addTitle">Versets à mémoriser</h2><button type="button" class="round" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+<dialog id="addDlg" aria-label="Passage à mémoriser">
+  <div class="dhead"><div class="row"><h2 data-i18n="addTitle">Que voulez-vous mémoriser ?</h2><button type="button" class="round" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
   <div class="dbody">
     <form id="addForm" class="newp" novalidate>
-      <label class="wide"><span data-i18n="surahLabel">Sourate</span><select id="mS"></select></label>
-      <label><span data-i18n="fromVerse">Du verset</span><input type="number" id="mA" min="1" inputmode="numeric"></label>
-      <label><span data-i18n="toVerse">Au verset</span><input type="number" id="mB" min="1" inputmode="numeric"></label>
+      <label class="wide"><span data-i18n="memoBy">Mémoriser par</span><select id="mU"></select></label>
+      <label class="wide" data-for="verses"><span data-i18n="surahLabel">Sourate</span><select id="mS"></select></label>
+      <label data-for="verses"><span data-i18n="fromVerse">Du verset</span><input type="number" id="mA" min="1" inputmode="numeric"></label>
+      <label data-for="verses"><span data-i18n="toVerse">Au verset</span><input type="number" id="mB" min="1" inputmode="numeric"></label>
+      <label data-for="page" hidden><span data-i18n="fromPage">De la page</span><input type="number" id="mP" min="1" max="604" inputmode="numeric"></label>
+      <label data-for="page" hidden><span data-i18n="toPage">À la page</span><input type="number" id="mQ" min="1" max="604" inputmode="numeric"></label>
+      <label class="wide" data-for="hizb juz" hidden><span id="mIName"></span><select id="mI"></select></label>
       <label class="wide"><span data-i18n="goalBy">À savoir pour le</span><input type="date" id="mBy"></label>
+      <p id="mSum" class="wide hint" aria-live="polite" hidden></p>
       <p id="addMsg" class="wide" role="alert"></p>
       <button type="submit" class="primary wide" data-i18n="goalSave">Ajouter</button>
     </form>
@@ -464,7 +470,7 @@
       <div id="memoDue"></div>
     </div>
     <p id="memoEmpty" data-i18n="memoNoneTracked">Aucun verset choisi pour le moment.</p>
-    <button type="button" class="add" data-add data-i18n="goalAdd">+ Ajouter des versets à mémoriser</button>
+    <button type="button" class="add" data-add data-i18n="goalAdd">+ Ajouter un passage à mémoriser</button>
     <details id="memoMore">
       <summary data-i18n="memoLaterTitle">Mes passages acquis</summary>
       <div class="stats">
@@ -479,7 +485,7 @@
       <summary data-i18n="memoHowTitle">Comment ça marche</summary>
       <ul>
         <li data-i18n="memoHow1">Lisez le passage en « Visible » et répétez-le, puis masquez de plus en plus de mots. Touchez un mot masqué pour le découvrir.</li>
-        <li data-i18n="memoHow2">Touchez un passage pour l’ouvrir. Choisissez « Acquis » ou « Hésitant », puis touchez les versets.</li>
+        <li data-i18n="memoHow2">Touchez un passage pour l’ouvrir. Choisissez « Acquis » ou « Hésitant », puis touchez les versets ou les pages.</li>
         <li data-i18n="memoVoiceTip">Appuyez sur « Réciter » pour commencer.</li>
       </ul>
     </details>

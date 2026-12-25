@@ -18,7 +18,7 @@ Répondre en français. Application de lecture du Coran, destinée à Google Pla
 ## Commandes
 
 Publication : `docs/PLAY_CONSOLE.md` (étapes et réponses aux formulaires), `.github/workflows/play.yml` (fichier `.aab` signé), `scripts/build_store.mjs` (icône, bannière, captures dans `store/`, non versionné).
-Position approximative seulement (`MainActivity.java`) : ne pas redemander `ACCESS_FINE_LOCATION`. Toute donnée envoyée ailleurs change `public/privacy.html` et la fiche « Sécurité des données ».
+Position approximative seulement, demandée au téléphone par `PlacePlugin.java` (refus, localisation éteinte et délai dépassé sont distingués) : ne pas redemander `ACCESS_FINE_LOCATION`. Toute donnée envoyée ailleurs change `public/privacy.html` et la fiche « Sécurité des données ».
 `npm run dev`, `npm run build` (application complète), `npm run build:coran` (sans la bibliothèque), `npm run lint`, `npm test`, `npm run data`, `npm run check:audio`.
 Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 
@@ -32,7 +32,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Police de la page : QCF4, édition 1441 H (`qpc1` à `qpc47`, `core.pf` : celle de chaque page). Tajwid : même dessin et mêmes largeurs dans la
   police QPC V4 colorée (`qtjN`, une par page, `tajweed.js`), dont les couleurs sont des palettes ; téléchargée page par page depuis
   Quran Foundation puis gardée (IndexedDB), sinon la page reste sans couleurs. En séance : jamais de couleurs.
-- `src/memo/` : suivi (`store.js`), calendrier de révision (`dashboard.js`), séance avec mots masqués (`practice.js`).
+- `src/memo/` : ce qu’on mémorise (`passage.js` : versets, pages, hizb ou juz’ ; suivi verset par verset jusqu’à une page, page par page au-delà), suivi (`store.js`), calendrier de révision (`dashboard.js`), séance avec mots masqués (`practice.js`).
   Voix Coran : micro (`whisper.js`), découpage en direct (`segment.js`), modèle dans un worker (`whisper.worker.js`),
   fenêtre d'analyse ramenée de 30 à 8 s (`shrink.js`), comparaison au texte (`align.js`). Micro du système : `voice.js`.
 - `src/listen/` : récitateurs (`reciters.js`), lecteur sans interface (`player.js` : un fichier par sourate suivi grâce à `timings.js`, versets collés en un seul flux sur Android `stream.js` (saute le blanc total au bord des MP3, 0,2 s au plus, jamais la voix), sinon deux éléments audio qui se relaient ; `prefs.chain` : passer à la sourate suivante, jamais en mémorisation),
@@ -54,6 +54,8 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - `src/omra/` : la Omra pas à pas, d’après le seul guide cité en tête de `data.js` (ne rien ajouter qui n’y soit pas) ; tours comptés dans `prefs.omraTawaf` et `prefs.omraSai`.
 - `src/purify/` : ablutions (`wudu`) et grandes ablutions (`ghusl`) ; chaque étape cite son hadith, rien sans source. `src/library/steps.js` affiche les étapes, aussi pour la Omra.
 - `src/library/sources.js` : aussi les pages qui appuient les avis d’écoles (`views` d’une carte, lien sous le texte) ; lire la page avant de l’ajouter.
+- Phonétique ou traduction cochée : versets en liste sur toute la largeur (`study.js`), numéro dans son cadre (ouvre le tafsir), écoute dessous, deux teintes alternées.
+- Carte « Bibliothèque » de l’accueil : `src/library/shelf.svg`, dessin répété côte à côte (posé par `more.js`).
 - Page du mushaf (`fit` dans `leaf.js`) : sa taille ne dépend que de l’écran (jamais du réglage « taille de l’arabe » ni du zoom de texte d’Android) ; sur téléphone les lignes s’étalent sur la hauteur, et le plein écran masque les barres du téléphone (`native.js`, SystemBars).
   Plein écran : si Tafsir est coché, toucher un verset ouvre le tafsir sans quitter le plein écran ; le haut ou le bas de l’écran (44 px) ramène les menus. Sinon, tout toucher ramène les menus.
 - `src/practise/` : jeûne (`fasting.js`), cas particuliers de la prière (`cases.js` : tayammum, voyage, maladie, oubli), prière mortuaire (`janaza.js`). Même règle : rien sans source, divergences des écoles signalées.

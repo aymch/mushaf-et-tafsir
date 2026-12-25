@@ -46,7 +46,8 @@ export function matchMosque(lat, lng, date, wanted, now) {
 
   const far = id => { const g = gaps({ ...s, prayerMethod: id }); return Math.max(Math.abs(g.fajr), Math.abs(g.isha)); };
   if (far(s.prayerMethod) > CLOSE) {
-    const [best] = METHODS.map(m => [far(m.id), m.id]).sort((a, b) => a[0] - b[0]);
+    // a fixed time after Maghrib (Umm al-Qura) may agree one day by chance, and no longer a few weeks later
+    const [best] = METHODS.filter(m => !buildParams({ ...s, prayerMethod: m.id }).ishaInterval).map(m => [far(m.id), m.id]).sort((a, b) => a[0] - b[0]);
     if (best[0] <= CLOSE) s.prayerMethod = best[1];
     else { // the angles themselves; in summer several give the same time: the nearest to the present ones
       const { fajrAngle, ishaAngle } = buildParams(s);

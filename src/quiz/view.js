@@ -2,6 +2,7 @@
 import { $, el } from '../dom.js';
 import { core, surahName, getPage, getTr, getPh, pageVerses, verseIndex } from '../data.js';
 import { t } from '../i18n.js';
+import { label, span } from '../memo/passage.js';
 import { arabicBlock } from '../ui/elements.js';
 import { translation } from '../reader/study.js';
 import { prefs } from '../state.js';
@@ -50,14 +51,15 @@ export async function runQuiz(host, questions, onEnd = () => {}) {
   await ask().catch(fail);
 }
 
-export async function openQuiz(s, a, b) {
+/** r: a passage of src/memo/passage.js */
+export async function openQuiz(r) {
   $('quizDlg').showModal();
-  $('quizTitle').textContent = `${t('quizTitlePrefix')} · ${surahName(s)} ${s}:${a}${b > a ? '–' + b : ''}`;
+  $('quizTitle').textContent = `${t('quizTitlePrefix')} · ${label(r)}`;
   const host = $('quizBody');
   const mine = host.quizRun = (host.quizRun || 0) + 1; // cancels a quiz still loading
   host.replaceChildren(el('p', '', t('quizLoading')));
   try {
     const texts = await quizTexts();
-    if (mine === host.quizRun) await runQuiz(host, passageQuestions(s, a, b, texts));
+    if (mine === host.quizRun) await runQuiz(host, passageQuestions(...span(r), texts));
   } catch (e) { console.warn(e); host.replaceChildren(el('p', '', t('quizErr'))); }
 }

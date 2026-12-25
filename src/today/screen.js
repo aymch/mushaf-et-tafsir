@@ -3,7 +3,8 @@ import { $, el } from '../dom.js';
 import { core } from '../data.js';
 import { t } from '../i18n.js';
 import { prefs } from '../state.js';
-import { fillSurahSelect, goalRow, label, niceDay, todo, versesLeft } from '../memo/dashboard.js';
+import { fillSurahSelect, goalRow, leftText, niceDay, todo } from '../memo/dashboard.js';
+import { label } from '../memo/passage.js';
 import { hifz, store } from '../memo/store.js';
 import { show, syncStudyMode } from '../reader/pages.js';
 import { showScreen } from '../listen/screen.js';
@@ -40,8 +41,8 @@ function renderReading() {
 }
 
 function renderMemo() {
-  const list = todo(), left = list.reduce((n, [, r]) => n + versesLeft(r), 0);
-  $('goalLeft').textContent = left ? t('versesLeft')(left) : Object.keys(hifz.items).length ? t('memoNothingDue') : t('goalNone');
+  const list = todo();
+  $('goalLeft').textContent = leftText(list) || (Object.keys(hifz.items).length ? t('memoNothingDue') : t('goalNone'));
   $('goalList').replaceChildren(...list.map(([id, r]) => goalRow(id, r)));
 }
 function sayAcquired({ detail: { id, previous, next } }) {

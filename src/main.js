@@ -112,6 +112,8 @@ function wire() {
     if (e.target.closest('.fn, .note, .tr-credit a, .opts')) return; // the boxes above the page are not the page
     const listen = e.target.closest('[data-listen]');
     if (listen) { const [s, a] = listen.dataset.listen.split(':').map(Number); return playRange(s, a, surah(s)[3], true); }
+    const asked = e.target.closest('[data-tafsir]');
+    if (asked) return openTafsir(...asked.dataset.tafsir.split(':').map(Number));
     if (practice) { // tap an orange word to see what was heard; otherwise uncover/cover
       const t = e.target.closest('[data-v]');
       if (!t || String(getSelection())) return;

@@ -273,16 +273,18 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   const [lat, lng] = [50.85, 4.35], winter = new Date(2026, 11, 25, 12), spring = new Date(2027, 2, 10, 12), hm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   const start = { prayerMethod: 'BEL', prayerMadhab: 'shafi', prayerAngles: [], prayerAdjust: {} };
   const board = (s, date) => { const x = timesOf(lat, lng, date, s); return Object.fromEntries(PRAYERS.map(k => [k, hm(x[k])])); };
-  const near = (a, b) => PRAYERS.every(k => { const [x, y] = [a[k], b[k]].map(z => z.split(':').reduce((h, m) => h * 60 + +m, 0)); return Math.abs(x - y) <= 3; });
+  const near = (a, b, most = 3) => PRAYERS.every(k => { const [x, y] = [a[k], b[k]].map(z => z.split(':').reduce((h, m) => h * 60 + +m, 0)); return Math.abs(x - y) <= most; });
   assert.deepEqual(matchMosque(lat, lng, winter, board(start, winter), start), start, 'nothing changes when the times agree');
   for (const mosque of [
     { ...start, prayerAdjust: { dhuhr: 5, maghrib: 3 } }, { ...start, prayerMethod: 'UOIF', prayerAdjust: { maghrib: 4 } }, { ...start, prayerMethod: 'MWL', prayerMadhab: 'hanafi' },
     { ...start, prayerMethod: 'Turkey' }, { ...start, prayerMethod: 'Custom', prayerAngles: [13.5, 13.5], prayerAdjust: { asr: 2 } },
+    { ...start, prayerMethod: 'Custom', prayerAngles: [18, 13.5] }, // that day, like Umm al-Qura by chance
   ]) {
     const found = matchMosque(lat, lng, winter, board(mosque, winter), start), name = JSON.stringify([mosque, found]);
     assert.deepEqual(board(found, winter), board(mosque, winter), `same times that day: ${name}`);
     assert.ok(near(board(found, spring), board(mosque, spring)), `still right in spring: ${name}`);
     assert.equal(found.prayerMadhab, mosque.prayerMadhab, name);
+    for (let d = 1; d <= 30; d++) { const date = new Date(2026, 11, 25 + d, 12); assert.ok(near(board(found, date), board(mosque, date), 1), `right ${d} days later: ${name}`); }
   }
   assert.deepEqual(matchMosque(lat, lng, winter, { ...board(start, winter), dhuhr: '13:45' }, start), { wrong: 'dhuhr' }, 'the iqama is not taken for the adhan');
   const june = new Date(2027, 5, 21, 12), late = { ...start, prayerAdjust: { isha: 12 } };
