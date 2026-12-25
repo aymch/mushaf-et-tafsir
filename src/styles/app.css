@@ -15,7 +15,7 @@ img{max-width:100%}
 /* set by src/ui/theme.js, from the setting or from the phone */
 :root[data-theme="dark"]{
   --desk:#0b110e; --surface:#121a16; --leaf:#161f1a; --ink:#e9e4d2; --muted:#92a69b;
-  --amber:#fb923c; --on-amber:#1c0f02; --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark; --mk:#d3ae63; --tj:--tj-dark; --tj-ghunnah:#26b55d; --tj-qalqalah:#00deff; --tj-heavy:#3c84d5; --tj-madd-2:#ffc1e0; --tj-madd-stop:#ff8e3b; --tj-madd-long:#ff5e8e; --tj-madd-must:#e30000; --tj-silent:#999999;}
+  --amber:#fb923c; --on-amber:#1c0f02; --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark; --mk:#d3ae63; --tj:--tj-dark; --tj-ghunnah:#26b55d; --tj-qalqalah:#00deff; --tj-heavy:#3c84d5; --tj-madd-2:#ffc1e0; --tj-madd-stop:#ff8e3b; --tj-madd-long:#ff5e8e; --tj-madd-must:#e30000; --tj-silent:#999999; --lift:inset 0 0 0 1px rgba(255,255,255,.07),0 2px 8px rgba(0,0,0,.35);}
 html,body{height:100%}
 *{box-sizing:border-box}
 body{background:var(--desk);color:var(--ink);font:15px/1.4 var(--ui);display:flex;flex-direction:column;overflow:hidden}
@@ -363,7 +363,8 @@ html[dir=rtl] .hp-day b{font-size:12.5px}
 #now{border:1px solid var(--gold);border-radius:10px;background:var(--leaf);padding:12px 16px}
 #now .row b{flex:1;min-width:0}
 #mini{display:flex;gap:6px;align-items:center;border-top:1px solid var(--gold);background:var(--surface);padding-block:6px}
-#mini button{min-width:44px;min-height:44px;display:grid;place-items:center;padding:0 8px}
+#mini button{min-width:44px;min-height:44px;display:grid;place-items:center;padding:0}
+#mini #miniPlay{border-radius:50%}
 #mini svg{width:18px;height:18px;fill:currentColor}
 #mini #miniInfo{flex:1;min-width:0;justify-items:start;border-color:transparent;background:transparent;text-align:left;line-height:1.25}
 #miniInfo b,#miniInfo small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -529,7 +530,6 @@ button.option{background:var(--surface);border-color:var(--rule);display:block;w
 .pr-step-head b{display:block;font-size:15.5px;margin-bottom:2px}
 .pr-pose-wrap{flex:0 0 58px;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;background:var(--leaf);border:1px solid var(--gold);color:var(--green)}
 .pr-pose{width:46px;height:46px;fill:currentColor}
-.hub-ico .pr-pose{width:34px;height:34px;color:var(--green)}
 
 /* cards of the library */
 .fq-card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:10px}
@@ -629,6 +629,9 @@ button.option{background:var(--surface);border-color:var(--rule);display:block;w
 button,summary,label,nav,header,footer,.home-top,.hub-ico,.lib-head,.leaf-head,.leaf-foot,.tj-legend{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 @media (pointer:coarse){.leaf{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}} /* a long press marks the verse; its glyphs mean nothing once pasted */
 button:not(:disabled):active,.opts .chk:active{scale:.97}
+/* wide cards in a list that scrolls: a tint, and not at once, so that nothing jumps when the finger only scrolls */
+:is(#homePrayer,#hubMore,.wide-card,.p-node,.item,.option,.pick,.goal .open,.lang-btn,.main-box>button):not(:disabled):active{scale:none;filter:brightness(.95);transition:filter .1s .06s}
+:root[data-theme="dark"] :is(#homePrayer,#hubMore,.wide-card,.p-node,.item,.option,.pick,.goal .open,.lang-btn,.main-box>button):not(:disabled):active{filter:brightness(1.25)}
 button.round:not(:disabled):active{scale:.9;background:var(--soft)}
 @media (hover:hover){
   button:hover{border-color:var(--green)}
