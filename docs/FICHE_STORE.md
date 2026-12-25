@@ -1,0 +1,177 @@
+# Fiche du Play Store et de l'App Store
+
+Nom sous l'icône et dans l'app : **Al-Khalil**. Catégorie proposée : Livres et références.
+Limites de Google Play : titre 30 caractères, description courte 80, description complète 4000.
+
+## Français
+
+### Titre
+```text
+Al-Khalil: Coran, Tafsir, Hifz
+```
+### Description courte
+```text
+Lisez, comprenez et mémorisez le Coran. Sans publicité et sans compte.
+```
+### Description complète
+```text
+Al-Khalil réunit la lecture du Coran, son explication et sa mémorisation dans une application simple. Elle est gratuite, sans publicité, sans compte et sans traceur.
+
+LIRE
+• Les 604 pages du mushaf de Médine, lecture Hafs ‘an ‘Asim, page par page
+• Plein écran, thème clair ou sombre, règles de tajwid en couleurs si vous le souhaitez
+• Traductions en 14 langues, dont trois en français, et phonétique
+• Marque-pages : un appui long sur le verset suffit
+
+COMPRENDRE
+• Touchez un verset pour ouvrir son tafsir
+• Al-Mukhtasar en français, avec l’accord du Tafsir Center for Quranic Studies
+• Tafsirs classiques en arabe, dont At-Tabari, Al-Qurtubi et Ibn Kathir
+• Vos notes personnelles sur chaque verset
+
+MÉMORISER
+• Choisissez un passage et une échéance, puis masquez les mots pour vous tester
+• Récitez à voix haute : les mots se dévoilent au fil de votre récitation. L’analyse peut se faire entièrement sur votre téléphone, après le téléchargement d’un modèle de 41 Mo
+• Un calendrier de révision et des quiz faits de vrais versets
+Cette aide ne remplace pas un enseignant.
+
+ÉCOUTER
+• Plus de quinze récitateurs, verset par verset ou sourate après sourate
+• Répétition d’un verset ou d’un passage, vitesse réglable, écoute écran éteint
+• Sourates à télécharger pour écouter sans connexion
+
+CHAQUE JOUR
+• Votre lecture du jour et vos versets à mémoriser, à votre rythme
+• Horaires de prière calculés sur votre téléphone, à caler sur ceux de votre mosquée
+• Direction de la Qibla, mosquées proches et rappels, si vous les activez
+
+LA BIBLIOTHÈQUE
+• Ablutions, prière, jeûne et Omra, étape par étape
+• Dou‘a, 99 noms d’Allah, 42 hadiths de Nawawi, histoires des prophètes
+• Les sources sont citées, et les avis des écoles signalés lorsqu’ils diffèrent
+
+VOTRE VIE PRIVÉE
+Vos réglages, vos notes et votre progression restent sur votre appareil. Votre position n’est envoyée que si vous cherchez les mosquées proches, au service de cartes OpenStreetMap.
+
+SANS CONNEXION
+Le texte du Coran, les traductions et les tafsirs sont inclus dans l’application. Internet sert à écouter les récitations, à afficher les couleurs du tajwid la première fois et à trouver les mosquées.
+
+Interface en français, en anglais et en arabe.
+
+Une erreur, une idée ? Écrivez-nous : chaque message aide à améliorer l’application.
+```
+
+## English
+
+### Titre
+```text
+Al-Khalil: Quran, Tafsir, Hifz
+```
+### Description courte
+```text
+Read, understand and memorize the Quran. No ads, no account.
+```
+### Description complète
+```text
+Al-Khalil brings reading, understanding and memorizing the Quran together in one simple app. It is free, with no ads, no account and no tracking.
+
+READ
+• The 604 pages of the Madinah mushaf, Hafs ‘an ‘Asim, page by page
+• Full screen, light or dark theme, and coloured tajweed rules if you want them
+• Translations in 14 languages, and transliteration
+• Bookmarks: just press and hold a verse
+
+UNDERSTAND
+• Tap a verse to open its tafsir
+• Al-Mukhtasar in English, with permission from the Tafsir Center for Quranic Studies
+• Classical tafsirs in Arabic, including At-Tabari, Al-Qurtubi and Ibn Kathir
+• Your own notes on any verse
+
+MEMORIZE
+• Choose a passage and a target date, then hide the words to test yourself
+• Recite aloud: the words appear as you recite. The analysis can run entirely on your phone, after downloading a 41 MB model
+• A revision calendar, and quizzes made of real verses
+This help does not replace a teacher.
+
+LISTEN
+• More than fifteen reciters, verse by verse or surah after surah
+• Repeat a verse or a passage, change the speed, keep listening with the screen off
+• Download surahs to listen offline
+
+EVERY DAY
+• Your daily reading and your verses to memorize, at your own pace
+• Prayer times calculated on your phone, which you can match to your mosque
+• Qibla direction, nearby mosques, and reminders if you turn them on
+
+THE LIBRARY
+• Ablution, prayer, fasting and ‘Umrah, step by step
+• Du‘a, the 99 names of Allah, Nawawi’s 42 hadiths, stories of the prophets
+• Sources are given, and differences between the schools are pointed out
+
+YOUR PRIVACY
+Your settings, notes and progress stay on your device. Your location is only sent if you look for nearby mosques, to the OpenStreetMap map service.
+
+OFFLINE
+The text of the Quran, the translations and the tafsirs are included in the app. The internet is used to listen to recitations, to show the tajweed colours the first time, and to find mosques.
+
+Interface in English, French and Arabic.
+
+Found a mistake, or have an idea? Write to us: every message helps improve the app.
+```
+
+## العربية
+
+### Titre
+```text
+الخليل: قرآن وتفسير وحفظ
+```
+### Description courte
+```text
+اقرأ القرآن الكريم وتدبّره واحفظه. بلا إعلانات ولا حساب.
+```
+### Description complète
+```text
+يجمع تطبيق «الخليل» قراءة القرآن الكريم وتفسيره وحفظه في تطبيق واحد سهل. وهو مجاني، بلا إعلانات ولا حساب ولا تتبّع.
+
+القراءة
+• صفحات مصحف المدينة الـ604 برواية حفص عن عاصم، صفحة صفحة
+• ملء الشاشة، ومظهر فاتح أو داكن، وأحكام التجويد بالألوان لمن أراد
+• ترجمات بأربع عشرة لغة
+• علامات للآيات بضغطة مطوّلة
+
+التفسير
+• المس الآية لفتح تفسيرها
+• تفاسير بالعربية، منها الطبري والقرطبي وابن كثير والسعدي
+• ملاحظاتك الخاصة على كل آية
+
+الحفظ
+• اختر مقطعًا وموعدًا، ثم أخفِ الكلمات لتختبر حفظك
+• اقرأ بصوتك فتظهر الكلمات مع تلاوتك، ويمكن أن يجري التحليل كله على هاتفك بعد تنزيل نموذج حجمه 41 م.ب
+• جدول للمراجعة، واختبارات من آيات حقيقية
+هذه المساعدة لا تغني عن المعلّم.
+
+الاستماع
+• أكثر من خمسة عشر قارئًا، آية آية أو سورة بعد سورة
+• تكرار آية أو مقطع، والتحكم في السرعة، والاستماع والشاشة مطفأة
+• تنزيل السور للاستماع دون اتصال
+
+كل يوم
+• وردك اليومي والآيات التي تحفظها، بالقدر الذي يناسبك
+• مواقيت الصلاة محسوبة على هاتفك، ويمكن ضبطها على مسجدك
+• اتجاه القبلة والمساجد القريبة، والتذكير بالصلاة إن فعّلته
+
+المكتبة
+• الوضوء والصلاة والصيام والعمرة خطوة بخطوة
+• الأدعية وأسماء الله الحسنى والأربعون النووية وقصص الأنبياء
+• مع ذكر المصادر والتنبيه على اختلاف المذاهب
+
+خصوصيتك
+تبقى إعداداتك وملاحظاتك وتقدّمك على جهازك. ولا يُرسَل موقعك إلا إذا بحثت عن المساجد القريبة، إلى خدمة الخرائط OpenStreetMap.
+
+دون اتصال
+نص القرآن والترجمات والتفاسير مضمّنة في التطبيق. ويلزم الإنترنت للاستماع إلى التلاوات، ولإظهار ألوان التجويد أول مرة، وللبحث عن المساجد.
+
+واجهة بالعربية والفرنسية والإنجليزية.
+
+وجدت خطأ أو لديك فكرة؟ راسلنا، فكل رسالة تساعد على تحسين التطبيق.
+```

@@ -1,4 +1,4 @@
-# Mushaf et Tafsir : consignes pour Claude Code
+# Al-Khalil : consignes pour Claude Code
 
 Répondre en français. Application de lecture du Coran, destinée à Google Play et à l'App Store.
 
@@ -13,6 +13,7 @@ Répondre en français. Application de lecture du Coran, destinée à Google Pla
 - Les quiz ne composent aucun texte : chaque choix est un verset réel ou sa traduction réelle (`src/quiz/`).
   Dans « quel verset vient après », les numéros de verset restent masqués (ils donneraient la réponse).
 - Aucune clé de signature ni secret dans le dépôt.
+- Nom : « Al-Khalil » dans l’app et sous l’icône ; titre et textes des stores dans `docs/FICHE_STORE.md` (30, 80 et 4000 caractères au plus), à tenir d’accord avec ce que l’app fait vraiment.
 
 ## Commandes
 
