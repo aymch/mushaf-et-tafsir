@@ -260,6 +260,9 @@ body.chrome-hidden main[data-mode=page] #study{display:none!important}
 #home .home-wrap{width:100%;flex:1 0 auto;max-height:900px;margin:auto;display:flex;flex-direction:column;justify-content:space-between;padding:0}
 .home-top{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px;flex:0 0 auto}
 #home .home-top h1{margin:0;font-size:clamp(18px,4.8vw,22px);line-height:1.2}
+#homeDate{display:flex;flex-wrap:wrap;gap:0 10px;margin:2px 0 0;font-size:12.5px;line-height:1.35;color:var(--muted)}
+#homeDate span{white-space:nowrap}
+#homeDate span+span{color:var(--green);font-weight:600}
 .lang-pill{border-radius:999px;padding:0 12px;min-height:34px;font-size:12.5px;white-space:nowrap;border-color:var(--gold)}
 .daily{flex:0 0 auto;margin-bottom:9px;padding:10px;border-radius:16px;background:var(--green);color:var(--on-green);box-shadow:0 6px 18px rgba(4,38,30,.18)}
 #dailyOpen{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:36px;padding:0 6px 6px;background:transparent;border:0;color:inherit;text-align:start}

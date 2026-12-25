@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <defs>
+    <linearGradient id="skRay" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ebd088" stop-opacity=".3"/><stop offset="1" stop-color="#ebd088" stop-opacity="0"/></linearGradient>
+    <radialGradient id="skBg" cx=".5" cy=".39" r=".667"><stop stop-color="#158467"/><stop offset=".58" stop-color="#0a5442"/><stop offset="1" stop-color="#04261e"/></radialGradient>
+    <radialGradient id="skHalo"><stop stop-color="#e5c470" stop-opacity=".25"/><stop offset=".7" stop-color="#e5c470" stop-opacity=".07"/><stop offset="1" stop-color="#e5c470" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path d="M0 0H108V108H0Z" fill="url(#skBg)"/>
+  <circle cx="54" cy="50" r="42" fill="url(#skHalo)"/>
+  <g transform="translate(-16.2 -7.2) scale(1.3)">
+    <path d="M31 75V51C31 37 42 27 54 21 66 27 77 37 77 51V75" fill="#083b2e" fill-opacity=".55" stroke="#e2c275" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M34.5 73.5v-22C34.5 39.5 44 31 54 25.5 64 31 73.5 39.5 73.5 51.5v22" fill="none" stroke="#e2c275" stroke-opacity=".45" stroke-width=".9" stroke-linecap="round"/>
+    <path d="M54 28 68 54H40Z" fill="url(#skRay)"/>
+    <path d="M43 66 66 77M65 66 42 77" stroke="#c9a24b" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M43 66 66 77M65 66 42 77" stroke="#f0d78e" stroke-width=".9" stroke-linecap="round"/>
+    <path d="M54 53C47.5 48.5 38.5 48 31.5 50.5V64.8C38.5 62.3 47.5 62.8 54 67.3 60.5 62.8 69.5 62.3 76.5 64.8V50.5C69.5 48 60.5 48.5 54 53Z" fill="#b88f3b" stroke="#f0d78e" stroke-linejoin="round"/>
+    <path d="M54 52.2C48 47.6 39.5 47.2 33.2 49.5V62.6C39.5 60.3 48 60.7 54 65.3Z" fill="#fcf6e6" stroke="#e2c275" stroke-width=".7" stroke-linejoin="round"/>
+    <path d="M54 52.2C60 47.6 68.5 47.2 74.8 49.5V62.6C68.5 60.3 60 60.7 54 65.3Z" fill="#f5ecd3" stroke="#e2c275" stroke-width=".7" stroke-linejoin="round"/>
+    <path d="M37 52.6C41.5 51.6 46.5 51.9 50.8 54.2M37 55.6C41.5 54.6 46.5 54.9 50.8 57.2M37 58.6C41.5 57.6 46.5 57.9 50.8 60.2M71 52.6C66.5 51.6 61.5 51.9 57.2 54.2M71 55.6C66.5 54.6 61.5 54.9 57.2 57.2M71 58.6C66.5 57.6 61.5 57.9 57.2 60.2" fill="none" stroke="#c2a055" stroke-opacity=".55" stroke-width=".9" stroke-linecap="round"/>
+    <path d="M54 52.2V65.6" stroke="#9c7a32" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M53.1 64.8H54.9V72.8L54 71.2 53.1 72.8Z" fill="#16a07a" stroke="#f0d78e" stroke-width=".5" stroke-linejoin="round"/>
+    <path d="M54 15.5C52.6 17.8 52.6 19.8 54 21 55.4 19.8 55.4 17.8 54 15.5Z" fill="#f0d78e"/>
+  </g>
+</svg>

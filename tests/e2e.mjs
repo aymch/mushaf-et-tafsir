@@ -94,6 +94,29 @@ const layout = p => p.evaluate(() => ({
 const sound = l => !l.over && !l.cut.length;
 
 const tests = {
+  async 'opening screen'() {
+    const context = await browser.newContext({ viewport: { width: 360, height: 780 } }), p = await context.newPage();
+    p.on('pageerror', e => errors.push(String(e)));
+    let release; const held = new Promise(r => { release = r; });
+    await context.route('**/data/core.json', async route => { await held; await route.continue(); }); // slow phone
+    await p.addInitScript(K => localStorage.setItem(K + 'prefs-v1', JSON.stringify({ lang: 'fr', page: 3, rev: 2 })), K);
+    await p.goto(URL_);
+    const over = () => p.evaluate(() => Boolean(document.elementFromPoint(180, 20).closest('#splash')));
+    check('covers the page while it loads', await over());
+    const at = await p.$eval('#splash svg', x => { const r = x.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.width]; });
+    check('drawing in the middle, at the size of the phone', at.join() === '180,390,288', at);
+    release(); const since = Date.now();
+    await p.waitForSelector('#splash', { state: 'detached' });
+    check('leaves by itself, soon', Date.now() - since < 4000 && !await num(p, '#splash'), Date.now() - since);
+    check('home whole behind it', await p.locator('#homeVerse').isVisible());
+    check('greeting and both dates', (await text(p, '#home h1')).includes('alaykum') && await num(p, '#homeDate span') === 2, await text(p, '#homeDate'));
+    await context.close();
+    const broken = await browser.newContext(), q = await broken.newPage();
+    await broken.route('**/data/core.json', route => route.abort());
+    await q.goto(URL_);
+    check('leaves too when the data cannot be read', await until(async () => !await num(q, '#splash')));
+    await broken.close();
+  },
   async 'first launch'() {
     const { page: p, context, outside } = await open(null, { permissions: [] }); // the position is refused
     check('language asked', await screen(p) === 'lang');

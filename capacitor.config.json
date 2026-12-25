@@ -1,5 +1,6 @@
 {
   "appId": "com.mushaftafsir.app",
   "appName": "Al-Khalil",
-  "webDir": "dist"
+  "webDir": "dist",
+  "backgroundColor": "#0a4a3a"
 }

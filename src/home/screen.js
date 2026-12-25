@@ -13,6 +13,7 @@ import { isFriday, portion } from '../today/logic.js';
 import { readNow } from '../today/screen.js';
 import { reading, surahs, today } from '../today/store.js';
 import { KAHF, readSurah, surahsLine } from '../today/surahs.js';
+import { civilDate, hijriDate } from './date.js';
 import { FRIDAY_HADITH } from './friday.js';
 import { prefs } from '../state.js';
 import { arabicBlock } from '../ui/elements.js';
@@ -41,6 +42,8 @@ function chooseLang(code) {
 // the daily goals as they stand, and the next prayer
 function paintDaily() {
   if (!core || document.body.dataset.screen !== 'home') return;
+  const now = new Date(), days = [civilDate(now, currentLang()), hijriDate(now, currentLang())].filter(Boolean);
+  if ($('homeDate').textContent !== days.join('')) $('homeDate').replaceChildren(...days.map(d => el('span', '', d)));
   const r = reading(), p = portion(r), list = todo();
   $('dailyPage').textContent = r.set ? `${t('pageWord')} ${r.at}` : t('resumeStart');
   $('dailyReadBar').hidden = !r.set;
@@ -111,11 +114,16 @@ function fridayCards(next) {
   if (currentLang() === 'ar') return [card(ar)];
   return [card(ar, el('p', 'dua-tr', t('fridayText'))), card(el('p', 'dua-tr', t('fridayText')))];
 }
-async function paintCard() {
+/** The card of the moment, once drawn. */
+export let cardReady = null;
+function paintCard() {
   if (!core || document.body.dataset.screen !== 'home') return;
   const verse = verseOfDay(), next = dayPrayers().key, friday = fridayCards(next), key = [verse, next, Boolean(friday), prefs.tr, prefs.lang].join();
   if (key === painted) return;
   painted = key;
+  cardReady = drawCard(key, verse, next, friday);
+}
+async function drawCard(key, verse, next, friday) {
   try {
     const list = friday || momentCards(next) || [await verseCard(verse)];
     if (key !== painted) return;

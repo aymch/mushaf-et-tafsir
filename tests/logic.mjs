@@ -2,6 +2,7 @@
 import { CalculationParameters, Coordinates, PrayerTimes } from 'adhan';
 import { planReminders } from '../src/prayer/plan.js';
 import { momentDuas } from '../src/dua/moment.js';
+import { civilDate, hijriDate } from '../src/home/date.js';
 import { VERSES, verseOfDay } from '../src/home/verses.js';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { FROM_QURAN, NAMES } from '../src/library/names.js';
@@ -277,6 +278,23 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.equal(+last.time, +expected.time);
   assert.ok((last.time - plan[0].time) % 864e5 > 30 * 60000, 'Maghrib is more than 30 minutes later after 29 days');
   assert.ok(planReminders(now, 12, timesOf).length <= 60, 'iOS keeps 64 at most');
+}
+
+// both calendars: known days of the Umm al-Qura calendar
+{
+  const on = (...d) => new Date(...d, 12);
+  assert.equal(hijriDate(on(2025, 2, 1), 'fr'), '1 ramadan 1446');
+  assert.equal(hijriDate(on(2025, 5, 6), 'en'), '10 Dhu al-hijjah 1446');
+  assert.equal(hijriDate(on(2025, 5, 26), 'fr'), '1 mouharram 1447');
+  assert.match(hijriDate(on(2025, 2, 1), 'ar'), /^\S+ رمضان \S+$/);
+  assert.equal(civilDate(on(2026, 11, 25), 'fr'), 'Vendredi 25 décembre');
+}
+
+// the opening screen: same drawing and colour in the page and on the phones
+{
+  const read = f => readFileSync(f, 'utf8'), html = read('index.html');
+  assert.ok(html.includes(read('assets/splash.svg').trim().replace(/\n\s*/g, '')), 'run node scripts/build_icons.mjs');
+  assert.ok(html.includes('background:#0a4a3a') && read('capacitor.config.json').includes('#0a4a3a') && read('android/app/src/main/res/values/ic_launcher_background.xml').includes('#0A4A3A'));
 }
 
 console.log('logic: ok');
