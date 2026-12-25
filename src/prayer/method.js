@@ -1,5 +1,5 @@
 // How the times are calculated, and how they are set on those of a mosque. No interface; tested by tests/logic.mjs.
-import { CalculationMethod, CalculationParameters, Coordinates, Madhab, PrayerTimes } from 'adhan';
+import { CalculationMethod, CalculationParameters, Coordinates, HighLatitudeRule, Madhab, PrayerTimes } from 'adhan';
 import { METHODS } from './cities.js';
 
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -9,9 +9,19 @@ export const MAX_GAP = 30; // minutes: beyond, it is not a margin but another ti
 export function buildParams(s) {
   const id = s.prayerMethod;
   let params;
-  if (id === 'Custom' && s.prayerAngles?.length === 2) params = new CalculationParameters('Other', ...s.prayerAngles);
+  if (id === 'Custom' && s.prayerAngles?.length === 2) {
+    params = new CalculationParameters('Other', ...s.prayerAngles);
+    if (Math.max(...s.prayerAngles) >= 16) params.highLatitudeRule = HighLatitudeRule.TwilightAngle;
+  }
   else if (id === 'UOIF') params = new CalculationParameters('Other', 12, 12);
-  else if (id === 'BEL') params = new CalculationParameters('Other', 15, 15);
+  else if (id === 'BEL') {
+    // What the calendars of Brussels show (compared on 25 December 2026 with Muslim Pro, Yabiladi, IslamicFinder, Vaktija,
+    // prieres.date and heure-priere.org): 18° and 17°, Maghrib two minutes after sunset. In summer, when the night is
+    // never dark, a share of the night instead of the middle of it.
+    params = new CalculationParameters('Other', 18, 17);
+    params.methodAdjustments = { ...params.methodAdjustments, maghrib: 2 };
+    params.highLatitudeRule = HighLatitudeRule.TwilightAngle;
+  } else if (id === 'A15') params = new CalculationParameters('Other', 15, 15);
   else if (id === 'Egyptian') params = CalculationMethod.Egyptian();
   else if (id === 'UmmAlQura') params = CalculationMethod.UmmAlQura();
   else if (id === 'NorthAmerica') params = CalculationMethod.NorthAmerica();

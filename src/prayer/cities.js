@@ -1,7 +1,8 @@
 // Built-in city presets (zero network, zero GPS permission required) + calculation methods.
 export const METHODS = [
   { id: 'UOIF', fr: 'France (UOIF · 12°)', en: 'France (UOIF · 12°)', ar: 'فرنسا (12°)' },
-  { id: 'BEL', fr: 'Belgique (15°)', en: 'Belgium (15°)', ar: 'بلجيكا (15°)' },
+  { id: 'BEL', fr: 'Belgique (18° / 17°)', en: 'Belgium (18° / 17°)', ar: 'بلجيكا (18° / 17°)' },
+  { id: 'A15', fr: 'Angle de 15°', en: '15° angle', ar: 'زاوية 15°' },
   { id: 'MWL', fr: 'Ligue Islamique Mondiale (MWL)', en: 'Muslim World League (MWL)', ar: 'رابطة العالم الإسلامي' },
   { id: 'Egyptian', fr: 'Autorité égyptienne', en: 'Egyptian General Authority', ar: 'الهيئة المصرية العامة' },
   { id: 'UmmAlQura', fr: 'Umm al-Qura (La Mecque)', en: 'Umm al-Qura (Makkah)', ar: 'أم القرى (مكة)' },
@@ -21,7 +22,7 @@ export const CITIES = [
   { id: 'strasbourg', fr: 'Strasbourg', en: 'Strasbourg', ar: 'ستراسبورغ', cc: 'FR', lat: 48.5734, lng: 7.7521, method: 'UOIF' },
   { id: 'bordeaux', fr: 'Bordeaux', en: 'Bordeaux', ar: 'بوردو', cc: 'FR', lat: 44.8378, lng: -0.5792, method: 'UOIF' },
   { id: 'geneva', fr: 'Genève', en: 'Geneva', ar: 'جنيف', cc: 'CH', lat: 46.2044, lng: 6.1432, method: 'MWL' },
-  { id: 'luxembourg', fr: 'Luxembourg', en: 'Luxembourg', ar: 'لوكسمبورغ', cc: 'LU', lat: 49.6116, lng: 6.1319, method: 'BEL' },
+  { id: 'luxembourg', fr: 'Luxembourg', en: 'Luxembourg', ar: 'لوكسمبورغ', cc: 'LU', lat: 49.6116, lng: 6.1319, method: 'A15' },
   { id: 'london', fr: 'Londres', en: 'London', ar: 'لندن', cc: 'GB', lat: 51.5072, lng: -0.1276, method: 'MWL' },
   { id: 'montreal', fr: 'Montréal', en: 'Montreal', ar: 'مونتريال', cc: 'CA', lat: 45.5017, lng: -73.5673, method: 'NorthAmerica' },
   { id: 'tunis', fr: 'Tunis', en: 'Tunis', ar: 'تونس', cc: 'TN', lat: 36.8065, lng: 10.1815, method: 'MWL' },

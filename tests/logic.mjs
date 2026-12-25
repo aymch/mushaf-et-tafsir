@@ -278,7 +278,7 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
 // the times set on those of a mosque: the method found, and the margins kept
 {
   const [lat, lng] = [50.85, 4.35], winter = new Date(2026, 11, 25, 12), spring = new Date(2027, 2, 10, 12), hm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  const start = { prayerMethod: 'BEL', prayerMadhab: 'shafi', prayerAngles: [], prayerAdjust: {} };
+  const start = { prayerMethod: 'A15', prayerMadhab: 'shafi', prayerAngles: [], prayerAdjust: {} };
   const board = (s, date) => { const x = timesOf(lat, lng, date, s); return Object.fromEntries(PRAYERS.map(k => [k, hm(x[k])])); };
   const near = (a, b, most = 3) => PRAYERS.every(k => { const [x, y] = [a[k], b[k]].map(z => z.split(':').reduce((h, m) => h * 60 + +m, 0)); return Math.abs(x - y) <= most; });
   assert.deepEqual(matchMosque(lat, lng, winter, board(start, winter), start), start, 'nothing changes when the times agree');
@@ -296,6 +296,13 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.deepEqual(matchMosque(lat, lng, winter, { ...board(start, winter), dhuhr: '13:45' }, start), { wrong: 'dhuhr' }, 'the iqama is not taken for the adhan');
   const june = new Date(2027, 5, 21, 12), late = { ...start, prayerAdjust: { isha: 12 } };
   assert.deepEqual(board(matchMosque(lat, lng, june, board(late, june), start), june), board(late, june), '‘Isha around midnight, in June');
+}
+
+// Brussels: the times of the calendars published there, in winter and in summer
+{
+  const at = (...day) => { const x = timesOf(50.8503, 4.3517, new Date(...day, 12), { prayerMethod: 'BEL', prayerMadhab: 'shafi' }); return PRAYERS.map(k => x[k].toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Brussels' })).join(' '); };
+  assert.equal(at(2026, 11, 25), '06:42 12:43 14:25 16:43 18:37');
+  assert.match(at(2026, 5, 21), /^03:1[34] 13:44 18:06 22:02 00:0[67]$/);
 }
 
 // prayer reminders: each one at the time of its own day, none in the past
