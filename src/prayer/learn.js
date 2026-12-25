@@ -3,6 +3,7 @@ import { $, el } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { go } from '../reader/tafsir.js';
+import { viewLinks } from '../library/steps.js';
 import { SALAH_OVERVIEW, SALAH_STEPS, poseSvg } from './guide.js';
 
 function render() {
@@ -45,6 +46,7 @@ function render() {
       card.append(b);
     }
     if (st.src) card.append(el('p', 'hint om-src', st.src[code] || st.src.fr));
+    card.append(...viewLinks(st));
     frag.append(card);
   });
 

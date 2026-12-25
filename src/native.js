@@ -1,7 +1,7 @@
 // Native device integration: Android back button, status-bar full-screen reading, and wake lock.
 // Uses only official Capacitor plugins (no custom @JavascriptInterface bridge).
 import { App } from '@capacitor/app';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, SystemBarType, SystemBars } from '@capacitor/core';
 import { StatusBar } from '@capacitor/status-bar';
 import { $ } from './dom.js';
 import { t } from './i18n.js';
@@ -12,7 +12,7 @@ import { prefs } from './state.js';
 import { toast } from './ui/elements.js';
 
 let wakeLock = null;
-let lastFs = null;
+let lastBars = null;
 
 async function requestWake() {
   if (!('wakeLock' in navigator) || document.visibilityState !== 'visible' || wakeLock) return;
@@ -27,11 +27,15 @@ export function syncFullscreen() {
   const fs = readingPage || document.body.classList.contains('chrome-hidden');
   document.body.classList.toggle('immersive', fs);
   if (!fs) document.body.classList.remove('chrome-hidden');
-  if (fs === lastFs) return;
-  lastFs = fs;
+  // without the menus: neither the clock nor the buttons of the phone (a swipe from the edge brings them back for a moment)
+  const bars = document.body.classList.contains('chrome-hidden') ? 'none' : fs ? 'buttons' : 'all';
+  if (bars === lastBars) return;
+  lastBars = bars;
   if (Capacitor.isNativePlatform()) {
     StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
-    (fs ? StatusBar.hide() : StatusBar.show()).catch(() => {});
+    const quiet = p => p.catch(() => {});
+    quiet(bars === 'all' ? SystemBars.show({ bar: SystemBarType.StatusBar }) : SystemBars.hide({ bar: SystemBarType.StatusBar }));
+    quiet(bars === 'none' ? SystemBars.hide({ bar: SystemBarType.NavigationBar }) : SystemBars.show({ bar: SystemBarType.NavigationBar }));
   }
 }
 
@@ -47,7 +51,7 @@ export function wireNative() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       requestWake();
-      lastFs = null;
+      lastBars = null;
       syncFullscreen();
     }
   });

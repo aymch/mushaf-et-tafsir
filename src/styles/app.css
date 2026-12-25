@@ -64,6 +64,9 @@ main[data-ctx=read] .card-head button{display:none}
 .leaf{background:var(--leaf);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-6px;border-radius:4px;padding:14px 14px 10px;margin:auto;max-width:none}
 .leaf-head{display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--muted);padding:0 4px 6px;border-bottom:1px solid var(--rule)}
 .lines{direction:rtl;margin:4px auto}
+/* phones: the page takes the whole width, and the whole screen without the menus */
+@media (max-width:899px){main[data-mode=page].gutter{padding:6px max(6px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px))}main[data-mode=page] .leaf{padding-inline:11px}
+  body.chrome-hidden main[data-mode=page].gutter{padding:4px max(4px,env(safe-area-inset-right,0px)) 4px max(4px,env(safe-area-inset-left,0px))}}
 .ln{column-gap:.1em;display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
 .ln.mid{justify-content:center}
 .g{direction:rtl;unicode-bidi:bidi-override;display:inline-block;line-height:inherit}
@@ -76,7 +79,7 @@ main[data-ctx=read] .g.hv{background:transparent}
 #toast{position:fixed;left:50%;bottom:max(76px,calc(env(safe-area-inset-bottom,0px) + 64px));transform:translateX(-50%);z-index:20;background:var(--green);color:var(--on-green);border:1px solid var(--gold);border-radius:999px;padding:8px 18px;font-size:13.5px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.22);white-space:nowrap}
 .g.hv{background:var(--hover)}
 .g.sel{background:var(--mark)}
-.title{justify-content:center;border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-4px;background:var(--hover);border-radius:3px;height:84%;margin-block:auto}
+.title{justify-content:center;border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-4px;background:var(--hover);border-radius:3px;overflow:hidden}
 .sname{font-family:'surahnames',var(--arab);direction:ltr;line-height:1;color:var(--green)}
 .bsm{font-family:'qpc1',var(--arab);direction:rtl}
 .leaf-foot{text-align:center;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);border-top:1px solid var(--rule);padding-top:6px}

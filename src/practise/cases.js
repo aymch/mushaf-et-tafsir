@@ -1,8 +1,10 @@
 // Special cases of prayer: dry ablution, travel, illness, forgetfulness. Each part follows the answer it links to
 // and the hadiths cited in each card: add nothing without a source. Where the schools differ, the text says so.
-import { ABU_DAWUD, BUKHARI, MUSLIM, TIRMIDHI, src } from '../library/sources.js';
+import { ABU_DAWUD, BUKHARI, MUSLIM, TIRMIDHI, src, islamqa, islamweb, jaziri, page } from '../library/sources.js';
 
-const islamqa = id => code => `https://islamqa.info/${code}/answers/${id}`;
+const guide = id => code => `https://islamqa.info/${code}/answers/${id}`;
+
+const HANAFI_JOIN = page('An-Najah University 512656', 'https://fatwa.najah.edu/en/question/ref-512656/');
 
 const TAYAMMUM = [
   {
@@ -44,6 +46,7 @@ const TAYAMMUM = [
       ar: ['امسح وجهك بكفيك، ثم ظاهر كفيك إلى الرسغين: اليمنى باليسرى ثم اليسرى باليمنى.', 'والدليل المذكور يبدأ بالكفين، وكلا الترتيبين مروي. وبعض المذاهب ترى ضربتين والمسح إلى المرفقين.'],
     },
     src: src([BUKHARI, 338], [BUKHARI, 347], [MUSLIM, 368]),
+    views: [jaziri(148)],
   },
   {
     plain: true,
@@ -89,6 +92,7 @@ const TRAVEL = [
       ar: ['الظهر مع العصر، والمغرب مع العشاء، في وقت الأولى أو الثانية مع الترتيب.', 'ولا تُجمع الفجر مع غيرها.', 'والمذهب الحنفي لا يرى الجمع إلا في الحج.'],
     },
     src: src([BUKHARI, 1111], [BUKHARI, 1106], [MUSLIM, 704]),
+    views: [HANAFI_JOIN],
   },
   {
     plain: true,
@@ -98,6 +102,7 @@ const TRAVEL = [
       en: ['For most scholars, if you plan to stay more than four days in one place, you pray as normal. The Hanafi school sets fifteen days.'],
       ar: ['عند جمهور العلماء من نوى الإقامة أكثر من أربعة أيام في مكان واحد أتمّ الصلاة، والمذهب الحنفي يحددها بخمسة عشر يومًا.'],
     },
+    views: [islamqa(21091), jaziri(433)],
   },
 ];
 
@@ -158,6 +163,7 @@ const ILLNESS = [
       ar: ['أجاز الدليل المذكور للمريض أن يجمع بين الظهر والعصر، وبين المغرب والعشاء، من غير قصر، وقد اختلفت المذاهب في ذلك.'],
     },
     src: src([MUSLIM, 705]),
+    views: [HANAFI_JOIN],
   },
 ];
 
@@ -173,6 +179,7 @@ const FORGET = [
       ar: ['من سها في صلاته سجد سجدتين في آخرها كسجود الصلاة وبأذكاره.', 'وتكونان قبل السلام أو بعده بحسب الحال، فإن كانتا بعده سلّم مرة أخرى.', 'وقد اختلفت المذاهب في موضعهما، والدليل المذكور على التفصيل الآتي.'],
     },
     src: src([BUKHARI, 1224], [BUKHARI, 1228]),
+    views: [islamweb(404362)],
   },
   {
     plain: true,
@@ -213,6 +220,7 @@ const FORGET = [
       ar: ['كركعة خامسة، فإن ذكرت في أثنائها فاجلس فورًا واقرأ التشهد (إن لم تكن قرأته) ثم سلّم.', 'ثم اسجد سجدتين وسلّم مرة أخرى.'],
     },
     src: src([BUKHARI, 1226]),
+    views: [islamqa(214323, 'ar')],
   },
   {
     plain: true,
@@ -246,8 +254,8 @@ const FORGET = [
 ];
 
 export const CASES = [
-  { id: 'tayammum', label: 'caseTayammum', guide: islamqa(21074), steps: TAYAMMUM },
-  { id: 'travel', label: 'caseTravel', guide: islamqa(38079), steps: TRAVEL },
-  { id: 'illness', label: 'caseIllness', guide: islamqa(105356), steps: ILLNESS },
-  { id: 'forget', label: 'caseForget', guide: islamqa(12527), steps: FORGET },
+  { id: 'tayammum', label: 'caseTayammum', guide: guide(21074), steps: TAYAMMUM },
+  { id: 'travel', label: 'caseTravel', guide: guide(38079), steps: TRAVEL },
+  { id: 'illness', label: 'caseIllness', guide: guide(105356), steps: ILLNESS },
+  { id: 'forget', label: 'caseForget', guide: guide(12527), steps: FORGET },
 ];

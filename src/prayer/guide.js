@@ -1,6 +1,6 @@
 // Trilingual (FR/EN/AR) step-by-step Prayer Guide with simple SVG poses and hadith references.
 // Marked for scholarly/editorial review in docs/DROITS.md before public release.
-import { ABU_DAWUD, BUKHARI, MUSLIM, src } from '../library/sources.js';
+import { ABU_DAWUD, BUKHARI, MUSLIM, src, islamqa, jaziri } from '../library/sources.js';
 
 export const SALAH_OVERVIEW = {
   title: { fr: 'Les 5 prières quotidiennes', en: 'The 5 daily prayers', ar: 'الصلوات الخمس المفروضة' },
@@ -31,6 +31,7 @@ export const SALAH_STEPS = [
     ph: 'Allahu Akbar',
     tr: { fr: 'Allah est le Plus Grand.', en: 'Allah is the Greatest.', ar: '' },
     src: src([BUKHARI, 757], [BUKHARI, 740]),
+    views: [jaziri(227)],
   },
   {
     pose: 'qiyam',
@@ -45,6 +46,7 @@ export const SALAH_STEPS = [
     tr: { fr: 'Louange à Allah, Seigneur des mondes… (lire toute la sourate Al-Fatiha)', en: 'All praise is due to Allah, Lord of the worlds… (recite Surah Al-Fatihah in full)', ar: '' },
     openSurah: 1,
     src: src([BUKHARI, 756], [BUKHARI, 757]),
+    views: [jaziri(232)],
   },
   {
     pose: 'ruku',
@@ -71,6 +73,7 @@ export const SALAH_STEPS = [
     ph: 'Sami‘Allahu liman hamidah — Rabbana wa lakal-hamd',
     tr: { fr: 'Allah entend celui qui Le loue — Ô notre Seigneur, à Toi la louange.', en: 'Allah hears those who praise Him — Our Lord, to You belongs all praise.', ar: '' },
     src: src([BUKHARI, 789], [MUSLIM, 409]),
+    views: [islamqa(43574)],
   },
   {
     pose: 'sujud',
@@ -144,6 +147,7 @@ export const SALAH_STEPS = [
     ph: 'As-salamu ‘alaykum wa rahmatullah',
     tr: { fr: 'Que la paix et la miséricorde d’Allah soient sur vous.', en: 'Peace and mercy of Allah be upon you.', ar: '' },
     src: src([MUSLIM, 582], [ABU_DAWUD, 996]),
+    views: [jaziri(240)],
   },
 ];
 

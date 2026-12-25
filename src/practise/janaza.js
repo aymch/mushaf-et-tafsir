@@ -1,8 +1,9 @@
 // The funeral prayer, step by step, after the answer cited in JANAZA_GUIDE and the hadiths cited in each card:
 // add nothing without a source. The invocations are quoted from the hadith collections.
-import { ABU_DAWUD, BUKHARI, IBN_MAJAH, MUSLIM, TIRMIDHI, src } from '../library/sources.js';
+import { ABU_DAWUD, BUKHARI, IBN_MAJAH, MUSLIM, TIRMIDHI, src, islamqa, page } from '../library/sources.js';
 
 export const JANAZA_GUIDE = code => `https://islamqa.info/${code}/answers/12363`;
+const HANAFI_JANAZA = 'https://islamqa.org/hanafi/mathabah/177916/the-muslim-funeral-prayer/';
 
 export const JANAZA_STEPS = [
   {
@@ -35,6 +36,7 @@ export const JANAZA_STEPS = [
       ar: ['قل «الله أكبر» رافعًا يديك، ثم ضعهما كما في سائر الصلوات.', 'واستعذ وسمِّ، ثم اقرأ الفاتحة سرًّا.', 'وبعض المذاهب تجعل هنا ثناءً على الله بدل الفاتحة.'],
     },
     src: src([BUKHARI, 1335]),
+    views: [page('IslamQA.org, Mathabah', HANAFI_JANAZA), islamqa(72221)],
   },
   {
     title: { fr: 'Deuxième takbir : la prière sur le Prophète ﷺ', en: 'Second takbir: prayers upon the Prophet ﷺ', ar: 'التكبيرة الثانية: الصلاة على النبي ﷺ' },
@@ -83,6 +85,7 @@ export const JANAZA_STEPS = [
       ar: ['قل «الله أكبر» وقف قليلًا.', 'ثم سلّم عن يمينك: «السلام عليكم ورحمة الله». وبعض المذاهب تسلّم عن اليسار أيضًا، فاتبع الإمام.'],
     },
     src: src([BUKHARI, 1333], [MUSLIM, 951]),
+    views: [page('IslamQA.org, Mathabah', HANAFI_JANAZA)],
   },
   {
     plain: true,

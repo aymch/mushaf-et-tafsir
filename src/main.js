@@ -56,7 +56,6 @@ function wire() {
   for (const [k, v] of [['arSize', '--ar-size'], ['txtSize', '--txt-size']]) {
     const apply = () => {
       document.documentElement.style.setProperty(v, prefs[k] + 'px');
-      if (k === 'arSize') fit();
     };
     $(k).value = prefs[k]; apply(); $(k).oninput = e => { prefs[k] = +e.target.value; apply(); save(); };
   }

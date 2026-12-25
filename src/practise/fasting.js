@@ -1,6 +1,6 @@
 // Fasting in Ramadan, step by step. Rules on what breaks the fast follow the answer cited in FAST_GUIDE (after Ibn ‘Uthaymin);
 // the rest follows the verses and hadiths cited in each card: add nothing without a source.
-import { ABU_DAWUD, BUKHARI, IBN_MAJAH, MUSLIM, TIRMIDHI, src } from '../library/sources.js';
+import { ABU_DAWUD, BUKHARI, IBN_MAJAH, MUSLIM, TIRMIDHI, src, islamqa, islamweb } from '../library/sources.js';
 
 export const FAST_GUIDE = code => `https://islamqa.info/${code}/answers/38023`;
 
@@ -26,6 +26,7 @@ export const FAST_STEPS = [
       ar: ['انوِ الصيام بقلبك قبل أذان الفجر، ولا يُتلفظ بها.', 'اختلفت المذاهب: نية لكل ليلة أم نية واحدة للشهر كله، وتجديدها كل ليلة موافق للجميع.'],
     },
     src: src([BUKHARI, 1], [ABU_DAWUD, 2454], [TIRMIDHI, 730]),
+    views: [islamqa(250286)],
   },
   {
     title: { fr: 'Le suhur, le repas avant l’aube', en: 'Suhur, the meal before dawn', ar: 'السحور' },
@@ -87,6 +88,7 @@ export const FAST_STEPS = [
         'خروج دم الحيض أو النفاس ولو قبيل الغروب.', 'وزاد الدليل المذكور الحجامة والتبرع بالدم، وقد اختلفت المذاهب في ذلك.'],
     },
     src: src([BUKHARI, 1936], [TIRMIDHI, 720], [BUKHARI, 304]),
+    views: [islamqa(273415)],
   },
   {
     plain: true,
@@ -102,6 +104,7 @@ export const FAST_STEPS = [
         'وبحسب الدليل المذكور: السواك وفرشاة الأسنان من غير بلع، وقطرة العين والأذن (وبعض المذاهب تتحفظ إن وصل طعمها إلى الحلق)، والإبرة غير المغذية، وتحليل الدم.'],
     },
     src: src([BUKHARI, 1933], [TIRMIDHI, 720], [BUKHARI, 1926]),
+    views: [islamweb(6028), islamqa(80208)],
   },
   {
     plain: true,
@@ -120,6 +123,7 @@ export const FAST_STEPS = [
     },
     verse: [2, 185],
     src: src([MUSLIM, 335], [BUKHARI, 4505], [TIRMIDHI, 715]),
+    views: [islamqa(49794)],
   },
   {
     plain: true,
@@ -161,6 +165,7 @@ export const FAST_STEPS = [
       ar: ['تجب عن كل مسلم، كبيرًا كان أو صغيرًا: صاع من قوت البلد، أي نحو 2.5 إلى 3 كغ.', 'وتُخرج قبل صلاة العيد.', 'وقد اختلفت المذاهب في إخراجها نقدًا، فاسأل مسجدك عن الطريقة والمقدار.'],
     },
     src: src([BUKHARI, 1503], [MUSLIM, 984], [ABU_DAWUD, 1609]),
+    views: [islamqa(109734)],
   },
   {
     plain: true,

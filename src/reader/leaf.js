@@ -48,6 +48,37 @@ export function drawLeaf(d, tj = false) {
 
 const SPACE = .1;
 const ctx = document.createElement('canvas').getContext('2d');
+// Android enlarges or shrinks the text of the app with the text size of the phone, but not what the canvas measures:
+// how much a letter really grows on the page. The page has its own size, fitted to the screen.
+function textZoom(box) {
+  const probe = el('span', 'probe', 'mushaf'); probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:100px sans-serif';
+  box.append(probe);
+  const w = probe.getBoundingClientRect().width; probe.remove();
+  ctx.font = '100px sans-serif';
+  return w / ctx.measureText('mushaf').width || 1;
+}
+// The name of the surah in the middle of its frame, whatever the empty room its font leaves around the letters:
+// they are drawn once, and the ink looked for. For a size of 1: height, distance from the middle of the ink to the baseline.
+const inks = new Map();
+function ink(text) {
+  if (inks.has(text)) return inks.get(text);
+  const c = document.createElement('canvas'), W = c.width = 600, H = c.height = 400, x = c.getContext('2d', { willReadFrequently: true });
+  x.font = '100px surahnames'; x.textAlign = 'center'; x.fillText(text, W / 2, H / 2);
+  const m = x.measureText(text), px = x.getImageData(0, 0, W, H).data;
+  let top = H, bottom = 0;
+  for (let i = 3; i < px.length; i += 4) if (px[i] > 60) { const y = (i >> 2) / W | 0; if (y < top) top = y; bottom = y; }
+  const found = bottom > top ? { tall: (bottom - top) / 100, middle: (H - top - bottom) / 200, base: (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 200 } : null;
+  if (found) inks.set(text, found);
+  return found;
+}
+function fitTitle(name, height, zoom) {
+  const k = ink(name.textContent);
+  if (!k) return;
+  const size = height * .62 / k.tall;
+  name.style.fontSize = size / zoom + 'px';
+  name.style.transform = `translateY(${(k.middle - k.base) * size}px)`;
+}
+
 export function fit() {
   const view = practice ? 'page' : (prefs.showPh || prefs.showTr ? 'split' : 'page');
   if (!current) return;
@@ -63,22 +94,25 @@ export function fit() {
   const full = widths.filter(Boolean).sort((a, b) => b - a), widest = opening ? full[0] : Math.min(full[0], full[full.length >> 1] * 1.03);
   const style = getComputedStyle(stage);
   const sideRoom = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-  const roomW = (view === 'split' && !narrow ? (sideRoom - 20) / 2 : Math.min(sideRoom, 820)) - 32;
-  const roomH = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 98 - (leafWrap.querySelector('.tj-legend')?.offsetHeight || 0);
-  let size = (roomW / widest) * 100 * (opening ? .8 : .985);
-  // on phones the page uses the full width and scrolls; on larger screens it fits the height
+  const leaf = box.parentElement, edge = getComputedStyle(leaf), sides = parseFloat(edge.paddingLeft) + parseFloat(edge.paddingRight) + 4;
+  const roomW = (view === 'split' && !narrow ? (sideRoom - 20) / 2 : Math.min(sideRoom, 820)) - sides;
+  const around = leaf.offsetHeight - box.offsetHeight + 4; // head, foot and frame
+  const legend = leafWrap.querySelector('.tj-legend')?.offsetHeight || 0; // 0 in full screen, where it is hidden
+  const roomH = leafWrap.clientHeight - around - (legend && legend + 6);
+  let size = (roomW / widest) * 100 * (opening ? .92 : .985);
+  // on phones the page uses the full width, and its lines spread over the height; on larger screens it fits the height
   if (!narrow) size = Math.min(size, roomH / (15 * 1.72));
-  const zoom = Math.max(0.75, Math.min(1.75, (prefs.arSize || 30) / 30));
-  size = Math.max(size * zoom, 12);
-  const width = opening ? Math.min(roomW * zoom, size * 15.5) : Math.min(roomW * zoom, widest * size / 100 * 1.012);
+  size = Math.max(size, 12);
+  const width = opening ? Math.min(roomW, size * 17) : Math.min(roomW, widest * size / 100 * 1.012);
+  const high = Math.max(size * 1.72, narrow && view === 'page' ? Math.min(roomH / current.l.length, size * (opening ? 3.4 : 2.6)) : 0), zoom = textZoom(leaf);
   box.style.width = width + 'px';
-  box.style.fontSize = size + 'px';
+  box.style.fontSize = size / zoom + 'px';
   [...box.children].forEach((row, i) => {
     const l = current.l[i];
-    row.style.height = size * 1.72 + 'px';
-    row.style.lineHeight = size * 1.72 + 'px';
+    row.style.height = high + 'px';
+    row.style.lineHeight = high + 'px';
     if (l[0] === 't') row.style.fontSize = Math.min(1, widest / widths[i]) + 'em';
     if (l[0] === 't') row.classList.toggle('mid', opening || widths[i] < widest * .82);
-    if (l[0] === 'h') row.firstChild.style.fontSize = size * 2 + 'px';
+    if (l[0] === 'h') fitTitle(row.firstChild, Math.min(high, size * 2.3), zoom);
   });
 }

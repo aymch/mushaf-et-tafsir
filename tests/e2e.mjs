@@ -68,7 +68,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
     },
     CapacitorHttp: { get: o => { phone.asked.push(o.url); return phone.sound ? { status: 200, data: phone.sound, headers: {}, url: o.url } : { status: 404, data: '', headers: {}, url: o.url }; } },
     Playback: { update() {}, stop() {}, addListener() {} }, App: { addListener() {}, exitApp() {} },
-    StatusBar: { hide() {}, show() {}, setOverlaysWebView() {} },
+    StatusBar: { setOverlaysWebView() {} }, SystemBars: { hide() {}, show() {} },
     Filesystem: { getUri: () => ({ uri: 'file:///data/recitations' }), readdir: () => ({ files: [] }), addListener() {} },
   };
   window.androidBridge = { postMessage(json) {
@@ -286,13 +286,16 @@ const tests = {
   },
   async 'tajweed in the letters of the page'() {
     const { page: p, context, fonts } = await open({ page: 56 });
-    const words = () => p.$$eval('.leaf .ln', l => l.map(x => [x.offsetHeight, x.style.fontSize, ...[...x.querySelectorAll('.g')].map(w => w.dataset.v)].join()).join('|')), family = () => p.$eval('.leaf .wd', x => getComputedStyle(x).fontFamily);
+    const words = () => p.$$eval('.leaf .ln', l => l.map(x => [getComputedStyle(x).fontSize, ...[...x.querySelectorAll('.g')].map(w => w.dataset.v)].join()).join('|')), family = () => p.$eval('.leaf .wd', x => getComputedStyle(x).fontFamily);
     const tick = on => p.evaluate(v => { const b = document.querySelector('#showTajweed'); if (b.checked !== v) b.click(); }, on);
     await p.click('#hubRead');
-    const before = await words(), height = await p.$eval('.lines', x => x.offsetHeight);
+    const size = () => p.$eval('.lines', x => [x.style.fontSize, x.style.width].join()), before = await words(), was = await size();
     check('usual letters', await family() === 'qpc5', await family());
     await tick(true); await p.waitForSelector('.leaf .wd.tj');
-    check('same lines, same sizes', await words() === before && await p.$eval('.lines', x => x.offsetHeight) === height);
+    check('same lines, same sizes', await words() === before && await size() === was, [was, await size()]);
+    await p.click('#fsBtn'); await p.waitForTimeout(400);
+    check('coloured page on one screen', await p.$eval('#leafWrap', x => x.scrollHeight <= x.clientHeight + 1) && await p.locator('.tj-legend').isHidden(), await p.$eval('#leafWrap', x => [x.scrollHeight, x.clientHeight]));
+    await p.locator('#leafWrap').click({ position: { x: 190, y: 400 } }); await p.waitForTimeout(400);
     check('coloured font', await family() === 'qtj56' && fonts.includes(56), [await family(), fonts]);
     check('its palette', await p.$eval('.leaf .wd', x => getComputedStyle(x).fontPalette) === '--tj-light');
     check('legend', await num(p, '.tj-chip') === 9);
@@ -305,6 +308,29 @@ const tests = {
     await q.click('#hubRead');
     check('without a connection: the page, and a word about it', await num(q, '.leaf .wd') > 50 && !await num(q, '.leaf .wd.tj') && (await q.locator('#toast').textContent()).includes('connexion'));
     await other.close();
+  },
+  async 'the page fills the screen'() {
+    const { page: p, context } = await open({ page: 305, arSize: 52 }, { w: 360, h: 780, android: { display: 'granted', exact: 'granted' } });
+    const box = () => p.evaluate(() => { const r = document.querySelector('.leaf').getBoundingClientRect(), w = document.querySelector('#leafWrap'); return [r.width / innerWidth, r.height / innerHeight, w.scrollHeight <= w.clientHeight + 1 && w.scrollWidth <= w.clientWidth + 1]; });
+    await p.click('#hubRead'); await p.waitForTimeout(400);
+    const [w1, , fits1] = await box(); check('with the menus: the whole width, nothing cut', w1 > .94 && fits1, w1);
+    await p.click('#fsBtn'); await p.waitForTimeout(400);
+    const [w2, h2, fits2] = await box(); check('full screen: the page takes it all', w2 > .95 && h2 > .95 && fits2, [w2, h2, fits2]);
+    check('and hides the bars of the phone', await p.evaluate(() => ['StatusBar', 'NavigationBar'].every(bar => phone.calls.some(([a, m, o]) => a === 'SystemBars' && m === 'hide' && o.bar === bar))));
+    const [frame, name] = await p.evaluate(() => { const f = document.querySelector('.ln.title').getBoundingClientRect(); return [f.height, parseFloat(document.querySelector('.sname').style.fontSize)]; });
+    check('the name of the surah in its frame', frame > 20 && name > 10, [frame, name]);
+    await p.locator('#leafWrap').click({ position: { x: 180, y: 300 } }); await p.waitForTimeout(300);
+    check('a tap brings the buttons back', await p.evaluate(() => { const c = phone.calls.filter(([a, , o]) => a === 'SystemBars' && o.bar === 'NavigationBar'); return c.at(-1)[1] === 'show'; }));
+    await context.close();
+  },
+  async 'sources of the views of the schools'() {
+    const { page: p, context } = await open({});
+    for (const [name, n] of [['learn', 4], ['wudu', 2], ['ghusl', 1], ['fasting', 5], ['janaza', 2]]) {
+      await p.click('#hubMore'); await p.click(`[data-more=${name}]`);
+      check(`${name}: views with their sources`, await until(async () => await num(p, `#${name} .om-views a[href^="https://"]`) >= n), await num(p, `#${name} .om-views`));
+      await p.click('#toLibrary'); await home(p);
+    }
+    await context.close();
   },
   async 'a surah in full, on Friday'() {
     const { page: p, context } = await open({ page: 57 }, { hour: 10, day: 25 });

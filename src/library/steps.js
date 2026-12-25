@@ -11,6 +11,16 @@ export function guideNote(note, label, href) {
   link.href = href; link.target = '_blank'; link.rel = 'noopener'; p.append(link);
   return p;
 }
+/** The pages about the schools, under a card. */
+export function viewLinks({ views }) {
+  if (!views) return [];
+  const code = currentLang(), p = el('p', 'hint om-src om-views', `${t('schoolViews')} `);
+  views.forEach(([name, url], i) => {
+    const a = el('a', '', name[code]); a.href = url(code); a.target = '_blank'; a.rel = 'noopener';
+    p.append(...(i ? [' · '] : []), a);
+  });
+  return [p];
+}
 // `extra(step)`: something more to put at the end of a card; `failed`: a verse could not be loaded
 export function stepCards(steps, { extra = () => null, failed = () => {} } = {}) {
   const code = currentLang();
@@ -31,6 +41,7 @@ export function stepCards(steps, { extra = () => null, failed = () => {} } = {})
     for (const d of step.duas || []) card.append(...(d.when ? [el('p', '', d.when[code])] : []), duaCard(d));
     if (step.more) { const b = el('button', '', t(step.more.label)); b.type = 'button'; b.onclick = () => showScreen(step.more.screen); card.append(b); }
     if (step.src) card.append(el('p', 'hint om-src', step.src[code]));
+    card.append(...viewLinks(step));
     const x = extra(step);
     if (x) card.append(x);
     return card;

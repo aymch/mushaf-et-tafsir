@@ -1,7 +1,8 @@
 // Ablution (wudu) and full wash (ghusl), step by step. The order and the obligations follow the description published
 // by the presidency of the two Holy Mosques (WUDU_GUIDE) and the hadiths cited in each step: add nothing without a source.
+// `views`: pages that support what the card says about the schools.
 // `plain`: a card without a step number. `verse`: shown from the Quran data of the app.
-import { ABU_DAWUD, BUKHARI, MUSLIM, TIRMIDHI, src } from '../library/sources.js';
+import { ABU_DAWUD, BUKHARI, MUSLIM, TIRMIDHI, src, islamqa, islamweb, jaziri } from '../library/sources.js';
 
 export const WUDU_GUIDE = code => `https://services.prh.gov.sa/${code}/oudhoue.php`;
 export const GHUSL_GUIDE = code => `https://hadeethenc.com/${code}/browse/hadith/10032`;
@@ -93,22 +94,24 @@ export const WUDU_STEPS = [
       ar: ['الفرض غسل كل عضو مرة واحدة، والثلاث أكمل، مع الترتيب المذكور في هذه الآية (وهو واجب عند بعض المذاهب ومستحب عند غيرها) وتعميم العضو بالماء:'],
     },
     verse: [5, 6],
+    views: [jaziri(58)],
   },
   {
     plain: true,
     title: { fr: 'Ce qui annule les ablutions', en: 'What breaks ablution', ar: 'نواقض الوضوء' },
     text: {
-      fr: ['Tout ce qui sort par les voies naturelles : urine, selles, gaz.', 'Perdre conscience, par un sommeil profond ou autrement (un léger assoupissement assis ne les annule pas selon la majorité).',
+      fr: ['Tout ce qui sort par les voies naturelles : urine, selles, gaz.', 'Perdre conscience, par un sommeil profond ou autrement (un léger assoupissement assis ne les annule pas selon plusieurs écoles).',
         'Le guide cité ajoute : une impureté qui sort en grande quantité du corps, toucher son sexe directement avec la main, manger de la viande de chameau. Les écoles diffèrent sur ces trois points.',
         'En cas de simple doute, vos ablutions restent valables.'],
-      en: ['Anything that comes out of the two passages: urine, stools, wind.', 'Losing consciousness, by deep sleep or otherwise (light dozing while seated does not break it according to the majority).',
+      en: ['Anything that comes out of the two passages: urine, stools, wind.', 'Losing consciousness, by deep sleep or otherwise (light dozing while seated does not break it according to several schools).',
         'The guide cited adds: impurity coming out of the body in large amounts, touching one’s private parts directly with the hand, eating camel meat. The schools differ on these three points.',
         'If you only have a doubt, your ablution is still valid.'],
-      ar: ['كل ما خرج من السبيلين: البول والغائط والريح.', 'زوال العقل بنوم عميق أو غيره (أما النعاس الخفيف جالسًا فلا ينقضه عند الجمهور).',
+      ar: ['كل ما خرج من السبيلين: البول والغائط والريح.', 'زوال العقل بنوم عميق أو غيره (أما النعاس الخفيف جالسًا فلا ينقضه عند عدد من المذاهب).',
         'وزاد الدليل المذكور: النجاسة الفاحشة الخارجة من الجسد، ومس الفرج باليد بلا حائل، وأكل لحم الإبل. وقد اختلفت المذاهب في هذه الثلاثة.',
         'والشك وحده لا ينقض الوضوء.'],
     },
     src: src([BUKHARI, 137], [MUSLIM, 362]),
+    views: [islamqa(36889, 'en', 'fr', 'ar'), jaziri(78), islamqa(7103)],
   },
 ];
 
@@ -177,12 +180,13 @@ export const GHUSL_STEPS = [
     title: { fr: 'Le minimum valable', en: 'The minimum that is valid', ar: 'الغسل المجزئ' },
     text: {
       fr: ['Avoir l’intention, se rincer la bouche et le nez, et faire couler l’eau sur tout le corps, par exemple sous la douche. Les étapes ci-dessus sont la manière complète, celle du Prophète ﷺ.',
-        'Pour la bouche et le nez, les écoles diffèrent : certaines les disent obligatoires, d’autres recommandés.'],
+        'Pour la bouche et le nez, les écoles diffèrent : certaines les disent obligatoires, d’autres non.'],
       en: ['Have the intention, rinse the mouth and nose, and let water run over the whole body, for example in the shower. The steps above are the complete way, that of the Prophet ﷺ.',
-        'On the mouth and nose the schools differ: some hold them obligatory, others recommended.'],
+        'On the mouth and nose the schools differ: some hold them obligatory, others do not.'],
       ar: ['أن تنوي وتتمضمض وتستنشق وتعمّ جسدك كله بالماء، ولو تحت الدش. وما سبق هو الغسل الكامل كما كان يفعل النبي ﷺ.',
-        'وقد اختلفت المذاهب في المضمضة والاستنشاق: فمنهم من أوجبهما ومنهم من استحبهما.'],
+        'وقد اختلفت المذاهب في المضمضة والاستنشاق: فمنهم من أوجبهما ومنهم من لم يوجبهما.'],
     },
+    views: [islamweb(351553)],
   },
   {
     plain: true,

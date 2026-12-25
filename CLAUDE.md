@@ -44,6 +44,8 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - Pas de menu en bas : `#topbar` (Accueil, et Bibliothèque dans ses rubriques) en haut de chaque écran, `#homeBtn` dans l’en-tête du lecteur.
 - `src/omra/` : la Omra pas à pas, d’après le seul guide cité en tête de `data.js` (ne rien ajouter qui n’y soit pas) ; tours comptés dans `prefs.omraTawaf` et `prefs.omraSai`.
 - `src/purify/` : ablutions (`wudu`) et grandes ablutions (`ghusl`) ; chaque étape cite son hadith, rien sans source. `src/library/steps.js` affiche les étapes, aussi pour la Omra.
+- `src/library/sources.js` : aussi les pages qui appuient les avis d’écoles (`views` d’une carte, lien sous le texte) ; lire la page avant de l’ajouter.
+- Page du mushaf (`fit` dans `leaf.js`) : sa taille ne dépend que de l’écran (jamais du réglage « taille de l’arabe » ni du zoom de texte d’Android) ; sur téléphone les lignes s’étalent sur la hauteur, et le plein écran masque les barres du téléphone (`native.js`, SystemBars).
 - `src/practise/` : jeûne (`fasting.js`), cas particuliers de la prière (`cases.js` : tayammum, voyage, maladie, oubli), prière mortuaire (`janaza.js`). Même règle : rien sans source, divergences des écoles signalées.
   `src/library/guides.js` affiche ces pages et les ablutions ; `src/library/sources.js` : noms des recueils.
   `src/library/verse.js` affiche les versets cités dans la bibliothèque depuis les données du Coran.
