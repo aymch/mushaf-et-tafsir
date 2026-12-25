@@ -133,7 +133,7 @@ export const STORIES_C = {
       refs: [[7, 80, 84], [26, 160, 166]],
       fr: {
         t: '1. L’exhortation à la pureté et à la conscience d’Allah',
-        p: 'Neveu et contemporain d’Ibrahim, Lut fut envoyé vers des cités plongées dans la transgression morale et l’injustice. Avec courage et constance, il les exhorta à craindre Allah et à renoncer à leurs excès. Leur réponse fut l’hostilité : ils menacèrent même d’expulser Lut et les siens pour leur désir de pureté.',
+        p: 'Contemporain et proche d’Ibrahim, Lut fut envoyé vers des cités plongées dans la transgression morale et l’injustice. Avec courage et constance, il les exhorta à craindre Allah et à renoncer à leurs excès. Leur réponse fut l’hostilité : ils menacèrent même d’expulser Lut et les siens pour leur désir de pureté.',
       },
       en: {
         t: '1. Calling to Purity and Awareness of Allah',

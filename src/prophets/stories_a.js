@@ -162,7 +162,7 @@ export const STORIES_A = {
       refs: [[6, 74, 83], [21, 51, 57]],
       fr: {
         t: '1. La recherche lucide du Créateur unique',
-        p: 'Ibrahim grandit au sein d’un peuple adorateur d’idoles et d’astres, tandis que son père lui-même les façonnait. Avec intelligence et droiture, il invita les siens à réfléchir : une étoile, la lune ou le soleil qui déclinent et disparaissent ne sauraient être le Seigneur éternel. Il proclama alors son attachement pur à Celui qui a créé les cieux et la terre.',
+        p: 'Ibrahim grandit au sein d’un peuple adorateur d’idoles et d’astres, tandis que son propre père prenait part à ce culte. Avec intelligence et droiture, il invita les siens à réfléchir : une étoile, la lune ou le soleil qui déclinent et disparaissent ne sauraient être le Seigneur éternel. Il proclama alors son attachement pur à Celui qui a créé les cieux et la terre.',
       },
       en: {
         t: '1. A Clear-Sighted Search for the One Creator',
@@ -331,15 +331,15 @@ export const STORIES_A = {
       refs: [[20, 9, 48], [28, 15, 35]],
       fr: {
         t: '2. Madyan, la vallée sacrée de Tuwa et la mission',
-        p: 'Devenu adulte, Musa défendit un homme opprimé et quitta l’Égypte vers Madyan, où il fit preuve de générosité envers deux jeunes femmes et fonda un foyer. Des années plus tard, apercevant un feu près du mont, il entendit la parole d’Allah dans la vallée sacrée de Tuwa : il reçut la mission d’aller parler à Pharaon « avec douceur ». Musa pria Allah de lui élargir la poitrine, de délier sa langue et de lui adjoindre son frère Harun.',
+        p: 'Devenu adulte, Musa porta secours à un homme opprimé et causa involontairement la mort de l’agresseur ; il implora aussitôt le pardon d’Allah puis quitta l’Égypte vers Madyan, où il aida deux jeunes femmes et fonda un foyer. Des années plus tard, apercevant un feu près du mont, il entendit la parole d’Allah dans la vallée sacrée de Tuwa : il reçut la mission d’aller parler à Pharaon « avec douceur ». Musa pria Allah de lui élargir la poitrine, de délier sa langue et de lui adjoindre son frère Harun.',
       },
       en: {
         t: '2. Madyan, the Sacred Valley, and the Mission',
-        p: 'After defending an oppressed man, Musa left Egypt for Madyan, where he generously helped two women water their flock and started a family. Years later, drawn toward a fire on the mountainside, Allah spoke directly to him in the sacred valley of Tuwa and sent him to address Pharaoh gently. Musa prayed for an expanded heart, clarity of speech, and the help of his brother Harun.',
+        p: 'As an adult, Musa came to the aid of an oppressed man and unintentionally caused his attacker’s death; he immediately begged Allah’s forgiveness and left Egypt for Madyan, where he generously helped two women water their flock and started a family. Years later, drawn toward a fire on the mountainside, Allah spoke directly to him in the sacred valley of Tuwa and sent him to address Pharaoh gently. Musa prayed for an expanded heart, clarity of speech, and the help of his brother Harun.',
       },
       ar: {
         t: '٢. مدين والوادي المقدس وبداية الرسالة',
-        p: 'بعد سنوات في مدين أحسن فيها موسى إلى المرأتين وتزوّج وأقام، أبصر نارًا جانب الطور فكلّمه الله في الوادي المقدس طوى، وأرسله إلى فرعون ليخاطبه بقولٍ ليّن. فدعا موسى ربه أن يشرح صدره ويحلل عقدة من لسانه ويجعل أخاه هارون وزيرًا له.',
+        p: 'لما بلغ موسى أشده استغاثه رجل على عدوه فوكزه فقضى عليه دون قصد، فاستغفر الله فورًا ثم خرج إلى مدين حيث أحسن إلى المرأتين وتزوّج وأقام. وبعد سنوات أبصر نارًا جانب الطور فكلّمه الله في الوادي المقدس طوى، وأرسله إلى فرعون ليخاطبه بقولٍ ليّن. فدعا موسى ربه أن يشرح صدره ويحلل عقدة من لسانه ويجعل أخاه هارون وزيرًا له.',
       },
     },
     {

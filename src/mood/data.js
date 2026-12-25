@@ -83,7 +83,7 @@ export const MOODS = [
     id: 'lost',
     ico: '🧭',
     label: { fr: 'Perdu / En doute', en: 'Lost / Seeking guidance', ar: 'تائه / أبحث عن الهداية' },
-    verse: { s: 93, a: 7 },
+    verse: { s: 29, a: 69 },
     hadith: {
       fr: 'Ô Mes serviteurs, vous êtes tous égarés sauf celui que Je guide ; demandez-Moi donc la guidée et Je vous guiderai.',
       en: 'O My servants, all of you are astray except those whom I guide, so seek guidance from Me and I shall guide you.',
@@ -114,7 +114,7 @@ export const MOODS = [
       ph: 'Ya Hayyu ya Qayyum bi rahmatika astaghith, aslih li sha’ni kullahu wa la takilni ila nafsi tarfata ‘ayn.',
       fr: 'Ô Vivant, Ô Subsistant par Toi-même, j’implore secours auprès de Ta miséricorde ; arrange toute ma situation et ne me laisse pas à moi-même le temps d’un clin d’œil.',
       en: 'O Ever-Living, O Sustainer, in Your mercy I seek relief; rectify all of my affairs and do not leave me to myself for the blink of an eye.',
-      src: { fr: 'As-Sunan al-Kubra an-Nasa’i (bon/authentique)', en: 'As-Sunan al-Kubra an-Nasa’i (hasan/sahih)', ar: 'السنن الكبرى للنسائي (حسن/صحيح)' },
+      src: { fr: 'An-Nasa’i (Al-Kubra) 10405 (bon/authentique)', en: 'An-Nasa’i (Al-Kubra) 10405 (hasan/sahih)', ar: 'السنن الكبرى للنسائي 10405 (حسن/صحيح)' },
     },
   },
   {
@@ -142,8 +142,8 @@ export const MOODS = [
     label: { fr: 'Plein d’espoir', en: 'Hopeful / Joyful', ar: 'متفائل / سعيد' },
     verse: { s: 39, a: 53 },
     hadith: {
-      fr: 'Annoncez la bonne nouvelle et ne faites pas fuir ; facilitez et ne rendez pas les choses difficiles.',
-      en: 'Give glad tidings and do not drive people away; make things easy and do not make them difficult.',
+      fr: 'Facilitez et ne rendez pas les choses difficiles ; annoncez la bonne nouvelle et ne faites pas fuir.',
+      en: 'Make things easy and do not make them difficult; give glad tidings and do not drive people away.',
       ar: 'يسّروا ولا تعسّروا، وبشّروا ولا تنفّروا.',
       src: { fr: 'Sahih al-Bukhari 69 · Sahih Muslim 1734', en: 'Sahih al-Bukhari 69 · Sahih Muslim 1734', ar: 'صحيح البخاري 69 · صحيح مسلم 1734' },
     },

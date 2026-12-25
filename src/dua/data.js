@@ -21,7 +21,7 @@ export const DUA_THEMES = [
         ph: 'Allahumma bika asbahna, wa bika amsayna, wa bika nahya, wa bika namutu wa ilaykan-nushur.',
         fr: 'Ô Allah, c’est par Toi que nous sommes au matin, par Toi que nous sommes au soir, par Toi que nous vivons, par Toi que nous mourons et vers Toi sera la résurrection.',
         en: 'O Allah, by Your leave we have reached the morning and by Your leave we have reached the evening; by Your leave we live and die, and unto You is our resurrection.',
-        src: { fr: 'At-Tirmidhi 3391', en: 'At-Tirmidhi 3391', ar: 'سنن الترمذي 3391' },
+        src: { fr: 'Abu Dawud 5068', en: 'Abu Dawud 5068', ar: 'سنن أبي داود 5068' },
       },
       {
         ar: 'حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ',
@@ -29,6 +29,13 @@ export const DUA_THEMES = [
         fr: 'Allah me suffit ; nulle divinité à part Lui. En Lui je place ma confiance, et Il est le Seigneur du Trône immense.',
         en: 'Allah is sufficient for me; there is no deity except Him. On Him I have relied, and He is the Lord of the Great Throne.',
         src: { fr: 'Coran 9:129', en: 'Quran 9:129', ar: 'القرآن 9:129' },
+      },
+      {
+        ar: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
+        ph: 'Bismillahil-ladhi la yadurru ma‘asmihi shay’un fil-ardi wa la fis-sama’i wa huwas-sami‘ul-‘alim.',
+        fr: 'Au nom d’Allah, avec le Nom duquel rien ne peut nuire ni sur terre ni dans le ciel, et Il est Celui qui entend tout et sait tout. (3 fois)',
+        en: 'In the name of Allah, with whose Name nothing can harm on earth or in heaven, and He is the All-Hearing, All-Knowing. (3 times)',
+        src: { fr: 'Abu Dawud 5088 · At-Tirmidhi 3388', en: 'Abu Dawud 5088 · At-Tirmidhi 3388', ar: 'أبو داود 5088 · الترمذي 3388' },
       },
     ],
   },
@@ -44,6 +51,13 @@ export const DUA_THEMES = [
         fr: 'Nous voici au soir et la royauté appartient à Allah ; louange à Allah. Nulle divinité si ce n’est Allah Seul, sans associé ; à Lui la royauté et la louange, et Il est capable de toute chose.',
         en: 'We have reached the evening and at this very time all sovereignty belongs to Allah; praise is to Allah. None has the right to be worshipped except Allah alone, without partner; to Him belongs all sovereignty and praise, and He is over all things competent.',
         src: { fr: 'Sahih Muslim 2723', en: 'Sahih Muslim 2723', ar: 'صحيح مسلم 2723' },
+      },
+      {
+        ar: 'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ',
+        ph: 'Allahumma bika amsayna, wa bika asbahna, wa bika nahya, wa bika namutu wa ilaykal-masir.',
+        fr: 'Ô Allah, c’est par Toi que nous sommes au soir, par Toi que nous sommes au matin, par Toi que nous vivons, par Toi que nous mourons et vers Toi est le devenir.',
+        en: 'O Allah, by Your leave we have reached the evening and by Your leave we have reached the morning; by Your leave we live and die, and unto You is our return.',
+        src: { fr: 'Sunan Ibn Majah 3868', en: 'Sunan Ibn Majah 3868', ar: 'سنن ابن ماجه 3868' },
       },
       {
         ar: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',

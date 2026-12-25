@@ -54,11 +54,11 @@ export const JANAZA_STEPS = [
   {
     title: { fr: 'Troisième takbir : l’invocation pour le défunt', en: 'Third takbir: supplication for the deceased', ar: 'التكبيرة الثالثة: الدعاء للميت' },
     text: {
-      fr: ['Dites « Allahu akbar », puis invoquez Allah sincèrement pour le défunt. L’une de ces invocations suffit, et vous pouvez aussi le faire avec vos propres mots.', 'La deuxième est dite pour un homme. Pour une femme, remplacez « -hu » et « -hi » (lui) par « -ha » (elle).',
+      fr: ['Dites « Allahu akbar », puis invoquez Allah sincèrement pour le défunt. L’une de ces invocations suffit, et vous pouvez aussi le faire avec vos propres mots.', 'Les pronoms finaux de la première (ajrahu, ba‘dah) et toute la deuxième sont formulés pour un homme. Pour une femme, remplacez « -hu » et « -hi » (lui) par « -ha » (elle).',
         'Pour un enfant, demandez aussi le pardon et la miséricorde pour ses parents.'],
-      en: ['Say “Allahu akbar”, then call upon Allah sincerely for the deceased. One of these supplications is enough, and you may also use your own words.', 'The second is worded for a man. For a woman, replace “-hu” and “-hi” (him) with “-ha” (her).',
+      en: ['Say “Allahu akbar”, then call upon Allah sincerely for the deceased. One of these supplications is enough, and you may also use your own words.', 'The ending of the first (ajrahu, ba‘dah) and the whole second supplication are worded for a man. For a woman, replace “-hu” and “-hi” (him) with “-ha” (her).',
         'For a child, also ask forgiveness and mercy for the parents.'],
-      ar: ['قل «الله أكبر»، ثم أخلص الدعاء للميت. ويكفي أحد هذين الدعاءين، ولك أن تدعو بغيرهما.', 'والثاني بصيغة المذكر، فإن كانت امرأة فأنّث الضمير: «اللهم اغفر لها وارحمها».', 'وإن كان طفلًا فادعُ لوالديه بالمغفرة والرحمة.'],
+      ar: ['قل «الله أكبر»، ثم أخلص الدعاء للميت. ويكفي أحد هذين الدعاءين، ولك أن تدعو بغيرهما.', 'وآخر الأول (أجره، بعده) والدعاء الثاني كله بصيغة المذكر؛ فإن كانت امرأة فأنّث الضمير: «أجرها، بعدها» و«اللهم اغفر لها وارحمها».', 'وإن كان طفلًا فادعُ لوالديه بالمغفرة والرحمة.'],
     },
     duas: [{
       ar: 'اللَّهُمَّ اغْفِرْ لِحَيِّنَا وَمَيِّتِنَا، وَشَاهِدِنَا وَغَائِبِنَا، وَصَغِيرِنَا وَكَبِيرِنَا، وَذَكَرِنَا وَأُنْثَانَا، اللَّهُمَّ مَنْ أَحْيَيْتَهُ مِنَّا فَأَحْيِهِ عَلَى الْإِسْلَامِ، وَمَنْ تَوَفَّيْتَهُ مِنَّا فَتَوَفَّهُ عَلَى الْإِيمَانِ، اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهُ وَلَا تُضِلَّنَا بَعْدَهُ',
@@ -115,9 +115,9 @@ export const JANAZA_STEPS = [
     plain: true,
     title: { fr: 'Présenter ses condoléances', en: 'Offering condolences', ar: 'التعزية' },
     text: {
-      fr: ['Voici ce que le Prophète ﷺ a fait dire à sa fille qui perdait son enfant :'],
-      en: ['This is what the Prophet ﷺ sent word to his daughter who was losing her child:'],
-      ar: ['هذا ما أرسل به النبي ﷺ إلى ابنته حين حضر ولدها الموت:'],
+      fr: ['Voici ce que le Prophète ﷺ a fait dire à sa fille qui perdait son enfant :', 'En vous adressant directement à une personne endeuillée, remplacez la fin (« faltasbir waltahtasib ») par « fasbir wahtasib » (pour un homme) ou « fasbiri wahtasibi » (pour une femme).'],
+      en: ['This is what the Prophet ﷺ sent word to his daughter who was losing her child:', 'When speaking directly to someone bereaved, replace the ending (“faltasbir waltahtasib”) with “fasbir wahtasib” (to a man) or “fasbiri wahtasibi” (to a woman).'],
+      ar: ['هذا ما أرسل به النبي ﷺ إلى ابنته حين حضر ولدها الموت:', 'وعند مخاطبة المُعزّى مباشرة يُقال في آخره: «فاصبر واحتسب» للرجل، أو «فاصبري واحتسبي» للمرأة.'],
     },
     duas: [{
       ar: 'إِنَّ لِلَّهِ مَا أَخَذَ وَلَهُ مَا أَعْطَى، وَكُلٌّ عِنْدَهُ بِأَجَلٍ مُسَمًّى، فَلْتَصْبِرْ وَلْتَحْتَسِبْ',

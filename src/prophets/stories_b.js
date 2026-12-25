@@ -267,7 +267,7 @@ export const STORIES_B = {
   ],
   muhammad: [
     {
-      refs: [[96, 1, 5], [93, 1, 11], [74, 1, 7]],
+      refs: [[96, 1, 5], [93, 1, 11], [73, 1, 8], [74, 1, 7]],
       fr: {
         t: '1. La première révélation et le réconfort',
         p: 'À La Mecque, la révélation s’ouvrit par un mot fondateur : « Lis ! au nom de ton Seigneur qui a créé. » Bouleversé par l’ampleur de la mission, le Prophète Muhammad ﷺ reçut ensuite la tendresse et le soutien des sourates Al-Muzzammil, Al-Muddaththir et Ad-Duha : son Seigneur ne l’avait ni abandonné ni détesté, et allait le combler de Ses bienfaits.',
@@ -278,7 +278,7 @@ export const STORIES_B = {
       },
       ar: {
         t: '١. بداية الوحي والطمأنينة',
-        p: 'بدأ الوحي في مكة بكلمة خالدة: «اقرأ باسم ربك الذي خلق». ومع ثقل الأمانة أنزل الله آيات السكينة والتثبيت مثل سورة الضحى، يؤكد له فيها أن ربه ما ودّعه وما قلى وأنه سيعطيه فيرضى.',
+        p: 'بدأ الوحي في مكة بكلمة خالدة: «اقرأ باسم ربك الذي خلق». ومع ثقل الأمانة أنزل الله آيات السكينة والتثبيت في سور المزمل والمدثر والضحى، يؤكد له فيها أن ربه ما ودّعه وما قلى وأنه سيعطيه فيرضى.',
       },
     },
     {

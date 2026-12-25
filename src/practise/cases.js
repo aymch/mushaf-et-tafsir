@@ -143,9 +143,9 @@ const ILLNESS = [
   {
     title: { fr: 'Sinon, allongé', en: 'Otherwise, lying down', ar: 'فإن لم تستطع فعلى جنب' },
     text: {
-      fr: ['Sur le côté, le droit de préférence, le visage vers la Qibla.', 'Si c’est impossible : sur le dos, les pieds vers la Qibla.', 'Bougez la tête pour l’inclinaison et la prosternation. Si même cela est impossible, faites la prière dans votre cœur.'],
-      en: ['On your side, preferably the right, facing the Qibla.', 'If that is not possible: on your back, feet towards the Qibla.', 'Move your head for bowing and prostration. If even that is impossible, pray in your heart.'],
-      ar: ['على جنبك، والأيمن أفضل، ووجهك إلى القبلة.', 'فإن لم تستطع فمستلقيًا على ظهرك ورجلاك إلى القبلة.', 'وأومئ برأسك للركوع والسجود، فإن عجزت فصلِّ بقلبك.'],
+      fr: ['Sur le côté, le droit de préférence, le visage vers la Qibla.', 'Si c’est impossible : sur le dos, les pieds vers la Qibla.', 'Bougez la tête pour l’inclinaison et la prosternation. Si même cela est impossible, récitez avec la langue si vous le pouvez, sinon faites la prière dans votre cœur.'],
+      en: ['On your side, preferably the right, facing the Qibla.', 'If that is not possible: on your back, feet towards the Qibla.', 'Move your head for bowing and prostration. If even that is impossible, recite with your tongue if you can, otherwise pray in your heart.'],
+      ar: ['على جنبك، والأيمن أفضل، ووجهك إلى القبلة.', 'فإن لم تستطع فمستلقيًا على ظهرك ورجلاك إلى القبلة.', 'وأومئ برأسك للركوع والسجود، فإن عجزت فاقرأ بلسانك إن قدرت، وإلا فصلِّ بقلبك.'],
     },
     src: src([BUKHARI, 1117]),
   },
@@ -208,9 +208,9 @@ const FORGET = [
     plain: true,
     title: { fr: 'Vous avez ajouté quelque chose', en: 'You added something', ar: 'زدت في الصلاة' },
     text: {
-      fr: ['Par exemple une cinquième rak‘a. Si vous vous en rendez compte pendant, arrêtez-la et asseyez-vous pour finir.', 'Prosternez-vous deux fois après le salam.'],
-      en: ['For example a fifth rak‘ah. If you realise during it, stop it and sit down to finish.', 'Prostrate twice after the salam.'],
-      ar: ['كركعة خامسة، فإن ذكرت في أثنائها فاجلس وأتمّ.', 'واسجد سجدتين بعد السلام.'],
+      fr: ['Par exemple une cinquième rak‘a. Si vous vous en rendez compte pendant, arrêtez-la et asseyez-vous aussitôt : récitez le tashahhud (si vous ne l’aviez pas déjà fait), puis faites le salam.', 'Prosternez-vous ensuite deux fois, puis dites de nouveau le salam.'],
+      en: ['For example a fifth rak‘ah. If you realise during it, stop it and sit down at once: recite the tashahhud (if you have not already done so), then say the salam.', 'Then prostrate twice and say the salam again.'],
+      ar: ['كركعة خامسة، فإن ذكرت في أثنائها فاجلس فورًا واقرأ التشهد (إن لم تكن قرأته) ثم سلّم.', 'ثم اسجد سجدتين وسلّم مرة أخرى.'],
     },
     src: src([BUKHARI, 1226]),
   },

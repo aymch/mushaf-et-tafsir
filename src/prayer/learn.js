@@ -1,13 +1,25 @@
 // Learning to pray: the steps of the prayer, on their own screen. Only in the edition with the library.
 import { $, el } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
-import { SALAH_STEPS, poseSvg } from './guide.js';
+import { showScreen } from '../listen/screen.js';
+import { go } from '../reader/tafsir.js';
+import { SALAH_OVERVIEW, SALAH_STEPS, poseSvg } from './guide.js';
 
 function render() {
   const code = currentLang();
   const isAr = code === 'ar';
   const frag = document.createDocumentFragment();
   frag.append(el('p', 'hint p-disclaimer', t('prGuideNote')));
+
+  // Daily prayers overview (rak‘at & aloud/quiet)
+  const over = el('article', 'pr-step om-step fq-body');
+  if (isAr) over.dir = 'rtl';
+  const oh = el('h2');
+  oh.append(el('span', '', SALAH_OVERVIEW.title[code] || SALAH_OVERVIEW.title.fr));
+  const ul = el('ul', 'fq-list');
+  ul.append(...SALAH_OVERVIEW.rows.map(r => el('li', '', r[code] || r.fr)));
+  over.append(oh, ul, el('p', 'hint', SALAH_OVERVIEW.structure[code] || SALAH_OVERVIEW.structure.fr));
+  frag.append(over);
 
   // Salah steps
   SALAH_STEPS.forEach(st => {
@@ -25,6 +37,14 @@ function render() {
       const tr = el('p', 'dua-tr', st.tr[code] || st.tr.fr);
       card.append(ph, tr);
     }
+    if (st.openSurah) {
+      const b = el('button', '', `${t('pRead')} · Al-Fatiha`);
+      if (isAr) b.textContent = `${t('pRead')} · الفاتحة`;
+      b.type = 'button';
+      b.onclick = () => { showScreen('read'); go(st.openSurah, 1); };
+      card.append(b);
+    }
+    if (st.src) card.append(el('p', 'hint om-src', st.src[code] || st.src.fr));
     frag.append(card);
   });
 

@@ -15,13 +15,13 @@ export const OMRA_STEPS = [
     text: {
       fr: ['Il est recommandé de se laver entièrement (ghusl), y compris pour la femme qui a ses règles ou ses lochies.',
         'L’homme peut se parfumer le corps, mais pas les vêtements d’ihram. Il enlève tout vêtement ajusté au corps et porte deux pièces de tissu, de préférence blanches et propres.',
-        'La femme garde ses vêtements habituels, sans parure. Elle retire niqab, burqa et gants, et se couvre avec un autre tissu devant les hommes étrangers.'],
+        'La femme garde ses vêtements habituels, sans parure. Elle ne porte ni niqab, ni burqa, ni gants ; si elle couvre son visage devant les hommes étrangers, elle utilise un autre tissu.'],
       en: ['A full wash (ghusl) is recommended, also for a woman in menses or post-natal bleeding.',
         'A man may perfume his body but not his ihram clothes. He takes off all form-fitting clothing and wears two sheets, preferably white and clean.',
-        'A woman keeps her normal clothes, without adornment. She takes off niqab, burqa and gloves, and covers with other cloth in front of unrelated men.'],
+        'A woman keeps her normal clothes, without adornment. She does not wear niqab, burqa or gloves; if she covers her face in front of unrelated men, she uses another cloth.'],
       ar: ['يُستحب الاغتسال والتنظف، وكذلك المرأة ولو كانت حائضًا أو نفساء.',
         'للرجل أن يتطيب في بدنه دون ملابس إحرامه، ويتجرد من المخيط ويلبس إزارًا ورداءً، ويُستحب أن يكونا أبيضين نظيفين.',
-        'تُحرم المرأة في ملابسها العادية التي ليس فيها زينة، وتترك النقاب والبرقع والقفازين، وتستتر عن الرجال الأجانب بغير ذلك.'],
+        'تُحرم المرأة في ملابسها العادية التي ليس فيها زينة، وتترك النقاب والبرقع والقفازين، وإن غطّت وجهها عن الرجال الأجانب فتفعل بغير ذلك.'],
     },
   },
   {
@@ -104,9 +104,9 @@ export const OMRA_STEPS = [
   {
     title: { fr: 'Le sa‘i : 7 trajets', en: 'Sa‘i: 7 laps', ar: 'السعي: 7 أشواط' },
     text: {
-      fr: ['Allez à Safa. En y arrivant, récitez le début de ce verset :'],
-      en: ['Go to Safa. On reaching it, recite the beginning of this verse:'],
-      ar: ['اخرج إلى الصفا، واقرأ عنده أول هذه الآية:'],
+      fr: ['Allez à Safa. En y arrivant la première fois, récitez le début de ce verset, puis dites : « Abda’u bima bada’Allahu bih » (Je commence par ce par quoi Allah a commencé — Sahih Muslim 1218) :'],
+      en: ['Go to Safa. On reaching it the first time, recite the beginning of this verse, then say: “Abda’u bima bada’Allahu bih” (I begin with what Allah began with — Sahih Muslim 1218):'],
+      ar: ['اخرج إلى الصفا، واقرأ عنده في المرة الأولى أول هذه الآية، ثم قل: «أبدأ بما بدأ الله به» (صحيح مسلم 1218):'],
     },
     verse: [2, 158],
     after: {
