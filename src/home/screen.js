@@ -3,7 +3,7 @@ import { core, getPage, getTr, getTrNotes, pageVerses, surahName, verseIndex } f
 import { $, el, icon } from '../dom.js';
 import { applyLang, applyLangDefaults, currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
-import { chrome, redraw, show, syncStudyMode } from '../reader/pages.js';
+import { chrome, drawn, redraw, show, syncStudyMode } from '../reader/pages.js';
 import { translation } from '../reader/study.js';
 import { openTafsir } from '../reader/tafsir.js';
 import { leftText, openMemo, refreshMemo, todo, versesLeft } from '../memo/dashboard.js';
@@ -136,7 +136,7 @@ async function drawCard(key, verse, next, friday) {
 function openReader(p = prefs.page) {
   showScreen('read');
   syncStudyMode();
-  return show(p, { top: p !== prefs.page });
+  return show(p, { top: p !== drawn });
 }
 
 export function wireHome() {

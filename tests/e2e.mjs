@@ -641,6 +641,32 @@ const tests = {
     check('kept in the backup', await until(async () => await text(q, '#dailyPage') === 'Hizb 5' && (await text(q, '#dailySurah')).includes('2:285–286')), await text(q, '#home'));
     await other.close();
   },
+  async 'free reading beside the daily one'() {
+    const { page: p, context } = await open({ page: 200, lang: 'fr' });
+    const foot = n => p.waitForFunction(x => document.querySelector('.leaf-foot').textContent === x, String(n)), at = async () => (await stored(p, 'journey')).reading.at;
+    const mode = () => text(p, '#readMode'), goto = async n => { await p.evaluate(x => { location.hash = '#page-' + x; }, n); await foot(n); };
+    await p.click('#hubRead'); await foot(200); check('no daily reading: nothing to say', await p.locator('#readMode').isHidden()); await home(p);
+    await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');
+    check('it is said what counts', (await text(p, '#readPlan')).includes('Lecture libre'));
+    await home(p); await p.click('#hubRead'); await foot(200);
+    check('read freely: said, with the way to the daily reading', (await mode()).includes('Lecture libre') && (await mode()).includes('Lecture du jour ›') && await p.locator('#modeBar').isHidden(), await mode());
+    await goto(57); await p.click('#next'); await foot(58); await p.click('#next'); await foot(59);
+    check('the same pages read freely do not count', await at() === 57, await at());
+    await goto(201); await p.click('#modeGo'); await foot(57);
+    check('the daily reading: how far it is', (await mode()).includes('Lecture du jour') && (await mode()).includes('0 / 5 pages') && await p.locator('#modeBar').isVisible() && await p.locator('#modeGo').isHidden(), await mode());
+    await p.click('#next'); await foot(58); check('it counts', await at() === 58 && (await mode()).includes('1 / 5 pages'), await mode());
+    await p.click('#fsBtn'); await p.waitForTimeout(300); check('nothing above the page in full screen', await p.locator('#readMode').isHidden());
+    await p.touchscreen.tap(180, 14); await p.waitForTimeout(300);
+    const l = await layout(p); check('fits', sound(l) && await p.evaluate(() => document.querySelector('footer').getBoundingClientRect().bottom <= innerHeight + 1), l);
+    await goto(300); check('elsewhere: reading freely', (await mode()).includes('Lecture libre'), await mode());
+    await p.click('#next'); await foot(301); check('the place is kept', await at() === 58);
+    await p.click('#modeGo'); await foot(58); check('and taken up again', (await mode()).includes('1 / 5 pages'), await mode());
+    for (const n of [59, 60, 61, 62]) { await p.click('#next'); await foot(n); }
+    check('goal reached', (await mode()).includes('Objectif atteint') && (await p.locator('#toast').textContent()).includes('Objectif'), await mode());
+    await home(p); await p.click('#hubRead'); await foot(301); check('the free reading has its own place; nothing more to offer', await p.locator('#readMode').isHidden(), await mode());
+    await home(p); await p.evaluate(() => document.dispatchEvent(new Event('langchange'))); check('kept', (await stored(p, 'prefs')).page === 301 && await at() === 62);
+    await context.close();
+  },
   async 'daily reading and memorisation'() {
     const { page: p, context } = await open({});
     await p.click('#dailyOpen');

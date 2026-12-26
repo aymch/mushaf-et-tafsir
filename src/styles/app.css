@@ -28,6 +28,15 @@ button:disabled{opacity:.4;cursor:default}
 .gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
 header{display:flex;gap:8px;align-items:center;padding-block:6px}
+/* what is being read: the daily reading and how far it is, or freely */
+#readGo+.hint{margin-top:8px}
+#readMode{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;min-height:28px;font-size:13px}
+#readMode b{flex:1 1 0;min-width:0;font-weight:600;color:var(--green);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#readMode[data-free=true] b{color:var(--muted);font-weight:500}
+#readMode span{color:var(--muted);font-variant-numeric:tabular-nums}
+#readMode progress{flex:1 0 100%;height:4px;margin:0 0 4px}
+#readMode button{position:relative;min-height:28px;padding:0 12px;border-radius:999px;color:var(--green);font-weight:600}
+#readMode button::after{content:"";position:absolute;inset:-8px 0} /* easier to touch than it looks */
 #navBtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.2;text-align:left;min-width:0;flex:1 1 150px;max-width:340px;min-height:46px;padding:0 4px;background:transparent}
 #navBtn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #navBtn small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -204,7 +213,7 @@ dialog::backdrop{background:rgba(5,12,9,.55)}
   .views{order:3;flex:1 1 100%}.views .seg{flex:1;min-width:0}.long{display:none}.short{display:inline}
 }
 main[data-mode=memo] #study{display:none}
-body.practising header,body.practising footer{display:none}
+body.practising header,body.practising footer,body.practising #readMode{display:none}
 #memoBar{border-top:1px solid var(--gold);background:var(--surface);padding-block:8px;display:flex;flex-direction:column;gap:7px;max-width:100%;overflow-x:hidden}
 #memoBar>*{width:100%;max-width:760px;margin-inline:auto;min-width:0}
 .mrow{display:flex;gap:6px;align-items:center;min-width:0}
@@ -261,10 +270,10 @@ button:has(>.ico):not(.round){display:inline-flex;align-items:center;justify-con
 .primary>.ico [style],.primary>.ico{--gold:currentColor}
 .pr-loc .ico,.hint>.ico,.hp-head .ico{display:inline-block;width:1.35em;height:1.35em;margin-inline-end:5px;vertical-align:-.3em}
 .hp-head .ico{color:var(--green)}
-body:not([data-screen=read]) header,body:not([data-screen=read]) main,body:not([data-screen=read]) footer{display:none}
+body:not([data-screen=read]) header,body:not([data-screen=read]) #readMode,body:not([data-screen=read]) main,body:not([data-screen=read]) footer{display:none}
 body[data-screen=lang] #topbar,body[data-screen=home] #topbar,body[data-screen=read] #topbar{display:none}
 body.immersive{padding-top:0;padding-bottom:0}
-body.chrome-hidden header,body.chrome-hidden footer,body.chrome-hidden #study .opts{display:none!important}
+body.chrome-hidden header,body.chrome-hidden #readMode,body.chrome-hidden footer,body.chrome-hidden #study .opts{display:none!important}
 body.chrome-hidden main[data-mode=page] #study{display:none!important}
 
 /* welcome language picker & home hub */

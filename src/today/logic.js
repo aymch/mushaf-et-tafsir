@@ -52,10 +52,9 @@ export function surahDay(g, date, first) {
   if (g.every === 'once') return g.done ? null : { ...g, date };
   return newSurah(g.s, g.every, date, first, g.a, g.b);
 }
-/** The reader goes from page `last` to `page`. opened: the surah was opened from its own button, any of its pages counts. */
-export function moveSurah(g, page, last, [first, end], opened) {
+/** The reader, who opened this surah from its own button, goes from page `last` to `page`: any of its pages counts. */
+export function moveSurah(g, page, last, [first, end]) {
   if (g.done || page === g.at) return g;
   if (last === end && page === end + 1 && g.at === end) return { ...g, done: true };
-  const step = last === g.at && Math.abs(page - g.at) === 1;
-  return page >= first && page <= end && (opened || step) ? { ...g, at: page } : g;
+  return page >= first && page <= end ? { ...g, at: page } : g;
 }

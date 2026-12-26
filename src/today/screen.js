@@ -11,8 +11,8 @@ import { showScreen } from '../listen/screen.js';
 import { SIZE, addSurah, bounds, journey, reading, saveJourney, setReading, span, surahLabel, surahs, unitName } from './store.js';
 import { PAGES, finish, portion } from './logic.js';
 import { wireNote } from './journal.js';
-import { follow, wireTracking } from './track.js';
-import { KAHF, renderSurahs } from './surahs.js';
+import { follow, resumable, wireTracking } from './track.js';
+import { KAHF, readSurah, renderSurahs } from './surahs.js';
 import { toast } from '../ui/elements.js';
 import { canRemind, setReminder } from './reminder.js';
 
@@ -88,9 +88,6 @@ function renderReading() {
   $('readState').textContent = [r.u && unitName(r), t('readRange')(p.pages[0], p.to), t('readCount')(p.count, p.pages.length)].filter(Boolean).join(' · ');
   $('readGo').textContent = p.done ? t('readMore')(next) : t('readGo')(next);
   $('readMark').hidden = p.done;
-  // reading elsewhere than in the portion: offer to go on from there
-  $('readHere').hidden = Boolean(r.u) || p.pages.includes(prefs.page) || prefs.page === next;
-  $('readHere').textContent = t('readHere')(prefs.page);
 }
 
 function renderMemo() {
@@ -121,7 +118,7 @@ export function readNow() { const p = reading().at; showScreen('read'); syncStud
 function wireReading() {
   $('readGo').onclick = readNow;
   $('readMark').onclick = () => setReading(finish(reading()));
-  $('readHere').onclick = () => setReading({ from: prefs.page, at: prefs.page });
+  $('modeGo').onclick = () => { const k = resumable(); if (k === 'daily') readNow(); else if (k) readSurah(k); };
   const close = () => { editing = false; renderToday(); };
   $('readEdit').onclick = () => { openForm(reading().u || 'page'); renderToday(); };
   $('readAdd').onclick = () => { openForm(reading().set ? 'surah' : 'page'); renderToday(); };

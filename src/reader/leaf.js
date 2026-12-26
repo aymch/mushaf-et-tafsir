@@ -104,7 +104,9 @@ export function fit() {
   if (!narrow) size = Math.min(size, roomH / (15 * 1.72));
   size = Math.max(size, 12);
   const width = opening ? Math.min(roomW, size * 17) : Math.min(roomW, widest * size / 100 * 1.012);
-  const high = Math.max(size * 1.72, narrow && view === 'page' ? Math.min(roomH / current.l.length, size * (opening ? 3.4 : 2.6)) : 0), zoom = textZoom(leaf);
+  // a little closer than usual when that is enough to show the whole page
+  const share = narrow && view === 'page' ? Math.min(roomH / current.l.length, size * (opening ? 3.4 : 2.6)) : 0;
+  const high = share >= size * 1.6 ? share : size * 1.72, zoom = textZoom(leaf);
   box.style.width = width + 'px';
   box.style.fontSize = size / zoom + 'px';
   [...box.children].forEach((row, i) => {

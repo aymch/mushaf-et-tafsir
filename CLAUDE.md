@@ -83,6 +83,8 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   les réglages). Un passage à mémoriser est un élément de `mushaf-hifz-v1` avec une échéance `by` et ses versets acquis `ok` et hésitants `hes`, retirés quand tout est acquis.
   Une sourate, en entier ou de tel verset à tel verset (`surahs.js`, `journey.surahs`, repérée par `surahKey`) : une fois, chaque vendredi ou chaque jour, sans déplacer la lecture du jour ;
   ouverte par son bouton, elle seule avance (`follow` dans `track.js`).
+  « Lecture libre » (accueil, recherche, verset du jour) ne compte jamais et garde sa propre page (`prefs.page`) ; seule la lecture ouverte depuis le quotidien compte.
+  `#readMode`, sous l’en-tête du lecteur, dit laquelle est ouverte ; sauter ailleurs dans le mushaf fait passer en lecture libre, avec un bouton pour reprendre.
 - `src/quiz/` : tirage des questions (`questions.js`) et affichage (`view.js`).
 - `src/backup.js` : export et import des données personnelles. Toute nouvelle donnée enregistrée doit y être
   ajoutée, avec sa validation.

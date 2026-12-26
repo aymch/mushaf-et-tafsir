@@ -102,7 +102,7 @@
     <section class="daily" aria-labelledby="dailyOpen">
       <button type="button" id="dailyOpen"><b data-i18n="todayTitle">Mon quotidien coranique</b><span aria-hidden="true">›</span></button>
       <div class="daily-tiles">
-        <button type="button" id="dailyRead"><small data-i18n="hubRead">Lecture</small><b id="dailyPage"></b><progress id="dailyReadBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyReadLeft"></span></button>
+        <button type="button" id="dailyRead"><small data-i18n="readTitle">Lecture du jour</small><b id="dailyPage"></b><progress id="dailyReadBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyReadLeft"></span></button>
         <button type="button" id="dailyMemo"><small data-i18n="hubMemo">Mémorisation</small><b id="dailyPassage"></b><progress id="dailyMemoBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyMemoLeft"></span></button>
       </div>
       <button type="button" id="dailySurah" hidden><b id="dailySurahName"></b><span id="dailySurahLeft"></span></button>
@@ -110,7 +110,7 @@
     <div class="hub-grid">
       <button type="button" id="hubRead" class="hub-card primary-card">
         <span class="hub-ico" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>
-        <b data-i18n="hubRead">Lecture</b>
+        <b data-i18n="hubRead">Lecture libre</b>
       </button>
       <button type="button" id="hubMemo" class="hub-card">
         <span class="hub-ico" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg></span>
@@ -143,6 +143,7 @@
     <button type="button" id="setBtn" class="round" aria-haspopup="dialog" data-i18n-aria="settings" aria-label="Réglages"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></button>
   </div>
 </header>
+<div id="readMode" class="gutter" hidden><b id="modeName"></b><span id="modeState"></span><button type="button" id="modeGo" hidden></button><progress id="modeBar" max="1" value="0" aria-hidden="true"></progress></div>
 
 <main class="gutter" id="stage" data-mode="page" data-has-study="false">
   <section id="leafWrap" aria-label="Page du mushaf"><p class="msg">Ouverture du mushaf…</p></section>
@@ -167,7 +168,7 @@
   <div class="wrap">
     <h1 data-i18n="todayTitle">Mon quotidien coranique</h1>
     <article class="box main-box" id="readBox">
-      <h2 data-i18n="readTitle">Lecture du Coran</h2>
+      <h2 data-i18n="readTitle">Lecture du jour</h2>
       <form id="readForm" hidden novalidate>
         <p class="big" data-i18n="readAsk">Que souhaitez-vous lire ?</p>
         <p id="readHint" class="hint"></p>
@@ -193,7 +194,8 @@
         <progress id="readBar" max="1" value="0" aria-labelledby="readState"></progress>
         <p id="readState" class="hint"></p>
         <button type="button" id="readGo" class="primary"></button>
-        <div class="row wrap-row"><button type="button" id="readEdit" data-i18n="readEdit">Modifier ma lecture</button><button type="button" id="readMark" class="quiet" data-i18n="readMark">Je les ai lues ailleurs</button><button type="button" id="readHere" class="quiet" hidden></button><button type="button" id="readStop" class="quiet" data-i18n="btnRemove">Retirer</button></div>
+        <p class="hint" data-i18n="readOnly">Seule cette lecture compte. La « Lecture libre » de l’accueil n’y change rien.</p>
+        <div class="row wrap-row"><button type="button" id="readEdit" data-i18n="readEdit">Modifier ma lecture</button><button type="button" id="readMark" class="quiet" data-i18n="readMark">Je les ai lues ailleurs</button><button type="button" id="readStop" class="quiet" data-i18n="btnRemove">Retirer</button></div>
       </div>
       <div id="surahList"></div>
       <button type="button" id="readAdd" class="add" data-i18n="readAdd">+ Ajouter une lecture</button>

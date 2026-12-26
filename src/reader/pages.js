@@ -12,6 +12,7 @@ import { syncFullscreen } from '../native.js';
 import { fail, leafWrap, stage } from '../ui/elements.js';
 
 export let page = 1, token = 0;
+export let drawn = 0; // the page on the screen of the reader, or on its way there
 export const setPage = p => { page = Math.min(604, Math.max(1, Math.round(p) || 1)); };
 /* ---------- page change ---------- */
 // The next page comes from the left, as in an Arabic book.
@@ -31,10 +32,11 @@ export function chrome() {
   paintBookmarks();
 }
 export async function show(p, { top = true } = {}) {
-  const was = page;
+  const was = drawn;
   page = Math.min(604, Math.max(1, Math.round(p) || 1));
-  prefs.page = page; save();
-  document.dispatchEvent(new Event('page'));
+  drawn = page;
+  // the daily reading keeps its own place (track.js): the page saved is the one read freely
+  if (document.dispatchEvent(new Event('page', { cancelable: true }))) { prefs.page = page; save(); }
   try { history.replaceState(null, '', '#page-' + page); } catch {}
   chrome();
   const mine = ++token, way = top && !practice && Math.abs(page - was) === 1 ? page - was : 0;
