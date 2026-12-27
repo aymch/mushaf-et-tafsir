@@ -34,7 +34,7 @@ function repairPrefs() {
   prefs.tips = TIPS.filter(id => prefs.tips.includes(id));
   for (const k of ['omraTawaf', 'omraSai']) if (!int(prefs[k], 0, 7)) prefs[k] = 0;
   if (!core.tr.some(t => t.id === prefs.tr)) prefs.tr = 'fr1';
-  if (!core.tf.some(t => t.id === prefs.tf)) prefs.tf = 'mukhtasar-fr';
+  if (!core.tf.some(t => t.id === prefs.tf)) prefs.tf = String(prefs.tf).endsWith('-en') ? 'mukhtasar-en' : 'mukhtasar-fr';
   if (![null, 'page', 'split', 'verses'].includes(prefs.mode)) prefs.mode = null;
 }
 

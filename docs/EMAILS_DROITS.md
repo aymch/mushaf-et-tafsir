@@ -71,32 +71,30 @@ https://aymch.github.io/mushaf-et-tafsir/
 
 ---
 
-## 2. Al Quran Cloud / Islamic Network (audio)
-- **Conditions officielles :** https://alquran.cloud/terms-and-conditions
-- **Contact / forum officiel :** https://community.islamic.network/
-- **Note :** l’usage personnel/éducatif gratuit est déjà couvert par leurs conditions ; ce message sert à prévenir si l’application dépasse une audience modeste.
+## 2. Islamic Network (récitations)
+- **Conditions :** https://alquran.cloud/terms-and-conditions (pas d’autorisation écrite de leur part ; ils demandent aux grandes applications de les contacter)
+- **Où écrire :** leur forum, https://community.islamic.network/ (sans doute public : ne pas y mettre d’adresse e-mail)
+- **Titre :** `Free, ad-free Quran app using your audio CDN`
+- Le même texte convient à everyayah.com, par leur page d’aide : https://quran.zendesk.com/hc/en-us
 
 ```text
 Assalamu alaikum,
 
-I am launching a free, ad-free, non-commercial Quran app ("Al-Khalil") that streams audio directly from cdn.islamic.network with full attribution and a link to alquran.cloud/terms-and-conditions.
+I am about to publish "Al-Khalil", a free Quran app with no ads and no subscriptions. It plays recitations from your servers, and users can download surahs to listen offline. You are credited in the app.
 
-I wanted to let you know about our usage and verify that everything complies with your guidelines, and confirm how best to handle any future takedown request from a reciter.
+- Is this fine with you, or is there a limit I should respect as the number of users grows?
+- If a reciter asks for a recording to be removed, how will I be told? I will remove it promptly.
 
-Thank you for providing this valuable service to the community.
+Thank you for this service. May Allah reward you.
 
-Best regards,
 Aymen
-aymen.chamame@gmail.com
 https://aymch.github.io/mushaf-et-tafsir/
 ```
 
 ---
 
-## 3. Tafsirs modernes anglophones (*Ibn Kathir abridged*, *Ma‘ariful Quran*)
-Si tu souhaites garder ces deux éditions anglaises après le test fermé :
-- Vérifie les conditions sur **Quran.com / QUL Tarteel** : https://api-docs.quran.foundation/legal/developer-terms/
-- Sinon, tu peux simplement les retirer avant le lancement public et conserver les tafsirs classiques du domaine public (*At-Tabari, Al-Baghawi, Al-Qurtubi, Ibn Kathir arabe, Al-Jalalayn AR/EN, As-Sa‘di*).
+## 3. Tafsirs anglais retirés (*Ibn Kathir abridged*, *Ma‘ariful Quran*)
+Retirés de l’app le 27 décembre 2026. Pour les remettre, il faut l’accord écrit des éditeurs (Darussalam ; Maktaba Darul-Uloom Karachi).
 
 ---
 

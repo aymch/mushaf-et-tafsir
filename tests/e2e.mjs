@@ -368,13 +368,19 @@ const tests = {
     await white.context.close();
     const wind = await card({ prayerCity: 'paris' }, { hour: 14, sky: ['partlycloudy_day', 10, 9] });
     check('in the wind', await until(async () => await wind.title() === 'Quand le vent souffle'), await wind.title()); await wind.context.close();
-    const day = await card({ prayerCity: 'paris', weather: false }, { hour: 0, h: 780 }), alone = [], seen = new Set();
+    const day = await card({ prayerCity: 'paris', weather: false }, { hour: 0, h: 780 }), alone = [], big = [], seen = new Set();
+    await day.page.evaluate(() => document.fonts.ready);
     for (let h = 0; h < 48; h++) {
       const at = new Date(2026, 11, 27, h, 30);
       await day.page.clock.setSystemTime(at); await day.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await day.page.waitForTimeout(60);
       seen.add(await day.title()); if (!await num(day.page, '#verseBody :is(.tr, .dua-tr)')) alone.push(`${h} h ${await day.title()}`);
+      const share = await day.page.evaluate(() => document.querySelector('#homeVerse').offsetHeight / document.querySelector('#home').clientHeight);
+      if (share > .2) big.push(`${h} h ${await day.title()} ${share.toFixed(3)}`);
     }
-    check('in French, never the Arabic alone', !alone.length && seen.has('Dou‘a du soir') && seen.has('Dou‘a du matin'), alone.length ? alone : [...seen]); await day.context.close();
+    check('in French, never the Arabic alone', !alone.length && seen.has('Dou‘a du soir') && seen.has('Dou‘a du matin'), alone.length ? alone : [...seen]); check('and never more than a fifth of the screen', !big.length, big); await day.context.close();
+    for (const [tf, now] of [['kathir-en', 'mukhtasar-en'], ['maarif-en', 'mukhtasar-en'], ['tabari', 'tabari']]) {
+      const { page: p, context } = await open({ tf }); check(`tafsir ${tf}: ${now}`, await p.locator('#tfSel').inputValue() === now, await p.locator('#tfSel').inputValue()); await context.close();
+    }
     const app = await card({ prayerCity: 'paris' }, { hour: 14, sky: ['rain', 2, 9], android: { display: 'granted', exact: 'granted' } });
     const met = () => app.page.evaluate(() => phone.calls.filter(([a, , o]) => a === 'CapacitorHttp' && o.url.includes('api.met.no')).map(([, , o]) => o.headers));
     check('asked by the Android app, which says who it is', await until(async () => await app.title() === 'Quand il pleut') && !app.weather.length && (await met()).length === 1 && /^Al-Khalil\/1\.0 .*https:/.test((await met())[0]['User-Agent']), await met());

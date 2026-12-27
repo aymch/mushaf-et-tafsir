@@ -59,7 +59,7 @@ function wire() {
   groups($('trSel'), core.tr, t => t.language, t => `${t.language} — ${t.by}`);
   groups($('tfSel'), [...core.tf].sort((a, b) => ['fr', 'ar', 'en'].indexOf(a.lang) - ['fr', 'ar', 'en'].indexOf(b.lang)),
     t => ({ fr: 'Français', ar: 'العربية — arabe', en: 'English' })[t.lang], t => `${t.name} — ${t.ar}`);
-  $('trSel').value = prefs.tr;
+  $('trSel').value = prefs.tr; $('tfSel').value = prefs.tf;
   $('trSel').onchange = e => { prefs.tr = e.target.value; save(); redraw(); };
   for (const k of ['showPh', 'showTr', 'showTajweed']) {
     $(k).checked = Boolean(prefs[k]);
@@ -210,7 +210,7 @@ async function boot() {
     applyTheme();
     await loadCore();
     if (!core.tr.some(t => t.id === prefs.tr)) prefs.tr = 'fr2';
-    if (!core.tf.some(t => t.id === prefs.tf)) prefs.tf = 'mukhtasar-fr';
+    if (!core.tf.some(t => t.id === prefs.tf)) prefs.tf = String(prefs.tf).endsWith('-en') ? 'mukhtasar-en' : 'mukhtasar-fr'; // one that is no longer in the app
     if (prefs.lang === 'en' && !prefs.tr.startsWith('en')) prefs.tr = 'en1';
     if (prefs.lang === 'fr' && !prefs.tr.startsWith('fr')) prefs.tr = 'fr2';
     if (prefs.lang === 'ar') { prefs.showPh = false; prefs.showTr = false; }

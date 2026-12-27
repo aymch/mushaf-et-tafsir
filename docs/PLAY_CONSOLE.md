@@ -97,4 +97,4 @@ Google le demandera : comment les testeurs ont été trouvés, ce qu'ils ont uti
 
 Tableau de bord → Demander l'accès à la production. Réponse en sept jours ou moins, en général.
 
-Avant la sortie publique, régler les points ouverts de `docs/DROITS.md` : Ibn Kathir abrégé et Ma‘ariful Quran (anglais), police des noms de sourates, polices du mushaf et du tajwid, téléchargement des récitations.
+Avant la sortie publique, régler les points ouverts de `docs/DROITS.md` : police des noms de sourates, polices du mushaf et du tajwid, téléchargement des récitations.

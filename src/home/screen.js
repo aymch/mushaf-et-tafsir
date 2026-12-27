@@ -81,7 +81,7 @@ export const setMoment = f => { moment = f; };
 let cards = [], shown = null, painted = '';
 
 // Always there, always whole, and small. `cards` are the versions of one text, the fullest first: the first one that keeps
-// the home screen on one screen and stays under a fifth of it; failing that the last, in small type, and the screen scrolls.
+// the home screen on one screen and stays under a fifth of it; failing that the last, in smaller and smaller type, and the screen scrolls.
 export function fitCard() {
   const home = $('home'), box = $('homeVerse'), over = share => home.scrollHeight > home.clientHeight + 1 || box.offsetHeight > home.clientHeight * share;
   box.hidden = !cards.length;
@@ -92,7 +92,7 @@ export function fitCard() {
       box.classList.toggle('special', Boolean(c.special));
       shown = c;
     }
-    for (const tight of [false, true]) { box.classList.toggle('tight', tight); if (!over(1 / 5)) return; }
+    for (const size of c === cards.at(-1) ? [0, 1, 2] : [0, 1]) { box.classList.toggle('tight', size > 0); box.classList.toggle('tiny', size > 1); if (!over(1 / 5)) return; }
   }
 }
 /** The verse with its translation, then the translation alone when both would take too much room: a tap opens the verse. */
