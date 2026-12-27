@@ -8,6 +8,7 @@ export const prefs = {
   arSize: 30, txtSize: 17, tfScale: 1, marks: [], verseMarks: [],
   reciter: 'ar.alafasy', verseRepeat: 1, rangeRepeat: 1, gap: 0, speed: 1, follow: true, chain: true, hifzBy: 'verses', omraTawaf: 0, omraSai: 0,
   prayerCity: '', prayerMethod: 'BEL', prayerMethodCustom: false, prayerMadhab: 'shafi', prayerAngles: [], prayerAdjust: {}, prayerGps: null, prayerNotifs: false, prayerAsked: false,
+  tips: [], // those already seen (ui/tips.js)
   weather: true, woke: 0, // the card of the home screen: follows the weather; when the app was first opened that day
   rev: 4,
 };

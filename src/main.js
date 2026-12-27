@@ -29,6 +29,7 @@ import { t as trText } from './i18n.js';
 import { closeTafsir, openTafsir, selected, stepVerse } from './reader/tafsir.js';
 import { loadPrefs, prefs, save } from './state.js';
 import { fail, leafWrap, stage, toast } from './ui/elements.js';
+import { wireTips } from './ui/tips.js';
 import { wirePicker } from './ui/picker.js';
 import { pushDown, wireSheets } from './ui/sheet.js';
 import { applyTheme, wireTheme } from './ui/theme.js';
@@ -160,6 +161,7 @@ function wire() {
     else if (e.key === ' ' && practice && !e.target.closest('button')) { e.preventDefault(); reveal(false); }
   });
   wireMemo();
+  wireTips();
 
   $('setBtn').onclick = $('homeSet').onclick = () => $('setDlg').showModal();
   document.addEventListener('touchstart', () => {}, { passive: true }); // iPhone: buttons react to the finger only with this

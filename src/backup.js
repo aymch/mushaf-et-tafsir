@@ -8,6 +8,7 @@ import { day } from './memo/dashboard.js';
 import { core, surah } from './data.js';
 import { MAX_GAP, PRAYERS } from './prayer/method.js';
 import { THEMES } from './ui/theme.js';
+import { TIPS } from './ui/tips.js';
 import { setReminder } from './today/reminder.js';
 
 export const makeBackup = () => JSON.stringify({ app: 'mushaf-tafsir', version: 1, date: day(), prefs, hifz: hifz.items, journey });
@@ -30,6 +31,7 @@ function repairPrefs() {
   }
   prefs.prayerAdjust = Object.fromEntries(Object.entries(prefs.prayerAdjust || {}).filter(([k, m]) => PRAYERS.includes(k) && int(m, -MAX_GAP, MAX_GAP)));
   prefs.woke = 0;
+  prefs.tips = TIPS.filter(id => prefs.tips.includes(id));
   for (const k of ['omraTawaf', 'omraSai']) if (!int(prefs[k], 0, 7)) prefs[k] = 0;
   if (!core.tr.some(t => t.id === prefs.tr)) prefs.tr = 'fr1';
   if (!core.tf.some(t => t.id === prefs.tf)) prefs.tf = 'mukhtasar-fr';

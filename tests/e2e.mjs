@@ -53,7 +53,7 @@ async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6
   page.setDefaultTimeout(15000);
   page.on('pageerror', e => errors.push(String(e)));
   if (hour !== undefined) await page.clock.install({ time: new Date(2026, 11, day, hour, 0) });
-  if (prefs) await page.addInitScript(([K, p]) => { if (!localStorage.length) localStorage.setItem(K + 'prefs-v1', JSON.stringify(p)); }, [K, { lang: 'fr', page: 3, rev: 2, ...prefs }]);
+  if (prefs) await page.addInitScript(([K, p]) => { if (!localStorage.length) localStorage.setItem(K + 'prefs-v1', JSON.stringify(p)); }, [K, { lang: 'fr', page: 3, rev: 2, tips: ['tafsir', 'free', 'memo'], ...prefs }]); // the tips have their own test
   await page.goto(URL_);
   await page.waitForSelector('.leaf', { state: 'attached' });
   if (prefs && !scene) await page.evaluate(() => document.querySelector('#splash')?.click()); // the opening scene has its own test
@@ -363,6 +363,27 @@ const tests = {
     await white.context.close();
     const wind = await card({ prayerCity: 'paris' }, { hour: 14, sky: [2, 75, 9, 1] });
     check('in the wind', await until(async () => await wind.title() === 'Quand le vent souffle'), await wind.title()); await wind.context.close();
+  },
+  async 'tips, once each'() {
+    const { page: p, context } = await open({ tips: [] }, { w: 360, h: 740 });
+    const tip = p.locator('#tip'), says = async x => { const seen = await until(() => tip.isVisible()); await p.waitForTimeout(300); return seen && (await text(p, '#tipText')).includes(x); }; // the time to come in
+    const clear = () => p.evaluate(() => { const r = document.querySelector('#tip').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && ['.opts', 'footer', '#memoBar'].every(q => { const n = document.querySelector(q); return !n?.offsetHeight || r.bottom <= n.getBoundingClientRect().top; }); });
+    await p.waitForTimeout(1200); check('none on the home screen', !await tip.isVisible());
+    await p.click('#hubRead'); check('the tafsir, on the first opening', await says('activez le tafsir') && await clear());
+    await shot(p, 'tip-tafsir');
+    await p.click('#tipGo'); check('its button does it', !await tip.isVisible() && await p.locator('#showTafsir').isChecked());
+    await p.locator('.ln .g').first().click(); check('then a verse opens it', await until(() => p.locator('#tafsir').isVisible())); await p.click('#tfClose');
+    await home(p); await p.click('#hubRead'); await p.waitForTimeout(1300); check('not twice, nor another one without a daily reading', !await tip.isVisible());
+    await home(p); await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');
+    await home(p); await p.click('#dailyRead'); await p.waitForTimeout(1300); check('none in the daily reading', !await tip.isVisible());
+    await home(p); await p.click('#hubRead'); check('read freely: it does not count', await says('ne comptent pas') && await clear());
+    await shot(p, 'tip-free');
+    await p.click('#tipGo'); check('its button opens the daily reading', await until(async () => await text(p, '.leaf-foot') === '57') && !await tip.isVisible());
+    await home(p); await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mU', 'page'); await p.click('#addForm .primary');
+    await p.locator('#goalList .goal .open').first().click(); check('first session', await says('masquez des mots') && await clear() && await p.locator('#tipGo').isHidden());
+    await shot(p, 'tip-memo');
+    await p.click('#tipOk'); check('closed', !await tip.isVisible() && (await stored(p, 'prefs')).tips.join() === 'tafsir,free,memo', (await stored(p, 'prefs')).tips);
+    await context.close();
   },
   async 'reading and tafsir'() {
     const { page: p, context, outside } = await open({});

@@ -48,6 +48,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   `#topbar` en haut de chaque écran (flèche retour, titre repris du `h1` de l’écran), `#homeBtn` (retour) dans l’en-tête du lecteur.
   `up` dans `src/listen/screen.js` dit où mène le retour, aussi pour le bouton du téléphone ; le lecteur revient à l’écran d’où il a été ouvert. Réglages : `#homeSet` et `#setBtn`.
 - Ressenti d’application (fin de `app.css`) : appui (`scale`, jamais `transform`), pas de sélection de texte dans les menus, glissement d’un écran à l’autre (`data-move`), page qui glisse (`slide` dans `pages.js`), `buzz` pour vibrer. Rien de tout cela si le téléphone demande moins d’animations.
+- Conseils (`src/ui/tips.js`) : trois phrases, au bon moment, une seule fois chacune (`prefs.tips`) : tafsir, lecture libre qui ne compte pas, première séance. Pas de visite guidée ; ne pas en ajouter sans raison.
 - Panneaux : sur téléphone, les `dialog` et `#tafsir` montent du bas et se referment en les poussant du doigt (`src/ui/sheet.js`). Listes de choix : le `<select>` garde la valeur, `src/ui/picker.js` l’ouvre dans un panneau au toucher.
 - Thème : `prefs.theme` (`auto`, `light`, `dark`) ; `src/ui/theme.js` pose toujours `data-theme` sur `html`. Dans le CSS, `:root[data-theme="dark"]` seulement, jamais `prefers-color-scheme`.
 - Séance de mémorisation : la barre se pousse vers le bas (`src/memo/bar.js`, classe `memo-min`) et la page prend tout l’écran ; elle revient en tirant vers le haut ou en touchant la poignée.
