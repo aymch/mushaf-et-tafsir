@@ -69,7 +69,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - `src/home/` : choix de la langue et accueil (prières du jour, carte du moment, quotidien, rubriques).
   Carte du moment, une autre chaque heure (`src/dua/moment.js`, règles sans interface) : dou‘a du réveil à la première ouverture du jour (4 h à midi, pendant une heure), dou‘a du coucher dès 21 h, puis la météo
   (pluie, après la pluie, orage, vent, forte chaleur : deux heures sur trois tant que ça dure), le vendredi, enfin dou‘a, hadith et verset à tour de rôle. Édition « coran » : un verset par heure, sans météo.
-  Toujours là et entière : si l’écran est trop petit, l’accueil défile (ne jamais la masquer). Textes courts : l’utilisateur la veut petite.
+  Toujours là, jamais masquée, et petite : un cinquième de l’écran au plus (`fitCard`). Si l’arabe et la traduction n’y tiennent pas : la traduction seule (verset, hadith) ou l’arabe seul (dou‘a), le reste d’un toucher. N’y mettre que des textes courts.
   Météo : `src/home/weather.js` (Open-Meteo.com, position arrondie à 0,1°, réglage `prefs.weather`). Hadiths : `src/library/data/moment.*.json`, produits par `build_library.mjs`.
   Date dans les deux calendriers (`date.js`, Umm al-Qura, calculée : peut différer d’un jour de l’observation de la lune).
   Le vendredi jusqu’à Maghrib, tant qu’Al-Kahf n’est pas lue : hadith sur cette sourate (`friday.js`).

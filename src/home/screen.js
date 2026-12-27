@@ -80,8 +80,8 @@ let moment = null; // given by src/more.js, absent from the "coran" edition
 export const setMoment = f => { moment = f; };
 let cards = [], shown = null, painted = '';
 
-// Always there and always whole. `cards` are the versions of one text, the fullest first: the first one that keeps the
-// home screen on one screen and stays under a third of it; failing that the last, in small type, and the screen scrolls.
+// Always there, always whole, and small. `cards` are the versions of one text, the fullest first: the first one that keeps
+// the home screen on one screen and stays under a fifth of it; failing that the last, in small type, and the screen scrolls.
 function fitCard() {
   const home = $('home'), box = $('homeVerse'), over = share => home.scrollHeight > home.clientHeight + 1 || box.offsetHeight > home.clientHeight * share;
   box.hidden = !cards.length;
@@ -92,18 +92,19 @@ function fitCard() {
       if ($('verseSky')) $('verseSky').hidden = !c.sky; // absent from the "coran" edition
       shown = c;
     }
-    for (const tight of [false, true]) { box.classList.toggle('tight', tight); if (!over(1 / 3)) return; }
+    for (const tight of [false, true]) { box.classList.toggle('tight', tight); if (!over(1 / 5)) return; }
   }
 }
-export async function verseCard([s, a]) {
+/** The verse with its translation, then the translation alone when both would take too much room: a tap opens the verse. */
+export async function verseCards([s, a]) {
   const ar = document.documentElement.lang === 'ar', p = core.vp[s - 1][a - 1], info = core.tr.find(x => x.id === prefs.tr);
   const [d, tr, notes] = await Promise.all([getPage(p), ar ? null : getTr(), !ar && info.notes ? getTrNotes(info.id) : null]);
   const v = pageVerses(d).find(x => x.k === `${s}:${a}`);
-  return {
-    title: t('verseNow'), ref: `${surahName(s)} ${v.k} ›`,
-    nodes: [arabicBlock(v, p), ...(ar ? [] : [translation(tr[verseIndex(s, a)], info, notes?.[v.k] || null)])],
+  const meaning = () => translation(tr[verseIndex(s, a)], info, notes?.[v.k] || null);
+  return (ar ? [[arabicBlock(v, p)]] : [[arabicBlock(v, p), meaning()], [meaning()]]).map(nodes => ({
+    title: t('verseNow'), ref: `${surahName(s)} ${v.k} ›`, nodes,
     open: async () => { await openReader(p); if (prefs.readCtx !== 'read') openTafsir(s, a); },
-  };
+  }));
 }
 // On Friday, until Maghrib and until it is read: the hadith about surah Al-Kahf. The usual card then comes back.
 // Two versions, for small screens: with the Arabic, or the translation alone.
@@ -126,7 +127,7 @@ function paintCard() {
   const key = [friday ? 'friday' : m ? m.key : verse, prefs.tr, prefs.lang].join();
   if (key === painted) return;
   painted = key;
-  cardReady = drawCard(key, () => friday || (m ? m.draw() : verseCard(verse.split(':').map(Number)).then(c => [c])));
+  cardReady = drawCard(key, () => friday || (m ? m.draw() : verseCards(verse.split(':').map(Number))));
 }
 async function drawCard(key, draw) {
   try {

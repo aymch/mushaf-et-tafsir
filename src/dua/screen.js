@@ -4,7 +4,7 @@ import { currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { verses } from '../library/verse.js';
 import { DUA_THEMES } from './data.js';
-import { verseCard } from '../home/screen.js';
+import { verseCards } from '../home/screen.js';
 import { lookUp, skyNow } from '../home/weather.js';
 import { sourceLink } from '../library/hadiths.js';
 import { activeCoords } from '../prayer/screen.js';
@@ -82,12 +82,14 @@ const said = text => { const p = el('p', 'tr', text); p.lang = currentLang(); re
 async function hadithCards(id) {
   const code = currentLang(), [ar, own] = (await Promise.all([HADITHS.ar(), HADITHS[code]()])).map(m => m.default.find(h => h.id === id));
   const link = sourceLink(id), card = (...nodes) => ({ ref: 'HadeethEnc.com ›', nodes: [...nodes, el('small', 'by', own.by)], open: () => window.open(link.href, '_blank', 'noopener') });
-  return code === 'ar' ? [card(arabicText(ar.text))] : [card(arabicText(ar.text), said(own.text)), card(said(own.text))];
+  return code === 'ar' ? [card(arabicText(ar.title))] : [card(arabicText(ar.title), said(own.title)), card(said(own.title))];
 }
+// an invocation too long for the card keeps its Arabic, which is what is said: a tap opens the translation and the phonetics
 function duaCards([theme, n]) {
   const code = currentLang(), item = DUA_THEMES.find(x => x.id === theme).items[n];
-  const [book] = (item.src[code] || item.src.fr).split(/ · (?=trad?\. )/); // the translator is named on the screen it opens
-  return [{ ref: `${book} ›`, nodes: [arabicText(item.ar), ...(code === 'ar' ? [] : [said(item[code] || item.fr)])], open: () => openTheme(theme) }];
+  const [book] = (item.src[code] || item.src.fr).split(' · '); // the others, and the translator, are named on the screen it opens
+  const card = (...nodes) => ({ ref: `${book} ›`, nodes: [arabicText(item.ar), ...nodes], open: () => openTheme(theme) });
+  return code === 'ar' ? [card()] : [card(said(item[code] || item.fr)), card()];
 }
 /** For the home screen: what suits the moment and the weather, drawn when it is shown. */
 export function moment(next, now = new Date()) {
@@ -96,7 +98,7 @@ export function moment(next, now = new Date()) {
   const m = momentItem({ next, now, woke: prefs.woke, sky: prefs.weather ? skyNow(now) : null });
   return {
     key: JSON.stringify(m), first: m.first,
-    draw: async () => (m.dua ? duaCards(m.dua) : m.hadith ? await hadithCards(m.hadith) : [await verseCard(m.verse.split(':').map(Number))])
+    draw: async () => (m.dua ? duaCards(m.dua) : m.hadith ? await hadithCards(m.hadith) : await verseCards(m.verse.split(':').map(Number)))
       .map(c => ({ ...c, title: t(m.title), icon: m.icon, sky: m.sky })),
   };
 }

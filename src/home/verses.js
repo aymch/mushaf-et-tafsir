@@ -1,5 +1,5 @@
 // Verses of the home card: references only, the text and its translation come from the app's data.
-// They read well on their own and are always shown whole.
+// They read well on their own, are short (the card is small) and always shown whole.
 export const VERSES = [
   '2:152', '94:5', '2:163', '2:153', '33:41', '16:18', '16:128', '3:8', '55:60', '42:25',
   '2:195', '7:204', '99:7', '5:9', '23:118', '64:13', '54:17', '3:139', '49:10', '51:56',
@@ -8,13 +8,13 @@ export const VERSES = [
 // those that speak of a time of the day
 export const TIMED = {
   morning: ['30:17', '28:73', '76:25', '25:47', '7:205'],
-  noon: ['28:73', '40:61', '2:186'],
+  noon: ['28:73', '14:33'],
   evening: ['24:44', '30:17', '7:205', '76:25', '14:33'],
   sleep: ['30:23', '73:6', '76:26'],
-  night: ['73:6', '76:26', '2:186'],
+  night: ['73:6', '76:26'],
 };
 // and those that speak of the sky
-export const SKY_VERSES = { rain: ['42:28', '50:9', '16:65', '22:63'], storm: ['13:12'], wind: ['30:46', '25:48'], heat: ['16:81'], sun: ['14:33', '36:40', '10:5'], stars: ['6:97', '15:16', '25:61'] };
+export const SKY_VERSES = { rain: ['42:28', '50:9', '16:65', '22:63'], storm: ['13:12'], sun: ['14:33', '36:40'], stars: ['6:97', '15:16', '25:61'] };
 
 export const dayNumber = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 /** Goes up by one every hour, and every day at the same hour. */

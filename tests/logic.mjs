@@ -285,7 +285,7 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   const texts = ['ar', 'fr', 'en'].map(l => JSON.parse(readFileSync(new URL(`../src/library/data/moment.${l}.json`, import.meta.url), 'utf8')));
   const named = new Set([8957, 3106]); for (let d = 1; d < 29; d++) for (let h = 0; h < 24; h++) { const x = shown(h, { day: d }); if (x.hadith) named.add(x.hadith); }
   assert.deepEqual([...named].sort(), texts[0].map(h => h.id).sort());
-  for (const list of texts) assert.ok(list.every((h, i) => h.id === texts[0][i].id && h.text && h.by));
+  for (const list of texts) assert.ok(list.every((h, i) => h.id === texts[0][i].id && h.title && h.by));
 
   // reading the weather: 12 hours before and after
   const T = 500000, hours = [...Array(25)].map(() => [3, 10, 8, 1]), data = { at: T * 36e5, from: T - 12, now: [3, 10, 8, 1], hours }, look = (h = 0) => skyAt(data, (T + h) * 36e5);

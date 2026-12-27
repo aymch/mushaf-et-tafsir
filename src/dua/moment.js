@@ -11,7 +11,7 @@ const hadith = (id, title = 'hadithNow', icon = 'scroll') => ({ hadith: id, titl
 
 const SLEEP = [dua('sleep', 0, 'duaSleep', 'bed'), dua('sleep', 2, 'duaSleep', 'bed'), hadith(6274, 'beforeSleep', 'bed')];
 const NIGHT = [SLEEP[0], hadith(10412), null];
-const HADITHS = { morning: [5516, 3579, 5443, 5346], noon: [5346, 5866, 5913, 5512], evening: [5507, 5402, 5913] };
+const HADITHS = { morning: [5516, 3579, 5443, 5346], noon: [5346, 5866, 5913, 5512], evening: [5402, 5913, 5866] };
 const SAID = { morning: ['duaMorning', 'sunrise'], evening: ['duaEvening', 'moon'] };
 const count = id => DUA_THEMES.find(x => x.id === id).items.length;
 
@@ -26,7 +26,7 @@ function ofSky(sky) {
     after: () => [dua('weather', 2, 'skyAfter', 'rain')],
     storm: () => [dua('weather', 3, 'skyStorm', 'rain'), verse(SKY_VERSES.storm[0], 'skyStorm', 'rain')],
     wind: () => [dua('weather', 4, 'skyWind', 'wind'), hadith(8957, 'skyWind', 'wind')],
-    heat: () => [hadith(3106, 'skyHeat', 'flame'), verse(SKY_VERSES.heat[0], 'skyHeat', 'flame')],
+    heat: () => [hadith(3106, 'skyHeat', 'flame')],
   }[sky?.kind];
   // two hours out of three: the rest of the day has its turn, even when it rains until the evening
   return turns ? turns()[sky.since % 3] : null;

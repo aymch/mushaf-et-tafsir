@@ -577,7 +577,7 @@ const tests = {
   async 'a surah in full, on Friday'() {
     const { page: p, context } = await open({ page: 57, woke: +new Date(2026, 11, 25, 7) }, { hour: 10, day: 25 });
     const foot = n => p.waitForFunction(x => document.querySelector('.leaf-foot').textContent === x, String(n));
-    check('Friday card', (await text(p, '#homeVerse')).includes('أضاء له من النور ما بين الجمعتين') && (await text(p, '#homeVerse')).includes('entre les deux vendredis'), await text(p, '#homeVerse'));
+    check('Friday card', (await text(p, '#homeVerse')).includes('entre les deux vendredis'), await text(p, '#homeVerse'));
     await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');
     await p.click('#readAdd'); check('beside a reading: a surah is offered', await p.inputValue('#readBy') === 'surah'); await p.click('#surahKahf');
     check('added, every Friday', await p.locator('.goal.surah select').inputValue() === 'friday' && (await p.locator('#toast').textContent()).includes('Al-Kahf') && await p.locator('#readForm').isHidden(), await text(p, '#surahList'));
@@ -592,7 +592,7 @@ const tests = {
     await p.evaluate(() => { location.hash = '#page-304'; }); await foot(304); await p.click('#next'); await foot(305);
     check('finished', (await p.locator('#toast').textContent()).includes('lecture terminée'));
     await home(p);
-    check('the usual card comes back', (await text(p, '#dailySurah')).includes('Lue') && await until(async () => !(await text(p, '#homeVerse')).includes('الجمعتين')), await text(p, '#homeVerse'));
+    check('the usual card comes back', (await text(p, '#dailySurah')).includes('Lue') && await until(async () => !(await text(p, '#homeVerse')).includes('vendredi')), await text(p, '#homeVerse'));
     await p.click('#dailyOpen'); await p.click('#readAdd'); await p.selectOption('#readSurah', '67'); await p.click('#readSave');
     check('another one', await num(p, '.goal.surah') === 2);
     await home(p); check('on the home screen', (await text(p, '#dailySurah')).includes('Al-Mulk') && await layout(p).then(sound), await text(p, '#dailySurah'));
@@ -605,7 +605,7 @@ const tests = {
     check('removed', await num(p, '.goal.surah') === 1);
     await context.close();
     const { page: q, context: other } = await open({}, { hour: 10 });
-    check('nothing on a Thursday', !(await text(q, '#homeVerse')).includes('الجمعتين'));
+    check('nothing on a Thursday', !(await text(q, '#homeVerse')).includes('vendredi'));
     await q.setViewportSize({ width: 320, height: 568 }); await q.click('#dailyOpen'); await q.selectOption('#readBy', 'surah'); await q.click('#surahKahf'); await home(q);
     check('a Friday surah is still seen on a Thursday', (await text(q, '#dailySurah')).includes('Chaque vendredi'), await text(q, '#dailySurah'));
     await other.close();
@@ -783,6 +783,7 @@ for (const [tag, lang, prefs, options] of [
   const { page: p, context, outside } = await open({ lang, ...prefs }, options);
   const look = async name => { await p.waitForTimeout(150); const l = await layout(p); check(`${tag} ${name}`, sound(l), l); await shot(p, `${tag}-${name}`.replaceAll(' ', '-')); };
   await look('home');
+  if (options.h === 740 || !options.h) check(`${tag} the card is small`, await p.$eval('#homeVerse', x => x.offsetHeight <= innerHeight / 4.5), await p.$eval('#homeVerse', x => x.offsetHeight));
   check(`${tag} card of the moment always there`, await p.locator('#verseBody').isVisible() && await num(p, '#verseBody > *') > 0);
   if (options.h !== 568 && options.h !== 640) check(`${tag} home without scrolling`, await p.evaluate(() => { const h = document.querySelector('#home'); return h.scrollHeight <= h.clientHeight + 1; }));
   for (const [name, button] of [['today', '#dailyOpen'], ['prayer', '#homePrayer'], ['listen', '#hubListen'], ['read', '#hubRead']]) {

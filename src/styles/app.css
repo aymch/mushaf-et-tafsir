@@ -349,23 +349,23 @@ html[dir=rtl] #hubMore i{transform:scaleX(-1)}
 html[dir=rtl] .hp-day b{font-size:12.5px}
 .hp-day .next{background:var(--mark)}
 .hp-day .next small{color:var(--ink)}
-#homeVerse{flex:0 0 auto;display:flex;flex-direction:column;margin-bottom:9px;padding:6px 14px 10px;border:1px solid var(--gold);border-radius:14px;background:var(--leaf);cursor:pointer}
-#verseOpen{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:32px;padding:0;background:transparent;border:0;text-align:start}
+#homeVerse{flex:0 0 auto;display:flex;flex-direction:column;margin-bottom:9px;padding:3px 14px 8px;border:1px solid var(--gold);border-radius:14px;background:var(--leaf);cursor:pointer}
+#verseOpen{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:28px;padding:0;background:transparent;border:0;text-align:start}
 #verseOpen small{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap}
 #verseOpen small .ico{width:20px;height:20px;color:var(--green)}
 #verseSky,#verseBody .by{display:block;margin-top:4px;font-size:11.5px;line-height:1.35;text-align:center;color:var(--muted)}
 #verseSky[hidden]{display:none}
+#verseBody .by{margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #verseSky a{color:inherit}
 #verseOpen b{font-size:13px;line-height:1.25;font-weight:600;text-align:end;color:var(--green)}
 #verseBody{flex:1;display:flex;flex-direction:column;justify-content:center}
-#verseBody .ar{font-size:27px;line-height:1.85;margin:0;justify-content:center}
-#verseBody .tr{margin:4px 0 0;font-size:14.5px;line-height:1.45;text-align:center}
-#verseBody .dua-ar{font-size:24px;line-height:1.9;margin:0;text-align:center}
-#homeVerse.tight .dua-ar{font-size:20px;line-height:1.75}
-#homeVerse.tight .ar{font-size:22px;line-height:1.7}
+#verseBody .ar{font-size:24px;line-height:1.7;margin:0;justify-content:center}
+#verseBody .tr{margin:2px 0 0;font-size:14px;line-height:1.4;text-align:center}
+#verseBody .dua-ar{font-size:22px;line-height:1.7;margin:0;text-align:center}
+#homeVerse.tight .dua-ar{font-size:19px;line-height:1.6}
+#homeVerse.tight .ar{font-size:21px;line-height:1.6}
 #homeVerse.tight .tr{font-size:13px;line-height:1.35}
-#home:has(#homeVerse.tight) #hubShelf{height:42px}
-#home:has(#homeVerse.tight) .hub-grid{grid-auto-rows:minmax(72px,1fr)}
+@media (max-height:740px){#home:has(#homeVerse.tight) #hubShelf{height:42px}#home:has(#homeVerse.tight) .hub-grid{grid-auto-rows:minmax(72px,1fr)}}
 .lib-num{flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--mark);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 #nawawi .fq-card summary,#names .fq-card summary{gap:12px;justify-content:flex-start}
 #nawawi .fq-card summary b{flex:1;min-width:0;font-size:15px;line-height:1.4;font-weight:600}
