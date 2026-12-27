@@ -8,6 +8,8 @@ import { civilDate, hijriDate } from '../src/home/date.js';
 import { VERSES, verseOfDay } from '../src/home/verses.js';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { FROM_QURAN, NAMES } from '../src/library/names.js';
+import { EXPLAINED } from '../src/library/explained.js';
+import { gunzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 import { finish, isFriday, moveSurah, moveTo, newDay, newReading, newSurah, portion, surahDay, surahDue, upgrade } from '../src/today/logic.js';
 import { alignUtterance, cleanWhisperTokens, normalizeAr, skeletonAr, wordSimilarity, wordsMatch } from '../src/memo/align.js';
@@ -266,13 +268,23 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
 // names of Allah: each one is found in the verse shown with it (when the data has been built)
 {
   assert.equal(NAMES.length, 99);
-  assert.ok(NAMES.every((n, i) => Boolean(n.verse) === i < FROM_QURAN));
+  assert.ok(NAMES.every((n, i) => Boolean(n.verse) === (i < FROM_QURAN || n.ph === 'Ar-Rabb')));
+  assert.deepEqual(Object.keys(EXPLAINED), NAMES.filter(n => n.verse).map(n => n.ph));
   const dir = new URL('../public/data/p/', import.meta.url), words = {};
   // consonants only, without the letters written differently in the mushaf
   const bare = s => s.replace(/[^\u0628-\u063A\u0641-\u0648\u064A]/g, '').replace(/[ىي]$/, '').replace(/^ل(?=.)/, '');
   if (existsSync(dir)) {
     for (const f of readdirSync(dir)) for (const d of JSON.parse(readFileSync(new URL(f, dir)))) for (const l of d.l) if (l[0] === 't') for (const [s, a, , w] of l[1]) (words[`${s}:${a}`] ??= []).push(w);
-    for (const n of NAMES.slice(0, FROM_QURAN)) assert.ok(words[n.verse]?.some(w => bare(w).includes(bare(n.ar.replace('ؤُو', 'و')))), `${n.ph} is not in ${n.verse}`);
+    for (const n of NAMES.filter(n => n.verse)) assert.ok(words[n.verse]?.some(w => bare(w).includes(bare(n.ar.replace('ؤُو', 'و')))), `${n.ph} is not in ${n.verse}`);
+    // the words highlighted in the commentary of that verse are there, letter for letter
+    ['mukhtasar-fr', 'mukhtasar-en', 'muyassar'].forEach((id, i) => {
+      const own = new URL(`../public/data/f/${id}/`, import.meta.url);
+      const all = readdirSync(own).flatMap(f => JSON.parse(gunzipSync(Buffer.from(JSON.parse(readFileSync(new URL(f, own))).z, 'base64'))));
+      for (const n of NAMES.filter(n => n.verse)) {
+        const [s, a] = n.verse.split(':').map(Number), e = all.find(e => e[0] === s && e[1] <= a && a <= e[2]);
+        assert.ok(e[3].split('\n').some(line => line.includes(EXPLAINED[n.ph][i])), `${n.ph}, ${id}: ${EXPLAINED[n.ph][i]}`);
+      }
+    });
   }
 }
 

@@ -1,4 +1,4 @@
-// "Comment je me sens aujourd'hui ?" — comforting card combining an authentic live-loaded Quran verse
+// "Comment je me sens aujourd'hui ?" — one drawing for each feeling, then a screen combining an authentic live-loaded Quran verse
 // (with one-tap listen & tafsir), an authentic hadith, and a prophetic du'a in FR / EN / AR.
 import { core, getPage, getPh, getTr, getTrNotes, pageVerses, surahName, verseIndex } from '../data.js';
 import { $, el, icon } from '../dom.js';
@@ -12,24 +12,29 @@ import { prefs } from '../state.js';
 import { arabicBlock } from '../ui/elements.js';
 import { MOODS } from './data.js';
 
+// the drawing of each feeling (index.html)
+const DRAWINGS = { anxious: 'wind', sad: 'rain', grateful: 'flower', angry: 'flame', lost: 'compass', tired: 'bed', lonely: 'alone', hopeful: 'sprout' };
 let activeMood = MOODS[0].id;
 let loadToken = 0;
 
+function renderTiles() {
+  const code = currentLang();
+  $('moodTiles').replaceChildren(...MOODS.map(m => {
+    const b = el('button', 'dua-tile'), pic = el('span', 'hub-ico');
+    b.type = 'button'; b.dataset.mood = m.id;
+    pic.append(icon(DRAWINGS[m.id])); b.append(pic, el('b', '', m.label[code] || m.label.fr));
+    b.onclick = () => { activeMood = m.id; $('moodsTitle').textContent = m.label[code] || m.label.fr; showScreen('moods'); };
+    return b;
+  }));
+}
 async function renderMood() {
-  const chips = $('moodChips'), host = $('moodContent');
-  if (!chips || !host) return;
+  const host = $('moodContent');
   const code = currentLang();
   const isAr = code === 'ar';
   const mood = MOODS.find(m => m.id === activeMood) || MOODS[0];
   const mine = ++loadToken;
 
-  chips.replaceChildren(...MOODS.map(m => {
-    const b = el('button', 'mood-chip', m.label[code] || m.label.fr);
-    b.type = 'button';
-    b.setAttribute('aria-pressed', String(m.id === mood.id));
-    b.onclick = () => { activeMood = m.id; renderMood(); };
-    return b;
-  }));
+  $('moodsTitle').textContent = mood.label[code] || mood.label.fr;
 
   const frag = document.createDocumentFragment();
 
@@ -126,6 +131,7 @@ async function renderMood() {
 }
 
 export function wireMood() {
-  document.addEventListener('screen', e => { if (e.detail === 'mood') renderMood(); });
-  document.addEventListener('langchange', () => { if (document.body.dataset.screen === 'mood') renderMood(); });
+  document.addEventListener('screen', e => { if (e.detail === 'moods') renderMood(); });
+  document.addEventListener('langchange', () => { renderTiles(); if (document.body.dataset.screen === 'moods') renderMood(); });
+  renderTiles();
 }

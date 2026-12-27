@@ -1,5 +1,6 @@
 // The names of Allah, in the list of Ibn ‘Uthaymin: 81 from the Quran, 18 from the Sunnah. French meanings: IslamHouse, copied as they are.
 // verse: a verse where the name appears (checked by tests/logic.mjs); hadith: a number of HadeethEnc.com.
+// The verses are those where the commentary (Al-Mukhtasar) explains the name best; its words on the name: explained.js.
 const n = (ar, ph, fr, from) => ({ ar, ph, fr, ...(typeof from === 'string' ? { verse: from } : from ? { hadith: from } : {}) });
 export const FROM_QURAN = 81;
 export const NAMES = [
@@ -32,10 +33,10 @@ export const NAMES = [
   n('الخَالِق', 'Al-Khâliq', 'Le Créateur par excellence', '59:24'),
   n('الخَلَّاق', 'Al-Khallâq', 'L’Infini Créateur', '15:86'),
   n('الرَّؤُوف', 'Ar-Ra’ûf', 'Le Plein de bonté', '2:207'),
-  n('الرَّحْمَن', 'Ar-Rahmân', 'Le tout Miséricordieux', '1:3'),
-  n('الرَّحِيم', 'Ar-Rahîm', 'Le très Miséricordieux', '1:3'),
+  n('الرَّحْمَن', 'Ar-Rahmân', 'Le tout Miséricordieux', '1:1'),
+  n('الرَّحِيم', 'Ar-Rahîm', 'Le très Miséricordieux', '1:1'),
   n('الرَّزَّاق', 'Ar-Razzâq', 'Le très Pourvoyant en subsistance', '51:58'),
-  n('الرَّقِيب', 'Ar-Raqîb', 'L’Observateur par excellence', '33:52'),
+  n('الرَّقِيب', 'Ar-Raqîb', 'L’Observateur par excellence', '4:1'),
   n('السَّلَام', 'As-Salâm', 'La Paix par excellence', '59:23'),
   n('السَّمِيع', 'As-Samî‘', 'Le Parfaitement Entendant', '2:127'),
   n('الشَّاكِر', 'Ash-Shâkir', 'Le Reconnaissant par excellence', '4:147'),
@@ -77,19 +78,19 @@ export const NAMES = [
   n('المَوْلَى', 'Al-Mawlâ', 'Le Maître et Le Secoureur par excellence', '8:40'),
   n('المُهَيْمِن', 'Al-Muhaymin', 'Le Dominateur Suprême', '59:23'),
   n('النَّصِير', 'An-Nasîr', 'Le Grand Défenseur', '8:40'),
-  n('الوَاحِد', 'Al-Wâhid', 'Le Singulier par excellence', '13:16'),
+  n('الوَاحِد', 'Al-Wâhid', 'Le Singulier par excellence', '39:4'),
   n('الوَارِث', 'Al-Wârith', 'L’Héritier par excellence', '15:23'),
   n('الوَاسِع', 'Al-Wâsi‘', 'Le Vaste par excellence', '2:115'),
   n('الوَدُود', 'Al-Wadûd', 'L’Affectueux par excellence', '85:14'),
-  n('الوَكِيل', 'Al-Wakîl', 'Le Garant par excellence', '3:173'),
+  n('الوَكِيل', 'Al-Wakîl', 'Le Garant par excellence', '39:62'),
   n('الوَلِيّ', 'Al-Waliyy', 'L’Allié par excellence', '42:28'),
   n('الوَهَّاب', 'Al-Wahhâb', 'Le Donateur Gracieux par excellence', '3:8'),
-  n('الجَمِيل', 'Al-Jamîl', 'Le Beau par excellence'),
+  n('الجَمِيل', 'Al-Jamîl', 'Le Beau par excellence', 6209),
   n('الجَوَاد', 'Al-Jawâd', 'Le Généreux par excellence'),
   n('الحَكَم', 'Al-Hakam', 'L’Arbitre Suprême par excellence'),
   n('الحَيِيّ', 'Al-Hayiyy', 'Le Pudique par excellence', 8292),
-  n('الرَّبّ', 'Ar-Rabb', 'Le Seigneur par excellence'),
-  n('الرَّفِيق', 'Ar-Rafîq', 'L’Accompagnant par excellence'),
+  n('الرَّبّ', 'Ar-Rabb', 'Le Seigneur par excellence', '1:2'),
+  n('الرَّفِيق', 'Ar-Rafîq', 'L’Accompagnant par excellence', 5797),
   n('السُّبُّوح', 'As-Subbûh', 'L’Exalté par excellence', 6015),
   n('السَّيِّد', 'As-Sayyid', 'Le Gouverneur par excellence', 3389),
   n('الشَّافِي', 'Ash-Shâfî', 'Le Guérisseur par excellence', 5541),

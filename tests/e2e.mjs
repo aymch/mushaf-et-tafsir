@@ -127,22 +127,38 @@ const tests = {
     check('leaves too when the data cannot be read', await until(async () => !await num(q, '#splash')));
     await broken.close();
   },
+  async 'names of Allah explained'() {
+    for (const [lang, first, by] of [['fr', 'Le Dernier', 'Mukhtasar'], ['en', 'the Last', 'Mukhtasar'], ['ar', 'الآخر', 'الملك فهد|Fahd|Roi Fahd']]) {
+      const { page: p, context } = await open({ lang, prayerCity: 'paris' });
+      await p.click('#hubMore'); await p.click('[data-more=names]');
+      const card = p.locator('.lib-name').nth(6), last = p.locator('.lib-name').nth(81), gentle = p.locator('.lib-name').nth(86);
+      await card.locator('summary').click(); await card.locator('mark').waitFor();
+      check(`${lang}: the verse, the commentary, the words on the name`, (await card.locator('mark').innerText()).toLowerCase().includes(first.toLowerCase()) && new RegExp(by).test(await card.locator('.lib-body').innerText()) && await card.locator('.ar').count() === 1, await card.innerText());
+      await last.locator('summary').click(); await last.locator('h3').waitFor(); check(`${lang}: a name from the Sunnah`, (await last.locator('.lib-text').count()) >= 2, await last.innerText());
+      await gentle.locator('summary').click(); await gentle.locator('.lib-body .dua-ar').waitFor();
+      check(`${lang}: a hadith the source has not translated`, (await gentle.innerText()).includes('pas encore publié') === (lang === 'fr'), await gentle.innerText());
+      await context.close();
+    }
+  },
   async 'moving about'() {
     const { page: p, context } = await open({ prayerCity: 'paris' });
     const back = () => p.click('#backBtn:visible, #homeBtn:visible'), title = () => text(p, '#topTitle');
     await p.click('#hubMore'); check('title in the bar', await title() === 'Bibliothèque', await title());
     check('the bar: every section but this one', await tabs(p) === 'Accueil, Lecture libre, Mémorisation, Écouter', await tabs(p));
     await p.click('[data-more=mood]'); check('section', (await title()).startsWith('Comment je me sens') && await p.evaluate(() => document.body.dataset.move) === 'in', await title());
+    check('eight feelings, each with its drawing', await p.locator('#moodTiles use').evaluateAll(l => l.length === 8 && new Set(l.map(u => u.getAttribute('href'))).size === 8 && l.every(u => document.querySelector(u.getAttribute('href')))));
+    await p.click('[data-mood=lost]'); check('a feeling', await title() === 'Perdu / En doute', await title());
     await p.waitForSelector('.mood-verse-body .ar'); await p.locator('.mood-acts button').nth(1).click();
     check('to the reader', await until(async () => await screen(p) === 'read')); await p.click('#tfClose');
-    await back(); check('back where it came from', await screen(p) === 'mood' && await p.evaluate(() => document.body.dataset.move) === 'back');
+    await back(); check('back where it came from', await screen(p) === 'moods' && await p.evaluate(() => document.body.dataset.move) === 'back');
+    await back(); check('back to the feelings', await screen(p) === 'mood');
     await back(); check('then the library', await screen(p) === 'more');
     await p.click('[data-more=wudu]'); check('in a section, the library too', (await tabs(p)).includes('Bibliothèque'), await tabs(p));
     await p.click('#tabs [data-go=hubRead]'); await p.waitForSelector('.leaf .g'); check('to the reader, where reading is not offered', await screen(p) === 'read' && await tabs(p) === 'Accueil, Bibliothèque, Mémorisation, Écouter', await tabs(p));
     await p.click('#tabs [data-go=hubMemo]'); check('memorisation', await p.locator('#memoDlg').isVisible()); await p.click('#memoDlg [data-close]');
     await p.click('#tabs [data-go=hubListen]'); check('listening', await screen(p) === 'listen' && !(await tabs(p)).includes('Écouter'), await tabs(p));
     await p.click('#tabs [data-go=hubMore]'); check('library', await screen(p) === 'more');
-    await p.click('[data-more=dua]'); check('nine themes, each with its drawing', await p.locator('.dua-tile use').evaluateAll(l => l.length === 9 && l.every(u => document.querySelector(u.getAttribute('href')))));
+    await p.click('[data-more=dua]'); check('nine themes, each with its drawing', await p.locator('#duaThemes use').evaluateAll(l => l.length === 9 && l.every(u => document.querySelector(u.getAttribute('href')))));
     await p.click('[data-dua=travel]'); check('a theme', await title() === 'Voyage' && await num(p, '#duaContent .dua-card') > 0, await title());
     await back(); check('back to the themes', await screen(p) === 'dua');
     await p.click('#tabs [data-screen=home]'); check('home in one touch, without the bar', await screen(p) === 'home' && await p.locator('#tabs').isHidden());

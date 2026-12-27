@@ -5,9 +5,9 @@ import { currentLang, t } from '../i18n.js';
 const AR = () => import('./data/nawawi.ar.json');
 const FILES = { ar: AR, fr: () => import('./data/nawawi.fr.json'), en: () => import('./data/nawawi.en.json') };
 export const arabic = text => { const p = el('p', 'dua-ar lib-text', text); p.dir = 'rtl'; p.lang = 'ar'; return p; };
-export function sourceLink(id) {
+export function sourceLink(id, lang = currentLang()) {
   const a = el('a', '', `HadeethEnc.com · ${id}`);
-  a.href = `https://hadeethenc.com/${currentLang()}/browse/hadith/${id}`; a.target = '_blank'; a.rel = 'noopener';
+  a.href = `https://hadeethenc.com/${lang}/browse/hadith/${id}`; a.target = '_blank'; a.rel = 'noopener';
   return a;
 }
 

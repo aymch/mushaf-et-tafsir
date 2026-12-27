@@ -11,8 +11,12 @@ const NAWAWI = [66511, 4563, 66512, 66513, 66514, 66515, 66516, 4211, 66517, 665
 // words missing in the text of the source: the translation is left out until it is corrected there, never completed here
 const INCOMPLETE = { fr: [4709] };
 
+// hadiths quoted with a name of Allah whose explanation speaks of the name itself: the others (5541, 6326) are only linked
+const EXPLAINS = [6209, 8292, 5797, 6015, 3389, 66518, 8290, 8280, 10416];
+
 async function get(lang, id) {
   const r = await fetch(`${API}?language=${lang}&id=${id}`, { signal: AbortSignal.timeout(30000) });
+  if (r.status === 404 && lang !== 'ar') { console.log(`not translated: ${lang} ${id}`); return null; }
   if (!r.ok) throw new Error(`${r.status} ${lang} ${id}`);
   const h = await r.json(), clean = x => (x || '').replace(/\r/g, '').trim();
   if (!h.hadeeth) throw new Error(`empty ${lang} ${id}`);
@@ -25,7 +29,7 @@ const dir = new URL('../src/library/data/', import.meta.url);
 mkdirSync(dir, { recursive: true });
 for (const lang of ['ar', 'fr', 'en']) {
   const nawawi = await Promise.all(NAWAWI.map(id => get(lang, id)));
-  const names = await Promise.all(quoted.map(async id => { const { title, text, by } = await get(lang, id); return { id, title, text, by }; }));
+  const names = (await Promise.all(quoted.map(id => get(lang, id)))).filter(Boolean).map(({ id, title, text, by, about }) => ({ id, title, text, by, ...(EXPLAINS.includes(id) && { about }) }));
   writeFileSync(new URL(`nawawi.${lang}.json`, dir), JSON.stringify(nawawi, null, 1) + '\n');
   writeFileSync(new URL(`names.${lang}.json`, dir), JSON.stringify(names, null, 1) + '\n');
   console.log(lang, nawawi.length, 'hadiths,', names.length, 'quoted');
