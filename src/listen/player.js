@@ -32,7 +32,7 @@ let qualities = [], timer = 0, alone = false, local = ''; // local: the file on 
 let live = null, noStream = false; // the stream under way; whether this phone failed to play one
 let aim = 0; // whole surah: the verse to go to as soon as the file allows it
 const url = (s, a, kbps) => reciterUrl(reciter(), kbps, verseIndex(s, a) + 1, s, a);
-const qualitiesOf = r => (r.everyayah || r.surahServer) ? [...r.kbps] : [...new Set([worked[r.id], ...r.kbps, ...BITRATES].filter(Boolean))];
+const qualitiesOf = r => r.surahServer ? [...r.kbps] : [...new Set([worked[r.id], ...r.kbps, ...BITRATES].filter(Boolean))];
 
 // chain: at the end of the surah, go on with the next one if the setting says so
 export function playRange(s, from, to, chain = false, parts = [[s, from, to]]) {
@@ -100,7 +100,7 @@ function load(handover = false) {
     aim = player.a > 1 ? player.a : 0;
     const { s } = player;
     if (!times()) loadTimings(r).then(() => { if (player.s === s && player.status !== 'idle') { reach(); emit(); } }).catch(e => console.warn('timings', e));
-  } else if (!noStream && !+prefs.gap && streamSupported() && (Capacitor.getPlatform() === 'android' || (r.everyayah && Capacitor.getPlatform() === 'web'))) return startStream();
+  } else if (!noStream && !+prefs.gap && streamSupported() && Capacitor.getPlatform() === 'android') return startStream();
   loadFile(handover);
 }
 function loadFile(handover = false) {

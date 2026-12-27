@@ -1,4 +1,5 @@
 // Copy of the personal data as text, to keep it or move it to another device. No account needed.
+import { RENAMED } from './listen/reciters.js';
 import { prefs, save } from './state.js';
 import { UNITS } from './memo/passage.js';
 import { hifz, valid, saveHifz } from './memo/store.js';
@@ -33,6 +34,7 @@ function repairPrefs() {
   prefs.woke = 0;
   prefs.tips = TIPS.filter(id => prefs.tips.includes(id));
   for (const k of ['omraTawaf', 'omraSai']) if (!int(prefs[k], 0, 7)) prefs[k] = 0;
+  if (Object.hasOwn(RENAMED, prefs.reciter)) prefs.reciter = RENAMED[prefs.reciter];
   if (!core.tr.some(t => t.id === prefs.tr)) prefs.tr = 'fr1';
   if (!core.tf.some(t => t.id === prefs.tf)) prefs.tf = String(prefs.tf).endsWith('-en') ? 'mukhtasar-en' : 'mukhtasar-fr';
   if (![null, 'page', 'split', 'verses'].includes(prefs.mode)) prefs.mode = null;

@@ -8,7 +8,7 @@ const exists = async url => {
 let missing = 0;
 for (const r of RECITERS) {
   const found = [];
-  const rates = r.everyayah ? r.kbps : BITRATES;
+  const rates = r.surahServer ? r.kbps : BITRATES;
   for (const kbps of rates) if (await exists(reciterUrl(r, kbps, 1, 1, 1)) && await exists(reciterUrl(r, kbps, 6236, 114, 6))) found.push(kbps);
   if (!found.length) missing++;
   const hint = found.length && !r.kbps.includes(found[0]) ? `  -> mettre kbps: [${found[0]}] dans reciters.js` : '';

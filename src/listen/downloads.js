@@ -5,7 +5,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { surah, verseIndex } from '../data.js';
-import { BITRATES, reciterUrl } from './reciters.js';
+import { BITRATES, RENAMED, reciterUrl } from './reciters.js';
 
 export const canDownload = Capacitor.isNativePlatform();
 const ROOT = 'recitations';
@@ -31,7 +31,10 @@ export async function loadDownloads() {
   if (!canDownload) return;
   const list = async path => { try { return (await Filesystem.readdir({ path, directory })).files; } catch { return []; } };
   base = Capacitor.convertFileSrc((await Filesystem.getUri({ path: ROOT, directory })).uri);
-  await Promise.all((await list(ROOT)).map(async r => Promise.all((await list(`${ROOT}/${r.name}`)).map(async s => {
+  const kept = await list(ROOT), old = kept.filter(r => Object.hasOwn(RENAMED, r.name));
+  // files of a reciter now served otherwise: they can no longer be played, nor removed from the screen
+  for (const r of old) Filesystem.rmdir({ path: `${ROOT}/${r.name}`, directory, recursive: true }).catch(e => console.warn('downloads', e));
+  await Promise.all(kept.filter(r => !old.includes(r)).map(async r => Promise.all((await list(`${ROOT}/${r.name}`)).map(async s => {
     const files = (await list(`${ROOT}/${r.name}/${s.name}`)).filter(f => /^\d{3}\.mp3$/.test(f.name) && f.size > 0);
     if (files.length) disk.set(`${r.name}/${s.name}`, new Map(files.map(f => [parseInt(f.name, 10), f.size])));
   }))));
@@ -124,7 +127,7 @@ async function run(job) {
   const todo = wanted(r, s).filter(a => !disk.get(job.key)?.has(a));
   await Filesystem.mkdir({ path: folder(r, s), directory, recursive: true }).catch(() => {}); // already there
   // the first file tells which quality the server has
-  const rates = r.everyayah || r.surahServer ? r.kbps : [...new Set([...r.kbps, ...BITRATES])];
+  const rates = r.surahServer ? r.kbps : [...new Set([...r.kbps, ...BITRATES])];
   let kbps = 0, error;
   for (const rate of rates) {
     if (job.stopped) return;

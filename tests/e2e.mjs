@@ -30,7 +30,7 @@ const anyFont = readFileSync('public/data/q/1.woff2');
 async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, android, offline, sky, day = 24, scene = false, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, colorScheme: dark ? 'dark' : 'light', ...options });
   const audio = [], outside = [], fonts = [], weather = [];
-  await context.route(u => u.hostname !== 'localhost', route => { // the three servers of the recitations
+  await context.route(u => u.hostname !== 'localhost', route => { // the two servers of the recitations
     const u = route.request().url(), colours = /^https:\/\/verses\.quran\.foundation\/fonts\/quran\/hafs\/v4\/colrv1\/woff2\/p(\d+)\.woff2$/.exec(u);
     if (colours) {
       if (offline) return route.abort();
@@ -42,7 +42,7 @@ async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6
       if (!sky) return route.abort();
       return route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(forecast(sky, new Date(2026, 11, day, hour ?? 0))) });
     }
-    if (!/^https:\/\/(cdn\.islamic\.network|everyayah\.com|cdn\.mp3quran\.net)\//.test(u)) { outside.push(u); return route.abort(); }
+    if (!/^https:\/\/(cdn\.islamic\.network|cdn\.mp3quran\.net)\//.test(u)) { outside.push(u); return route.abort(); }
     audio.push(u);
     // part by part, as the real servers do: needed to move inside a file
     const body = wav(seconds), from = +(/bytes=(\d+)/.exec(route.request().headers().range || '')?.[1] || 0);
@@ -81,7 +81,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
     Playback: { update() {}, stop() {}, addListener() {} }, App: { addListener() {}, exitApp() {} },
     Place: { find: () => typeof phone.granted.place === 'object' ? phone.granted.place : { refused: phone.granted.place || 'DENIED' }, settings() {} },
     StatusBar: { setOverlaysWebView() {} }, SystemBars: { hide() {}, show() {} },
-    Filesystem: { getUri: () => ({ uri: 'file:///data/recitations' }), readdir: () => ({ files: [] }), addListener() {} },
+    Filesystem: { getUri: () => ({ uri: 'file:///data/recitations' }), readdir: o => ({ files: o.path === 'recitations' ? (phone.granted.kept || []).map(name => ({ name, type: 'directory', size: 0 })) : [] }), rmdir() {}, addListener() {} },
   };
   window.androidBridge = { postMessage(json) {
     const { callbackId, pluginId, methodName, options } = JSON.parse(json), f = answers[pluginId]?.[methodName];
@@ -387,6 +387,13 @@ const tests = {
     await app.page.clock.runFor(50 * 60e3); check('not again before it expires', (await met()).length === 1, await met());
     await app.page.clock.runFor(12 * 60e3); check('then only if it has changed; after the rain', await until(async () => await app.title() === 'Après la pluie') && (await met()).length === 2 && Boolean((await met())[1]['If-Modified-Since']), [await app.title(), await met()]);
     await app.context.close();
+  },
+  async 'a reciter who changed server'() {
+    const old = 'everyayah.yasseraldossary', { page: p, context, audio } = await open({ reciter: old, page: 604 }, { android: { display: 'granted', exact: 'granted', kept: [old, 'ar.husary'] } });
+    await home(p); await p.click('#hubListen'); check('still the one chosen', await p.locator('#lR').inputValue() === 'mp3q.yasseraldosari', await p.locator('#lR').inputValue());
+    const gone = () => p.evaluate(() => phone.calls.filter(([a, b]) => a === 'Filesystem' && b === 'rmdir').map(([, , o]) => o.path));
+    check('his old files are removed, no others', await until(async () => (await gone()).length > 0) && (await gone()).join() === `recitations/${old}`, await gone());
+    await p.click('#listenForm button[type=submit]'); check('played from mp3quran.net', await until(() => audio.some(u => u.includes('mp3quran.net/audio/yasser-dosari/r1/'))), audio); await context.close();
   },
   async 'tips, once each'() {
     const { page: p, context } = await open({ tips: [] }, { w: 360, h: 740 });

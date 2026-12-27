@@ -1,5 +1,6 @@
 // The reader's settings, saved on the device.
 import { read, write } from './storage.js';
+import { RENAMED } from './listen/reciters.js';
 import { CITIES, methodNear } from './prayer/cities.js';
 
 const KEY = 'mushaf-prefs-v1';
@@ -26,6 +27,7 @@ export async function loadPrefs() {
     if (gps) prefs.prayerMethod = methodNear(gps.lat, gps.lng, gps.town?.cc);
     else if (city) prefs.prayerMethod = city.method;
   }
+  if (Object.hasOwn(RENAMED, prefs.reciter)) prefs.reciter = RENAMED[prefs.reciter];
   prefs.rev = 4;
 }
 export const save = () => write(KEY, prefs);

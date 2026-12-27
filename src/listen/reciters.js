@@ -1,14 +1,12 @@
-// Verse-by-verse recordings served by islamic.network (api.alquran.cloud) and everyayah.com.
+// Verse-by-verse recordings served by islamic.network (api.alquran.cloud), and one file per surah from mp3quran.net.
 // Terms: personal and educational use; each recording stays its reciter's property. See docs/DROITS.md.
 // `kbps` lists the qualities to try first; the player falls back to the others.
 // Check every entry with: npm run check:audio
 export const AUDIO_BASE = 'https://cdn.islamic.network/quran/audio';
-export const EVERYAYAH_BASE = 'https://everyayah.com/data';
 export const BITRATES = [128, 64, 192, 48, 40, 32];
 
 export const RECITERS = [
   { id: 'ar.alafasy', name: 'Mishary Rashid Alafasy', ar: 'مشاري العفاسي', style: 'Murattal', kbps: [128] },
-  { id: 'everyayah.yasseraldossary', name: 'Yasser Al-Dosari', ar: 'ياسر الدوسري', style: 'Murattal', everyayah: 'Yasser_Ad-Dussary_128kbps', kbps: [128] },
   { id: 'ar.husary', name: 'Mahmoud Khalil Al-Husary', ar: 'محمود خليل الحصري', style: 'Murattal', kbps: [128] },
   { id: 'ar.husarymujawwad', name: 'Mahmoud Khalil Al-Husary', ar: 'محمود خليل الحصري', style: 'Mujawwad', kbps: [128] },
   { id: 'ar.minshawi', name: 'Muhammad Siddiq Al-Minshawi', ar: 'محمد صديق المنشاوي', style: 'Murattal', kbps: [128] },
@@ -25,7 +23,8 @@ export const RECITERS = [
   { id: 'ar.abdullahbasfar', name: 'Abdullah Basfar', ar: 'عبد الله بصفر', style: 'Murattal', kbps: [192, 64] },
   { id: 'ar.hanirifai', name: 'Hani Ar-Rifai', ar: 'هاني الرفاعي', style: 'Murattal', kbps: [192, 64] },
   { id: 'ar.aymanswoaid', name: 'Ayman Suwayd', ar: 'أيمن سويد', style: 'Enseignement', kbps: [64] },
-  // Full-surah recordings served by mp3quran.net (not available verse-by-verse on EveryAyah/Islamic Network).
+  // Full-surah recordings served by mp3quran.net (not available verse-by-verse on Islamic Network).
+  { id: 'mp3q.yasseraldosari', name: 'Yasser Al-Dosari', ar: 'ياسر الدوسري', style: 'Murattal', surahServer: 'https://cdn.mp3quran.net/audio/yasser-dosari/r1/', kbps: [128] },
   { id: 'mp3q.adelrayyan', name: 'Adel Rayyan', ar: 'عادل ريان', style: 'Murattal', surahServer: 'https://cdn.mp3quran.net/audio/adel-rayyan/r1/', kbps: [128] },
   { id: 'mp3q.haithamaldukhain', name: 'Haitham Al-Dukhin', ar: 'هيثم الدخين', style: 'Murattal', surahServer: 'https://cdn.mp3quran.net/audio/haitham-dukhain/r1/', kbps: [128] },
   {
@@ -35,10 +34,11 @@ export const RECITERS = [
   },
 ];
 
+// until December 2026 he came from everyayah.com, verse by verse: the same recording (compared), under another name
+export const RENAMED = { 'everyayah.yasseraldossary': 'mp3q.yasseraldosari' };
+
 const pad3 = n => String(n).padStart(3, '0');
 export const audioUrl = (id, kbps, verse) => `${AUDIO_BASE}/${kbps}/${id}/${verse}.mp3`; // verse: 1 to 6236
-export const reciterUrl = (r, kbps, verse, s, a) => r.surahServer
+export const reciterUrl = (r, kbps, verse, s) => r.surahServer
   ? `${r.surahServer}${pad3(s)}.mp3`
-  : r.everyayah
-    ? `${EVERYAYAH_BASE}/${r.everyayah}/${pad3(s)}${pad3(a)}.mp3`
-    : audioUrl(r.id, kbps, verse);
+  : audioUrl(r.id, kbps, verse);

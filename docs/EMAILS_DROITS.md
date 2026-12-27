@@ -75,7 +75,6 @@ https://aymch.github.io/mushaf-et-tafsir/
 - **Conditions :** https://alquran.cloud/terms-and-conditions (pas d’autorisation écrite de leur part ; ils demandent aux grandes applications de les contacter)
 - **Où écrire :** leur forum, https://community.islamic.network/ (sans doute public : ne pas y mettre d’adresse e-mail)
 - **Titre :** `Free, ad-free Quran app using your audio CDN`
-- Le même texte convient à everyayah.com, par leur page d’aide : https://quran.zendesk.com/hc/en-us
 
 ```text
 Assalamu alaikum,
@@ -172,7 +171,7 @@ Première réponse reçue le 27 décembre 2026 : ni accord ni refus. Ils demande
 ---
 
 ## 8. Checklist avant la mise en ligne **publique** Google Play
-- [x] Crédits et liens cliquables ajoutés dans `Réglages → Sources des textes` (QuranEnc, Tanzil, KFGQPC, CC BY 4.0, Apache 2.0, MIT `adhan`, Islamic Network, EveryAyah).
+- [x] Crédits et liens cliquables ajoutés dans `Réglages → Sources des textes` (QuranEnc, Tanzil, KFGQPC, CC BY 4.0, Apache 2.0, MIT `adhan`, Islamic Network, mp3quran.net).
 - [x] Politique de confidentialité en ligne (`https://aymch.github.io/mushaf-et-tafsir/privacy.html`).
 - [x] Accord écrit du **Centre Tafsir** pour *Al-Mukhtasar* FR/EN.
 - [ ] Version officielle de l'édition anglaise d'*Al-Mukhtasar* et réponse sur les points signalés (79:21, « ( ) »).
