@@ -248,13 +248,13 @@ const tests = {
     await home(p);
     check('home follows', await num(p, '#prayerDay > span') === 5 && (await text(p, '#prayerPlace')).includes('Paris'));
     const saved = await stored(p, 'prefs');
-    check('city and its method kept', saved.prayerCity === 'paris' && saved.prayerMethod === 'UOIF', saved);
+    check('city and its method kept', saved.prayerCity === 'paris' && saved.prayerMethod === 'FR16', saved);
     await p.reload(); await p.waitForSelector('#prayerDay > span');
     check('still there after a restart', (await text(p, '#prayerPlace')).includes('Paris'));
     await context.close();
   },
   async 'position'() {
-    for (const [name, latitude, longitude, method, town] of [['Cairo', 30.05, 31.24, 'Egyptian', 'Le Caire (EG)'], ['Jakarta', -6.2, 106.8, 'MWL', '(ID)'], ['Namur', 50.467, 4.867, 'BEL', 'Namur (BE)']]) {
+    for (const [name, latitude, longitude, method, town] of [['Cairo', 30.05, 31.24, 'Egyptian', 'Le Caire (EG)'], ['Jakarta', -6.2, 106.8, 'MWL', '(ID)'], ['Namur', 50.467, 4.867, 'BEL', 'Namur (BE)'], ['Metz', 49.119, 6.176, 'FR16', 'Metz (FR)']]) {
       const { page: p, context, outside } = await open({}, { geolocation: { latitude, longitude }, permissions: ['geolocation'] });
       await p.waitForSelector('#prayerDay > span');
       check(`town found by itself near ${name}`, (await text(p, '#prayerPlace')).includes(town), await text(p, '#prayerPlace'));
@@ -300,6 +300,11 @@ const tests = {
     check('another city is kept', await place({ rev: 1, prayerCity: 'lille' }));
     check('Brussels chosen is kept', await place({ prayerCity: 'brussels' }));
     check('unknown city is asked again', !await place({ prayerCity: 'nowhere' }));
+    const method = async prefs => { const { page: p, context } = await open(prefs); await p.waitForSelector('#prayerDay > span'); await p.click('#homePrayer'); const x = await p.locator('#prayerContent select').evaluateAll(all => all.map(s => s.value)); await context.close(); return x; };
+    const gps = { lat: 48.692, lng: 6.184, town: { cc: 'FR', name: 'Nancy' } };
+    for (const [name, prefs, id] of [['France goes from 12° to 16°', { prayerCity: 'paris', prayerMethod: 'UOIF' }, 'FR16'], ['12° chosen stays', { prayerCity: 'paris', prayerMethod: 'UOIF', prayerMethodCustom: true }, 'UOIF'], ['a French town near Luxembourg', { prayerGps: gps, prayerMethod: 'A15' }, 'FR16']]) {
+      const all = await method(prefs); check(name, all.includes(id), all);
+    }
   },
   async 'invocation without a city'() {
     for (const [hour, title] of [[8, 'matin'], [18, 'soir'], [23, 'coucher']]) {
@@ -394,14 +399,14 @@ const tests = {
     await context.close();
   },
   async 'times set on the mosque'() {
-    const { page: p, context } = await open({ prayerCity: 'paris', prayerMethod: 'UOIF' });
+    const { page: p, context } = await open({ prayerCity: 'paris' });
     const time = i => p.locator('.pr-row b').nth(i).innerText(), later = (x, n) => { const [h, m] = x.split(':').map(Number), v = h * 60 + m + n; return [v / 60 | 0, v % 60].map(y => String(y).padStart(2, '0')).join(':'); };
     await p.click('#homePrayer'); await p.click('.pr-mosque summary');
     const was = await time(4), wanted = later(was, 4), field = k => p.locator(`.pr-mosque input[name=${k}]`);
     check('starts from the times shown', await field('maghrib').inputValue() === was, [await field('maghrib').inputValue(), was]);
     await field('maghrib').fill(wanted); await p.click('.pr-mosque .primary');
     const kept = await stored(p, 'prefs');
-    check('Maghrib as in the mosque, the method unchanged', await time(4) === wanted && kept.prayerMethod === 'UOIF' && JSON.stringify(kept.prayerAdjust) === '{"maghrib":4}', [await time(4), wanted, kept.prayerAdjust]);
+    check('Maghrib as in the mosque, the method unchanged', await time(4) === wanted && kept.prayerMethod === 'FR16' && JSON.stringify(kept.prayerAdjust) === '{"maghrib":4}', [await time(4), wanted, kept.prayerAdjust]);
     await p.reload(); await p.waitForSelector('#prayerDay > span');
     check('on the home screen too, and after a restart', (await text(p, '#prayerDay')).includes(wanted), await text(p, '#prayerDay'));
     await p.click('#homePrayer'); await p.click('.pr-mosque summary');

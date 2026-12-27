@@ -27,12 +27,12 @@ let wasAligned = false;
 function activeCoords() {
   if (prefs.prayerGps && typeof prefs.prayerGps.lat === 'number') {
     const { lat, lng, town } = prefs.prayerGps, own = CITIES.find(c => c.id === town?.id);
-    return { lat, lng, label: town ? `${own ? own[currentLang()] || own.fr : town.name} (${town.cc})` : t('prGpsLabel'), isGps: true };
+    return { lat, lng, label: town ? `${own ? own[currentLang()] || own.fr : town.name} (${town.cc})` : t('prGpsLabel'), cc: town?.cc, isGps: true };
   }
   const city = CITIES.find(c => c.id === prefs.prayerCity);
   if (!city) return null;
   const code = currentLang();
-  return { lat: city.lat, lng: city.lng, label: `${city[code] || city.fr} (${city.cc})`, isGps: false };
+  return { lat: city.lat, lng: city.lng, label: `${city[code] || city.fr} (${city.cc})`, cc: city.cc, isGps: false };
 }
 
 function fmtTime(dt) {
@@ -104,7 +104,7 @@ async function setPrayerNotifs(ask) {
 async function setPosition({ lat, lng }) {
   const town = await townNear(lat, lng).catch(e => { console.warn(e); return null; });
   prefs.prayerGps = { lat, lng, town }; prefs.prayerAsked = false;
-  if (!prefs.prayerMethodCustom) prefs.prayerMethod = methodNear(lat, lng);
+  if (!prefs.prayerMethodCustom) prefs.prayerMethod = methodNear(lat, lng, town?.cc);
   mosqueCache = { key: '', items: null };
   save(); schedulePrayerNotifs();
   if (document.body.dataset.screen === 'prayer') renderPrayer();
@@ -242,7 +242,7 @@ function makeMosque(loc, list) {
   if (tuned) {
     const reset = el('button', 'wide', t('prTuneReset')); reset.type = 'button';
     reset.onclick = () => {
-      Object.assign(prefs, { prayerAdjust: {}, prayerAngles: [], prayerMethodCustom: false, prayerMethod: methodNear(loc.lat, loc.lng) });
+      Object.assign(prefs, { prayerAdjust: {}, prayerAngles: [], prayerMethodCustom: false, prayerMethod: methodNear(loc.lat, loc.lng, loc.cc) });
       done(t('prTuneOff'));
     };
     form.append(reset);

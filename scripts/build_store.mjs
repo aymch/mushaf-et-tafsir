@@ -27,7 +27,7 @@ for (const [lang, line] of Object.entries(words)) {
   await art.screenshot({ path: `store/banniere-${lang}.png`, clip: { x: 0, y: 0, width: 1024, height: 500 } });
 }
 
-const cities = { fr: 'paris', en: 'london', ar: 'makkah' }, methods = { fr: 'UOIF', en: 'MWL', ar: 'UmmAlQura' };
+const cities = { fr: 'paris', en: 'london', ar: 'makkah' }, methods = { fr: 'FR16', en: 'MWL', ar: 'UmmAlQura' };
 const zones = { fr: 'Europe/Paris', en: 'Europe/London', ar: 'Asia/Riyadh' };
 for (const lang of ['fr', 'en', 'ar']) {
   const context = await browser.newContext({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true, timezoneId: zones[lang], reducedMotion: 'reduce' }), p = await context.newPage();

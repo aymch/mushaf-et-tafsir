@@ -73,6 +73,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Verset du jour : `verses.js` ne contient que des références ; le verset est affiché entier ou pas du tout.
 - `src/prayer/` : horaires (`screen.js`, calculés sur l’appareil), mosquées (`mosques.js`, seul envoi de la position, à OpenStreetMap ; réunies par `merge.js` avec la liste gardée dans l’app, `data/mosques/`, produite par `scripts/build_mosques.py` depuis Overture Maps : ne pas la modifier à la main, une mosquée qui manque partout va dans `EXTRA` avec sa source).
   Lieu demandé au téléphone une seule fois, à l’accueil (`findPlace`), puis suivi ; nom de la ville trouvé sur l’appareil (`place.js`, GeoNames, `python scripts/build_places.py`).
+  France : 16° pour Fajr et ‘Isha, choix de l’auteur de l’app (les 12° de l’UOIF restent dans la liste). La méthode par défaut est celle du pays, puis de la ville la plus proche (`methodNear`).
   Belgique : 18° / 17°, d’après les calendriers publiés à Bruxelles (comparés le 25 décembre 2026, voir `method.js`).
   Méthodes et « Caler sur ma mosquée » : `method.js` (sans interface). L’utilisateur recopie les horaires du jour ; on en déduit la méthode (ou les angles) et des minutes de marge (`prefs.prayerAngles`, `prefs.prayerAdjust`). L’API de Mawaqit est privée : ne pas l’utiliser sans leur accord écrit.
   Aucune ville par défaut : tant que `prefs.prayerCity` est vide et sans GPS, l’app demande le lieu et n’affiche aucun horaire.

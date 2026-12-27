@@ -14,7 +14,11 @@ export function buildParams(s) {
     if (Math.max(...s.prayerAngles) >= 16) params.highLatitudeRule = HighLatitudeRule.TwilightAngle;
   }
   else if (id === 'UOIF') params = new CalculationParameters('Other', 12, 12);
-  else if (id === 'BEL') {
+  else if (id === 'FR16') {
+    // The default in France, chosen by the author of the app: 16° for both. In June, a share of the night, as for Belgium.
+    params = new CalculationParameters('Other', 16, 16);
+    params.highLatitudeRule = HighLatitudeRule.TwilightAngle;
+  } else if (id === 'BEL') {
     // What the calendars of Brussels show (compared on 25 December 2026 with Muslim Pro, Yabiladi, IslamicFinder, Vaktija,
     // prieres.date and heure-priere.org): 18° and 17°, Maghrib two minutes after sunset. In summer, when the night is
     // never dark, a share of the night instead of the middle of it.

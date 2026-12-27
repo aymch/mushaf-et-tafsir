@@ -1,6 +1,7 @@
 // Date, progress, and Quranic recitation alignment rules, without a browser.
 import { CalculationParameters, Coordinates, PrayerTimes } from 'adhan';
 import { PRAYERS, matchMosque, timesOf } from '../src/prayer/method.js';
+import { methodNear } from '../src/prayer/cities.js';
 import { planReminders } from '../src/prayer/plan.js';
 import { momentDuas } from '../src/dua/moment.js';
 import { civilDate, hijriDate } from '../src/home/date.js';
@@ -313,6 +314,15 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   const at = (...day) => { const x = timesOf(50.8503, 4.3517, new Date(...day, 12), { prayerMethod: 'BEL', prayerMadhab: 'shafi' }); return PRAYERS.map(k => x[k].toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Brussels' })).join(' '); };
   assert.equal(at(2026, 11, 25), '06:42 12:43 14:25 16:43 18:37');
   assert.match(at(2026, 5, 21), /^03:1[34] 13:44 18:06 22:02 00:0[67]$/);
+}
+
+// France: 16° everywhere, up to the borders
+{
+  const near = { Metz: [49.119, 6.176, 'FR'], Annecy: [45.899, 6.129, 'FR'], Brest: [48.39, -4.486, 'FR'], Tournai: [50.605, 3.389, 'BE'], Arlon: [49.684, 5.816, 'BE'], Esch: [49.5, 5.98, 'LU'] };
+  assert.deepEqual(Object.values(near).map(x => methodNear(...x)), ['FR16', 'FR16', 'FR16', 'BEL', 'BEL', 'A15']);
+  assert.equal(methodNear(48.692, 6.184), 'A15', 'country unknown: the nearest city');
+  const at = (...day) => { const x = timesOf(48.8566, 2.3522, new Date(...day, 12), { prayerMethod: 'FR16', prayerMadhab: 'shafi' }); return [x.fajr, x.isha].map(d => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })).join(' '); };
+  assert.deepEqual([at(2027, 2, 21), at(2027, 5, 21)], ['05:18 20:39', '03:42 00:03']);
 }
 
 // prayer reminders: each one at the time of its own day, none in the past

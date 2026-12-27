@@ -1,5 +1,6 @@
 // Built-in city presets (zero network, zero GPS permission required) + calculation methods.
 export const METHODS = [
+  { id: 'FR16', fr: 'France (16°)', en: 'France (16°)', ar: 'فرنسا (16°)' },
   { id: 'UOIF', fr: 'France (UOIF · 12°)', en: 'France (UOIF · 12°)', ar: 'فرنسا (12°)' },
   { id: 'BEL', fr: 'Belgique (18° / 17°)', en: 'Belgium (18° / 17°)', ar: 'بلجيكا (18° / 17°)' },
   { id: 'A15', fr: 'Angle de 15°', en: '15° angle', ar: 'زاوية 15°' },
@@ -14,13 +15,13 @@ export const CITIES = [
   { id: 'brussels', fr: 'Bruxelles', en: 'Brussels', ar: 'بروكسل', cc: 'BE', lat: 50.8503, lng: 4.3517, method: 'BEL' },
   { id: 'antwerp', fr: 'Anvers', en: 'Antwerp', ar: 'أنتويرب', cc: 'BE', lat: 51.2194, lng: 4.4025, method: 'BEL' },
   { id: 'liege', fr: 'Liège', en: 'Liège', ar: 'لييج', cc: 'BE', lat: 50.6326, lng: 5.5797, method: 'BEL' },
-  { id: 'paris', fr: 'Paris', en: 'Paris', ar: 'باريس', cc: 'FR', lat: 48.8566, lng: 2.3522, method: 'UOIF' },
-  { id: 'lyon', fr: 'Lyon', en: 'Lyon', ar: 'ليون', cc: 'FR', lat: 45.764, lng: 4.8357, method: 'UOIF' },
-  { id: 'marseille', fr: 'Marseille', en: 'Marseille', ar: 'مارسيليا', cc: 'FR', lat: 43.2965, lng: 5.3698, method: 'UOIF' },
-  { id: 'lille', fr: 'Lille', en: 'Lille', ar: 'ليل', cc: 'FR', lat: 50.6292, lng: 3.0573, method: 'UOIF' },
-  { id: 'toulouse', fr: 'Toulouse', en: 'Toulouse', ar: 'تولوز', cc: 'FR', lat: 43.6047, lng: 1.4442, method: 'UOIF' },
-  { id: 'strasbourg', fr: 'Strasbourg', en: 'Strasbourg', ar: 'ستراسبورغ', cc: 'FR', lat: 48.5734, lng: 7.7521, method: 'UOIF' },
-  { id: 'bordeaux', fr: 'Bordeaux', en: 'Bordeaux', ar: 'بوردو', cc: 'FR', lat: 44.8378, lng: -0.5792, method: 'UOIF' },
+  { id: 'paris', fr: 'Paris', en: 'Paris', ar: 'باريس', cc: 'FR', lat: 48.8566, lng: 2.3522, method: 'FR16' },
+  { id: 'lyon', fr: 'Lyon', en: 'Lyon', ar: 'ليون', cc: 'FR', lat: 45.764, lng: 4.8357, method: 'FR16' },
+  { id: 'marseille', fr: 'Marseille', en: 'Marseille', ar: 'مارسيليا', cc: 'FR', lat: 43.2965, lng: 5.3698, method: 'FR16' },
+  { id: 'lille', fr: 'Lille', en: 'Lille', ar: 'ليل', cc: 'FR', lat: 50.6292, lng: 3.0573, method: 'FR16' },
+  { id: 'toulouse', fr: 'Toulouse', en: 'Toulouse', ar: 'تولوز', cc: 'FR', lat: 43.6047, lng: 1.4442, method: 'FR16' },
+  { id: 'strasbourg', fr: 'Strasbourg', en: 'Strasbourg', ar: 'ستراسبورغ', cc: 'FR', lat: 48.5734, lng: 7.7521, method: 'FR16' },
+  { id: 'bordeaux', fr: 'Bordeaux', en: 'Bordeaux', ar: 'بوردو', cc: 'FR', lat: 44.8378, lng: -0.5792, method: 'FR16' },
   { id: 'geneva', fr: 'Genève', en: 'Geneva', ar: 'جنيف', cc: 'CH', lat: 46.2044, lng: 6.1432, method: 'MWL' },
   { id: 'luxembourg', fr: 'Luxembourg', en: 'Luxembourg', ar: 'لوكسمبورغ', cc: 'LU', lat: 49.6116, lng: 6.1319, method: 'A15' },
   { id: 'london', fr: 'Londres', en: 'London', ar: 'لندن', cc: 'GB', lat: 51.5072, lng: -0.1276, method: 'MWL' },
@@ -38,8 +39,10 @@ export const CITIES = [
 
 export const KAABA = { lat: 21.4225, lng: 39.8262 };
 
-// the method in use around a position: that of the nearest city of the list, or the most common one far from all of them
-export function methodNear(lat, lng) {
+// the method in use around a position: that of its country (cc) when the list has it, else that of the nearest city, or the most common one far from all of them
+export function methodNear(lat, lng, cc) {
+  const home = CITIES.find(c => c.cc === cc);
+  if (home) return home.method;
   const [km, city] = CITIES.map(c => [distanceKm(lat, lng, c.lat, c.lng), c]).sort((a, b) => a[0] - b[0])[0];
   return km < 700 ? city.method : 'MWL';
 }

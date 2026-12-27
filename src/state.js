@@ -1,5 +1,6 @@
 // The reader's settings, saved on the device.
 import { read, write } from './storage.js';
+import { CITIES, methodNear } from './prayer/cities.js';
 
 const KEY = 'mushaf-prefs-v1';
 export const prefs = {
@@ -7,7 +8,7 @@ export const prefs = {
   arSize: 30, txtSize: 17, tfScale: 1, marks: [], verseMarks: [],
   reciter: 'ar.alafasy', verseRepeat: 1, rangeRepeat: 1, gap: 0, speed: 1, follow: true, chain: true, hifzBy: 'verses', omraTawaf: 0, omraSai: 0,
   prayerCity: '', prayerMethod: 'BEL', prayerMethodCustom: false, prayerMadhab: 'shafi', prayerAngles: [], prayerAdjust: {}, prayerGps: null, prayerNotifs: false, prayerAsked: false,
-  rev: 3,
+  rev: 4,
 };
 export async function loadPrefs() {
   const saved = await read(KEY, {});
@@ -17,6 +18,12 @@ export async function loadPrefs() {
   if (!(saved.rev >= 2) && prefs.prayerCity === 'brussels' && !prefs.prayerGps && !prefs.prayerNotifs) prefs.prayerCity = '';
   // before rev 3, 'BEL' was the angle of 15°: margins set on it stay on it
   if (!(saved.rev >= 3) && prefs.prayerMethod === 'BEL' && Object.keys(prefs.prayerAdjust || {}).length) prefs.prayerMethod = 'A15';
-  prefs.rev = 3;
+  // before rev 4, France was at 12° and a border town could have the method of the country next to it: only a method the reader chose stays
+  if (!(saved.rev >= 4) && !prefs.prayerMethodCustom) {
+    const gps = prefs.prayerGps, city = CITIES.find(c => c.id === prefs.prayerCity);
+    if (gps) prefs.prayerMethod = methodNear(gps.lat, gps.lng, gps.town?.cc);
+    else if (city) prefs.prayerMethod = city.method;
+  }
+  prefs.rev = 4;
 }
 export const save = () => write(KEY, prefs);
