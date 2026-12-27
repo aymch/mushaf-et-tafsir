@@ -120,11 +120,11 @@ une fonction importée au niveau racine.
 
 ## Récitations
 
-Une seule liste, un enregistrement par récitateur (murattal). Quinze ont un fichier par sourate chez mp3quran.net, suivi grâce au minutage ;
+Une seule liste, un enregistrement par récitateur (murattal). Vingt-cinq ont un fichier par sourate chez mp3quran.net, suivi grâce au minutage ;
 quatre un fichier par verset (`https://cdn.islamic.network/quran/audio/<kbps>/<édition>/<1..6236>.mp3`) : son bien meilleur que leur fichier par
 sourate, ou débit variable (Suwayd), où un verset ne se retrouve pas précisément. Un récitateur qui change de serveur va dans `RENAMED`.
 Le minutage dit souvent un verset commencé quelques centièmes de seconde trop tard : `EDGE` dans `player.js`. Avant d’ajouter un récitateur,
-vérifier que ses repères tombent dans le silence entre les versets. Les tests simulent ces serveurs. La liste des récitateurs a été vérifiée contre les vrais serveurs le 27 décembre 2026
+vérifier qu’il s’agit bien de Hafs (les dossiers `r1`, `r2`… mêlent plusieurs lectures) et que ses repères tombent dans le silence entre les versets. Les tests simulent ces serveurs. La liste des récitateurs a été vérifiée contre les vrais serveurs le 27 décembre 2026
 (premier et dernier verset) : relancer `npm run check:audio` après tout changement de `reciters.js`.
 Vérifier aussi à l'oreille la basmala au début des sourates, selon le récitateur.
 

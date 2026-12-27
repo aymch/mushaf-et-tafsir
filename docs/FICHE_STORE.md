@@ -37,7 +37,7 @@ MÉMORISER
 Cette aide ne remplace pas un enseignant.
 
 ÉCOUTER
-• Plus de quinze récitateurs, un passage ou une sourate après l’autre
+• Vingt-neuf récitateurs, un passage ou une sourate après l’autre
 • Répétition d’un verset ou d’un passage, vitesse réglable, écoute écran éteint
 • Sourates à télécharger pour écouter sans connexion
 
@@ -95,7 +95,7 @@ MEMORIZE
 This help does not replace a teacher.
 
 LISTEN
-• More than fifteen reciters, a passage or one surah after another
+• Twenty-nine reciters, a passage or one surah after another
 • Repeat a verse or a passage, change the speed, keep listening with the screen off
 • Download surahs to listen offline
 
@@ -152,7 +152,7 @@ Found a mistake, or have an idea? Write to us: every message helps improve the a
 هذه المساعدة لا تغني عن المعلّم.
 
 الاستماع
-• أكثر من خمسة عشر قارئًا، آية آية أو سورة بعد سورة
+• تسعة وعشرون قارئًا، لمقطع أو سورة بعد سورة
 • تكرار آية أو مقطع، والتحكم في السرعة، والاستماع والشاشة مطفأة
 • تنزيل السور للاستماع دون اتصال
 
