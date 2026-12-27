@@ -44,7 +44,8 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - `src/library/` : 99 noms d'Allah (`names.js` : liste et références, `namescreen.js`) et 42 hadiths de Nawawi (`hadiths.js`).
   `src/library/data/` est produit par `node scripts/build_library.mjs` depuis HadeethEnc.com : ne jamais modifier ces fichiers à la main ;
   relancer le script pour suivre les mises à jour de la source, puis relire `git diff`.
-- Pas de menu en bas : `#topbar` en haut de chaque écran (flèche retour, titre repris du `h1` de l’écran, accueil dans les rubriques), `#homeBtn` (retour) dans l’en-tête du lecteur.
+- Barre en bas (`#tabs`, dans `footer`) : accueil, lecture libre, bibliothèque, mémorisation, écoute, sur tous les écrans sauf l’accueil, le choix de la langue, le plein écran et une séance ; la rubrique où l’on est n’y figure pas. Dans le lecteur, les flèches de page l’encadrent ; le curseur des pages est dans l’index (`#navDlg`).
+  `#topbar` en haut de chaque écran (flèche retour, titre repris du `h1` de l’écran), `#homeBtn` (retour) dans l’en-tête du lecteur.
   `up` dans `src/listen/screen.js` dit où mène le retour, aussi pour le bouton du téléphone ; le lecteur revient à l’écran d’où il a été ouvert. Réglages : `#homeSet` et `#setBtn`.
 - Ressenti d’application (fin de `app.css`) : appui (`scale`, jamais `transform`), pas de sélection de texte dans les menus, glissement d’un écran à l’autre (`data-move`), page qui glisse (`slide` dans `pages.js`), `buzz` pour vibrer. Rien de tout cela si le téléphone demande moins d’animations.
 - Panneaux : sur téléphone, les `dialog` et `#tafsir` montent du bas et se referment en les poussant du doigt (`src/ui/sheet.js`). Listes de choix : le `<select>` garde la valeur, `src/ui/picker.js` l’ouvre dans un panneau au toucher.
@@ -57,6 +58,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - Phonétique ou traduction cochée : versets en liste sur toute la largeur (`study.js`), numéro dans son cadre (ouvre le tafsir), écoute dessous, deux teintes alternées.
 - Carte « Bibliothèque » de l’accueil : `src/library/shelf.svg`, dessin répété côte à côte (posé par `more.js`).
 - Page du mushaf (`fit` dans `leaf.js`) : sa taille ne dépend que de l’écran (jamais du réglage « taille de l’arabe » ni du zoom de texte d’Android) ; sur téléphone les lignes s’étalent sur la hauteur, et le plein écran masque les barres du téléphone (`native.js`, SystemBars).
+  Sur téléphone, sans cadre ni marge ; lettres un peu épaissies (`--heavy`, contour de la même couleur : le texte et la police ne changent pas), jamais celles du tajwid. `SPACE` (`leaf.js`) et `.06em` (`app.css`) vont ensemble.
   Plein écran : si Tafsir est coché, toucher un verset ouvre le tafsir sans quitter le plein écran ; le haut ou le bas de l’écran (44 px) ramène les menus. Sinon, tout toucher ramène les menus.
 - `src/practise/` : jeûne (`fasting.js`), cas particuliers de la prière (`cases.js` : tayammum, voyage, maladie, oubli), prière mortuaire (`janaza.js`). Même règle : rien sans source, divergences des écoles signalées.
   `src/library/guides.js` affiche ces pages et les ablutions ; `src/library/sources.js` : noms des recueils.

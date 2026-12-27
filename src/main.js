@@ -15,7 +15,7 @@ import { wirePrayer } from './prayer/screen.js';
 import { playIntro } from './home/intro.js';
 import { cardReady, wireHome } from './home/screen.js';
 import { openedByReminder, toggleChrome, wireNative } from './native.js';
-import { clearCache, core, loadCore, surah, surahName } from './data.js';
+import { clearCache, core, loadCore, surah } from './data.js';
 import { $, buzz, el } from './dom.js';
 import { playRange } from './listen/player.js';
 import { wireListen } from './listen/screen.js';
@@ -23,7 +23,7 @@ import { hideLast, inspectPracticedWord, passageWords, practice, reveal, stopPra
 import { loadHifz } from './memo/store.js';
 import { fit } from './reader/leaf.js';
 import { wireNav } from './reader/nav.js';
-import { chrome, page, redraw, setPage, show, syncStudyMode } from './reader/pages.js';
+import { chrome, page, redraw, setPage, show, slideTo, syncStudyMode } from './reader/pages.js';
 import { paintBookmarks } from './reader/leaf.js';
 import { t as trText } from './i18n.js';
 import { closeTafsir, openTafsir, selected, stepVerse } from './reader/tafsir.js';
@@ -47,8 +47,9 @@ function wire() {
   const turn = d => { if (practice) return turnPractice(d); const p = page + d; if (p >= 1 && p <= 604) show(p); };
   $('next').onclick = () => turn(1);
   $('prev').onclick = () => turn(-1);
-  $('slider').oninput = e => { const p = +e.target.value; toast(`${trText('pageWord')} ${p} · ${surahName(core.first[p - 1][0])}`); };
-  $('slider').onchange = e => show(+e.target.value);
+  $('slider').oninput = () => slideTo();
+  $('slider').onchange = e => { $('navDlg').close(); show(+e.target.value); };
+  document.querySelectorAll('#tabs [data-go]').forEach(b => { b.onclick = () => $(b.dataset.go).click(); }); // the same as from the home screen
 
   const groups = (select, list, label, text) => {
     const g = new Map();

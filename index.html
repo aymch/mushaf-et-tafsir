@@ -35,6 +35,11 @@
 </svg>
 <!-- plus -->
 <svg hidden>
+  <symbol id="i-shelf" viewBox="0 0 24 24"><path d="M3 20.5h18M4.500 20.500V6h3.6v14.500M8.100 20.500V3.800h3.800v16.700M14.300 6.700l3.500-.9 3.700 14-3.500.7Z"/><path style="stroke:var(--gold)" d="M6.300 9v3M10 7v4M16.900 9.700l.8 3"/></symbol>
+  <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M3 18.500h18M6.800 18.500a5.200 5.200 0 0 1 10.400 0M8 21.300h8"/><path style="stroke:var(--gold)" d="M12 9.800V6.500M5.700 12.200 3.600 10.100M18.300 12.200l2.100-2.100M8.700 10.600 7.500 7.700M15.300 10.600l1.200-2.900"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3.500 19.500V5.500M3.500 16.500h17M20.500 19.500V13.500a3 3 0 0 0-3-3H11v6"/><path style="stroke:var(--gold)" d="M5.800 13.700h2.900a.8.8 0 0 0 .8-.8v-1.200a.8.8 0 0 0-.8-.8H5.800"/></symbol>
+  <symbol id="i-door" viewBox="0 0 24 24"><path d="M3.500 20.500h17M6 20.500V3.500h12v17"/><path style="stroke:var(--gold)" d="m6 3.500 7.500 2.300v14.700M10.900 12.500v1.500"/></symbol>
+  <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3.500 11.500h17a8.500 8.500 0 0 1-5.300 7.700v1.300H8.800v-1.300a8.500 8.500 0 0 1-5.300-7.700Z"/><path style="stroke:var(--gold)" d="M8.500 8.700c-1.200-1.600 1.200-2.600 0-4.400M12 8.700c-1.200-1.600 1.200-2.600 0-4.400M15.500 8.700c-1.200-1.600 1.200-2.600 0-4.400"/></symbol>
   <symbol id="i-rug" viewBox="0 0 24 24"><path d="M6 5h12v14H6ZM7.5 5V3M10.5 5V3M13.5 5V3M16.5 5V3M7.5 21v-2M10.5 21v-2M13.5 21v-2M16.5 21v-2"/><path style="stroke:var(--gold)" d="M9 16.5v-4.5c0-2 1.7-2.7 3-4.3 1.3 1.6 3 2.3 3 4.3v4.5Z"/></symbol>
   <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5c3.9 4.6 6 7.5 6 10.7a6 6 0 0 1-12 0c0-3.2 2.1-6.1 6-10.7Z"/><path style="stroke:var(--gold)" d="M9 14.3a3 3 0 0 0 2.7 3"/></symbol>
   <symbol id="i-shower" viewBox="0 0 24 24"><path d="M5 20.5V7.2a3.7 3.7 0 0 1 7.4 0v.8M8 12.5a4.4 4.4 0 0 1 8.8 0Z"/><path style="stroke:var(--gold)" d="M9.3 15.5V17M12.4 15.5V17M15.5 15.5V17M9.3 19.5V21M12.4 19.5V21M15.5 19.5V21"/></symbol>
@@ -132,7 +137,6 @@
 <nav id="topbar" class="gutter">
   <button type="button" id="backBtn" class="round" data-screen="home" data-i18n-aria="back" aria-label="Retour"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
   <b id="topTitle" aria-hidden="true"></b>
-  <button type="button" id="topHome" class="round" data-screen="home" data-i18n-aria="tabHome" aria-label="Accueil" hidden><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg></button>
 </nav>
 
 <header class="gutter">
@@ -157,12 +161,6 @@
     <div id="cards"></div>
   </section>
 </main>
-
-<footer class="gutter">
-  <button type="button" id="next" class="round" data-i18n-aria="nextPage" aria-label="Suivante"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
-  <input type="range" id="slider" min="1" max="604" value="1" aria-label="Parcourir les pages">
-  <button type="button" id="prev" class="round" data-i18n-aria="prevPage" aria-label="Précédente"><svg class="ico flip" aria-hidden="true"><use href="#i-back"/></svg></button>
-</footer>
 
 <section id="today" class="gutter screen" hidden aria-label="Mon quotidien coranique">
   <div class="wrap">
@@ -416,7 +414,13 @@
   <div class="wrap">
     <h1 data-i18n="duaTitle">Dou‘a & Invocations</h1>
     <p class="hint" data-i18n="duaSub">Invocations authentiques du quotidien, classées par thème.</p>
-    <div id="duaThemes" class="dua-themes" role="group" aria-label="Thèmes"></div>
+    <div id="duaThemes" class="dua-grid"></div>
+  </div>
+</section>
+
+<section id="duas" class="gutter screen" hidden aria-label="Invocations">
+  <div class="wrap">
+    <h1 id="duasTitle"></h1>
     <div id="duaContent"></div>
   </div>
 </section>
@@ -468,6 +472,21 @@
     <button id="memoRep" data-i18n="actAddRep">+1 répétition</button>
   </div>
 </section>
+
+<!-- the bar at the bottom of every screen but home; around it in the reader, the two arrows -->
+<footer>
+  <button type="button" id="next" class="round" data-i18n-aria="nextPage" aria-label="Suivante"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
+  <nav id="tabs" data-i18n-aria="tabsLabel" aria-label="Rubriques">
+    <button type="button" data-screen="home"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="tabHome">Accueil</span></button>
+    <button type="button" data-go="hubRead"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n="hubRead">Lecture libre</span></button>
+    <!-- plus -->
+    <button type="button" data-go="hubMore"><svg class="ico" aria-hidden="true"><use href="#i-shelf"/></svg><span data-i18n="moreBtn">Bibliothèque</span></button>
+    <!-- /plus -->
+    <button type="button" data-go="hubMemo"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg><span data-i18n="hubMemo">Mémorisation</span></button>
+    <button type="button" data-go="hubListen"><svg class="ico" aria-hidden="true"><use href="#i-headphones"/></svg><span data-i18n="hubListen">Écouter</span></button>
+  </nav>
+  <button type="button" id="prev" class="round" data-i18n-aria="prevPage" aria-label="Précédente"><svg class="ico flip" aria-hidden="true"><use href="#i-back"/></svg></button>
+</footer>
 
 <dialog id="memoDlg" aria-label="Mémorisation">
   <div class="dhead"><div class="row"><h2 data-i18n="memoTitle">Mémorisation</h2><button type="button" class="round" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
@@ -529,6 +548,7 @@
       <button type="button" class="round" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
     </form>
     <p id="goMsg" hidden></p>
+    <div class="slide"><output id="slideTo" for="slider"></output><input type="range" id="slider" min="1" max="604" value="1" data-i18n-aria="slideLabel" aria-label="Parcourir les pages"></div>
     <p class="hint" data-i18n="navHint">Page, sourate:verset, nom de sourate, ou un mot dans « Recherche ».</p>
     <div class="seg" role="group" aria-label="Liste">
       <button data-tab="surahs" aria-pressed="true" data-i18n="tabSurahs">Sourates</button>

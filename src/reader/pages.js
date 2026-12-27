@@ -20,6 +20,11 @@ function slide(node, way) {
   if (!way || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   node.animate([{ opacity: 0.15, transform: `translateX(${-48 * way}px)` }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.7,.2,1)' });
 }
+/** Under the slider: where it leads. */
+export function slideTo() {
+  const p = +$('slider').value;
+  $('slideTo').textContent = `${t('pageWord')} ${p} · ${surahName(core.first[p - 1][0])}`;
+}
 export function chrome() {
   const [s, a] = core.first[page - 1];
   const hz = hizbInfo(s, a);
@@ -27,7 +32,7 @@ export function chrome() {
   const here = core.surahs.map((_, i) => i + 1).filter(n => core.vp[n - 1].includes(page));
   $('navTitle').textContent = here.map(n => surahName(n)).join(' · ');
   $('navSub').textContent = `${t('pageWord')} ${page} · ${t('juzWord')} ${juzOf(s, a)} · ${qSym}${t('hizbWord')} ${hz.hizb} ▾`;
-  $('slider').value = page;
+  $('slider').value = page; slideTo();
   $('next').disabled = page >= 604; $('prev').disabled = page <= 1;
   paintBookmarks();
 }

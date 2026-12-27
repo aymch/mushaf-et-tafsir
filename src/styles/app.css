@@ -10,7 +10,7 @@ img{max-width:100%}
   --amber:#b45309; --on-amber:#ffffff; --green:#0d6650; --on-green:#ffffff; --gold:#a8842f; --rule:#cdd8d1; --mark:rgba(190,150,50,.26); --hover:rgba(13,102,80,.09); --lift:0 1px 2px rgba(4,38,30,.07),0 3px 10px rgba(4,38,30,.06); --soft:color-mix(in srgb,var(--green) 18%,var(--surface));
   --ui:'Figtree','Amiri',system-ui,sans-serif; --read:'Source Serif 4','Amiri',Georgia,serif; --arab:'Amiri','Noto Naskh Arabic',serif;
   --mk:#8a5a2b; --tj:--tj-light; --tj-ghunnah:#09b000; --tj-qalqalah:#2fadff; --tj-heavy:#3f48e6; --tj-madd-2:#ce9e00; --tj-madd-stop:#ff7b00; --tj-madd-long:#f40000; --tj-madd-must:#b50000; --tj-silent:#a5a5a5;
-  --ar-size:30px; --txt-size:17px; --tf-scale:1;
+  --heavy:.016em; --ar-size:30px; --txt-size:17px; --tf-scale:1;
 }
 /* set by src/ui/theme.js, from the setting or from the phone */
 :root[data-theme="dark"]{
@@ -75,9 +75,13 @@ main[data-mode=verses] #study{flex:1 1 100%;max-width:760px}
 .leaf-head{display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--muted);padding:0 4px 6px;border-bottom:1px solid var(--rule)}
 .lines{direction:rtl;margin:4px auto}
 /* phones: the page takes the whole width, and the whole screen without the menus */
-@media (max-width:899px){main:is([data-mode=page],[data-mode=memo]).gutter{padding:6px max(6px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px))}main:is([data-mode=page],[data-mode=memo]) .leaf{padding-inline:11px}
-  body.chrome-hidden main[data-mode=page].gutter,body.memo-min main[data-mode=memo].gutter{padding:4px max(4px,env(safe-area-inset-right,0px)) 4px max(4px,env(safe-area-inset-left,0px))}}
-.ln{column-gap:.1em;display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
+@media (max-width:899px){
+  main:is([data-mode=page],[data-mode=memo]).gutter{padding:0}
+  main:is([data-mode=page],[data-mode=memo]) #leafWrap{align-self:stretch;background:var(--leaf)}
+  main:is([data-mode=page],[data-mode=memo]) .leaf{border:0;outline:0;border-radius:0;width:100%;padding:8px max(5px,env(safe-area-inset-right,0px)) 6px max(5px,env(safe-area-inset-left,0px))}
+  main:is([data-mode=page],[data-mode=memo]) .leaf :is(.leaf-head,.leaf-foot){margin-inline:7px}
+}
+.ln{column-gap:.06em;display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
 .ln.mid{justify-content:center}
 .g{direction:rtl;unicode-bidi:bidi-override;display:inline-block;line-height:inherit}
 .mk{color:var(--mk)}
@@ -134,8 +138,21 @@ html[lang=ar] #trSelField,html[lang=ar] .opts label:has(#showPh),html[lang=ar] .
 .chapter .bsm{font-size:30px;display:block;margin-top:8px}
 .chapter small{color:var(--muted)}
 
-footer{display:flex;gap:6px;align-items:center;padding-block:4px;direction:ltr} /* the book turns the same way in every language */
-footer input[type=range]{flex:1;min-width:0;accent-color:var(--green);direction:rtl}
+/* the bar of sections; in the reader, between the two arrows: the book turns the same way in every language */
+footer{flex:0 0 auto;display:flex;gap:2px;align-items:center;justify-content:center;direction:ltr;padding:5px max(8px,env(safe-area-inset-right,0px)) 6px max(8px,env(safe-area-inset-left,0px))}
+#tabs{flex:1 1 0;min-width:0;max-width:520px;display:flex;padding:3px;border-radius:999px;background:var(--surface);box-shadow:var(--lift)}
+html[dir=rtl] #tabs{direction:rtl}
+footer .round{width:38px}
+#tabs button{flex:1 1 auto;min-width:0;min-height:46px;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:999px;background:transparent}
+#tabs .ico{width:23px;height:23px;color:var(--green)}
+#tabs span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:1.25;letter-spacing:-.01em;color:var(--muted)}
+/* where one already is, no way there */
+body[data-screen=read] #tabs [data-go=hubRead],body[data-screen=more] #tabs [data-go=hubMore],body[data-screen=listen] #tabs [data-go=hubListen]{display:none}
+@media (max-width:350px){#tabs span{font-size:9.8px;letter-spacing:-.025em}#navDlg .seg button{font-size:13px;padding:0 3px}}
+body:not([data-screen=read]) footer>.round,body:is([data-screen=home],[data-screen=lang]) footer{display:none}
+.slide{display:flex;flex-direction:column;gap:2px;margin:8px 0 10px}
+.slide output{font-size:14px;font-weight:600;text-align:center;color:var(--green)}
+.slide input{width:100%;min-height:36px;margin:0;accent-color:var(--green);direction:rtl}
 .ico.flip{transform:scaleX(-1)}
 
 /* tafsir panel */
@@ -159,8 +176,9 @@ footer input[type=range]{flex:1;min-width:0;accent-color:var(--green);direction:
 .tr-credit a{color:var(--green)}
 
 /* tajweed: the colours are in the font (src/reader/tajweed.js), those below are for the legend */
-.wd{white-space:pre;word-spacing:.1em}
-.wd.tj{font-palette:var(--tj)}
+/* the letters are drawn a little heavier, as on paper; not the coloured ones, whose font has its own colours */
+.wd{white-space:pre;word-spacing:.06em;-webkit-text-stroke:var(--heavy) currentColor}
+.wd.tj{font-palette:var(--tj);-webkit-text-stroke:0}
 .tj-keep{display:block;margin:4px auto 0;min-height:32px;padding:0 12px;font-size:12px;border-radius:999px}
 .tj-legend{font-size:12px;color:var(--muted);margin-bottom:10px}
 .tj-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:0 2px}
@@ -262,7 +280,7 @@ progress{width:100%;height:8px;accent-color:var(--green);margin:8px 0 4px}
 .screen>.wrap>h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* read aloud; shown in the bar */
 button.round{display:grid;place-items:center;flex:0 0 auto;width:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;color:var(--green)}
 #backBtn,#homeBtn{margin-inline-start:-10px}
-#topHome,#setBtn,#homeSet{margin-inline-end:-8px}
+#setBtn,#homeSet{margin-inline-end:-8px}
 html[dir=rtl] #backBtn svg,html[dir=rtl] #homeBtn svg{transform:scaleX(-1)}
 .ico{display:block;flex:0 0 auto;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .hub-ico .ico{width:32px;height:32px;stroke-width:1.5;color:var(--green)}
@@ -270,7 +288,7 @@ button:has(>.ico):not(.round){display:inline-flex;align-items:center;justify-con
 .primary>.ico [style],.primary>.ico{--gold:currentColor}
 .pr-loc .ico,.hint>.ico,.hp-head .ico{display:inline-block;width:1.35em;height:1.35em;margin-inline-end:5px;vertical-align:-.3em}
 .hp-head .ico{color:var(--green)}
-body:not([data-screen=read]) header,body:not([data-screen=read]) #readMode,body:not([data-screen=read]) main,body:not([data-screen=read]) footer{display:none}
+body:not([data-screen=read]) header,body:not([data-screen=read]) #readMode,body:not([data-screen=read]) main{display:none}
 body[data-screen=lang] #topbar,body[data-screen=home] #topbar,body[data-screen=read] #topbar{display:none}
 body.immersive{padding-top:0;padding-bottom:0}
 body.chrome-hidden header,body.chrome-hidden #readMode,body.chrome-hidden footer,body.chrome-hidden #study .opts{display:none!important}
@@ -498,9 +516,11 @@ button.option{background:var(--surface);border-color:var(--rule);display:block;w
 .found .item em{display:none}
 
 /* dua */
-.dua-themes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}
-.dua-chip{min-height:36px;padding:0 14px;border-radius:999px;font-size:13.5px;border:1px solid var(--rule);background:var(--surface)}
-.dua-chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.dua-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.dua-tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;min-height:118px;padding:14px 6px 10px;border-radius:16px;background:var(--surface);box-shadow:var(--lift);text-align:center}
+.dua-tile .hub-ico{width:54px;height:54px;margin:0;border-radius:50%;background:var(--soft)}
+.dua-tile .ico{width:30px;height:30px}
+.dua-tile b{font-size:13.5px;font-weight:600;line-height:1.25;overflow-wrap:break-word;max-width:100%}
 .dua-card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:14px 16px;margin-bottom:10px}
 .dua-ar{margin:0 0 8px;font:24px/2.15 var(--arab);text-align:right;color:var(--ink)}
 .dua-tr{margin:6px 0 0;font:15.5px/1.65 var(--read);color:var(--ink)}

@@ -46,7 +46,7 @@ export function drawLeaf(d, tj = false) {
   paintBookmarks();
 }
 
-const SPACE = .1;
+const SPACE = .06; // as in app.css: .ln and .wd
 const ctx = document.createElement('canvas').getContext('2d');
 // Android enlarges or shrinks the text of the app with the text size of the phone, but not what the canvas measures:
 // how much a letter really grows on the page. The page has its own size, fitted to the screen.

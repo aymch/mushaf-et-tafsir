@@ -1,5 +1,5 @@
 // Dou'a (Invocations) screen organized by daily theme, in FR / EN / AR.
-import { $, buzz, el } from '../dom.js';
+import { $, buzz, el, icon } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { verses } from '../library/verse.js';
@@ -44,26 +44,29 @@ export function duaCard(item) {
   return card;
 }
 
+// the drawing of each theme (index.html)
+const DRAWINGS = { morning: 'sunrise', evening: 'moon', sleep: 'bed', after: 'beads', home: 'door', mosque: 'mosque', meal: 'bowl', travel: 'case', distress: 'hands' };
 let activeTheme = DUA_THEMES[0].id;
 
+function openTheme(id) {
+  activeTheme = id;
+  renderTheme();
+  showScreen('duas');
+}
 function renderDua() {
-  const host = $('duaContent'), tabs = $('duaThemes');
-  if (!host || !tabs) return;
   const code = currentLang();
-  const theme = DUA_THEMES.find(x => x.id === activeTheme) || DUA_THEMES[0];
-
-  tabs.replaceChildren(...DUA_THEMES.map(th => {
-    const b = el('button', 'dua-chip', th[code] || th.fr);
-    b.type = 'button';
-    b.setAttribute('aria-pressed', String(th.id === theme.id));
-    b.onclick = () => { activeTheme = th.id; renderDua(); };
+  $('duaThemes').replaceChildren(...DUA_THEMES.map(th => {
+    const b = el('button', 'dua-tile'), pic = el('span', 'hub-ico');
+    b.type = 'button'; b.dataset.dua = th.id;
+    pic.append(icon(DRAWINGS[th.id])); b.append(pic, el('b', '', th[code] || th.fr));
+    b.onclick = () => openTheme(th.id);
     return b;
   }));
-
-  const frag = document.createDocumentFragment();
-  frag.append(el('p', 'hint p-disclaimer', t('duaNote')));
-  frag.append(...theme.items.map(duaCard));
-  host.replaceChildren(frag);
+}
+function renderTheme() {
+  const code = currentLang(), theme = DUA_THEMES.find(x => x.id === activeTheme);
+  $('duasTitle').textContent = theme[code] || theme.fr;
+  $('duaContent').replaceChildren(el('p', 'hint p-disclaimer', t('duaNote')), ...theme.items.map(duaCard));
 }
 
 // for the home screen: the invocations of the moment, each with what to draw
@@ -72,12 +75,11 @@ export function duaCards(next) {
   return m && m.items.map(item => {
     const ar = el('p', 'dua-ar', item.ar), nodes = [ar]; ar.dir = 'rtl'; ar.lang = 'ar';
     if (code !== 'ar') { const tr = el('p', 'tr', item[code] || item.fr); tr.lang = code; nodes.push(tr); }
-    return { title: t(m.title), ref: item.src[code] || item.src.fr, nodes, open: () => { activeTheme = m.id; showScreen('dua'); } };
+    return { title: t(m.title), ref: item.src[code] || item.src.fr, nodes, open: () => openTheme(m.id) };
   });
 }
 
 export function wireDua() {
-  document.addEventListener('screen', e => { if (e.detail === 'dua') renderDua(); });
-  document.addEventListener('langchange', () => { if (document.body.dataset.screen === 'dua') renderDua(); });
+  document.addEventListener('langchange', () => { renderDua(); renderTheme(); });
   renderDua();
 }

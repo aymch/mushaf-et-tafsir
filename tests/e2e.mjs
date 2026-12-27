@@ -84,6 +84,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
 const text = (p, s) => p.locator(s).innerText();
 const num = (p, s) => p.locator(s).count();
 const screen = p => p.evaluate(() => document.body.dataset.screen);
+const tabs = p => p.$$eval('#tabs button', l => l.filter(b => b.offsetWidth).map(b => b.textContent).join(', '));
 const home = async p => { for (let i = 0; i < 3 && await screen(p) !== 'home'; i++) await p.click('#backBtn:visible, #homeBtn:visible'); };
 // a finger that slides, as the phone reports it
 const drag = async (p, [x, y], [x2, y2]) => {
@@ -129,13 +130,22 @@ const tests = {
   async 'moving about'() {
     const { page: p, context } = await open({ prayerCity: 'paris' });
     const back = () => p.click('#backBtn:visible, #homeBtn:visible'), title = () => text(p, '#topTitle');
-    await p.click('#hubMore'); check('title in the bar', await title() === 'Bibliothèque' && await p.locator('#topHome').isHidden(), await title());
+    await p.click('#hubMore'); check('title in the bar', await title() === 'Bibliothèque', await title());
+    check('the bar: every section but this one', await tabs(p) === 'Accueil, Lecture libre, Mémorisation, Écouter', await tabs(p));
     await p.click('[data-more=mood]'); check('section', (await title()).startsWith('Comment je me sens') && await p.evaluate(() => document.body.dataset.move) === 'in', await title());
     await p.waitForSelector('.mood-verse-body .ar'); await p.locator('.mood-acts button').nth(1).click();
     check('to the reader', await until(async () => await screen(p) === 'read')); await p.click('#tfClose');
     await back(); check('back where it came from', await screen(p) === 'mood' && await p.evaluate(() => document.body.dataset.move) === 'back');
     await back(); check('then the library', await screen(p) === 'more');
-    await p.click('[data-more=wudu]'); await p.click('#topHome'); check('home in one touch', await screen(p) === 'home');
+    await p.click('[data-more=wudu]'); check('in a section, the library too', (await tabs(p)).includes('Bibliothèque'), await tabs(p));
+    await p.click('#tabs [data-go=hubRead]'); await p.waitForSelector('.leaf .g'); check('to the reader, where reading is not offered', await screen(p) === 'read' && await tabs(p) === 'Accueil, Bibliothèque, Mémorisation, Écouter', await tabs(p));
+    await p.click('#tabs [data-go=hubMemo]'); check('memorisation', await p.locator('#memoDlg').isVisible()); await p.click('#memoDlg [data-close]');
+    await p.click('#tabs [data-go=hubListen]'); check('listening', await screen(p) === 'listen' && !(await tabs(p)).includes('Écouter'), await tabs(p));
+    await p.click('#tabs [data-go=hubMore]'); check('library', await screen(p) === 'more');
+    await p.click('[data-more=dua]'); check('nine themes, each with its drawing', await p.locator('.dua-tile use').evaluateAll(l => l.length === 9 && l.every(u => document.querySelector(u.getAttribute('href')))));
+    await p.click('[data-dua=travel]'); check('a theme', await title() === 'Voyage' && await num(p, '#duaContent .dua-card') > 0, await title());
+    await back(); check('back to the themes', await screen(p) === 'dua');
+    await p.click('#tabs [data-screen=home]'); check('home in one touch, without the bar', await screen(p) === 'home' && await p.locator('#tabs').isHidden());
     await p.click('#homeSet'); check('settings from home, with the language', await p.locator('#appLangSel').isVisible());
     await p.selectOption('#appLangSel', 'ar'); await p.click('#setDlg [data-close]');
     await p.click('#hubMore'); check('title in the language of the app', await title() === 'المكتبة', await title());
@@ -173,7 +183,9 @@ const tests = {
     const t = await at('#tafsir'); check('tafsir in a sheet', t[1] >= 60 && t[3] === 844, t);
     await p.touchscreen.tap(195, 30); check('a tap beside closes it', await until(async () => !await p.locator('#tafsir').isVisible()) && await screen(p) === 'read');
     await p.$eval('#slider', x => { x.value = 305; x.dispatchEvent(new Event('input')); });
-    check('the slider says where it leads', await text(p, '#toast') === 'Page 305 · Maryam', await text(p, '#toast'));
+    check('the slider says where it leads', await p.$eval('#slideTo', x => x.textContent) === 'Page 305 · Maryam', await p.$eval('#slideTo', x => x.textContent));
+    await p.click('#navBtn'); check('it is in the index', await p.locator('#slider').isVisible()); await p.$eval('#slider', x => { x.value = 305; x.dispatchEvent(new Event('change')); });
+    check('and leads there', await until(async () => await text(p, '.leaf-foot') === '305') && await p.locator('#navDlg').isHidden());
     await context.close();
   },
   async 'memorisation on the whole screen'() {
