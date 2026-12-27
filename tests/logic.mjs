@@ -277,6 +277,12 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
     if (h >= 15 && h < 17) assert.notEqual(key(x), key(shown(h - 2, { day: d })), 'not the same verse two hours later');
     if (x.dua) { const items = DUA_THEMES.find(y => y.id === x.dua[0]).items; assert.ok(items[x.dua[1]].ar); if (h >= 6 && h < 21) assert.equal(x.dua[0], h < 13 ? 'morning' : 'evening'); }
   }
+  // "of the moment" is only said of a text that speaks of it
+  const month = [...Array(31)].flatMap((_, d) => [...Array(24)].map((_, h) => [h, shown(h, { day: d + 1 })]));
+  for (const [h, x] of month.filter(([, x]) => x.verse)) assert.equal(x.title, TIMED[slot(next(h), at(h))].includes(x.verse) ? 'verseNow' : 'verseThink', `${h} h, ${x.verse}`);
+  for (const [h, x] of month.filter(([h, x]) => x.hadith && h < 21)) assert.equal(x.title, [3579, 5443, 10412].includes(x.hadith) ? 'hadithNow' : 'hadithThink', `${h} h, ${x.hadith}`);
+  assert.deepEqual([...new Set(month.map(([, x]) => x.title).filter(x => /Now|Think/.test(x)))].sort(), ['hadithNow', 'hadithThink', 'verseNow', 'verseThink']);
+  assert.ok(Object.values(TIMED).flat().every(k => !VERSES.includes(k)), 'a verse is of one kind or the other');
   // the weather
   assert.deepEqual([0, 3, 6].map(n => shown(14, sky('rain', n)).dua), Array(3).fill(['weather', 0]), 'the invocation of the rain first');
   assert.ok(SKY_VERSES.rain.includes(shown(14, sky('rain', 1)).verse) && !shown(14, sky('rain', 2)).sky, 'the rest of the day keeps its turn');

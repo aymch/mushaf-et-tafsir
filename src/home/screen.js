@@ -18,7 +18,7 @@ import { civilDate, hijriDate } from './date.js';
 import { FRIDAY_HADITH } from './friday.js';
 import { prefs } from '../state.js';
 import { arabicBlock } from '../ui/elements.js';
-import { verseNow } from './verses.js';
+import { verseNow, verseTitle } from './verses.js';
 
 function syncReadCheckboxes() {
   for (const k of ['showPh', 'showTr', 'showTajweed']) {
@@ -96,13 +96,13 @@ export function fitCard() {
   }
 }
 /** The verse with its translation, then the translation alone when both would take too much room: a tap opens the verse. */
-export async function verseCards([s, a]) {
+export async function verseCards([s, a], title = 'verseNow') {
   const ar = document.documentElement.lang === 'ar', p = core.vp[s - 1][a - 1], info = core.tr.find(x => x.id === prefs.tr);
   const [d, tr, notes] = await Promise.all([getPage(p), ar ? null : getTr(), !ar && info.notes ? getTrNotes(info.id) : null]);
   const v = pageVerses(d).find(x => x.k === `${s}:${a}`);
   const meaning = () => translation(tr[verseIndex(s, a)], info, notes?.[v.k] || null);
   return (ar ? [[arabicBlock(v, p)]] : [[arabicBlock(v, p), meaning()], [meaning()]]).map(nodes => ({
-    title: t('verseNow'), ref: `${surahName(s)} ${v.k} ›`, nodes,
+    title: t(title), ref: `${surahName(s)} ${v.k} ›`, nodes,
     open: async () => { await openReader(p); if (prefs.readCtx !== 'read') openTafsir(s, a); },
   }));
 }
@@ -123,11 +123,11 @@ function fridayCards(next) {
 export let cardReady = null;
 function paintCard() {
   if (!core || document.body.dataset.screen !== 'home') return;
-  const next = dayPrayers().key, verse = verseNow(next, new Date()), kahf = fridayCards(next), m = moment?.(next, Boolean(kahf)), friday = !m || m.friday ? kahf : null;
-  const key = [friday ? 'friday' : m ? m.key : verse, prefs.tr, prefs.lang].join();
+  const next = dayPrayers().key, now = new Date(), verse = verseNow(next, now), title = verseTitle(verse, next, now), kahf = fridayCards(next), m = moment?.(next, Boolean(kahf)), friday = !m || m.friday ? kahf : null;
+  const key = [friday ? 'friday' : m ? m.key : verse + title, prefs.tr, prefs.lang].join();
   if (key === painted) return;
   painted = key;
-  cardReady = drawCard(key, () => friday || (m ? m.draw() : verseCards(verse.split(':').map(Number))));
+  cardReady = drawCard(key, () => friday || (m ? m.draw() : verseCards(verse.split(':').map(Number), title)));
 }
 async function drawCard(key, draw) {
   try {

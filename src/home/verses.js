@@ -32,3 +32,5 @@ export function slot(next, now) {
 export function verseNow(next, now, n = turn(now)) {
   return n % 2 ? pick(VERSES, n >> 1) : pick(TIMED[slot(next, now)], n >> 1);
 }
+/** The title of a verse: "of the moment" only if it speaks of this time of the day, "to reflect on" otherwise. */
+export const verseTitle = (ref, next, now) => (TIMED[slot(next, now)].includes(ref) ? 'verseNow' : 'verseThink');

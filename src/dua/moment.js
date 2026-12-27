@@ -1,14 +1,15 @@
 // What the card of the home screen shows, hour by hour: waking up, going to bed, the days that stand out (Friday, the white
 // days), the weather, the time of the day.
 // Only names and references here, without interface: drawn by screen.js, tested by tests/logic.mjs.
-import { SKY_VERSES, pick, slot, turn, verseNow } from '../home/verses.js';
+import { SKY_VERSES, pick, slot, turn, verseNow, verseTitle } from '../home/verses.js';
 import { DUA_THEMES } from './data.js';
 
 const HOUR = 3600e3;
 const dua = (theme, n, title, icon) => ({ dua: [theme, n], title, icon });
-const verse = (ref, title = 'verseNow', icon = 'book') => ({ verse: ref, title, icon });
+const verse = (ref, title, icon = 'book') => ({ verse: ref, title, icon });
 // hadiths by their number at HadeethEnc.com: texts in src/library/data/moment.*.json (scripts/build_library.mjs)
-const hadith = (id, title = 'hadithNow', icon = 'scroll') => ({ hadith: id, title, icon });
+const TIMED = [3579, 5443, 10412]; // these speak of the time of the day when they are shown: the rising day, from Fajr to Dhuhr, the last third of the night
+const hadith = (id, title = TIMED.includes(id) ? 'hadithNow' : 'hadithThink', icon = 'scroll') => ({ hadith: id, title, icon });
 
 const SLEEP = [dua('sleep', 0, 'duaSleep', 'bed'), dua('sleep', 2, 'duaSleep', 'bed'), hadith(6274, 'beforeSleep', 'bed')];
 const NIGHT = [SLEEP[0], hadith(10412), null];
@@ -36,9 +37,9 @@ function ofSky(sky) {
  *  In the answer, `special`: a day that stands out; `sky`: owed to the weather. */
 export function momentItem({ next, now, woke = 0, sky = null, friday = false, white = null }) {
   if (+now >= woke && +now - woke < HOUR) return { ...dua('sleep', 1, 'duaWake', 'sunrise') };
-  const s = slot(next, now), h = now.getHours();
+  const s = slot(next, now), h = now.getHours(), any = n => { const ref = verseNow(next, now, n); return verse(ref, verseTitle(ref, next, now)); };
   if (s === 'sleep') return SLEEP[h - 21];
-  if (s === 'night') return NIGHT[h % 3] || verse(verseNow(next, now, turn(now) * 2));
+  if (s === 'night') return NIGHT[h % 3] || any(turn(now) * 2);
   const above = ofSky(sky), days = [friday && { friday, special: true }, white && { ...hadith(10108, 'whiteDays', 'moon'), white: +white, special: true }].filter(Boolean);
   // on those days the weather keeps one hour out of three, the one of its invocation
   if (days.length && !(above && sky.since % 3 === 0)) return pick(days, turn(now));
@@ -48,5 +49,5 @@ export function momentItem({ next, now, woke = 0, sky = null, friday = false, wh
   if (n % 3 === 1) return hadith(pick(HADITHS[s], k));
   if (sky?.sun) return { ...verse(pick(SKY_VERSES.sun, k), 'skySun', 'sunrise'), sky: true };
   if (sky?.stars) return { ...verse(pick(SKY_VERSES.stars, k), 'skyStars', 'moon'), sky: true };
-  return verse(verseNow(next, now, n % 3 ? k : k + 17)); // from Dhuhr to Maghrib, two verses for one hadith: never the same
+  return any(n % 3 ? k : k + 17); // from Dhuhr to Maghrib, two verses for one hadith: never the same
 }
