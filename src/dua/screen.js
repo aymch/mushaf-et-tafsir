@@ -4,6 +4,7 @@ import { currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { verses } from '../library/verse.js';
 import { DUA_THEMES } from './data.js';
+import { threeDays, whiteDays } from '../home/date.js';
 import { verseCards } from '../home/screen.js';
 import { lookUp, skyNow } from '../home/weather.js';
 import { sourceLink } from '../library/hadiths.js';
@@ -79,9 +80,9 @@ const HADITHS = { ar: () => import('../library/data/moment.ar.json'), fr: () => 
 const arabicText = text => { const p = el('p', 'dua-ar', text); p.dir = 'rtl'; p.lang = 'ar'; return p; };
 const said = text => { const p = el('p', 'tr', text); p.lang = currentLang(); return p; };
 // a hadith comes in two versions, for small screens: with the Arabic, or the translation alone
-async function hadithCards(id) {
+async function hadithCards(id, white) {
   const code = currentLang(), [ar, own] = (await Promise.all([HADITHS.ar(), HADITHS[code]()])).map(m => m.default.find(h => h.id === id));
-  const link = sourceLink(id), card = (...nodes) => ({ ref: 'HadeethEnc.com ›', nodes: [...nodes, el('small', 'by', own.by)], open: () => window.open(link.href, '_blank', 'noopener') });
+  const link = sourceLink(id), card = (...nodes) => ({ ref: 'HadeethEnc.com ›', nodes: [...nodes, ...(white ? [el('b', 'days', t('whiteDates')(threeDays(new Date(white), code)))] : []), el('small', 'by', own.by)], open: () => window.open(link.href, '_blank', 'noopener') });
   return code === 'ar' ? [card(arabicText(ar.title))] : [card(arabicText(ar.title), said(own.title)), card(said(own.title))];
 }
 // an invocation too long for the card keeps its Arabic, which is what is said: a tap opens the translation and the phonetics
@@ -92,14 +93,14 @@ function duaCards([theme, n]) {
   return code === 'ar' ? [card()] : [card(said(item[code] || item.fr)), card()];
 }
 /** For the home screen: what suits the moment and the weather, drawn when it is shown. */
-export function moment(next, now = new Date()) {
+export function moment(next, friday, now = new Date()) {
   if (wakingUp(now, prefs.woke)) { prefs.woke = +now; save(); }
   if (prefs.weather) lookUp(activeCoords());
-  const m = momentItem({ next, now, woke: prefs.woke, sky: prefs.weather ? skyNow(now) : null });
+  const m = momentItem({ next, now, woke: prefs.woke, sky: prefs.weather ? skyNow(now) : null, friday, white: whiteDays(now) });
   return {
-    key: JSON.stringify(m), first: m.first,
-    draw: async () => (m.dua ? duaCards(m.dua) : m.hadith ? await hadithCards(m.hadith) : await verseCards(m.verse.split(':').map(Number)))
-      .map(c => ({ ...c, title: t(m.title), icon: m.icon, sky: m.sky })),
+    key: JSON.stringify(m), friday: m.friday,
+    draw: async () => (m.dua ? duaCards(m.dua) : m.hadith ? await hadithCards(m.hadith, m.white) : await verseCards(m.verse.split(':').map(Number)))
+      .map(c => ({ ...c, title: t(m.title), icon: m.icon, sky: m.sky, special: m.special })),
   };
 }
 

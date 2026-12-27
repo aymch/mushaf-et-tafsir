@@ -1,4 +1,5 @@
-// What the card of the home screen shows, hour by hour: waking up, going to bed, the weather, the time of the day.
+// What the card of the home screen shows, hour by hour: waking up, going to bed, the days that stand out (Friday, the white
+// days), the weather, the time of the day.
 // Only names and references here, without interface: drawn by screen.js, tested by tests/logic.mjs.
 import { SKY_VERSES, pick, slot, turn, verseNow } from '../home/verses.js';
 import { DUA_THEMES } from './data.js';
@@ -31,14 +32,17 @@ function ofSky(sky) {
   // two hours out of three: the rest of the day has its turn, even when it rains until the evening
   return turns ? turns()[sky.since % 3] : null;
 }
-/** `first`: comes before the hadith of Friday. `sky`: owed to the weather, whose source is then named. */
-export function momentItem({ next, now, woke = 0, sky = null }) {
-  if (+now >= woke && +now - woke < HOUR) return { ...dua('sleep', 1, 'duaWake', 'sunrise'), first: true };
+/** `friday`: Al-Kahf is still to be read today. `white`: the first of the days to fast, when they are near (date.js).
+ *  In the answer, `special`: a day that stands out; `sky`: owed to the weather, whose source is then named. */
+export function momentItem({ next, now, woke = 0, sky = null, friday = false, white = null }) {
+  if (+now >= woke && +now - woke < HOUR) return { ...dua('sleep', 1, 'duaWake', 'sunrise') };
   const s = slot(next, now), h = now.getHours();
-  if (s === 'sleep') return { ...SLEEP[h - 21], first: true };
-  if (s === 'night') return { ...(NIGHT[h % 3] || verse(verseNow(next, now, turn(now) * 2))), first: true };
-  const above = ofSky(sky);
-  if (above) return { ...above, first: true, sky: true };
+  if (s === 'sleep') return SLEEP[h - 21];
+  if (s === 'night') return NIGHT[h % 3] || verse(verseNow(next, now, turn(now) * 2));
+  const above = ofSky(sky), days = [friday && { friday, special: true }, white && { ...hadith(10108, 'whiteDays', 'moon'), white: +white, special: true }].filter(Boolean);
+  // on those days the weather keeps one hour out of three, the one of its invocation
+  if (days.length && !(above && sky.since % 3 === 0)) return pick(days, turn(now));
+  if (above) return { ...above, sky: true };
   const n = turn(now), k = Math.floor(n / 3);
   if (n % 3 === 0 && SAID[s]) return dua(s, k % count(s), ...SAID[s]);
   if (n % 3 === 1) return hadith(pick(HADITHS[s], k));

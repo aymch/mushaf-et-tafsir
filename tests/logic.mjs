@@ -5,7 +5,7 @@ import { methodNear } from '../src/prayer/cities.js';
 import { planReminders } from '../src/prayer/plan.js';
 import { DUA_THEMES } from '../src/dua/data.js';
 import { momentItem, wakingUp } from '../src/dua/moment.js';
-import { civilDate, hijriDate } from '../src/home/date.js';
+import { civilDate, hijriDate, threeDays, whiteDays } from '../src/home/date.js';
 import { SKY_VERSES, TIMED, VERSES, slot } from '../src/home/verses.js';
 import { skyAt } from '../src/home/weather.js';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -281,9 +281,15 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.deepEqual(shown(14, sky('rain', 1, { heavy: true })).dua, ['weather', 1]);
   assert.deepEqual(['after', 'storm', 'wind'].map(k => shown(14, sky(k)).dua[1]), [2, 3, 4]);
   assert.ok(Object.values(SKY_VERSES).concat(Object.values(TIMED)).flat().every(k => /^\d+:\d+$/.test(k)));
+  // Friday and the white days: every hour of the day but waking up and the night, one hour out of three left to the rain
+  const white = new Date(2026, 11, 22), days = [7, 10, 14, 16, 19, 20];
+  assert.ok(days.every(h => shown(h, { friday: true }).friday && shown(h, { white }).hadith === 10108));
+  assert.equal(new Set([10, 11].map(h => Boolean(shown(h, { friday: true, white }).friday))).size, 2, 'both the same day: in turn');
+  assert.deepEqual([0, 1, 2, 3].map(n => Boolean(shown(14, { friday: true, ...sky('rain', n) }).friday)), [false, true, true, false]);
+  assert.ok(!shown(21, { friday: true, white }).special && !shown(8, { woke: +at(8), friday: true }).special);
   // the texts of every hadith named are in the app, in the three languages
   const texts = ['ar', 'fr', 'en'].map(l => JSON.parse(readFileSync(new URL(`../src/library/data/moment.${l}.json`, import.meta.url), 'utf8')));
-  const named = new Set([8957, 3106]); for (let d = 1; d < 29; d++) for (let h = 0; h < 24; h++) { const x = shown(h, { day: d }); if (x.hadith) named.add(x.hadith); }
+  const named = new Set([8957, 3106, 10108]); for (let d = 1; d < 29; d++) for (let h = 0; h < 24; h++) { const x = shown(h, { day: d }); if (x.hadith) named.add(x.hadith); }
   assert.deepEqual([...named].sort(), texts[0].map(h => h.id).sort());
   for (const list of texts) assert.ok(list.every((h, i) => h.id === texts[0][i].id && h.title && h.by));
 
@@ -391,6 +397,12 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.equal(hijriDate(on(2025, 5, 6), 'en'), '10 Dhu al-hijjah 1446');
   assert.equal(hijriDate(on(2025, 5, 26), 'fr'), '1 mouharram 1447');
   assert.match(hijriDate(on(2025, 2, 1), 'ar'), /^\S+ رمضان \S+$/);
+  // the white days: seen from the 11th to the 14th, neither in Ramadan nor in dhu al-hijjah
+  for (let i = 0; i < 400; i++) {
+    const d = on(2026, 11, 1 + i), [n, ...month] = hijriDate(d, 'en').split(' '), near = +n >= 11 && +n <= 14 && !/Ramadan|hijjah/.test(month.join(' ')), w = whiteDays(d);
+    assert.equal(Boolean(w), near, hijriDate(d, 'en')); if (w) assert.match(hijriDate(w, 'en'), /^13 /);
+  }
+  assert.equal(threeDays(whiteDays(on(2027, 0, 20)), 'fr'), 'Jeudi 21 – samedi 23 janvier');
   assert.equal(civilDate(on(2026, 11, 25), 'fr'), 'Vendredi 25 décembre');
 }
 

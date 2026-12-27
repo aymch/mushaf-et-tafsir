@@ -15,8 +15,24 @@ export const civilDate = (date, lang) => {
 
 /** "16 rajab 1448", or '' where the calendar is unknown. */
 export function hijriDate(date, lang) {
+  const at = hijri(date), n = new Intl.NumberFormat(LOCALES[lang], { useGrouping: false });
+  return at && MONTHS[lang][at.month - 1] ? `${n.format(at.day)} ${MONTHS[lang][at.month - 1]} ${n.format(at.year)}` : '';
+}
+/** The 13th of the lunar month, from the 11th to the 14th: the days to fast are near. Null otherwise, in Ramadan, and in
+ *  dhu al-hijjah, whose 13th is not fasted (al-Bukhari 1997, HadeethEnc.com 65518). */
+export function whiteDays(date) {
+  const at = hijri(date);
+  if (!at || at.day < 11 || at.day > 14 || at.month === 9 || at.month === 12) return null;
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 13 - at.day, 12);
+}
+/** "Jeudi 21 – samedi 23 janvier": the three days from this one. */
+export const threeDays = (first, lang) => {
+  const s = new Intl.DateTimeFormat(LOCALES[lang], { weekday: 'long', day: 'numeric', month: 'long' })
+  .formatRange(first, new Date(first.getFullYear(), first.getMonth(), first.getDate() + 2, 12)).replace(/\s*–\s*/, ' – ');
+  return s[0].toUpperCase() + s.slice(1);
+};
+function hijri(date) {
   const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' });
-  if (f.resolvedOptions().calendar !== 'islamic-umalqura') return '';
-  const at = Object.fromEntries(f.formatToParts(date).map(p => [p.type, parseInt(p.value, 10)])), n = new Intl.NumberFormat(LOCALES[lang], { useGrouping: false });
-  return MONTHS[lang][at.month - 1] ? `${n.format(at.day)} ${MONTHS[lang][at.month - 1]} ${n.format(at.year)}` : '';
+  if (f.resolvedOptions().calendar !== 'islamic-umalqura') return null;
+  return Object.fromEntries(f.formatToParts(date).map(p => [p.type, parseInt(p.value, 10)]));
 }

@@ -358,6 +358,9 @@ const tests = {
     await rain.context.close();
     const off = await card({ prayerCity: 'paris', weather: false }, { hour: 14, sky: [63, 5, 9, 1] });
     await off.page.waitForTimeout(500); check('nothing asked once off', !off.weather.length, off.weather); await off.context.close();
+    const white = await card({ prayerCity: 'paris', woke: +new Date(2026, 11, 21, 5) }, { hour: 10, day: 21 });
+    check('white days', await white.title() === 'Jours blancs' && (await white.body()).includes('jeûne le treize') && (await white.body()).includes('Mardi 22 – jeudi 24 décembre') && await white.page.locator('#homeVerse.special').isVisible(), await white.body());
+    await white.context.close();
     const wind = await card({ prayerCity: 'paris' }, { hour: 14, sky: [2, 75, 9, 1] });
     check('in the wind', await until(async () => await wind.title() === 'Quand le vent souffle'), await wind.title()); await wind.context.close();
   },

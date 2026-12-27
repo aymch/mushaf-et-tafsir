@@ -68,7 +68,8 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   3,6 s la toute première fois, avant le choix de la langue ; 1,5 s ensuite. Un toucher la passe ; pas de scène courte si un rappel a ouvert l’app ou si le téléphone demande moins d’animations.
 - `src/home/` : choix de la langue et accueil (prières du jour, carte du moment, quotidien, rubriques).
   Carte du moment, une autre chaque heure (`src/dua/moment.js`, règles sans interface) : dou‘a du réveil à la première ouverture du jour (4 h à midi, pendant une heure), dou‘a du coucher dès 21 h, puis la météo
-  (pluie, après la pluie, orage, vent, forte chaleur : deux heures sur trois tant que ça dure), le vendredi, enfin dou‘a, hadith et verset à tour de rôle. Édition « coran » : un verset par heure, sans météo.
+  (pluie, après la pluie, orage, vent, forte chaleur : deux heures sur trois tant que ça dure), enfin dou‘a, hadith et verset à tour de rôle. Édition « coran » : un verset par heure, sans météo.
+  Jours mis en avant (carte dorée, `special`) avant la météo, qui garde une heure sur trois : le vendredi (Al-Kahf) et les jours blancs, du 11 au 14 du mois lunaire (`whiteDays` dans `date.js`), jamais en ramadan ni en dhou al-hijja (le 13 n’y est pas jeûné).
   Toujours là, jamais masquée, et petite : un cinquième de l’écran au plus (`fitCard`). Si l’arabe et la traduction n’y tiennent pas : la traduction seule (verset, hadith) ou l’arabe seul (dou‘a), le reste d’un toucher. N’y mettre que des textes courts.
   Météo : `src/home/weather.js` (Open-Meteo.com, position arrondie à 0,1°, réglage `prefs.weather`). Hadiths : `src/library/data/moment.*.json`, produits par `build_library.mjs`.
   Date dans les deux calendriers (`date.js`, Umm al-Qura, calculée : peut différer d’un jour de l’observation de la lune).

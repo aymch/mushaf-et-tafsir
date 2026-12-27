@@ -16,7 +16,7 @@ const EXPLAINS = [6209, 8292, 5797, 6015, 3389, 66518, 8290, 8280, 10416];
 
 // hadiths of the card of the home screen, by the time of the day and the weather (src/dua/moment.js): the title given by the
 // source, which is the hadith without its narrators. 5507 is left out: its title stops before the two words it announces.
-const MOMENT = [5516, 3579, 5443, 5346, 5866, 5913, 5512, 6274, 5402, 10412, 8957, 3106];
+const MOMENT = [5516, 3579, 5443, 5346, 5866, 5913, 5512, 6274, 5402, 10412, 8957, 3106, 10108];
 
 async function get(lang, id) {
   const r = await fetch(`${API}?language=${lang}&id=${id}`, { signal: AbortSignal.timeout(30000) });

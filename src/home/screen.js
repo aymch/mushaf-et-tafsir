@@ -89,6 +89,7 @@ function fitCard() {
   for (const c of cards) {
     if (c !== shown) {
       $('verseTitle').replaceChildren(icon(c.icon || 'book'), c.title); $('verseRef').textContent = c.ref; $('verseBody').replaceChildren(...c.nodes);
+      box.classList.toggle('special', Boolean(c.special));
       if ($('verseSky')) $('verseSky').hidden = !c.sky; // absent from the "coran" edition
       shown = c;
     }
@@ -113,7 +114,7 @@ function fridayCards(next) {
   const card = (...parts) => {
     const box = el('div', 'friday');
     box.append(...parts, el('small', '', t('fridaySource')));
-    return { title: t('fridayTitle'), ref: `${surahName(KAHF)} ›`, nodes: [box], open: () => readSurah(KAHF) };
+    return { special: true, title: t('fridayTitle'), ref: `${surahName(KAHF)} ›`, nodes: [box], open: () => readSurah(KAHF) };
   };
   const ar = el('p', 'dua-ar', FRIDAY_HADITH); ar.dir = 'rtl'; ar.lang = 'ar';
   if (currentLang() === 'ar') return [card(ar)];
@@ -123,7 +124,7 @@ function fridayCards(next) {
 export let cardReady = null;
 function paintCard() {
   if (!core || document.body.dataset.screen !== 'home') return;
-  const next = dayPrayers().key, verse = verseNow(next, new Date()), m = moment?.(next), friday = m?.first ? null : fridayCards(next);
+  const next = dayPrayers().key, verse = verseNow(next, new Date()), kahf = fridayCards(next), m = moment?.(next, Boolean(kahf)), friday = !m || m.friday ? kahf : null;
   const key = [friday ? 'friday' : m ? m.key : verse, prefs.tr, prefs.lang].join();
   if (key === painted) return;
   painted = key;
