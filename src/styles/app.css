@@ -319,6 +319,7 @@ body.chrome-hidden main[data-mode=page] #study{display:none!important}
 .home-day{display:flex;align-items:center;gap:12px;margin-top:2px}
 #homeSky{display:flex;align-items:center;gap:4px;flex:0 0 auto;margin:-12px -8px;padding:10px 8px;border:0;background:none;color:var(--ink);font-size:14px;line-height:1}
 #homeSky[hidden]{display:none}
+#setDlg a{color:var(--green)}
 #homeSky b{font-weight:600}
 #homeSky .ico{width:21px;height:21px;color:var(--green)}
 #homeDate{display:flex;flex-wrap:wrap;gap:0 10px;margin:0;font-size:12.5px;line-height:1.35;color:var(--muted)}
