@@ -94,6 +94,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
 const text = (p, s) => p.locator(s).innerText();
 const num = (p, s) => p.locator(s).count();
 const screen = p => p.evaluate(() => document.body.dataset.screen);
+const tab = p => p.locator('#prayerTabs [aria-pressed=true]').innerText();
 const tabs = p => p.$$eval('#tabs button', l => l.filter(b => b.offsetWidth).map(b => b.textContent).join(', '));
 const home = async p => { for (let i = 0; i < 3 && await screen(p) !== 'home'; i++) await p.click('#backBtn:visible, #homeBtn:visible'); };
 // a finger that slides, as the phone reports it
@@ -177,7 +178,7 @@ const tests = {
     await p.click('#hubMore'); check('title in the language of the app', await title() === 'المكتبة', await title());
     const drawn = await p.evaluate(() => [...document.querySelectorAll('use')].filter(u => !document.querySelector(u.getAttribute('href'))).map(u => u.getAttribute('href')));
     check('every drawing exists', !drawn.length, drawn);
-    check('no emoji left in the cards', !await p.evaluate(() => /\p{Extended_Pictographic}/u.test([...document.querySelectorAll('.hub-card, #homePrayer, #hubMore, header, #topbar')].map(x => x.textContent).join(''))));
+    check('no emoji left in the cards', !await p.evaluate(() => /\p{Extended_Pictographic}/u.test([...document.querySelectorAll('.hub-card, #homePrayers, #hubMore, header, #topbar')].map(x => x.textContent).join(''))));
     await context.close();
   },
   async 'sheets, switches and lists'() {
@@ -267,12 +268,17 @@ const tests = {
       check(`place asked in tab ${i + 1}`, await num(p, '.pr-row') === 0 && (await text(p, '#prayerContent')).includes('Où êtes-vous'));
     }
     check('nothing sent', !outside.length, outside);
-    await p.locator('#prayerTabs button').first().click();
+    await home(p); await p.click('#homeQibla');
+    check('Qibla from the home screen: the place first', await tab(p) === 'Qibla' && (await text(p, '#prayerContent')).includes('Où êtes-vous'), await tab(p));
+    await home(p); await p.click('#homePrayer'); check('the times open the times', await tab(p) === 'Horaires', await tab(p));
     await p.locator('#prayerContent select').selectOption('paris');
     await p.waitForSelector('.pr-row');
     check('times of the chosen city', await num(p, '.pr-row') === 6 && (await text(p, '.pr-loc')).includes('Paris'));
     await home(p);
     check('home follows', await num(p, '#prayerDay > span') === 5 && (await text(p, '#prayerPlace')).includes('Paris'));
+    await p.click('#homeQibla'); check('Qibla in one tap', await tab(p) === 'Qibla' && await p.locator('#qiblaDial').isVisible(), await tab(p));
+    await home(p); await p.click('#homeMosques'); check('mosques in one tap', await tab(p) === 'Mosquées' && await num(p, '.pr-mosque-list') === 1, await tab(p));
+    await home(p);
     const saved = await stored(p, 'prefs');
     check('city and its method kept', saved.prayerCity === 'paris' && saved.prayerMethod === 'FR16', saved);
     await p.reload(); await p.waitForSelector('#prayerDay > span');

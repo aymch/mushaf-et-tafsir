@@ -77,7 +77,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Date dans les deux calendriers (`date.js`, Umm al-Qura, calculée : peut différer d’un jour de l’observation de la lune).
   Le vendredi jusqu’à Maghrib, tant qu’Al-Kahf n’est pas lue : hadith sur cette sourate (`friday.js`).
   `verses.js` ne contient que des références ; un verset est toujours affiché entier.
-- `src/prayer/` : horaires (`screen.js`, calculés sur l’appareil), mosquées (`mosques.js`, position envoyée à OpenStreetMap ; réunies par `merge.js` avec la liste gardée dans l’app, `data/mosques/`, produite par `scripts/build_mosques.py` depuis Overture Maps : ne pas la modifier à la main, une mosquée qui manque partout va dans `EXTRA` avec sa source).
+- `src/prayer/` : ouvert depuis l’accueil par trois boutons, un par onglet (`#homePrayer` horaires, `#homeQibla`, `#homeMosques` ; `setPrayerTab`) ; horaires (`screen.js`, calculés sur l’appareil), mosquées (`mosques.js`, position envoyée à OpenStreetMap ; réunies par `merge.js` avec la liste gardée dans l’app, `data/mosques/`, produite par `scripts/build_mosques.py` depuis Overture Maps : ne pas la modifier à la main, une mosquée qui manque partout va dans `EXTRA` avec sa source).
   Lieu demandé au téléphone une seule fois, à l’accueil (`findPlace`), puis suivi ; nom de la ville trouvé sur l’appareil (`place.js`, GeoNames, `python scripts/build_places.py`).
   France : 16° pour Fajr et ‘Isha, choix de l’auteur de l’app (les 12° de l’UOIF restent dans la liste). La méthode par défaut est celle du pays, puis de la ville la plus proche (`methodNear`).
   Belgique : 18° / 17°, d’après les calendriers publiés à Bruxelles (comparés le 25 décembre 2026, voir `method.js`).

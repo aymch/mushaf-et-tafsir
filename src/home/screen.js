@@ -9,7 +9,7 @@ import { openTafsir } from '../reader/tafsir.js';
 import { leftText, openMemo, refreshMemo, todo, versesLeft } from '../memo/dashboard.js';
 import { label, size } from '../memo/passage.js';
 import { hifz } from '../memo/store.js';
-import { dayPrayers, findPlace, isLocating, placeTrouble } from '../prayer/screen.js';
+import { dayPrayers, findPlace, isLocating, placeTrouble, setPrayerTab } from '../prayer/screen.js';
 import { isFriday, portion } from '../today/logic.js';
 import { readNow } from '../today/screen.js';
 import { reading, surahs, today, unitName } from '../today/store.js';
@@ -148,7 +148,7 @@ export function wireHome() {
   $('dailyOpen').onclick = $('dailyMemo').onclick = () => showScreen('today');
   $('dailyRead').onclick = () => (reading().set ? readNow() : showScreen('today'));
   $('dailySurah').onclick = () => { surahsLine()?.open(); };
-  $('homePrayer').onclick = () => showScreen('prayer');
+  for (const [id, tab] of [['homePrayer', 'times'], ['homeQibla', 'qibla'], ['homeMosques', 'mosques']]) $(id).onclick = () => { setPrayerTab(tab); showScreen('prayer'); };
   // the phone is asked where it is on the home screen, where the prayer times are
   document.addEventListener('screen', () => { if (document.body.dataset.screen === 'home') findPlace(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && document.body.dataset.screen === 'home') findPlace(); });

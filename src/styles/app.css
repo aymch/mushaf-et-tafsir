@@ -352,7 +352,12 @@ html[dir=rtl] #dailyOpen span{transform:scaleX(-1)}
 #hubMore small{display:block;font-size:12.5px;line-height:1.3;color:var(--muted)}
 #hubMore i{font-style:normal;font-size:22px;line-height:1;color:var(--green)}
 html[dir=rtl] #hubMore i{transform:scaleX(-1)}
-#homePrayer{background:var(--surface);box-shadow:var(--lift);display:block;flex:0 0 auto;width:100%;margin-bottom:9px;padding:9px 8px;border-radius:14px;text-align:start}
+#homePrayers{background:var(--surface);box-shadow:var(--lift);flex:0 0 auto;margin-bottom:9px;border-radius:14px}
+#homePrayer{background:transparent;display:block;width:100%;padding:9px 8px 5px;border-radius:14px;text-align:start}
+.hp-go{display:flex;gap:8px;padding:0 8px 8px}
+.hp-go button{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:34px;font-size:13.5px;font-weight:600;color:var(--green)}
+.hp-go button::after{content:"";position:absolute;inset:-3px 0 -8px} /* easier to touch than it looks */
+.hp-go .ico{width:18px;height:18px}
 .hp-head{display:flex;justify-content:space-between;gap:8px;padding:0 6px 7px}
 .hp-head small{font-size:12.5px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hp-head b{font-size:14px;font-weight:600;color:var(--green);white-space:nowrap}
@@ -387,6 +392,8 @@ html[dir=rtl] .hp-day b{font-size:12.5px}
 #homeVerse.tiny .tr{font-size:12px;line-height:1.28}
 #homeVerse.tiny .by{margin-top:1px;font-size:10.5px;line-height:1.25}
 @media (max-height:740px){#home:has(#homeVerse.tight) #hubShelf{height:42px}#home:has(#homeVerse.tight) .hub-grid{grid-auto-rows:minmax(72px,1fr)}}
+@media (max-height:740px){#home:has(#homeVerse.tight):has(#dailySurah:not([hidden])) #hubShelf{height:32px}}
+@media (max-height:700px){.hp-go button{min-height:30px}#hubMore small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#home:has(:is(#homeVerse,#homeVerse.tight)) #hubShelf{height:32px}#home:has(:is(#homeVerse,#homeVerse.tight)) .hub-grid{grid-auto-rows:minmax(68px,1fr)}}
 .lib-num{flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--mark);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 #nawawi .fq-card summary,#names .fq-card summary{gap:12px;justify-content:flex-start}
 #nawawi .fq-card summary b{flex:1;min-width:0;font-size:15px;line-height:1.4;font-weight:600}

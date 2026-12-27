@@ -16,6 +16,7 @@ let mosqueRadius = 5;
 let mosqueCache = { key: '', items: null };
 
 let activeTab = 'times';
+export const setPrayerTab = id => { activeTab = id; }; // before the screen is opened
 let tickTimer = 0;
 let compassActive = false;
 let hasAbsolute = false;
