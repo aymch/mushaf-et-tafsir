@@ -100,8 +100,8 @@ function drawReciters() {
   const ar = document.documentElement.lang === 'ar';
   // chosen while listening or in the settings: the same choice, kept (prefs.reciter)
   for (const id of ['lR', 'setReciter']) $(id).replaceChildren(...RECITERS.map(r => {
-    const { count } = downloadedOf(r), notes = [r.teaching && t('styleTeaching'), count && `↓ ${count}`].filter(Boolean);
-    const o = el('option', '', [ar ? r.ar : r.name, ...notes].join(' · '));
+    const { count } = downloadedOf(r);
+    const o = el('option', '', (ar ? r.ar : r.name) + (count ? ` · ↓ ${count}` : ''));
     o.value = r.id;
     return o;
   }));

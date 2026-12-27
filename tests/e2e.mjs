@@ -400,9 +400,9 @@ const tests = {
     const gone = () => p.evaluate(() => phone.calls.filter(([a, b]) => a === 'Filesystem' && b === 'rmdir').map(([, , o]) => o.path));
     check('his old files are removed, no others', await until(async () => (await gone()).length > 0) && (await gone()).join() === `recitations/${old}`, await gone());
     await p.click('#listenForm button[type=submit]'); check('played from mp3quran.net', await until(() => audio.some(u => u.includes('mp3quran.net/audio/yasser-dosari/r1/'))), audio);
-    const list = await p.$$eval('#lR option', l => l.map(o => o.textContent)); check('one list, each reciter once', list.length === 28 && !await num(p, '#lR optgroup') && new Set(list).size === 28 && list.filter(x => /Husary|Minshawi/.test(x)).length === 2 && list.includes('Ayman Suwayd · Enseignement') && !list.some(x => /Mur|Muj/.test(x)), list);
+    const list = await p.$$eval('#lR option', l => l.map(o => o.textContent)); check('one list, each reciter once', list.length === 27 && !await num(p, '#lR optgroup') && new Set(list).size === 27 && list.filter(x => /Husary|Minshawi/.test(x)).length === 2 && !list.some(x => x.includes('Suwayd')) && !list.some(x => /Mur|Muj/.test(x)), list);
     await context.close();
-    for (const [was, now] of [['ar.minshawimujawwad', 'mp3q.minshawi'], ['mp3q.sudais', 'ar.abdurrahmaansudais'], ['mp3q.hazzaalbalushi', 'mp3q.alafasy'], ['ar.mahermuaiqly', 'ar.mahermuaiqly'], [undefined, 'mp3q.alafasy']]) {
+    for (const [was, now] of [['ar.minshawimujawwad', 'mp3q.minshawi'], ['mp3q.sudais', 'ar.abdurrahmaansudais'], ['ar.aymanswoaid', 'mp3q.husary'], ['mp3q.hazzaalbalushi', 'mp3q.alafasy'], ['ar.mahermuaiqly', 'ar.mahermuaiqly'], [undefined, 'mp3q.alafasy']]) {
       const { page: q, context: other } = await open(was ? { reciter: was } : {}); check(`reciter ${was}: ${now}`, await q.locator('#lR').inputValue() === now, await q.locator('#lR').inputValue()); await other.close();
     }
   },

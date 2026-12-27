@@ -39,13 +39,13 @@ Contrôle du 27 décembre 2026. Pour entrer dans la liste (`src/listen/reciters.
 | Abdul Rashid Sufi (Hafs, dossier `r3`) | sourate | 128 | QuranicAudio 1 |
 | Adel Rayyan | sourate | 128 | archive.org 0,99 |
 | Haitham Al-Dukhin | sourate | 128 à 192 | archive.org 0,99 |
-| Ayman Suwayd | verset | 64 | EveryAyah 1 |
 
 Écartés ou gardés verset par verset :
 
 - **Hazza Al-Balushi**, retiré : 91 sourates sur 114.
+- **Ayman Suwayd**, retiré : récitation d’enseignement, à 64 kb/s ; Al-Husary, clair et posé, tient ce rôle.
 - **As-Sudais** par sourate : son saturé. **Al-Hudhaify** par sourate : un peu saturé. **Abdul Basit** par sourate : sans aigus. **Al-Muaiqly** par sourate : autre enregistrement, sans
-  autre source trouvée. **Suwayd** par sourate : débit variable, un verset ne s’y retrouve pas précisément.
+  autre source trouvée.
 
 À savoir :
 

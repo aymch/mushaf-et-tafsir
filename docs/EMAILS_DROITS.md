@@ -71,7 +71,7 @@ https://aymch.github.io/mushaf-et-tafsir/
 
 ---
 
-## 2. Islamic Network (récitations de cinq récitateurs)
+## 2. Islamic Network (récitations de quatre récitateurs)
 - **Conditions :** https://alquran.cloud/terms-and-conditions (pas d’autorisation écrite de leur part ; ils demandent aux grandes applications de les contacter)
 - **Où écrire :** leur forum, https://community.islamic.network/ (sans doute public : ne pas y mettre d’adresse e-mail)
 - **Titre :** `Free, ad-free Quran app using your audio CDN`
@@ -79,7 +79,7 @@ https://aymch.github.io/mushaf-et-tafsir/
 ```text
 Assalamu alaikum,
 
-I am about to publish "Al-Khalil", a free Quran app with no ads and no subscriptions. It plays five reciters from your servers (Abdul Basit, As-Sudais, Maher Al-Muaiqly, Ali Al-Hudhaify and Ayman Suwayd), and users can download surahs to listen offline. You are credited in the app.
+I am about to publish "Al-Khalil", a free Quran app with no ads and no subscriptions. It plays four reciters from your servers (Abdul Basit, As-Sudais, Maher Al-Muaiqly and Ali Al-Hudhaify), and users can download surahs to listen offline. You are credited in the app.
 
 - Is this fine with you, or is there a limit I should respect as the number of users grows?
 - If a reciter asks for a recording to be removed, how will I be told? I will remove it promptly.

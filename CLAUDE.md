@@ -121,7 +121,7 @@ une fonction importée au niveau racine.
 ## Récitations
 
 Une seule liste, un enregistrement par récitateur (murattal), choisi dans l’écran d’écoute ou les réglages (`prefs.reciter`, gardé, utilisé partout).
-Vingt-trois ont un fichier par sourate chez mp3quran.net, suivi grâce au minutage ; cinq un fichier par verset
+Vingt-trois ont un fichier par sourate chez mp3quran.net, suivi grâce au minutage ; quatre un fichier par verset
 (`https://cdn.islamic.network/quran/audio/<kbps>/<édition>/<1..6236>.mp3`), leur fichier par sourate étant moins bon.
 La qualité passe avant le nombre : un récitateur n’entre dans la liste qu’avec ses 114 sourates, un son correct et une voix confirmée par une
 autre source (`docs/RECITATEURS.md`, à compléter pour tout nouveau). Un récitateur qui change de serveur va dans `RENAMED`.
