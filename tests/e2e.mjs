@@ -371,6 +371,10 @@ const tests = {
     await off.page.waitForTimeout(500); check('nothing asked once off', !off.weather.length, off.weather); await off.context.close();
     const white = await card({ prayerCity: 'paris', woke: +new Date(2026, 11, 21, 5) }, { hour: 10, day: 21 });
     check('white days', await white.title() === 'Jours blancs' && (await white.body()).includes('jeûne le treize') && (await white.body()).includes('Mardi 22 – jeudi 24 décembre') && await white.page.locator('#homeVerse.special').isVisible(), await white.body());
+    check('the home screen does not name the site of the hadiths', await text(white.page, '#verseRef') === 'Explication ›' && !(await text(white.page, '#home')).includes('HadeethEnc'), await text(white.page, '#verseRef'));
+    await white.page.click('#verseOpen'); const opened = white.page.locator('#hadithsContent details[open]');
+    check('a hadith opens in the library, whole, with its source', await until(() => opened.locator('.lib-body').isVisible()) && await screen(white.page) === 'hadiths' && await opened.count() === 1 && await opened.getAttribute('data-hadith') === '10108' && (await opened.innerText()).includes('HadeethEnc.com · 10108') && await until(async () => { const y = (await opened.boundingBox()).y; return y > 40 && y < 200; }) && white.context.pages().length === 1, await opened.boundingBox());
+    await white.page.click('#backBtn'); check('back to the library', await screen(white.page) === 'more');
     await white.context.close();
     const wind = await card({ prayerCity: 'paris' }, { hour: 14, sky: ['partlycloudy_day', 10, 9] });
     check('in the wind', await until(async () => await wind.title() === 'Quand le vent souffle'), await wind.title()); await wind.context.close();
@@ -852,7 +856,7 @@ const tests = {
 };
 
 // every screen, in the three languages, small and large, light and dark
-const sections = ['wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'mood', 'names', 'nawawi', 'prophets'];
+const sections = ['wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'mood', 'names', 'nawawi', 'hadiths', 'prophets'];
 for (const [tag, lang, prefs, options] of [
   ['fr 320', 'fr', {}, { w: 320, h: 568 }], ['fr 390', 'fr', { prayerCity: 'paris' }, {}], ['ar 360 dark', 'ar', {}, { w: 360, h: 740, dark: true }],
   ['en 360', 'en', { tr: 'en1', prayerCity: 'london' }, { w: 360, h: 640 }], ['fr 1280', 'fr', { prayerCity: 'lyon' }, { w: 1280, h: 800 }],

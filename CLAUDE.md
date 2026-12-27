@@ -41,7 +41,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   sourates téléchargées (`downloads.js`, application seulement ; les fichiers sur l'appareil font foi, hors sauvegarde), écran et mini-lecteur (`screen.js`).
 - Deux éditions, même code : `src/more.js` et les blocs `<!-- plus -->` de `index.html` (prophètes, Omra, dou‘a, humeur,
   apprendre à prier) sont absents de l'édition « coran ». Rien d'autre ne doit importer ces modules.
-- `src/library/` : 99 noms d'Allah (`names.js` : liste et références, `namescreen.js` ; explication : tafsir du verset, entier, Al-Mukhtasar ou Al-Muyassar en arabe ; `explained.js` : les mots surlignés, recopiés de ces tafsirs à la lettre et vérifiés par les tests) et 42 hadiths de Nawawi (`hadiths.js`).
+- `src/library/` : 99 noms d'Allah (`names.js` : liste et références, `namescreen.js` ; explication : tafsir du verset, entier, Al-Mukhtasar ou Al-Muyassar en arabe ; `explained.js` : les mots surlignés, recopiés de ces tafsirs à la lettre et vérifiés par les tests) 42 hadiths de Nawawi et hadiths de l’accueil, entiers (« Hadiths choisis », `openHadith` depuis la carte du moment ; HadeethEnc.com doit y rester cité) (`hadiths.js`).
   `src/library/data/` est produit par `node scripts/build_library.mjs` depuis HadeethEnc.com : ne jamais modifier ces fichiers à la main ;
   relancer le script pour suivre les mises à jour de la source, puis relire `git diff`.
 - Barre en bas (`#tabs`, dans `footer`) : accueil, lecture libre, bibliothèque, mémorisation, écoute, sur tous les écrans sauf l’accueil, le choix de la langue, le plein écran et une séance ; la rubrique où l’on est n’y figure pas. Dans le lecteur, les flèches de page l’encadrent ; le curseur des pages est dans l’index (`#navDlg`).
