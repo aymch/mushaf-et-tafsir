@@ -490,7 +490,7 @@ function renderMosques(host, force = false) {
   const locLine = withPin('p', 'hint', loc.label);
   const row = el('div', 'row wrap-row');
   const seg = el('div', 'seg');
-  [5, 10].forEach(r => {
+  [5, 10, 20].forEach(r => {
     const b = el('button', '', `${r} km`);
     b.type = 'button';
     b.setAttribute('aria-pressed', String(mosqueRadius === r));
@@ -504,50 +504,39 @@ function renderMosques(host, force = false) {
   top.append(locLine, row, makeGpsButton('wide'));
   frag.append(top);
 
-  const listWrap = el('div', 'pr-mosque-list');
-  frag.append(listWrap);
-  frag.append(el('p', 'hint pr-osm-credit', t('prOsmCredit')));
+  const state = el('p', 'hint'), listWrap = el('div', 'pr-mosque-list');
+  state.setAttribute('role', 'status');
+  frag.append(state, listWrap, missingMosque(loc), el('p', 'hint pr-osm-credit', t('prOsmCredit')));
   host.replaceChildren(frag);
 
-  const paintList = items => {
-    if (!items.length) {
-      listWrap.replaceChildren(el('p', 'hint', t('prMosquesEmpty')(mosqueRadius)));
-      return;
-    }
-    const nodes = items.map(m => {
-      const card = el('article', 'box pr-mosque-card');
-      const head = el('div', 'row');
-      const title = el('b', '', m.name || t('prMosqueUnnamed'));
-      const dist = el('span', 'pr-dist-badge', formatDist(m.km));
-      head.append(title, dist);
+  const paint = (items, how) => {
+    if (!listWrap.isConnected) return; // another tab, or another search
+    if (how === 'done') mosqueCache = { key: cacheKey, items };
+    state.textContent = how === 'wait' ? t('statusLoading') : how === 'offline' ? t(items.length ? 'prMosquesPart' : 'prMosquesErr') : items.length ? t('prMosquesFound')(items.length, mosqueRadius) : t('prMosquesEmpty')(mosqueRadius);
+    listWrap.replaceChildren(...items.slice(0, 60).map(m => {
+      const card = el('article', 'box pr-mosque-card'), head = el('div', 'row');
+      head.append(el('b', '', m.name || t('prMosqueUnnamed')), el('span', 'pr-dist-badge', formatDist(m.km)));
       card.append(head);
       if (m.address) card.append(el('p', 'hint', m.address));
-      const go = el('a', 'pr-route-btn', t('prMosqueRoute'));
-      go.href = m.mapsUrl;
-      go.target = '_blank';
-      go.rel = 'noopener noreferrer';
-      card.append(go);
+      card.append(outLink(t('prMosqueRoute'), `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}`));
       return card;
-    });
-    listWrap.replaceChildren(...nodes);
+    }));
   };
-
-  if (!force && mosqueCache.key === cacheKey && mosqueCache.items) {
-    paintList(mosqueCache.items);
-    return;
-  }
-
-  listWrap.replaceChildren(el('p', 'hint', t('statusLoading')));
-  findMosques(loc.lat, loc.lng, mosqueRadius)
-    .then(items => {
-      mosqueCache = { key: cacheKey, items };
-      if (activeTab === 'mosques' && document.body.dataset.screen === 'prayer') paintList(items);
-    })
-    .catch(() => {
-      if (activeTab === 'mosques' && document.body.dataset.screen === 'prayer') {
-        listWrap.replaceChildren(el('p', 'hint', t('prMosquesErr')));
-      }
-    });
+  if (!force && mosqueCache.key === cacheKey && mosqueCache.items) paint(mosqueCache.items, 'done');
+  else findMosques(loc.lat, loc.lng, mosqueRadius, paint);
+}
+function outLink(text, href) {
+  const a = el('a', 'pr-route-btn', text);
+  a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  return a;
+}
+// no source has them all: look elsewhere, or add it for everyone
+function missingMosque(loc) {
+  const box = el('article', 'box pr-missing'), row = el('div', 'row wrap-row');
+  row.append(outLink(t('prMissingMaps'), `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${t('prMissingQuery')} ${loc.label}`)}`),
+    outLink(t('prMissingAdd'), `https://www.openstreetmap.org/note/new#map=15/${loc.lat.toFixed(3)}/${loc.lng.toFixed(3)}`));
+  box.append(el('b', '', t('prMissing')), el('p', 'hint', t('prMissingText')), row);
+  return box;
 }
 
 // tabs of another module: { id, label, render }

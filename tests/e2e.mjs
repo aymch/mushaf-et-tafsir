@@ -266,6 +266,18 @@ const tests = {
       await context.close();
     }
   },
+  async 'mosques nearby'() {
+    const { page: p, context } = await open({}, { geolocation: { latitude: 48.769, longitude: 2.523 }, permissions: ['geolocation'] });
+    await p.waitForSelector('#prayerDay > span'); await p.click('#homePrayer'); await p.locator('#prayerTabs button').nth(2).click();
+    const names = () => p.$$eval('.pr-mosque-card b', l => l.map(x => x.textContent));
+    check('those of the app, without OpenStreetMap', await until(async () => (await names()).includes('Mosquée Bilal') && (await text(p, '#prayerContent')).includes('peut être incomplète')), await names());
+    await context.unroute('**/*'); await context.route('**/api/interpreter', r => r.fulfill({ json: { elements: [{ type: 'node', id: 1, lat: 48.7752, lon: 2.5265, tags: { name: 'Mosquée Bilal (ACMS)' } }, { type: 'way', id: 2, center: { lat: 48.76, lon: 2.52 }, tags: {} }] } }));
+    await p.locator('#prayerContent .primary').first().click();
+    check('with OpenStreetMap: each one once', await until(async () => { const l = await names(); return l.filter(n => n.includes('Bilal')).join() === 'Mosquée Bilal (ACMS)' && l.includes('Mosquée / salle de prière'); }), await names());
+    check('a missing one can be looked for and reported', await p.$$eval('.pr-missing a', l => l.map(a => a.href).join()).then(h => h.includes('google.com/maps/search') && h.includes('openstreetmap.org/note')));
+    const l = await layout(p); check('fits', sound(l), l);
+    await context.close();
+  },
   async 'travelling, or saying no'() {
     const { page: p, context } = await open({ prayerGps: { lat: 48.8566, lng: 2.3522 } }, { geolocation: { latitude: 50.467, longitude: 4.867 }, permissions: ['geolocation'] });
     check('the place follows', await until(async () => (await text(p, '#prayerPlace')).includes('Namur')), await text(p, '#prayerPlace'));

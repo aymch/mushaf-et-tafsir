@@ -12,6 +12,7 @@ import { finish, isFriday, moveSurah, moveTo, newDay, newReading, newSurah, port
 import { alignUtterance, cleanWhisperTokens, normalizeAr, skeletonAr, wordSimilarity, wordsMatch } from '../src/memo/align.js';
 import { makeSegmenter } from '../src/memo/segment.js';
 import { shrinkEncoder } from '../src/memo/shrink.js';
+import { mergeMosques } from '../src/prayer/merge.js';
 
 // a surah read in full, beside the daily reading
 {
@@ -295,6 +296,16 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.deepEqual(matchMosque(lat, lng, winter, { ...board(start, winter), dhuhr: '13:45' }, start), { wrong: 'dhuhr' }, 'the iqama is not taken for the adhan');
   const june = new Date(2027, 5, 21, 12), late = { ...start, prayerAdjust: { isha: 12 } };
   assert.deepEqual(board(matchMosque(lat, lng, june, board(late, june), start), june), board(late, june), '‘Isha around midnight, in June');
+}
+
+// mosques: several sources, each mosque once
+{
+  const osm = [{ name: 'Mosquée Al-Ihsan', lat: 48.8341, lng: 2.5458 }, { name: '', lat: 48.7355, lng: 2.4498 }, { name: 'Mosquée Sahaba', lat: 48.7814, lng: 2.446 }];
+  const own = [{ name: 'Mosquée Al Ihsan de Villiers', lat: 48.8365, lng: 2.5459, address: '8 boulevard de Friedberg' }, { name: 'Mosquée Al-Hidaya', lat: 48.7355, lng: 2.4499 }, { name: 'Mosquée Bilal', lat: 48.775, lng: 2.5264 }, { name: 'Mosquée de Créteil', lat: 48.7835, lng: 2.446 }];
+  const all = mergeMosques([osm, own], 48.77, 2.52, 15);
+  assert.deepEqual(all.map(m => m.name), ['Mosquée Bilal', 'Mosquée Sahaba', 'Mosquée de Créteil', 'Mosquée Al-Hidaya', 'Mosquée Al-Ihsan'], 'the nearest first; a missing name is filled in; near one another but not the same name: two mosques');
+  assert.equal(all.at(-1).address, '8 boulevard de Friedberg');
+  assert.equal(mergeMosques([osm, own], 48.77, 2.52, 2).length, 1);
 }
 
 // Brussels: the times of the calendars published there, in winter and in summer
