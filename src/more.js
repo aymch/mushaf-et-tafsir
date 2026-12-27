@@ -1,7 +1,7 @@
 // The sections that are not about the Quran itself, in the library ("Bibliothèque").
 // The "coran" edition (npm run build:coran) is built without this module nor the texts it brings.
 import { $ } from './dom.js';
-import { duaCards, wireDua } from './dua/screen.js';
+import { moment, wireDua } from './dua/screen.js';
 import { setMoment } from './home/screen.js';
 import { wireGuides } from './library/guides.js';
 import { wireHadiths } from './library/hadiths.js';
@@ -15,7 +15,7 @@ import shelf from './library/shelf.svg';
 
 export function wireMore() {
   wireProphets(); wireOmra(); wireDua(); wireMood(); wireLearn(); wireHadiths(); wireNames(); wireGuides();
-  setMoment(duaCards);
+  setMoment(moment);
   $('hubMore').onclick = () => showScreen('more');
   $('hubShelf').style.backgroundImage = `url("${shelf}")`;
   document.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => showScreen(b.dataset.more); });

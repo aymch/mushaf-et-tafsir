@@ -24,7 +24,7 @@ let smoothHeading = 0;
 let wasAligned = false;
 
 // null until the user has given a city or a position: no times are shown for a place nobody chose
-function activeCoords() {
+export function activeCoords() {
   if (prefs.prayerGps && typeof prefs.prayerGps.lat === 'number') {
     const { lat, lng, town } = prefs.prayerGps, own = CITIES.find(c => c.id === town?.id);
     return { lat, lng, label: town ? `${own ? own[currentLang()] || own.fr : town.name} (${town.cc})` : t('prGpsLabel'), cc: town?.cc, isGps: true };

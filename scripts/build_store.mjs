@@ -33,7 +33,7 @@ for (const lang of ['fr', 'en', 'ar']) {
   const context = await browser.newContext({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true, timezoneId: zones[lang], reducedMotion: 'reduce' }), p = await context.newPage();
   await p.clock.install({ time: new Date('2027-01-12T09:20:00Z') });
   await p.addInitScript(x => { if (!localStorage.length) localStorage.setItem('CapacitorStorage.mushaf-prefs-v1', JSON.stringify(x)); },
-    { lang, rev: 2, page: 293, theme: 'light', readCtx: 'tafsir', prayerCity: cities[lang], prayerMethod: methods[lang], tr: lang === 'en' ? 'en1' : 'fr2', tf: { fr: 'mukhtasar-fr', en: 'mukhtasar-en', ar: 'saadi' }[lang] });
+    { weather: false, lang, rev: 2, page: 293, theme: 'light', readCtx: 'tafsir', prayerCity: cities[lang], prayerMethod: methods[lang], tr: lang === 'en' ? 'en1' : 'fr2', tf: { fr: 'mukhtasar-fr', en: 'mukhtasar-en', ar: 'saadi' }[lang] });
   await p.goto(url); await p.waitForSelector('#splash', { state: 'detached' });
   mkdirSync(`store/${lang}`, { recursive: true });
   const shot = async name => { await p.waitForTimeout(700); await p.evaluate(() => { document.querySelector('#toast').hidden = true; document.activeElement?.blur(); }); await p.screenshot({ path: `store/${lang}/${name}.png` }); };

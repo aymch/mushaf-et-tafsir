@@ -23,15 +23,24 @@ function wav(seconds) { // silent sound file
 
 const anyFont = readFileSync('public/data/q/1.woff2');
 // prefs: null for a first launch. hour: fixed local time, for what depends on the time of day.
-async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, android, offline, day = 24, scene = false, ...options } = {}) {
+async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, android, offline, sky, day = 24, scene = false, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, colorScheme: dark ? 'dark' : 'light', ...options });
-  const audio = [], outside = [], fonts = [];
+  const audio = [], outside = [], fonts = [], weather = [];
   await context.route(u => u.hostname !== 'localhost', route => { // the three servers of the recitations
     const u = route.request().url(), colours = /^https:\/\/verses\.quran\.foundation\/fonts\/quran\/hafs\/v4\/colrv1\/woff2\/p(\d+)\.woff2$/.exec(u);
     if (colours) {
       if (offline) return route.abort();
       fonts.push(+colours[1]);
       return route.fulfill({ contentType: 'font/woff2', headers: { 'access-control-allow-origin': '*' }, body: anyFont });
+    }
+    if (u.startsWith('https://api.open-meteo.com/')) { // sky: [code, gusts, temperature, day] all day long
+      weather.push(u);
+      if (!sky) return route.abort();
+      const names = ['weather_code', 'wind_gusts_10m', 'temperature_2m', 'is_day'], from = Math.floor(new Date(2026, 11, day, hour ?? 0) / 36e5);
+      const time = Array.from({ length: 25 }, (_, i) => (from - 12 + i) * 3600);
+      return route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({
+        current: Object.fromEntries(names.map((k, i) => [k, sky[i]])), hourly: { time, ...Object.fromEntries(names.map((k, i) => [k, time.map((_, n) => (n === 12 ? sky : [3, 5, 9, 1])[i])])) },
+      }) });
     }
     if (!/^https:\/\/(cdn\.islamic\.network|everyayah\.com|cdn\.mp3quran\.net)\//.test(u)) { outside.push(u); return route.abort(); }
     audio.push(u);
@@ -48,7 +57,7 @@ async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6
   await page.goto(URL_);
   await page.waitForSelector('.leaf', { state: 'attached' });
   if (prefs && !scene) await page.evaluate(() => document.querySelector('#splash')?.click()); // the opening scene has its own test
-  return { page, context, audio, outside, fonts };
+  return { page, context, audio, outside, fonts, weather };
 }
 // silent MP3, 128 kbps: an empty frame lasts 26 ms
 function mp3(seconds) {
@@ -158,7 +167,7 @@ const tests = {
     await p.click('#tabs [data-go=hubMemo]'); check('memorisation', await p.locator('#memoDlg').isVisible()); await p.click('#memoDlg [data-close]');
     await p.click('#tabs [data-go=hubListen]'); check('listening', await screen(p) === 'listen' && !(await tabs(p)).includes('Écouter'), await tabs(p));
     await p.click('#tabs [data-go=hubMore]'); check('library', await screen(p) === 'more');
-    await p.click('[data-more=dua]'); check('nine themes, each with its drawing', await p.locator('#duaThemes use').evaluateAll(l => l.length === 9 && l.every(u => document.querySelector(u.getAttribute('href')))));
+    await p.click('[data-more=dua]'); check('ten themes, each with its drawing', await p.locator('#duaThemes use').evaluateAll(l => l.length === 10 && l.every(u => document.querySelector(u.getAttribute('href')))));
     await p.click('[data-dua=travel]'); check('a theme', await title() === 'Voyage' && await num(p, '#duaContent .dua-card') > 0, await title());
     await back(); check('back to the themes', await screen(p) === 'dua');
     await p.click('#tabs [data-screen=home]'); check('home in one touch, without the bar', await screen(p) === 'home' && await p.locator('#tabs').isHidden());
@@ -271,12 +280,13 @@ const tests = {
   },
   async 'position'() {
     for (const [name, latitude, longitude, method, town] of [['Cairo', 30.05, 31.24, 'Egyptian', 'Le Caire (EG)'], ['Jakarta', -6.2, 106.8, 'MWL', '(ID)'], ['Namur', 50.467, 4.867, 'BEL', 'Namur (BE)'], ['Metz', 49.119, 6.176, 'FR16', 'Metz (FR)']]) {
-      const { page: p, context, outside } = await open({}, { geolocation: { latitude, longitude }, permissions: ['geolocation'] });
+      const { page: p, context, outside, weather } = await open({}, { geolocation: { latitude, longitude }, permissions: ['geolocation'] });
       await p.waitForSelector('#prayerDay > span');
       check(`town found by itself near ${name}`, (await text(p, '#prayerPlace')).includes(town), await text(p, '#prayerPlace'));
       await p.click('#homePrayer'); await p.waitForSelector('.pr-row');
       check(`method near ${name}`, (await stored(p, 'prefs')).prayerMethod === method, await stored(p, 'prefs'));
       check('position stays on the device', !outside.length, outside);
+      check('but for the weather, to 0.1 degree', weather.length === 1 && weather.every(u => /latitude=-?\d+(\.\d)?&longitude=-?\d+(\.\d)?&/.test(u)), weather);
       await p.locator('#prayerTabs button').nth(2).click();
       check('sent to OpenStreetMap from the mosques tab only', await until(() => outside.length > 0) && outside.every(u => u.includes('overpass')), outside);
       await context.close();
@@ -322,13 +332,34 @@ const tests = {
       const all = await method(prefs); check(name, all.includes(id), all);
     }
   },
-  async 'invocation without a city'() {
-    for (const [hour, title] of [[8, 'matin'], [18, 'soir'], [23, 'coucher']]) {
-      const { page: p, context } = await open({}, { hour });
+  async 'card of the moment'() {
+    const card = async (prefs, options) => {
+      const all = await open(prefs, { w: 360, h: 640, ...options }), p = all.page;
       await p.waitForFunction(() => document.querySelector('#verseTitle').textContent && document.querySelector('#verseBody').children.length);
-      check(`card at ${hour} h`, (await text(p, '#verseTitle')).includes(title), await text(p, '#verseTitle'));
-      await context.close();
-    }
+      return { ...all, title: () => text(p, '#verseTitle'), body: () => text(p, '#verseBody') };
+    };
+    const first = await card({}, { hour: 8 });
+    check('first opening of the day', await first.title() === 'Dou‘a du réveil' && (await first.body()).includes('rendu la vie'), await first.body());
+    check('no weather without a place', !first.weather.length, first.weather);
+    await first.page.reload(); await first.page.waitForFunction(() => document.querySelector('#verseBody').children.length);
+    check('still there when it is opened again', await first.title() === 'Dou‘a du réveil', await first.title());
+    await first.page.clock.runFor(3600e3);
+    check('an hour later, another one', await until(async () => !(await first.title()).includes('réveil')), await first.title());
+    await first.context.close();
+    const night = await card({ prayerCity: 'paris' }, { hour: 21, sky: [63, 5, 9, 0] });
+    await night.page.waitForTimeout(600);
+    check('at 21 h, before sleeping, even in the rain', await night.title() === 'Dou‘a du coucher' && (await night.body()).includes('je meurs et je vis'), await night.title());
+    await night.context.close();
+    const rain = await card({ prayerCity: 'paris' }, { hour: 14, sky: [63, 5, 9, 1] });
+    check('in the rain', await until(async () => await rain.title() === 'Quand il pleut') && (await rain.body()).includes('صَيِّبًا نَافِعًا') && await rain.page.locator('#verseSky a').isVisible(), await rain.title());
+    await rain.page.click('#verseOpen'); check('leads to the invocations of the weather', await text(rain.page, '#topTitle') === 'Pluie, vent & orage' && await num(rain.page, '#duaContent .dua-card') === 5, await text(rain.page, '#topTitle'));
+    await home(rain.page); await rain.page.click('#homeSet'); await rain.page.uncheck('#weatherOn'); await rain.page.keyboard.press('Escape');
+    check('weather switched off', await until(async () => await rain.title() !== 'Quand il pleut') && (await stored(rain.page, 'prefs')).weather === false && !await rain.page.locator('#verseSky').isVisible(), await rain.title());
+    await rain.context.close();
+    const off = await card({ prayerCity: 'paris', weather: false }, { hour: 14, sky: [63, 5, 9, 1] });
+    await off.page.waitForTimeout(500); check('nothing asked once off', !off.weather.length, off.weather); await off.context.close();
+    const wind = await card({ prayerCity: 'paris' }, { hour: 14, sky: [2, 75, 9, 1] });
+    check('in the wind', await until(async () => await wind.title() === 'Quand le vent souffle'), await wind.title()); await wind.context.close();
   },
   async 'reading and tafsir'() {
     const { page: p, context, outside } = await open({});
@@ -544,7 +575,7 @@ const tests = {
     await context.close();
   },
   async 'a surah in full, on Friday'() {
-    const { page: p, context } = await open({ page: 57 }, { hour: 10, day: 25 });
+    const { page: p, context } = await open({ page: 57, woke: +new Date(2026, 11, 25, 7) }, { hour: 10, day: 25 });
     const foot = n => p.waitForFunction(x => document.querySelector('.leaf-foot').textContent === x, String(n));
     check('Friday card', (await text(p, '#homeVerse')).includes('أضاء له من النور ما بين الجمعتين') && (await text(p, '#homeVerse')).includes('entre les deux vendredis'), await text(p, '#homeVerse'));
     await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');
@@ -576,7 +607,7 @@ const tests = {
     const { page: q, context: other } = await open({}, { hour: 10 });
     check('nothing on a Thursday', !(await text(q, '#homeVerse')).includes('الجمعتين'));
     await q.setViewportSize({ width: 320, height: 568 }); await q.click('#dailyOpen'); await q.selectOption('#readBy', 'surah'); await q.click('#surahKahf'); await home(q);
-    check('a Friday surah is still seen on a Thursday', (await text(q, '#dailySurah')).includes('Chaque vendredi') && await until(() => q.evaluate(() => { const h = document.querySelector('#home'); return h.scrollHeight <= h.clientHeight + 1; })), await text(q, '#dailySurah'));
+    check('a Friday surah is still seen on a Thursday', (await text(q, '#dailySurah')).includes('Chaque vendredi'), await text(q, '#dailySurah'));
     await other.close();
   },
   async 'the verses one under the other'() {
@@ -585,6 +616,9 @@ const tests = {
     const seen = await p.evaluate(() => { const x = s => document.querySelector('.card[data-v="112:2"] ' + s).getBoundingClientRect(), c = x('.card-side').x, r = document.querySelector('.card').getBoundingClientRect(); return { wide: r.x === 0 && r.width === innerWidth, side: c < x('.ar').x, order: x('.ar').y < x('.ph').y && x('.ph').y < x('.tr').y, inFrame: Math.abs(x('.vnum span').x + x('.vnum span').width / 2 - x('.vnum .ico').x - x('.vnum .ico').width / 2) < 1, tints: new Set([...document.querySelectorAll('.card')].slice(0, 4).map(n => getComputedStyle(n).backgroundColor)).size }; });
     check('over the whole width, number beside, two tints', seen.wide && seen.side && seen.order && seen.inFrame && seen.tints === 2, seen);
     check('15 verses, numbered', await num(p, '.card') === 15 && (await p.locator('.vnum').allInnerTexts()).join() === '1,2,3,4,1,2,3,4,5,1,2,3,4,5,6');
+    await p.$eval('#study', x => { x.scrollTop = 700; });
+    check('further down, the choices are still there', await p.$eval('#study', x => x.scrollTop) > 300 && await p.evaluate(() => { const r = document.querySelector('.opts .chk').getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.id === 'showPh'; }));
+    await p.$eval('#study', x => { x.scrollTop = 0; });
     await p.click('.card[data-v="112:2"] .vnum'); check('the number opens the tafsir', await until(async () => await p.locator('#tafsir').isVisible() && await text(p, '#tfTitle') === 'Al-Ikhlas, verset 2'), await text(p, '#tfTitle'));
     await p.click('#tfClose'); await p.click('.card[data-v="113:1"] .vplay');
     check('the recitation starts from the verse', await until(() => audio.some(u => u.endsWith('/6226.mp3'))), audio);
@@ -749,7 +783,8 @@ for (const [tag, lang, prefs, options] of [
   const { page: p, context, outside } = await open({ lang, ...prefs }, options);
   const look = async name => { await p.waitForTimeout(150); const l = await layout(p); check(`${tag} ${name}`, sound(l), l); await shot(p, `${tag}-${name}`.replaceAll(' ', '-')); };
   await look('home');
-  check(`${tag} home without scrolling`, await p.evaluate(() => { const h = document.querySelector('#home'); return h.scrollHeight <= h.clientHeight + 1; }));
+  check(`${tag} card of the moment always there`, await p.locator('#verseBody').isVisible() && await num(p, '#verseBody > *') > 0);
+  if (options.h !== 568 && options.h !== 640) check(`${tag} home without scrolling`, await p.evaluate(() => { const h = document.querySelector('#home'); return h.scrollHeight <= h.clientHeight + 1; }));
   for (const [name, button] of [['today', '#dailyOpen'], ['prayer', '#homePrayer'], ['listen', '#hubListen'], ['read', '#hubRead']]) {
     await p.click(button); check(`${tag} opens ${name}`, await screen(p) === name); await look(name); await home(p);
   }

@@ -4,7 +4,12 @@ import { currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { verses } from '../library/verse.js';
 import { DUA_THEMES } from './data.js';
-import { momentDuas } from './moment.js';
+import { verseCard } from '../home/screen.js';
+import { lookUp, skyNow } from '../home/weather.js';
+import { sourceLink } from '../library/hadiths.js';
+import { activeCoords } from '../prayer/screen.js';
+import { prefs, save } from '../state.js';
+import { momentItem, wakingUp } from './moment.js';
 
 // counts the repetitions; nothing is saved
 function repeat(max) {
@@ -45,7 +50,7 @@ export function duaCard(item) {
 }
 
 // the drawing of each theme (index.html)
-const DRAWINGS = { morning: 'sunrise', evening: 'moon', sleep: 'bed', after: 'beads', home: 'door', mosque: 'mosque', meal: 'bowl', travel: 'case', distress: 'hands' };
+const DRAWINGS = { morning: 'sunrise', evening: 'moon', sleep: 'bed', after: 'beads', home: 'door', mosque: 'mosque', meal: 'bowl', travel: 'case', weather: 'rain', distress: 'hands' };
 let activeTheme = DUA_THEMES[0].id;
 
 function openTheme(id) {
@@ -70,16 +75,35 @@ function renderTheme() {
 }
 
 // for the home screen: the invocations of the moment, each with what to draw
-export function duaCards(next) {
-  const m = momentDuas(next), code = currentLang();
-  return m && m.items.map(item => {
-    const ar = el('p', 'dua-ar', item.ar), nodes = [ar]; ar.dir = 'rtl'; ar.lang = 'ar';
-    if (code !== 'ar') { const tr = el('p', 'tr', item[code] || item.fr); tr.lang = code; nodes.push(tr); }
-    return { title: t(m.title), ref: item.src[code] || item.src.fr, nodes, open: () => openTheme(m.id) };
-  });
+const HADITHS = { ar: () => import('../library/data/moment.ar.json'), fr: () => import('../library/data/moment.fr.json'), en: () => import('../library/data/moment.en.json') };
+const arabicText = text => { const p = el('p', 'dua-ar', text); p.dir = 'rtl'; p.lang = 'ar'; return p; };
+const said = text => { const p = el('p', 'tr', text); p.lang = currentLang(); return p; };
+// a hadith comes in two versions, for small screens: with the Arabic, or the translation alone
+async function hadithCards(id) {
+  const code = currentLang(), [ar, own] = (await Promise.all([HADITHS.ar(), HADITHS[code]()])).map(m => m.default.find(h => h.id === id));
+  const link = sourceLink(id), card = (...nodes) => ({ ref: 'HadeethEnc.com ›', nodes: [...nodes, el('small', 'by', own.by)], open: () => window.open(link.href, '_blank', 'noopener') });
+  return code === 'ar' ? [card(arabicText(ar.text))] : [card(arabicText(ar.text), said(own.text)), card(said(own.text))];
+}
+function duaCards([theme, n]) {
+  const code = currentLang(), item = DUA_THEMES.find(x => x.id === theme).items[n];
+  const [book] = (item.src[code] || item.src.fr).split(/ · (?=trad?\. )/); // the translator is named on the screen it opens
+  return [{ ref: `${book} ›`, nodes: [arabicText(item.ar), ...(code === 'ar' ? [] : [said(item[code] || item.fr)])], open: () => openTheme(theme) }];
+}
+/** For the home screen: what suits the moment and the weather, drawn when it is shown. */
+export function moment(next, now = new Date()) {
+  if (wakingUp(now, prefs.woke)) { prefs.woke = +now; save(); }
+  if (prefs.weather) lookUp(activeCoords());
+  const m = momentItem({ next, now, woke: prefs.woke, sky: prefs.weather ? skyNow(now) : null });
+  return {
+    key: JSON.stringify(m), first: m.first,
+    draw: async () => (m.dua ? duaCards(m.dua) : m.hadith ? await hadithCards(m.hadith) : [await verseCard(m.verse.split(':').map(Number))])
+      .map(c => ({ ...c, title: t(m.title), icon: m.icon, sky: m.sky })),
+  };
 }
 
 export function wireDua() {
   document.addEventListener('langchange', () => { renderDua(); renderTheme(); });
   renderDua();
+  $('weatherOn').checked = prefs.weather;
+  $('weatherOn').onchange = e => { prefs.weather = e.target.checked; save(); document.dispatchEvent(new Event('sky')); };
 }

@@ -55,7 +55,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - `src/omra/` : la Omra pas à pas, d’après le seul guide cité en tête de `data.js` (ne rien ajouter qui n’y soit pas) ; tours comptés dans `prefs.omraTawaf` et `prefs.omraSai`.
 - `src/purify/` : ablutions (`wudu`) et grandes ablutions (`ghusl`) ; chaque étape cite son hadith, rien sans source. `src/library/steps.js` affiche les étapes, aussi pour la Omra.
 - `src/library/sources.js` : aussi les pages qui appuient les avis d’écoles (`views` d’une carte, lien sous le texte) ; lire la page avant de l’ajouter.
-- Phonétique ou traduction cochée : versets en liste sur toute la largeur (`study.js`), numéro dans son cadre (ouvre le tafsir), écoute dessous, deux teintes alternées.
+- Phonétique ou traduction cochée : versets en liste sur toute la largeur (`study.js`), choix (`.opts`) toujours visibles en haut quand on descend, numéro dans son cadre (ouvre le tafsir), écoute dessous, deux teintes alternées.
 - Carte « Bibliothèque » de l’accueil : `src/library/shelf.svg`, dessin répété côte à côte (posé par `more.js`).
 - Page du mushaf (`fit` dans `leaf.js`) : sa taille ne dépend que de l’écran (jamais du réglage « taille de l’arabe » ni du zoom de texte d’Android) ; sur téléphone les lignes s’étalent sur la hauteur, et le plein écran masque les barres du téléphone (`native.js`, SystemBars).
   Sur téléphone, sans cadre ni marge ; lettres un peu épaissies (`--heavy`, contour de la même couleur : le texte et la police ne changent pas), jamais celles du tajwid. `SPACE` (`leaf.js`) et `.06em` (`app.css`) vont ensemble.
@@ -67,11 +67,14 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Le téléphone montre ce dessin, puis la page montre le même au même endroit (couleur `#0a4a3a` partout) ; `lift` dans `main.js` le retire quand l’accueil est prêt, 0,7 s au plus après le démarrage, une fois la scène animée finie (`src/home/intro.js`) :
   3,6 s la toute première fois, avant le choix de la langue ; 1,5 s ensuite. Un toucher la passe ; pas de scène courte si un rappel a ouvert l’app ou si le téléphone demande moins d’animations.
 - `src/home/` : choix de la langue et accueil (prières du jour, carte du moment, quotidien, rubriques).
-  Carte du moment : dou‘a selon l’heure (`src/dua/moment.js`, édition complète), verset du jour entre Dhuhr et ‘Asr et dans l’édition « coran ».
+  Carte du moment, une autre chaque heure (`src/dua/moment.js`, règles sans interface) : dou‘a du réveil à la première ouverture du jour (4 h à midi, pendant une heure), dou‘a du coucher dès 21 h, puis la météo
+  (pluie, après la pluie, orage, vent, forte chaleur : deux heures sur trois tant que ça dure), le vendredi, enfin dou‘a, hadith et verset à tour de rôle. Édition « coran » : un verset par heure, sans météo.
+  Toujours là et entière : si l’écran est trop petit, l’accueil défile (ne jamais la masquer). Textes courts : l’utilisateur la veut petite.
+  Météo : `src/home/weather.js` (Open-Meteo.com, position arrondie à 0,1°, réglage `prefs.weather`). Hadiths : `src/library/data/moment.*.json`, produits par `build_library.mjs`.
   Date dans les deux calendriers (`date.js`, Umm al-Qura, calculée : peut différer d’un jour de l’observation de la lune).
   Le vendredi jusqu’à Maghrib, tant qu’Al-Kahf n’est pas lue : hadith sur cette sourate (`friday.js`).
-  Verset du jour : `verses.js` ne contient que des références ; le verset est affiché entier ou pas du tout.
-- `src/prayer/` : horaires (`screen.js`, calculés sur l’appareil), mosquées (`mosques.js`, seul envoi de la position, à OpenStreetMap ; réunies par `merge.js` avec la liste gardée dans l’app, `data/mosques/`, produite par `scripts/build_mosques.py` depuis Overture Maps : ne pas la modifier à la main, une mosquée qui manque partout va dans `EXTRA` avec sa source).
+  `verses.js` ne contient que des références ; un verset est toujours affiché entier.
+- `src/prayer/` : horaires (`screen.js`, calculés sur l’appareil), mosquées (`mosques.js`, position envoyée à OpenStreetMap ; réunies par `merge.js` avec la liste gardée dans l’app, `data/mosques/`, produite par `scripts/build_mosques.py` depuis Overture Maps : ne pas la modifier à la main, une mosquée qui manque partout va dans `EXTRA` avec sa source).
   Lieu demandé au téléphone une seule fois, à l’accueil (`findPlace`), puis suivi ; nom de la ville trouvé sur l’appareil (`place.js`, GeoNames, `python scripts/build_places.py`).
   France : 16° pour Fajr et ‘Isha, choix de l’auteur de l’app (les 12° de l’UOIF restent dans la liste). La méthode par défaut est celle du pays, puis de la ville la plus proche (`methodNear`).
   Belgique : 18° / 17°, d’après les calendriers publiés à Bruxelles (comparés le 25 décembre 2026, voir `method.js`).

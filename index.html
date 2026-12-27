@@ -108,8 +108,11 @@
       <span class="hp-day" id="prayerDay"></span>
     </button>
     <section id="homeVerse" aria-labelledby="verseOpen">
-      <button type="button" id="verseOpen"><small id="verseTitle">Verset du jour</small><b id="verseRef"></b></button>
+      <button type="button" id="verseOpen"><small id="verseTitle"></small><b id="verseRef"></b></button>
       <div id="verseBody"></div>
+      <!-- plus -->
+      <small id="verseSky" hidden><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" data-i18n="skyBy">Météo : Open-Meteo.com</a></small>
+      <!-- /plus -->
     </section>
     <section class="daily" aria-labelledby="dailyOpen">
       <button type="button" id="dailyOpen"><b data-i18n="todayTitle">Mon quotidien coranique</b><span aria-hidden="true">›</span></button>
@@ -590,6 +593,10 @@
     </label>
     <label class="field"><span data-i18n="arSizeLabel">Taille de l’arabe (verset par verset)</span><input type="range" id="arSize" min="22" max="52" step="2"></label>
     <label class="field"><span data-i18n="txtSizeLabel">Taille de la phonétique et de la traduction</span><input type="range" id="txtSize" min="14" max="26" step="1"></label>
+    <!-- plus -->
+    <label class="chk"><input type="checkbox" id="weatherOn"> <span data-i18n="weatherOn">Accueil selon la météo</span></label>
+    <p class="hint" data-i18n="weatherHint">Dou‘a de la pluie, du vent… Votre position, arrondie à 10 km environ, est envoyée à Open-Meteo.com.</p>
+    <!-- /plus -->
     <h3 data-i18n="todayReminder">Rappel quotidien</h3>
     <div class="row">
       <label class="chk"><input type="checkbox" id="remindOn"> <span data-i18n="todayRemindAt">Me le rappeler à</span></label>
@@ -622,6 +629,9 @@
       <li>Tajwid en couleurs : police du Complexe du Roi Fahd (QPC V4). Polices fournies par <a href="https://quran.foundation" target="_blank" rel="noopener noreferrer">Quran Foundation</a> — Quran fonts provided by Quran Foundation.</li>
       <li>Reconnaissance vocale coranique locale (facultative) : <a href="https://huggingface.co/emadjumaah/mishkat-whisper-tiny-ar-quran-onnx" target="_blank" rel="noopener noreferrer">emadjumaah/mishkat-whisper-tiny-ar-quran-onnx</a> (licence <strong>Apache 2.0</strong>, basé sur tarteel-ai/whisper-tiny-ar-quran).</li>
       <li>Calcul astronomique des horaires de prière et Qibla : <a href="https://github.com/batoulapps/adhan-js" target="_blank" rel="noopener noreferrer">adhan</a> (licence <strong>MIT</strong>).</li>
+      <!-- plus -->
+      <li>Météo de l’accueil : <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> (licence <strong>CC BY 4.0</strong>).</li>
+      <!-- /plus -->
       <li>Noms des villes : <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer">GeoNames</a> (licence <strong>CC BY 4.0</strong>).</li>
       <li>Mosquées : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (<strong>ODbL</strong>) et <a href="https://overturemaps.org" target="_blank" rel="noopener noreferrer">Overture Maps Foundation</a>, dont Meta et Foursquare (<a href="licences-mosquees.txt" target="_blank">CDLA-Permissive 2.0 et Apache 2.0</a>).</li>
       <li>Ces fichiers sont des numérisations. Pour une étude ou une citation, vérifiez le passage dans une édition imprimée.</li>

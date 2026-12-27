@@ -52,7 +52,7 @@ LA BIBLIOTHÈQUE
 • Les sources sont citées, et les avis des écoles signalés lorsqu’ils diffèrent
 
 VOTRE VIE PRIVÉE
-Vos réglages, vos notes et votre progression restent sur votre appareil. Votre position n’est envoyée que si vous cherchez les mosquées proches, au service de cartes OpenStreetMap.
+Vos réglages, vos notes et votre progression restent sur votre appareil. Votre position n’est envoyée qu’à deux services : arrondie à 10 km environ, à Open-Meteo.com pour la météo de l’accueil (désactivable), et à OpenStreetMap si vous cherchez les mosquées proches.
 
 SANS CONNEXION
 Le texte du Coran, les traductions et les tafsirs sont inclus dans l’application. Internet sert à écouter les récitations, à afficher les couleurs du tajwid la première fois et à trouver les mosquées.
@@ -110,7 +110,7 @@ THE LIBRARY
 • Sources are given, and differences between the schools are pointed out
 
 YOUR PRIVACY
-Your settings, notes and progress stay on your device. Your location is only sent if you look for nearby mosques, to the OpenStreetMap map service.
+Your settings, notes and progress stay on your device. Your location is only sent to two services: rounded to about 10 km, to Open-Meteo.com for the weather of the home screen (can be turned off), and to OpenStreetMap if you look for nearby mosques.
 
 OFFLINE
 The text of the Quran, the translations and the tafsirs are included in the app. The internet is used to listen to recitations, to show the tajweed colours the first time, and to find mosques.
@@ -167,7 +167,7 @@ Found a mistake, or have an idea? Write to us: every message helps improve the a
 • مع ذكر المصادر والتنبيه على اختلاف المذاهب
 
 خصوصيتك
-تبقى إعداداتك وملاحظاتك وتقدّمك على جهازك. ولا يُرسَل موقعك إلا إذا بحثت عن المساجد القريبة، إلى خدمة الخرائط OpenStreetMap.
+تبقى إعداداتك وملاحظاتك وتقدّمك على جهازك. ولا يُرسَل موقعك إلا إلى خدمتين: مقرّبًا إلى نحو 10 كم إلى Open-Meteo.com لطقس الشاشة الرئيسية (يمكن إيقافه)، وإلى OpenStreetMap إذا بحثت عن المساجد القريبة.
 
 دون اتصال
 نص القرآن والترجمات والتفاسير مضمّنة في التطبيق. ويلزم الإنترنت للاستماع إلى التلاوات، ولإظهار ألوان التجويد أول مرة، وللبحث عن المساجد.

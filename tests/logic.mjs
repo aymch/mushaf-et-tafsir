@@ -3,9 +3,11 @@ import { CalculationParameters, Coordinates, PrayerTimes } from 'adhan';
 import { PRAYERS, matchMosque, timesOf } from '../src/prayer/method.js';
 import { methodNear } from '../src/prayer/cities.js';
 import { planReminders } from '../src/prayer/plan.js';
-import { momentDuas } from '../src/dua/moment.js';
+import { DUA_THEMES } from '../src/dua/data.js';
+import { momentItem, wakingUp } from '../src/dua/moment.js';
 import { civilDate, hijriDate } from '../src/home/date.js';
-import { VERSES, verseOfDay } from '../src/home/verses.js';
+import { SKY_VERSES, TIMED, VERSES, slot } from '../src/home/verses.js';
+import { skyAt } from '../src/home/weather.js';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { FROM_QURAN, NAMES } from '../src/library/names.js';
 import { EXPLAINED } from '../src/library/explained.js';
@@ -249,20 +251,52 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.equal(third('خلق الموت والسماء ليبلوكم أيكم', { known: { [w[2].id]: 'ok' } }), 'ok', 'once right, stays right');
 }
 
-// verse of the day: real references, a new one each day
+// card of the home screen: what is shown at each hour, and by which weather
 {
-  const next = verseOfDay(new Date(2026, 11, 25));
-  assert.notDeepEqual(verseOfDay(new Date(2026, 11, 24, 23, 59)), next);
-  assert.deepEqual(verseOfDay(new Date(2026, 11, 25, 0, 1)), next);
+  const at = (h, day = 24, m = 0) => new Date(2026, 11, day, h, m), next = h => (h < 6 || h >= 19 ? 'fajr' : h < 9 ? 'sunrise' : h < 13 ? 'dhuhr' : h < 15 ? 'asr' : h < 17 ? 'maghrib' : 'isha');
+  const shown = (h, x = {}) => momentItem({ next: next(h), now: at(h, x.day), ...x }), sky = (kind, since = 0, more = {}) => ({ sky: { kind, since, ...more } });
   assert.equal(new Set(VERSES).size, VERSES.length);
-}
+  // waking up: the first opening of the day, for an hour
+  assert.ok(wakingUp(at(7), +at(22, 23)) && wakingUp(at(4), 0) && wakingUp(at(7), +at(3)), 'first opening');
+  assert.ok(!wakingUp(at(9), +at(7)) && !wakingUp(at(14), 0) && !wakingUp(at(2), 0), 'already woken, the afternoon, the night');
+  assert.deepEqual(shown(7, { woke: +at(7) }).dua, ['sleep', 1]);
+  assert.deepEqual(momentItem({ next: 'sunrise', now: at(7, 24, 59), woke: +at(7, 24, 10), ...sky('rain') }).dua, ['sleep', 1], 'even in the rain');
+  assert.notDeepEqual(shown(8, { woke: +at(7) }).dua, ['sleep', 1]);
+  // going to bed: from 21 h, even in the rain
+  for (const x of [{}, sky('rain')]) assert.deepEqual([21, 22, 23].map(h => shown(h, x).title), ['duaSleep', 'duaSleep', 'beforeSleep']);
+  assert.deepEqual(shown(21).dua, ['sleep', 0]);
+  assert.equal(slot('maghrib', at(21)), 'sleep', 'in summer, before Maghrib');
+  assert.equal(slot('fajr', at(19)), 'evening'); assert.equal(slot('isha', at(0)), 'night');
+  // another card every hour, and not the same one at the same hour the next day
+  const key = x => JSON.stringify(x), day = [...Array(24).keys()].map(h => key(shown(h)));
+  day.forEach((x, h) => { if (h) assert.notEqual(x, day[h - 1], `${h} h`); });
+  for (let h = 6; h < 21; h++) assert.notEqual(day[h], key(shown(h, { day: 25 })), `${h} h`);
+  for (let d = 1; d < 29; d++) for (let h = 0; h < 24; h++) {
+    const x = shown(h, { day: d });
+    if (x.dua) { const items = DUA_THEMES.find(y => y.id === x.dua[0]).items; assert.ok(items[x.dua[1]].ar); if (h >= 6 && h < 21) assert.equal(x.dua[0], h < 13 ? 'morning' : 'evening'); }
+  }
+  // the weather
+  assert.deepEqual([0, 3, 6].map(n => shown(14, sky('rain', n)).dua), Array(3).fill(['weather', 0]), 'the invocation of the rain first');
+  assert.ok(SKY_VERSES.rain.includes(shown(14, sky('rain', 1)).verse) && !shown(14, sky('rain', 2)).sky, 'the rest of the day keeps its turn');
+  assert.deepEqual(shown(14, sky('rain', 1, { heavy: true })).dua, ['weather', 1]);
+  assert.deepEqual(['after', 'storm', 'wind'].map(k => shown(14, sky(k)).dua[1]), [2, 3, 4]);
+  assert.ok(Object.values(SKY_VERSES).concat(Object.values(TIMED)).flat().every(k => /^\d+:\d+$/.test(k)));
+  // the texts of every hadith named are in the app, in the three languages
+  const texts = ['ar', 'fr', 'en'].map(l => JSON.parse(readFileSync(new URL(`../src/library/data/moment.${l}.json`, import.meta.url), 'utf8')));
+  const named = new Set([8957, 3106]); for (let d = 1; d < 29; d++) for (let h = 0; h < 24; h++) { const x = shown(h, { day: d }); if (x.hadith) named.add(x.hadith); }
+  assert.deepEqual([...named].sort(), texts[0].map(h => h.id).sort());
+  for (const list of texts) assert.ok(list.every((h, i) => h.id === texts[0][i].id && h.text && h.by));
 
-// invocation of the moment, by the next prayer
-{
-  const day = new Date(2026, 11, 24), id = next => momentDuas(next, day)?.id;
-  assert.deepEqual(['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(id), ['sleep', 'morning', 'morning', undefined, 'evening', 'evening']);
-  assert.notEqual(momentDuas('dhuhr', day).items[0], momentDuas('dhuhr', new Date(2026, 11, 25)).items[0]);
-  assert.equal(momentDuas('fajr', day).items.length, 1, 'the words said on waking up are not shown at night');
+  // reading the weather: 12 hours before and after
+  const T = 500000, hours = [...Array(25)].map(() => [3, 10, 8, 1]), data = { at: T * 36e5, from: T - 12, now: [3, 10, 8, 1], hours }, look = (h = 0) => skyAt(data, (T + h) * 36e5);
+  assert.deepEqual(look(), { kind: '', since: 0, heavy: false, sun: false, stars: false });
+  hours[10] = hours[11] = hours[12] = [61, 10, 8, 1]; data.now = [63, 10, 8, 1];
+  assert.deepEqual([look().kind, look().since], ['rain', 2]);
+  data.now = [2, 10, 8, 1]; assert.equal(look().kind, 'after');
+  assert.equal(look(2).kind, '', 'later: the forecast'); hours[17] = [95, 80, 8, 1]; assert.equal(look(5).kind, 'storm');
+  hours[19] = [1, 70, 8, 0]; assert.equal(look(7).kind, 'wind'); hours[21] = [0, 5, 35, 1]; assert.equal(look(9).kind, 'heat');
+  hours[23] = [0, 5, 10, 0]; assert.ok(look(11).stars && !look(11).sun);
+  assert.equal(look(20), null, 'too old: nothing is known'); assert.equal(skyAt(null, 0), null);
 }
 
 // names of Allah: each one is found in the verse shown with it (when the data has been built)

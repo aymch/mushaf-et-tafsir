@@ -1,18 +1,48 @@
-// Which invocations suit the moment, from the prayer that comes next. Tested by tests/logic.mjs.
-import { dayNumber } from '../home/verses.js';
+// What the card of the home screen shows, hour by hour: waking up, going to bed, the weather, the time of the day.
+// Only names and references here, without interface: drawn by screen.js, tested by tests/logic.mjs.
+import { SKY_VERSES, pick, slot, turn, verseNow } from '../home/verses.js';
 import { DUA_THEMES } from './data.js';
 
-const MOMENTS = {
-  sunrise: ['morning', 'duaMorning'], dhuhr: ['morning', 'duaMorning'],
-  maghrib: ['evening', 'duaEvening'], isha: ['evening', 'duaEvening'],
-  fajr: ['sleep', 'duaSleep'], // from ‘Isha to Fajr
-};
-// Another one comes first each day. Between Dhuhr and ‘Asr there is none: null.
-export function momentDuas(next, date) {
-  if (!MOMENTS[next]) return null;
-  const [id, title] = MOMENTS[next];
-  let { items } = DUA_THEMES.find(x => x.id === id);
-  if (id === 'sleep') items = items.slice(0, 1); // the second one is said on waking up
-  const first = dayNumber(date) % items.length;
-  return { id, title, items: [...items.slice(first), ...items.slice(0, first)] };
+const HOUR = 3600e3;
+const dua = (theme, n, title, icon) => ({ dua: [theme, n], title, icon });
+const verse = (ref, title = 'verseNow', icon = 'book') => ({ verse: ref, title, icon });
+// hadiths by their number at HadeethEnc.com: texts in src/library/data/moment.*.json (scripts/build_library.mjs)
+const hadith = (id, title = 'hadithNow', icon = 'scroll') => ({ hadith: id, title, icon });
+
+const SLEEP = [dua('sleep', 0, 'duaSleep', 'bed'), dua('sleep', 2, 'duaSleep', 'bed'), hadith(6274, 'beforeSleep', 'bed')];
+const NIGHT = [SLEEP[0], hadith(10412), null];
+const HADITHS = { morning: [5516, 3579, 5443, 5346], noon: [5346, 5866, 5913, 5512], evening: [5507, 5402, 5913] };
+const SAID = { morning: ['duaMorning', 'sunrise'], evening: ['duaEvening', 'moon'] };
+const count = id => DUA_THEMES.find(x => x.id === id).items.length;
+
+/** The first time the app is opened in the day, from 4 h to noon. `woke`: the last time it was. */
+export function wakingUp(now, woke) {
+  const from = new Date(now); from.setHours(4, 0, 0, 0);
+  return now.getHours() >= 4 && now.getHours() < 12 && !(woke >= +from && woke <= +now);
+}
+function ofSky(sky) {
+  const turns = {
+    rain: () => [dua('weather', 0, 'skyRain', 'rain'), sky.heavy ? dua('weather', 1, 'skyRain', 'rain') : verse(pick(SKY_VERSES.rain, sky.since), 'skyRain', 'rain')],
+    after: () => [dua('weather', 2, 'skyAfter', 'rain')],
+    storm: () => [dua('weather', 3, 'skyStorm', 'rain'), verse(SKY_VERSES.storm[0], 'skyStorm', 'rain')],
+    wind: () => [dua('weather', 4, 'skyWind', 'wind'), hadith(8957, 'skyWind', 'wind')],
+    heat: () => [hadith(3106, 'skyHeat', 'flame'), verse(SKY_VERSES.heat[0], 'skyHeat', 'flame')],
+  }[sky?.kind];
+  // two hours out of three: the rest of the day has its turn, even when it rains until the evening
+  return turns ? turns()[sky.since % 3] : null;
+}
+/** `first`: comes before the hadith of Friday. `sky`: owed to the weather, whose source is then named. */
+export function momentItem({ next, now, woke = 0, sky = null }) {
+  if (+now >= woke && +now - woke < HOUR) return { ...dua('sleep', 1, 'duaWake', 'sunrise'), first: true };
+  const s = slot(next, now), h = now.getHours();
+  if (s === 'sleep') return { ...SLEEP[h - 21], first: true };
+  if (s === 'night') return { ...(NIGHT[h % 3] || verse(verseNow(next, now, turn(now) * 2))), first: true };
+  const above = ofSky(sky);
+  if (above) return { ...above, first: true, sky: true };
+  const n = turn(now), k = Math.floor(n / 3);
+  if (n % 3 === 0 && SAID[s]) return dua(s, k % count(s), ...SAID[s]);
+  if (n % 3 === 1) return hadith(pick(HADITHS[s], k));
+  if (sky?.sun) return { ...verse(pick(SKY_VERSES.sun, k), 'skySun', 'sunrise'), sky: true };
+  if (sky?.stars) return { ...verse(pick(SKY_VERSES.stars, k), 'skyStars', 'moon'), sky: true };
+  return verse(verseNow(next, now, k));
 }
