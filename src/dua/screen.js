@@ -85,12 +85,12 @@ async function hadithCards(id, white) {
   const link = sourceLink(id), card = (...nodes) => ({ ref: 'HadeethEnc.com ›', nodes: [...nodes, ...(white ? [el('b', 'days', t('whiteDates')(threeDays(new Date(white), code)))] : []), el('small', 'by', own.by)], open: () => window.open(link.href, '_blank', 'noopener') });
   return code === 'ar' ? [card(arabicText(ar.title))] : [card(arabicText(ar.title), said(own.title)), card(said(own.title))];
 }
-// an invocation too long for the card keeps its Arabic, which is what is said: a tap opens the translation and the phonetics
+// an invocation too long for the card keeps its translation, as verses and hadiths do: a tap opens the Arabic and the phonetics
 function duaCards([theme, n]) {
   const code = currentLang(), item = DUA_THEMES.find(x => x.id === theme).items[n];
   const [book] = (item.src[code] || item.src.fr).split(' · '); // the others, and the translator, are named on the screen it opens
-  const card = (...nodes) => ({ ref: `${book} ›`, nodes: [arabicText(item.ar), ...nodes], open: () => openTheme(theme) });
-  return code === 'ar' ? [card()] : [card(said(item[code] || item.fr)), card()];
+  const ar = arabicText(item.ar), card = (...nodes) => ({ ref: `${book} ›`, nodes, open: () => openTheme(theme) });
+  return code === 'ar' ? [card(ar)] : [card(ar, said(item[code] || item.fr)), card(said(item[code] || item.fr))];
 }
 // beside the date: the sky and the temperature. A tap leads to the setting, where the source of the weather is named.
 function paintSky(sky) {
