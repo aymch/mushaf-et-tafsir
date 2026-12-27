@@ -7,7 +7,7 @@ import { DUA_THEMES } from '../src/dua/data.js';
 import { momentItem, wakingUp } from '../src/dua/moment.js';
 import { civilDate, hijriDate, threeDays, whiteDays } from '../src/home/date.js';
 import { SKY_VERSES, TIMED, VERSES, slot } from '../src/home/verses.js';
-import { skyAt } from '../src/home/weather.js';
+import { hoursOf, skyAt } from '../src/home/weather.js';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { FROM_QURAN, NAMES } from '../src/library/names.js';
 import { EXPLAINED } from '../src/library/explained.js';
@@ -296,17 +296,23 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   for (const list of texts) assert.ok(list.every((h, i) => h.id === texts[0][i].id && h.title && h.by));
 
   // reading the weather: 12 hours before and after
-  const T = 500000, hours = [...Array(25)].map(() => [3, 10, 8, 1]), data = { at: T * 36e5, from: T - 12, now: [3, 10, 8, 1], hours }, look = (h = 0) => skyAt(data, (T + h) * 36e5);
+  const T = 500000, hours = [...Array(25)].map(() => ['cloudy', 2, 8]), data = { from: T - 12, hours }, look = (h = 0) => skyAt(data, (T + h) * 36e5);
   assert.deepEqual(look(), { kind: '', since: 0, heavy: false, sun: false, stars: false, drawing: 'cloud', temp: 8 });
-  const drawn = [[0, 5, -0.4, 1], [0, 5, 3, 0], [2, 5, 3, 1], [2, 5, 3, 0], [45, 5, 3, 1], [61, 5, 3, 1], [73, 5, -4.6, 1], [81, 5, 3, 1], [86, 5, 3, 1], [95, 5, 3, 1]].map(now => skyAt({ ...data, now }, T * 36e5));
-  assert.deepEqual(drawn.map(x => x.drawing), ['sun', 'moon', 'cloudsun', 'cloudmoon', 'fog', 'rain', 'snow', 'rain', 'snow', 'storm']);
+  const drawn = [['clearsky_day', 1, -0.4], ['fair_night', 1, 3], ['partlycloudy_day', 1, 3], ['partlycloudy_night', 1, 3], ['fog', 1, 3], ['lightrain', 1, 3], ['snow', 1, -4.6], ['rainshowers_day', 1, 3], ['sleet', 1, 3], ['rainandthunder', 1, 3]].map(x => skyAt({ from: T, hours: [x] }, T * 36e5));
+  assert.deepEqual(drawn.map(x => x.drawing), ['sun', 'moon', 'cloudsun', 'cloudmoon', 'fog', 'rain', 'snow', 'rain', 'rain', 'storm']);
   assert.ok(Object.is(drawn[0].temp, 0) && drawn[6].temp === -5, 'whole degrees, never -0');
-  hours[10] = hours[11] = hours[12] = [61, 10, 8, 1]; data.now = [63, 10, 8, 1];
-  assert.deepEqual([look().kind, look().since], ['rain', 2]);
-  data.now = [2, 10, 8, 1]; assert.equal(look().kind, 'after');
-  assert.equal(look(2).kind, '', 'later: the forecast'); hours[17] = [95, 80, 8, 1]; assert.equal(look(5).kind, 'storm');
-  hours[19] = [1, 70, 8, 0]; assert.equal(look(7).kind, 'wind'); hours[21] = [0, 5, 35, 1]; assert.equal(look(9).kind, 'heat');
-  hours[23] = [0, 5, 10, 0]; assert.ok(look(11).stars && !look(11).sun);
+  hours[10] = hours[11] = ['lightrain', 2, 8]; hours[12] = ['heavyrain', 2, 8];
+  assert.deepEqual([look().kind, look().since, look().heavy], ['rain', 2, true]);
+  hours[12] = ['partlycloudy_day', 2, 8]; assert.equal(look().kind, 'after');
+  assert.equal(look(2).kind, '', 'later: the forecast'); hours[17] = ['heavyrainandthunder', 15, 8]; assert.equal(look(5).kind, 'storm');
+  hours[19] = ['fair_night', 9, 8]; assert.equal(look(7).kind, 'wind'); hours[21] = ['clearsky_day', 1, 35]; assert.equal(look(9).kind, 'heat');
+  hours[23] = ['clearsky_night', 1, 10]; assert.ok(look(11).stars && !look(11).sun);
+  // an answer only gives the hours to come: those already known are kept before them
+  const answer = (from, symbol) => ({ properties: { timeseries: [...Array(60)].map((_, i) => ({ time: new Date((from + i) * 36e5).toISOString(), data: { instant: { details: { wind_speed: 2, air_temperature: 8 } }, ...(i < 54 ? { next_1_hours: { summary: { symbol_code: symbol } } } : {}) } })) } });
+  const one = hoursOf(answer(T, 'rain'), null), two = hoursOf(answer(T + 3, 'cloudy'), one);
+  assert.deepEqual([one.from, one.hours.length, two.from, two.hours.length], [T, 13, T, 16]);
+  assert.deepEqual([2, 3, 4].map(h => skyAt(two, (T + h) * 36e5).kind), ['rain', 'after', '']);
+  assert.deepEqual([hoursOf(answer(T + 40, 'cloudy'), one).from, hoursOf(answer(T, 'cloudy'), one).from], [T + 40, T], 'nothing kept that is too old');
   assert.equal(look(20), null, 'too old: nothing is known'); assert.equal(skyAt(null, 0), null);
 }
 

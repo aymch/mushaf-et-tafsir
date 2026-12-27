@@ -21,6 +21,10 @@ function wav(seconds) { // silent sound file
   return b;
 }
 
+const forecast = (sky, date) => ({ properties: { timeseries: Array.from({ length: 30 }, (_, i) => {
+  const [symbol_code, wind_speed, air_temperature] = i ? ['cloudy', 2, 9] : sky;
+  return { time: new Date((Math.floor(date / 36e5) + i) * 36e5).toISOString(), data: { instant: { details: { wind_speed, air_temperature } }, next_1_hours: { summary: { symbol_code } } } };
+}) } });
 const anyFont = readFileSync('public/data/q/1.woff2');
 // prefs: null for a first launch. hour: fixed local time, for what depends on the time of day.
 async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, android, offline, sky, day = 24, scene = false, ...options } = {}) {
@@ -33,14 +37,10 @@ async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6
       fonts.push(+colours[1]);
       return route.fulfill({ contentType: 'font/woff2', headers: { 'access-control-allow-origin': '*' }, body: anyFont });
     }
-    if (u.startsWith('https://api.open-meteo.com/')) { // sky: [code, gusts, temperature, day] all day long
+    if (u.startsWith('https://api.met.no/')) { // sky: [symbol, wind, temperature] for this hour, cloudy afterwards
       weather.push(u);
       if (!sky) return route.abort();
-      const names = ['weather_code', 'wind_gusts_10m', 'temperature_2m', 'is_day'], from = Math.floor(new Date(2026, 11, day, hour ?? 0) / 36e5);
-      const time = Array.from({ length: 25 }, (_, i) => (from - 12 + i) * 3600);
-      return route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({
-        current: Object.fromEntries(names.map((k, i) => [k, sky[i]])), hourly: { time, ...Object.fromEntries(names.map((k, i) => [k, time.map((_, n) => (n === 12 ? sky : [3, 5, 9, 1])[i])])) },
-      }) });
+      return route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(forecast(sky, new Date(2026, 11, day, hour ?? 0))) });
     }
     if (!/^https:\/\/(cdn\.islamic\.network|everyayah\.com|cdn\.mp3quran\.net)\//.test(u)) { outside.push(u); return route.abort(); }
     audio.push(u);
@@ -49,6 +49,7 @@ async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6
     return route.fulfill({ status: 206, contentType: 'audio/wav', body: body.subarray(from), headers: { 'accept-ranges': 'bytes', 'content-range': `bytes ${from}-${body.length - 1}/${body.length}` } });
   });
   if (android) await asAndroid(context, android);
+  if (android && sky) await context.addInitScript(answer => { phone.met = o => ({ status: o.headers['If-Modified-Since'] ? 304 : 200, data: o.headers['If-Modified-Since'] ? '' : answer, headers: { Expires: new Date(Date.now() + 36e5).toUTCString(), 'Last-Modified': 'Sun, 27 Dec 2026 15:37:11 GMT' }, url: o.url }); }, forecast(sky, new Date(2026, 11, day, hour ?? 0)));
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
   page.on('pageerror', e => errors.push(String(e)));
@@ -76,7 +77,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
       checkExactNotificationSetting: () => ({ exact_alarm: phone.granted.exact }),
       cancel: o => { for (const n of o.notifications) delete phone.pending[n.id]; }, schedule: o => { for (const n of o.notifications) phone.pending[n.id] = n; return { notifications: [] }; },
     },
-    CapacitorHttp: { get: o => { phone.asked.push(o.url); return phone.sound ? { status: 200, data: phone.sound, headers: {}, url: o.url } : { status: 404, data: '', headers: {}, url: o.url }; } },
+    CapacitorHttp: { get: o => { if (o.url.includes('api.met.no')) return phone.met?.(o) || { status: 503, data: '', headers: {}, url: o.url }; phone.asked.push(o.url); return phone.sound ? { status: 200, data: phone.sound, headers: {}, url: o.url } : { status: 404, data: '', headers: {}, url: o.url }; } },
     Playback: { update() {}, stop() {}, addListener() {} }, App: { addListener() {}, exitApp() {} },
     Place: { find: () => typeof phone.granted.place === 'object' ? phone.granted.place : { refused: phone.granted.place || 'DENIED' }, settings() {} },
     StatusBar: { setOverlaysWebView() {} }, SystemBars: { hide() {}, show() {} },
@@ -286,7 +287,7 @@ const tests = {
       await p.click('#homePrayer'); await p.waitForSelector('.pr-row');
       check(`method near ${name}`, (await stored(p, 'prefs')).prayerMethod === method, await stored(p, 'prefs'));
       check('position stays on the device', !outside.length, outside);
-      check('but for the weather, to 0.1 degree', weather.length === 1 && weather.every(u => /latitude=-?\d+(\.\d)?&longitude=-?\d+(\.\d)?&/.test(u)), weather);
+      check('but for the weather, to 0.1 degree', weather.length === 1 && weather.every(u => /\?lat=-?\d+(\.\d)?&lon=-?\d+(\.\d)?$/.test(u)), weather);
       await p.locator('#prayerTabs button').nth(2).click();
       check('sent to OpenStreetMap from the mosques tab only', await until(() => outside.length > 0) && outside.every(u => u.includes('overpass')), outside);
       await context.close();
@@ -346,27 +347,33 @@ const tests = {
     await first.page.clock.runFor(3600e3);
     check('an hour later, another one', await until(async () => !(await first.title()).includes('réveil')), await first.title());
     await first.context.close();
-    const night = await card({ prayerCity: 'paris' }, { hour: 21, sky: [63, 5, 9, 0] });
+    const night = await card({ prayerCity: 'paris' }, { hour: 21, sky: ['rain', 2, 9] });
     await night.page.waitForTimeout(600);
     check('at 21 h, before sleeping, even in the rain', await night.title() === 'Dou‘a du coucher' && (await night.body()).includes('je meurs et je vis'), await night.title());
     await night.context.close();
-    const rain = await card({ prayerCity: 'paris' }, { hour: 14, sky: [63, 5, 9, 1] });
+    const rain = await card({ prayerCity: 'paris' }, { hour: 14, sky: ['rain', 2, 9] });
     check('in the rain', await until(async () => await rain.title() === 'Quand il pleut') && (await rain.body()).includes('صَيِّبًا نَافِعًا'), await rain.title());
     check('the sky beside the date', await text(rain.page, '#homeSky') === '9°' && await rain.page.locator('#homeSky use').getAttribute('href') === '#i-rain' && await rain.page.getAttribute('#homeSky', 'aria-label') === 'Pluie, 9°', await text(rain.page, '#homeSky'));
-    check('the home screen does not name the weather service', !/meteo/i.test(await rain.page.locator('#home').innerText()));
+    check('the home screen does not name the weather service', !/MET Norway|meteo/i.test(await rain.page.locator('#home').innerText()));
     await rain.page.click('#verseOpen'); check('leads to the invocations of the weather', await text(rain.page, '#topTitle') === 'Pluie, vent & orage' && await num(rain.page, '#duaContent .dua-card') === 5, await text(rain.page, '#topTitle'));
     await home(rain.page); await rain.page.click('#homeSky');
-    check('a tap leads to its setting, which names it', await until(() => rain.page.locator('#setDlg a[href="https://open-meteo.com/"]').first().isVisible()));
+    check('a tap leads to its setting, which names it', await until(() => rain.page.locator('#setDlg a[href="https://www.met.no/en"]').first().isVisible()));
     await rain.page.uncheck('#weatherOn'); await rain.page.keyboard.press('Escape');
     check('weather switched off', await until(async () => await rain.title() !== 'Quand il pleut') && (await stored(rain.page, 'prefs')).weather === false && !await rain.page.locator('#homeSky').isVisible(), await rain.title());
     await rain.context.close();
-    const off = await card({ prayerCity: 'paris', weather: false }, { hour: 14, sky: [63, 5, 9, 1] });
+    const off = await card({ prayerCity: 'paris', weather: false }, { hour: 14, sky: ['rain', 2, 9] });
     await off.page.waitForTimeout(500); check('nothing asked once off', !off.weather.length, off.weather); await off.context.close();
     const white = await card({ prayerCity: 'paris', woke: +new Date(2026, 11, 21, 5) }, { hour: 10, day: 21 });
     check('white days', await white.title() === 'Jours blancs' && (await white.body()).includes('jeûne le treize') && (await white.body()).includes('Mardi 22 – jeudi 24 décembre') && await white.page.locator('#homeVerse.special').isVisible(), await white.body());
     await white.context.close();
-    const wind = await card({ prayerCity: 'paris' }, { hour: 14, sky: [2, 75, 9, 1] });
+    const wind = await card({ prayerCity: 'paris' }, { hour: 14, sky: ['partlycloudy_day', 10, 9] });
     check('in the wind', await until(async () => await wind.title() === 'Quand le vent souffle'), await wind.title()); await wind.context.close();
+    const app = await card({ prayerCity: 'paris' }, { hour: 14, sky: ['rain', 2, 9], android: { display: 'granted', exact: 'granted' } });
+    const met = () => app.page.evaluate(() => phone.calls.filter(([a, , o]) => a === 'CapacitorHttp' && o.url.includes('api.met.no')).map(([, , o]) => o.headers));
+    check('asked by the Android app, which says who it is', await until(async () => await app.title() === 'Quand il pleut') && !app.weather.length && (await met()).length === 1 && /^Al-Khalil\/1\.0 .*https:/.test((await met())[0]['User-Agent']), await met());
+    await app.page.clock.runFor(50 * 60e3); check('not again before it expires', (await met()).length === 1, await met());
+    await app.page.clock.runFor(12 * 60e3); check('then only if it has changed; after the rain', await until(async () => await app.title() === 'Après la pluie') && (await met()).length === 2 && Boolean((await met())[1]['If-Modified-Since']), [await app.title(), await met()]);
+    await app.context.close();
   },
   async 'tips, once each'() {
     const { page: p, context } = await open({ tips: [] }, { w: 360, h: 740 });

@@ -47,7 +47,7 @@ Fiche : textes de `docs/FICHE_STORE.md`, images du dossier `store/`. Catégorie 
 | Position approximative | Oui | Oui | Non | Non, facultative | Fonctionnement de l'app |
 | Enregistrements vocaux | Oui | Non | Oui | Non, facultative | Fonctionnement de l'app |
 
-- **Position** : envoyée à OpenStreetMap dans l'onglet « Mosquées », et, arrondie à 10 km environ, à Open-Meteo.com pour la météo de l'accueil (à l'ouverture, réglage « Accueil selon la météo » pour l'arrêter). Ce second envoi se fait sans geste de l'utilisateur : la collecte et le partage sont à déclarer.
+- **Position** : envoyée à OpenStreetMap dans l'onglet « Mosquées », et, arrondie à 10 km environ, à MET Norway pour la météo de l'accueil (à l'ouverture, réglage « Accueil selon la météo » pour l'arrêter). Ce second envoi se fait sans geste de l'utilisateur : la collecte et le partage sont à déclarer.
 - **Voix** : à trancher par l'éditeur. « Voix Coran » reste sur le téléphone, mais le micro standard confie le son à la reconnaissance vocale du téléphone, qui peut l'envoyer à Google. L'aide de Google ne traite pas ce cas ; le tableau donne la réponse prudente. L'app elle-même ne garde aucun son.
 - Notes, réglages et progression restent sur le téléphone : rien à déclarer.
 
