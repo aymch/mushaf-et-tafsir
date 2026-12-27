@@ -130,7 +130,50 @@ aymen.chamame@gmail.com
 
 ---
 
-## 7. Checklist avant la mise en ligne **publique** Google Play
+## 7. Complexe du Roi Fahd (polices du mushaf et du tajwid) : lettre demandée
+Première réponse reçue le 27 décembre 2026 : ni accord ni refus. Ils demandent une lettre adressée au Secrétaire général, avec le nom complet et les coordonnées.
+À envoyer dans le même fil (`info@qurancomplex.gov.sa`). Les coordonnées ne sont pas à écrire dans ce dépôt.
+
+```text
+التاريخ: 18 رجب 1448هـ، الموافق 27 ديسمبر 2026م
+
+الأمين العام لمجمع الملك فهد لطباعة المصحف الشريف   وفقه الله
+
+السلام عليكم ورحمة الله وبركاته، وبعد:
+
+الموضوع: طلب الإذن باستخدام خطوط مصحف المدينة النبوية في تطبيق مجاني
+
+أتقدم إليكم بهذا الطلب بشأن تطبيق للهواتف باسم «الخليل» (Al-Khalil) لقراءة القرآن الكريم وحفظه. والتطبيق مجاني وبلا إعلانات، ولم يُنشر بعد، وأنوي نشره في متجري Google Play وApp Store.
+
+وأرجو التكرم بالإذن لي في استخدام الخطوط الآتية في التطبيق:
+
+1. خطوط صفحات مصحف المدينة النبوية برواية حفص عن عاصم، طبعة 1441هـ (QCF4، وعددها 47 ملفًا)، وتوزيعها ضمن التطبيق.
+2. خطوط المصحف الملوّن بأحكام التجويد (QPC V4، خط لكل صفحة)، ويحمّلها التطبيق من خوادم Quran Foundation.
+
+وألتزم بما يلي:
+- عدم تعديل النص القرآني ولا ملفات الخطوط.
+- عدم بيع الخطوط أو التطبيق.
+- ذكر اسم المجمع مصدرًا للخطوط داخل التطبيق، بالصيغة التي ترونها مناسبة.
+
+وللأمانة، فإن التطبيق يغيّر لون العرض ليناسب الوضع الليلي، ويزيد سُمك الحروف قليلًا عند عرضها على الشاشة لتسهيل القراءة، دون المساس بملفات الخطوط. فإن رأيتم عدم مناسبة ذلك أزلته.
+
+وأرجو إفادتي بشروط هذا الاستخدام إن أذنتم به، وبالنسخة الرسمية التي تنصحون باعتمادها من هذه الخطوط إن وُجدت.
+
+ويسعدني أن أرسل إليكم صورًا من التطبيق أو نسخة تجريبية منه للاطلاع.
+
+وجزاكم الله خيرًا على خدمتكم لكتاب الله.
+
+وتفضلوا بقبول فائق التحية والتقدير،
+
+الاسم الكامل: [الاسم الكامل]
+البلد والمدينة: [بلجيكا، المدينة]
+رقم الهاتف: [+32 ...]
+البريد الإلكتروني: [البريد الإلكتروني]
+```
+
+---
+
+## 8. Checklist avant la mise en ligne **publique** Google Play
 - [x] Crédits et liens cliquables ajoutés dans `Réglages → Sources des textes` (QuranEnc, Tanzil, KFGQPC, CC BY 4.0, Apache 2.0, MIT `adhan`, Islamic Network, EveryAyah).
 - [x] Politique de confidentialité en ligne (`https://aymch.github.io/mushaf-et-tafsir/privacy.html`).
 - [x] Accord écrit du **Centre Tafsir** pour *Al-Mukhtasar* FR/EN.
@@ -138,6 +181,7 @@ aymen.chamame@gmail.com
 - [x] Accord écrit d'**IslamHouse** pour la liste des 99 noms.
 - [ ] Vérifier avant chaque version si IslamHouse a corrigé le nom n° 15.
 - [ ] Correction de **HadeethEnc** pour le hadith 4709, puis relancer `node scripts/build_library.mjs`.
+- [ ] Accord écrit du **Complexe du Roi Fahd** pour les polices, y compris l'épaississement à l'écran (sinon : `--heavy:0` dans `app.css`).
 - [ ] Choix pour **`Surahs.ttf`** (autorisation ou remplacement par `Amiri`).
 - [ ] Relecture humaine des contenus pédagogiques (**Histoires des prophètes**, **La Omra**, **Dou‘a**, **Étapes de la prière**, **sens français des 99 noms**).
 - [ ] Vérifier périodiquement les versions QuranEnc (`french_rashid v1.0.6`, `french_montada v1.0.0`).
