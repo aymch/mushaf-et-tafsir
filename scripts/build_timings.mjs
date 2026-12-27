@@ -1,5 +1,5 @@
 // When each verse starts in the recordings that have one file for the whole surah, as published by mp3quran.net.
-// Run by hand (node scripts/build_timings.mjs), then read `git diff`: src/listen/timings/<reciter>.json is never edited by hand.
+// Run by hand (node scripts/build_timings.mjs, or with the ids of some reciters), then read `git diff`: src/listen/timings/<reciter>.json is never edited by hand.
 // One list per surah: the start of each verse in milliseconds, then the end of the last one.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { RECITERS } from '../src/listen/reciters.js';
@@ -14,7 +14,7 @@ const get = async url => {
 };
 mkdirSync('src/listen/timings', { recursive: true });
 const reads = await get(`${API}/reads`);
-for (const r of RECITERS.filter(x => x.surahServer)) {
+for (const r of RECITERS.filter(x => x.surahServer && (process.argv.length < 3 || process.argv.includes(x.id)))) {
   const read = reads.find(x => x.folder_url === r.surahServer);
   if (!read) { console.log(`${r.name}: no timings`); continue; }
   const out = {}, bad = [], todo = r.surahs ? [...r.surahs] : Array.from({ length: 114 }, (_, i) => i + 1);

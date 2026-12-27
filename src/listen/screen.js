@@ -98,17 +98,12 @@ async function drawNow() {
 
 function drawReciters() {
   const ar = document.documentElement.lang === 'ar';
-  const group = (title, list) => {
-    const g = el('optgroup'); g.label = title;
-    g.append(...list.map(r => {
-      const style = r.style === 'Enseignement' ? t('styleTeaching') : r.style, { count } = downloadedOf(r);
-      const o = el('option', '', `${ar ? r.ar : r.name} · ${style}${r.surahs ? ` (${r.surahs.length}/114)` : ''}${count ? ` · ↓ ${count}` : ''}`);
-      o.value = r.id;
-      return o;
-    }));
-    return g;
-  };
-  $('lR').replaceChildren(group(t('verseByVerseTag'), RECITERS.filter(r => !r.surahServer)), group(t('fullSurahTag'), RECITERS.filter(r => r.surahServer)));
+  $('lR').replaceChildren(...RECITERS.map(r => {
+    const { count } = downloadedOf(r), notes = [r.teaching && t('styleTeaching'), r.surahs && t('surahsOf')(r.surahs.length), count && `↓ ${count}`].filter(Boolean);
+    const o = el('option', '', [ar ? r.ar : r.name, ...notes].join(' · '));
+    o.value = r.id;
+    return o;
+  }));
   $('lR').value = reciter().id;
 }
 

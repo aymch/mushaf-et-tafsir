@@ -13,6 +13,7 @@ import { loadTimings, timingsOf } from './timings.js';
 
 let audio = new Audio(), spare = new Audio(); // spare: the next verse, when the two take turns
 audio.preload = spare.preload = 'auto';
+const EDGE = 60; // milliseconds: in a whole surah a verse is said to start a little after its first sound; it is started, and left, that much earlier
 const LEAD = 0.08; // seconds: starting takes a moment, so the next verse is started slightly before the end
 
 // status: idle, loading, playing, paused, gap (silence between verses), error, missing
@@ -199,7 +200,7 @@ function handOver() {
 function reach() {
   const ts = times();
   if (!aim || !ts || audio.readyState < 1) return;
-  audio.currentTime = aim > 1 ? ts[aim - 1] / 1000 : 0; // from the first verse: with what comes before it
+  audio.currentTime = aim > 1 ? Math.max(0, ts[aim - 1] - EDGE) / 1000 : 0; // from the first verse: with what comes before it
   aim = 0;
 }
 function jump(state) {
@@ -213,13 +214,13 @@ function followWhole() {
   const ts = times();
   if (!ts || aim || audio.seeking || player.status !== 'playing') return;
   clearTimeout(timer);
-  const now = audio.currentTime * 1000, left = (ts[player.a] - now) / audio.playbackRate;
+  const next = following(), goesOn = next?.s === player.s && next.a === player.a + 1 && next.rangeRound === player.rangeRound;
+  const now = audio.currentTime * 1000, left = (ts[player.a] - (goesOn && !+prefs.gap ? 0 : EDGE) - now) / audio.playbackRate;
   if (left > 20) { if (left < 500) timer = setTimeout(followWhole, left); return; }
-  const next = following(), last = ts.length - 1;
+  const last = ts.length - 1;
   if (player.a === last && next?.s !== player.s) return; // the recording ends by itself
   if (!next) return stop();
   if (next.s !== player.s) return advance(); // a range over several surahs, back to its beginning
-  const goesOn = next.a === player.a + 1 && next.rangeRound === player.rangeRound;
   // timers are late with the screen off: more than one verse may have gone by
   if (goesOn && +prefs.verseRepeat <= 1 && !+prefs.gap) while (next.a < next.to && now >= ts[next.a]) next.a++;
   const go = () => { if (!goesOn) return jump(next); Object.assign(player, next); mediaSession(); emit('playing'); if (audio.paused) start(); };
