@@ -21,12 +21,12 @@ export const dayNumber = (d = new Date()) => Math.round(Date.UTC(d.getFullYear()
 export const turn = now => dayNumber(now) + now.getHours();
 export const pick = (list, n) => list[n % list.length];
 
-/** The time of the day, from the prayer that comes next. Going to bed starts at 21 h. */
+/** The time of the day, from the prayer that comes next. The evening starts at Maghrib, going to bed at 21 h. */
 export function slot(next, now) {
   const h = now.getHours();
   if (h >= 21) return 'sleep';
   if (h < 4 || (next === 'fajr' && h < 12)) return 'night';
-  return { sunrise: 'morning', dhuhr: 'morning', asr: 'noon' }[next] || 'evening';
+  return { sunrise: 'morning', dhuhr: 'morning', asr: 'noon', maghrib: 'noon' }[next] || 'evening';
 }
 /** Every hour another verse: one about the time of the day, then any other. */
 export function verseNow(next, now, n = turn(now)) {

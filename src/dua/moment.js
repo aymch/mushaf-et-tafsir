@@ -48,5 +48,5 @@ export function momentItem({ next, now, woke = 0, sky = null, friday = false, wh
   if (n % 3 === 1) return hadith(pick(HADITHS[s], k));
   if (sky?.sun) return { ...verse(pick(SKY_VERSES.sun, k), 'skySun', 'sunrise'), sky: true };
   if (sky?.stars) return { ...verse(pick(SKY_VERSES.stars, k), 'skyStars', 'moon'), sky: true };
-  return verse(verseNow(next, now, k));
+  return verse(verseNow(next, now, n % 3 ? k : k + 17)); // from Dhuhr to Maghrib, two verses for one hadith: never the same
 }

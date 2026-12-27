@@ -183,7 +183,7 @@ export function dayPrayers() {
   const now = new Date();
   if (!activeCoords()) {
     const h = now.getHours();
-    return { key: h < 5 || h >= 21 ? 'fajr' : h < 13 ? 'dhuhr' : h < 16 ? 'asr' : 'maghrib', place: null };
+    return { key: h < 5 || h >= 21 ? 'fajr' : h < 13 ? 'dhuhr' : h < 16 ? 'asr' : h < 19 ? 'maghrib' : 'isha', place: null };
   }
   const { loc, list, next } = computeSchedule(now), name = key => PRAYER_NAMES[key][currentLang()] || PRAYER_NAMES[key].fr;
   return {

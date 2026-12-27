@@ -266,13 +266,15 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   for (const x of [{}, sky('rain')]) assert.deepEqual([21, 22, 23].map(h => shown(h, x).title), ['duaSleep', 'duaSleep', 'beforeSleep']);
   assert.deepEqual(shown(21).dua, ['sleep', 0]);
   assert.equal(slot('maghrib', at(21)), 'sleep', 'in summer, before Maghrib');
-  assert.equal(slot('fajr', at(19)), 'evening'); assert.equal(slot('isha', at(0)), 'night');
+  assert.deepEqual([slot('maghrib', at(16)), slot('maghrib', at(20)), slot('isha', at(17)), slot('fajr', at(19))], ['noon', 'noon', 'evening', 'evening'], 'the evening starts at Maghrib'); assert.equal(slot('isha', at(0)), 'night');
   // another card every hour, and not the same one at the same hour the next day
   const key = x => JSON.stringify(x), day = [...Array(24).keys()].map(h => key(shown(h)));
   day.forEach((x, h) => { if (h) assert.notEqual(x, day[h - 1], `${h} h`); });
   for (let h = 6; h < 21; h++) assert.notEqual(day[h], key(shown(h, { day: 25 })), `${h} h`);
   for (let d = 1; d < 29; d++) for (let h = 0; h < 24; h++) {
     const x = shown(h, { day: d });
+    if (h >= 13 && h < 17) assert.ok(!x.dua, `no invocation of the evening before Maghrib: ${h} h`);
+    if (h >= 15 && h < 17) assert.notEqual(key(x), key(shown(h - 2, { day: d })), 'not the same verse two hours later');
     if (x.dua) { const items = DUA_THEMES.find(y => y.id === x.dua[0]).items; assert.ok(items[x.dua[1]].ar); if (h >= 6 && h < 21) assert.equal(x.dua[0], h < 13 ? 'morning' : 'evening'); }
   }
   // the weather
