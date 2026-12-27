@@ -6,7 +6,7 @@ import { Capacitor } from '@capacitor/core';
 import { surah, verseIndex } from '../data.js';
 import { prefs } from '../state.js';
 import { soundBytes } from './bytes.js';
-import { localUrl, offered } from './downloads.js';
+import { localUrl } from './downloads.js';
 import { RECITERS, BITRATES, reciterUrl } from './reciters.js';
 import { openStream, streamSupported } from './stream.js';
 import { loadTimings, timingsOf } from './timings.js';
@@ -16,7 +16,7 @@ audio.preload = spare.preload = 'auto';
 const EDGE = 60; // milliseconds: in a whole surah a verse is said to start a little after its first sound; it is started, and left, that much earlier
 const LEAD = 0.08; // seconds: starting takes a moment, so the next verse is started slightly before the end
 
-// status: idle, loading, playing, paused, gap (silence between verses), error, missing
+// status: idle, loading, playing, paused, gap (silence between verses), error
 // parts: a range over several surahs, [[surah, from, to], …]; part: the one under way, whose bounds are s, from and to
 export const player = { status: 'idle', s: 0, a: 0, from: 0, to: 0, verseRound: 1, rangeRound: 1, chain: false, parts: [], part: 0 };
 const listeners = new Set();
@@ -58,13 +58,10 @@ function nearPart(d, p = player) {
 }
 
 /* ---------- what comes next ---------- */
-// the surah before or after, among those of the reciter; 0 when there is none or when the range stops inside a surah
+// the surah before or after; 0 when there is none or when the range stops inside a surah
 function neighbour(d, p = player) {
-  const r = reciter(), complete = !byVerse() || (d > 0 ? p.to === surah(p.s)[3] : p.from === 1);
-  if (!p.chain || !prefs.chain || !complete) return 0;
-  let s = p.s + d;
-  while (s >= 1 && s <= 114 && !offered(r, s)) s += d;
-  return s >= 1 && s <= 114 ? s : 0;
+  const complete = !byVerse() || (d > 0 ? p.to === surah(p.s)[3] : p.from === 1), s = p.s + d;
+  return p.chain && prefs.chain && complete && s >= 1 && s <= 114 ? s : 0;
 }
 const playSurah = s => playRange(s, 1, surah(s)[3], true);
 
@@ -95,7 +92,6 @@ function load(handover = false) {
   closeStream();
   const r = reciter();
   mediaSession();
-  if (!offered(r, player.s)) { audio.pause(); return emit('missing'); }
   aim = 0;
   if (whole()) {
     aim = player.a > 1 ? player.a : 0;
@@ -218,7 +214,8 @@ function followWhole() {
   const now = audio.currentTime * 1000, left = (ts[player.a] - (goesOn && !+prefs.gap ? 0 : EDGE) - now) / audio.playbackRate;
   if (left > 20) { if (left < 500) timer = setTimeout(followWhole, left); return; }
   const last = ts.length - 1;
-  if (player.a === last && next?.s !== player.s) return; // the recording ends by itself
+  // the recording ends by itself, with its echo or its last verses said again; not when it goes on for minutes (Al-Jalil, surah 27)
+  if (player.a === last && next?.s !== player.s && !(audio.duration * 1000 - ts[last] > 60000)) return;
   if (!next) return stop();
   if (next.s !== player.s) return advance(); // a range over several surahs, back to its beginning
   // timers are late with the screen off: more than one verse may have gone by

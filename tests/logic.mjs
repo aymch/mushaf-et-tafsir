@@ -18,6 +18,7 @@ import { alignUtterance, cleanWhisperTokens, normalizeAr, skeletonAr, wordSimila
 import { makeSegmenter } from '../src/memo/segment.js';
 import { shrinkEncoder } from '../src/memo/shrink.js';
 import { mergeMosques } from '../src/prayer/merge.js';
+import { RECITERS, RENAMED } from '../src/listen/reciters.js';
 
 // a surah read in full, beside the daily reading
 {
@@ -194,6 +195,19 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.equal(rHalluc.cursor, 0);
   assert.deepEqual(rHalluc.vStatus, {});
   assert.deepEqual(rHalluc.vHeard, {});
+}
+
+// Reciters: once each, the 114 surahs, and a time for every verse when a file holds a whole surah
+{
+  const { surahs } = JSON.parse(readFileSync('public/data/core.json', 'utf8')), ids = RECITERS.map(r => r.id), whole = RECITERS.filter(r => r.surahServer);
+  assert.ok(new Set(ids).size === ids.length && new Set(RECITERS.map(r => r.name)).size === ids.length, 'each reciter once');
+  for (const [was, now] of Object.entries(RENAMED)) assert.ok(!ids.includes(was) && ids.includes(now), `renamed: ${was}`);
+  const UNTIMED = { 'mp3q.shuraym': [91] }; // 16 verses instead of 15 in the source
+  for (const { id } of whole) {
+    const times = JSON.parse(readFileSync(`src/listen/timings/${id}.json`, 'utf8'));
+    for (let s = 1; s <= 114; s++) assert.ok(UNTIMED[id]?.includes(s) || (times[s]?.length === surahs[s - 1][3] + 1 && times[s].every((t, i) => !i || t > times[s][i - 1])), `${id}: surah ${s}`);
+  }
+  assert.deepEqual(readdirSync('src/listen/timings').sort(), whole.map(r => `${r.id}.json`).sort(), 'no timings left behind');
 }
 
 // Live transcription: words are offered while the phrase goes on, then closed by a pause

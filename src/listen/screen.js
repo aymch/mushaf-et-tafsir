@@ -10,7 +10,7 @@ import { selected, closeTafsir } from '../reader/tafsir.js';
 import { fillSurahSelect, pageRange } from '../memo/dashboard.js';
 import { practice, stopPractice } from '../memo/practice.js';
 import { wireBackground } from './background.js';
-import { canDownload, download, downloadedOf, downloadState, loadDownloads, offered, onDownloads, removeDownload } from './downloads.js';
+import { canDownload, download, downloadedOf, downloadState, loadDownloads, onDownloads, removeDownload } from './downloads.js';
 import { RECITERS } from './reciters.js';
 import { player, onPlayer, reciter, playRange, toggle, canSkip, skip, stop, reload, setSpeed, settingsChanged, byVerse } from './player.js';
 
@@ -98,13 +98,14 @@ async function drawNow() {
 
 function drawReciters() {
   const ar = document.documentElement.lang === 'ar';
-  $('lR').replaceChildren(...RECITERS.map(r => {
-    const { count } = downloadedOf(r), notes = [r.teaching && t('styleTeaching'), r.surahs && t('surahsOf')(r.surahs.length), count && `↓ ${count}`].filter(Boolean);
+  // chosen while listening or in the settings: the same choice, kept (prefs.reciter)
+  for (const id of ['lR', 'setReciter']) $(id).replaceChildren(...RECITERS.map(r => {
+    const { count } = downloadedOf(r), notes = [r.teaching && t('styleTeaching'), count && `↓ ${count}`].filter(Boolean);
     const o = el('option', '', [ar ? r.ar : r.name, ...notes].join(' · '));
     o.value = r.id;
     return o;
   }));
-  $('lR').value = reciter().id;
+  $('lR').value = $('setReciter').value = reciter().id;
 }
 
 /* ---------- downloads ---------- */
@@ -122,15 +123,15 @@ function downloadRow(s) {
     removeDownload(reciter(), s);
   };
   row.paint = () => {
-    const r = reciter(), { status, bytes, ratio } = downloadState(r, s), has = offered(r, s), busy = status === 'run' || status === 'wait';
-    state.textContent = !has ? t('statusSurahNA') : {
+    const r = reciter(), { status, bytes, ratio } = downloadState(r, s), busy = status === 'run' || status === 'wait';
+    state.textContent = {
       none: t('dlNone'), wait: t('dlWait'), run: `${Math.floor(ratio * 100)} % · ${size(bytes)}`,
       partial: t('dlPartial'), error: t('dlError'), done: `✓ ${t('dlDone')} · ${size(bytes)}`,
     }[status];
     bar.hidden = !busy; bar.value = ratio;
-    go.hidden = !has || busy || status === 'done';
+    go.hidden = busy || status === 'done';
     go.textContent = status === 'none' ? t('dlButton') : t('dlResume');
-    del.hidden = !has || status === 'none';
+    del.hidden = status === 'none';
     if (status !== 'done') delete del.dataset.sure;
     if (!del.dataset.sure) del.textContent = busy ? t('dlCancel') : t('btnRemove');
   };
@@ -172,7 +173,7 @@ function render() {
   if (+prefs.rangeRepeat !== 1) parts.push(t('listenRangeRound')(player.rangeRound, +prefs.rangeRepeat || '∞'));
   $('miniTitle').textContent = byVerse() ? `${surahName(player.s)} ${player.s}:${player.a}` : surahName(player.s);
   $('miniSub').textContent = {
-    loading: t('statusLoading'), error: t('statusOffline'), missing: t('statusSurahNA'), paused: t('statusPaused') + ' · ' + parts.join(' · '),
+    loading: t('statusLoading'), error: t('statusOffline'), paused: t('statusPaused') + ' · ' + parts.join(' · '),
     gap: t('statusGap') + ' · ' + parts.join(' · '), playing: parts.join(' · '),
   }[player.status];
   $('miniPlay').dataset.playing = busy;
@@ -213,7 +214,7 @@ export function wireListen() {
 
   reload(); // reads the timings of the chosen reciter
   drawReciters();
-  $('lR').onchange = () => { prefs.reciter = $('lR').value; save(); drawDownloads(); reload(); };
+  $('lR').onchange = $('setReciter').onchange = e => { prefs.reciter = $('lR').value = $('setReciter').value = e.target.value; save(); drawDownloads(); reload(); };
   $('dlAll').ontoggle = drawDownloads;
   onDownloads(paintDownloads);
   loadDownloads().catch(e => console.warn('downloads', e));

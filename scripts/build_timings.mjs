@@ -17,7 +17,7 @@ const reads = await get(`${API}/reads`);
 for (const r of RECITERS.filter(x => x.surahServer && (process.argv.length < 3 || process.argv.includes(x.id)))) {
   const read = reads.find(x => x.folder_url === r.surahServer);
   if (!read) { console.log(`${r.name}: no timings`); continue; }
-  const out = {}, bad = [], todo = r.surahs ? [...r.surahs] : Array.from({ length: 114 }, (_, i) => i + 1);
+  const out = {}, bad = [], todo = Array.from({ length: 114 }, (_, i) => i + 1);
   await Promise.all(Array.from({ length: 4 }, async () => {
     while (todo.length) {
       const s = todo.shift(), n = core.surahs[s - 1][3];

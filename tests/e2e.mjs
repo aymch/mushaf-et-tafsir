@@ -400,11 +400,21 @@ const tests = {
     const gone = () => p.evaluate(() => phone.calls.filter(([a, b]) => a === 'Filesystem' && b === 'rmdir').map(([, , o]) => o.path));
     check('his old files are removed, no others', await until(async () => (await gone()).length > 0) && (await gone()).join() === `recitations/${old}`, await gone());
     await p.click('#listenForm button[type=submit]'); check('played from mp3quran.net', await until(() => audio.some(u => u.includes('mp3quran.net/audio/yasser-dosari/r1/'))), audio);
-    const list = await p.$$eval('#lR option', l => l.map(o => o.textContent)); check('one list, each reciter once', list.length === 29 && !await num(p, '#lR optgroup') && new Set(list).size === 29 && list.filter(x => /Husary|Minshawi/.test(x)).length === 2 && list.includes('Hazza Al-Balushi · 91 sourates sur 114') && list.includes('Ayman Suwayd · Enseignement') && !list.some(x => /Mur|Muj/.test(x)), list);
+    const list = await p.$$eval('#lR option', l => l.map(o => o.textContent)); check('one list, each reciter once', list.length === 28 && !await num(p, '#lR optgroup') && new Set(list).size === 28 && list.filter(x => /Husary|Minshawi/.test(x)).length === 2 && list.includes('Ayman Suwayd · Enseignement') && !list.some(x => /Mur|Muj/.test(x)), list);
     await context.close();
-    for (const [was, now] of [['ar.minshawimujawwad', 'mp3q.minshawi'], ['ar.abdurrahmaansudais', 'mp3q.sudais'], ['ar.mahermuaiqly', 'ar.mahermuaiqly'], [undefined, 'mp3q.alafasy']]) {
+    for (const [was, now] of [['ar.minshawimujawwad', 'mp3q.minshawi'], ['mp3q.sudais', 'ar.abdurrahmaansudais'], ['mp3q.hazzaalbalushi', 'mp3q.alafasy'], ['ar.mahermuaiqly', 'ar.mahermuaiqly'], [undefined, 'mp3q.alafasy']]) {
       const { page: q, context: other } = await open(was ? { reciter: was } : {}); check(`reciter ${was}: ${now}`, await q.locator('#lR').inputValue() === now, await q.locator('#lR').inputValue()); await other.close();
     }
+  },
+  async 'my reciter, kept'() {
+    const { page: p, context, audio } = await open({ page: 604, showTr: true });
+    await p.click('#homeSet'); await p.selectOption('#setReciter', 'mp3q.husary'); await p.keyboard.press('Escape');
+    await p.reload(); await p.waitForSelector('.leaf', { state: 'attached' }); await p.evaluate(() => document.querySelector('#splash')?.click());
+    check('chosen in the settings, kept after a restart', (await stored(p, 'prefs')).reciter === 'mp3q.husary' && await p.inputValue('#setReciter') === 'mp3q.husary');
+    await p.click('#hubListen'); check('the same while listening, and said to be kept', await p.inputValue('#lR') === 'mp3q.husary' && (await text(p, '#listenForm .mine')).includes('Mon récitateur') && (await text(p, '#keptHint')).includes('Gardé'));
+    await p.selectOption('#lR', 'mp3q.banna'); check('and the other way round', await p.inputValue('#setReciter') === 'mp3q.banna');
+    await home(p); await p.click('#hubRead'); await p.click('.card[data-v="112:1"] .vplay'); check('used in the reader', await until(() => audio.some(u => u.endsWith('mahmoud-banna/r1/112.mp3'))), audio);
+    await context.close();
   },
   async 'tips, once each'() {
     const { page: p, context } = await open({ tips: [] }, { w: 360, h: 740 });
@@ -490,6 +500,10 @@ const tests = {
     check('the page shows it', await until(async () => await num(p, '.ln .g.playing[data-v="114:4"]') > 0));
     check('stops at the end of the range', await until(async () => await p.locator('#mini').isHidden(), 12000));
     await context.close();
+    const { page: q, context: long } = await open({ page: 1, reciter: 'mp3q.adelrayyan', chain: false }, { seconds: ts.at(-1) / 1000 + 90 });
+    await q.click('#hubListen'); await q.selectOption('#lS', '114'); await q.fill('#lA', '6'); await q.click('#listenForm button[type=submit]');
+    check('a recording that goes on for minutes is left after its last verse', await until(async () => (await q.locator('#miniTitle').textContent()).endsWith('114:6')) && await until(() => q.locator('#mini').isHidden(), ts[6] - ts[5] + 6000));
+    await long.close();
   },
   async 'one surah after another'() {
     const { page: p, context, audio } = await open({}, { seconds: 0.5 });
@@ -503,9 +517,6 @@ const tests = {
     await listen('mp3q.adelrayyan', 113);
     check('whole surahs: goes on', await until(async () => await title() === 'An-Nas 114:1'), await title());
     await until(async () => await p.locator('#mini').isHidden());
-    await listen('mp3q.hazzaalbalushi', 1);
-    check('jumps to a surah the reciter has', await until(async () => await title() === 'Al-An‘am' || audio.some(u => u.endsWith('hazza-balushi/r1/006.mp3'))), await title());
-    await p.click('#miniStop');
     await p.uncheck('#lChain'); audio.length = 0;
     await listen('ar.mahermuaiqly', 112);
     check('box unticked: stops at the end', await until(async () => audio.some(u => u.endsWith('/6225.mp3')) && await p.locator('#mini').isHidden()) && !audio.some(u => u.endsWith('/6226.mp3')), audio);

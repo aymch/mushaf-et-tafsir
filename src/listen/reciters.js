@@ -7,14 +7,15 @@ const SURAHS = 'https://cdn.mp3quran.net/audio';
 export const BITRATES = [128, 64, 192, 48, 40, 32];
 
 // One recording of each, murattal, Hafs ‘an ‘Asim (on mp3quran.net the r1, r2… of a reciter are not all of that reading). Most have one file per surah: no gap between the verses, and clear terms of use.
-// Verse by verse, those whose full surahs are of poorer sound (64 or 32 kbps instead of 128 or 192), or, for Ayman Suwayd,
-// have a variable bitrate: a verse cannot be found precisely in them. Compared in December 2026.
+// Verse by verse, those whose full surahs are of poorer sound (Abdul Basit, As-Sudais, whose voice is distorted there, Al-Hudhaify),
+// are another recording, not confirmed elsewhere (Al-Muaiqly), or have a variable bitrate, in which a verse cannot be found
+// precisely (Ayman Suwayd). All 114 surahs or not in the list. How each one was checked: docs/RECITATEURS.md.
 export const RECITERS = [
   { id: 'mp3q.alafasy', name: 'Mishary Rashid Alafasy', ar: 'مشاري العفاسي', surahServer: `${SURAHS}/mishary-alafasy/r1/`, kbps: [128] },
   { id: 'mp3q.husary', name: 'Mahmoud Khalil Al-Husary', ar: 'محمود خليل الحصري', surahServer: `${SURAHS}/mahmoud-husary/r1/`, kbps: [128] },
   { id: 'mp3q.minshawi', name: 'Muhammad Siddiq Al-Minshawi', ar: 'محمد صديق المنشاوي', surahServer: `${SURAHS}/muhammad-minshawi/r1/`, kbps: [128] },
   { id: 'ar.abdulbasitmurattal', name: 'Abdul Basit Abdus-Samad', ar: 'عبد الباسط عبد الصمد', kbps: [192, 64] },
-  { id: 'mp3q.sudais', name: 'Abdurrahman As-Sudais', ar: 'عبدالرحمن السديس', surahServer: `${SURAHS}/abdulrahman-sudais/r1/`, kbps: [128] },
+  { id: 'ar.abdurrahmaansudais', name: 'Abdurrahman As-Sudais', ar: 'عبدالرحمن السديس', kbps: [192, 64] },
   { id: 'mp3q.shuraym', name: 'Saud Ash-Shuraim', ar: 'سعود الشريم', surahServer: `${SURAHS}/saud-shuraim/r1/`, kbps: [128] },
   { id: 'ar.mahermuaiqly', name: 'Maher Al-Muaiqly', ar: 'ماهر المعيقلي', kbps: [128] },
   { id: 'mp3q.yasseraldosari', name: 'Yasser Al-Dosari', ar: 'ياسر الدوسري', surahServer: `${SURAHS}/yasser-dosari/r1/`, kbps: [128] },
@@ -37,20 +38,16 @@ export const RECITERS = [
   { id: 'mp3q.sufi', name: 'Abdul Rashid Sufi', ar: 'عبد الرشيد صوفي', surahServer: `${SURAHS}/abdulrasheed-sufi/r3/`, kbps: [128] },
   { id: 'mp3q.adelrayyan', name: 'Adel Rayyan', ar: 'عادل ريان', surahServer: `${SURAHS}/adel-rayyan/r1/`, kbps: [128] },
   { id: 'mp3q.haithamaldukhain', name: 'Haitham Al-Dukhin', ar: 'هيثم الدخين', surahServer: `${SURAHS}/haitham-dukhain/r1/`, kbps: [128] },
-  {
-    id: 'mp3q.hazzaalbalushi', name: 'Hazza Al-Balushi', ar: 'هزاع البلوشي', surahServer: `${SURAHS}/hazza-balushi/r1/`, kbps: [128],
-    surahs: [1, 6, 8, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 25, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49, 50, 51, 52, 53, 54, 55, 56, 57, 61, 63, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114],
-  },
   { id: 'ar.aymanswoaid', name: 'Ayman Suwayd', ar: 'أيمن سويد', kbps: [64], teaching: true },
 ];
 
-// Until December 2026 these were served verse by verse, from other servers and under other names; two of them had a second
-// recording, mujawwad.
+// Names used until December 2026: other servers, a second recording, mujawwad, or a reciter removed because he had 91 surahs.
 export const RENAMED = {
   'everyayah.yasseraldossary': 'mp3q.yasseraldosari', 'ar.alafasy': 'mp3q.alafasy', 'ar.husary': 'mp3q.husary', 'ar.husarymujawwad': 'mp3q.husary',
-  'ar.minshawi': 'mp3q.minshawi', 'ar.minshawimujawwad': 'mp3q.minshawi', 'ar.abdurrahmaansudais': 'mp3q.sudais', 'ar.saoodshuraym': 'mp3q.shuraym',
+  'ar.minshawi': 'mp3q.minshawi', 'ar.minshawimujawwad': 'mp3q.minshawi', 'ar.saoodshuraym': 'mp3q.shuraym',
   'ar.shaatree': 'mp3q.shatri', 'ar.ahmedajamy': 'mp3q.ajmi', 'ar.muhammadayyoub': 'mp3q.ayyub', 'ar.muhammadjibreel': 'mp3q.jibreel',
   'ar.abdullahbasfar': 'mp3q.basfar', 'ar.hanirifai': 'mp3q.rifai',
+  'mp3q.sudais': 'ar.abdurrahmaansudais', 'mp3q.hazzaalbalushi': 'mp3q.alafasy',
 };
 
 const pad3 = n => String(n).padStart(3, '0');

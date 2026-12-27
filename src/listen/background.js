@@ -18,7 +18,7 @@ export function wireBackground() {
   Playback.addListener('action', ({ action }) => actions[action]?.());
   let sent = '';
   onPlayer(() => {
-    if (player.status === 'idle' || player.status === 'missing') {
+    if (player.status === 'idle') {
       if (sent) Playback.stop().catch(failed);
       sent = '';
       return;

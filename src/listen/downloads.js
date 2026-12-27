@@ -25,7 +25,6 @@ const emit = () => listeners.forEach(fn => fn());
 
 const key = (r, s) => `${r.id}/${pad(s)}`;
 const wanted = (r, s) => r.surahServer ? [0] : Array.from({ length: surah(s)[3] }, (_, i) => i + 1);
-export const offered = (r, s) => !r.surahs || r.surahs.includes(s);
 
 export async function loadDownloads() {
   if (!canDownload) return;
@@ -70,7 +69,7 @@ export function downloadedOf(r) {
 }
 
 export function download(r, s) {
-  if (!canDownload || !offered(r, s) || ['done', 'run', 'wait'].includes(downloadState(r, s).status)) return;
+  if (!canDownload || ['done', 'run', 'wait'].includes(downloadState(r, s).status)) return;
   failed.delete(key(r, s));
   jobs.push({ r, s, key: key(r, s), stopped: false, flying: new Map() });
   emit();
