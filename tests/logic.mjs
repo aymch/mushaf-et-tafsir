@@ -297,7 +297,10 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
 
   // reading the weather: 12 hours before and after
   const T = 500000, hours = [...Array(25)].map(() => [3, 10, 8, 1]), data = { at: T * 36e5, from: T - 12, now: [3, 10, 8, 1], hours }, look = (h = 0) => skyAt(data, (T + h) * 36e5);
-  assert.deepEqual(look(), { kind: '', since: 0, heavy: false, sun: false, stars: false });
+  assert.deepEqual(look(), { kind: '', since: 0, heavy: false, sun: false, stars: false, drawing: 'cloud', temp: 8 });
+  const drawn = [[0, 5, -0.4, 1], [0, 5, 3, 0], [2, 5, 3, 1], [2, 5, 3, 0], [45, 5, 3, 1], [61, 5, 3, 1], [73, 5, -4.6, 1], [81, 5, 3, 1], [86, 5, 3, 1], [95, 5, 3, 1]].map(now => skyAt({ ...data, now }, T * 36e5));
+  assert.deepEqual(drawn.map(x => x.drawing), ['sun', 'moon', 'cloudsun', 'cloudmoon', 'fog', 'rain', 'snow', 'rain', 'snow', 'storm']);
+  assert.ok(Object.is(drawn[0].temp, 0) && drawn[6].temp === -5, 'whole degrees, never -0');
   hours[10] = hours[11] = hours[12] = [61, 10, 8, 1]; data.now = [63, 10, 8, 1];
   assert.deepEqual([look().kind, look().since], ['rain', 2]);
   data.now = [2, 10, 8, 1]; assert.equal(look().kind, 'after');

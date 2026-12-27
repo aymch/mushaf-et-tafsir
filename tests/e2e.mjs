@@ -340,7 +340,7 @@ const tests = {
     };
     const first = await card({}, { hour: 8 });
     check('first opening of the day', await first.title() === 'Dou‘a du réveil' && (await first.body()).includes('rendu la vie'), await first.body());
-    check('no weather without a place', !first.weather.length, first.weather);
+    check('no weather without a place', !first.weather.length && !await first.page.locator('#homeSky').isVisible(), first.weather);
     await first.page.reload(); await first.page.waitForFunction(() => document.querySelector('#verseBody').children.length);
     check('still there when it is opened again', await first.title() === 'Dou‘a du réveil', await first.title());
     await first.page.clock.runFor(3600e3);
@@ -351,10 +351,14 @@ const tests = {
     check('at 21 h, before sleeping, even in the rain', await night.title() === 'Dou‘a du coucher' && (await night.body()).includes('je meurs et je vis'), await night.title());
     await night.context.close();
     const rain = await card({ prayerCity: 'paris' }, { hour: 14, sky: [63, 5, 9, 1] });
-    check('in the rain', await until(async () => await rain.title() === 'Quand il pleut') && (await rain.body()).includes('صَيِّبًا نَافِعًا') && await rain.page.locator('#verseSky a').isVisible(), await rain.title());
+    check('in the rain', await until(async () => await rain.title() === 'Quand il pleut') && (await rain.body()).includes('صَيِّبًا نَافِعًا'), await rain.title());
+    check('the sky beside the date', await text(rain.page, '#homeSky') === '9°' && await rain.page.locator('#homeSky use').getAttribute('href') === '#i-rain' && await rain.page.getAttribute('#homeSky', 'aria-label') === 'Pluie, 9°', await text(rain.page, '#homeSky'));
+    check('the home screen does not name the weather service', !/meteo/i.test(await rain.page.locator('#home').innerText()));
     await rain.page.click('#verseOpen'); check('leads to the invocations of the weather', await text(rain.page, '#topTitle') === 'Pluie, vent & orage' && await num(rain.page, '#duaContent .dua-card') === 5, await text(rain.page, '#topTitle'));
-    await home(rain.page); await rain.page.click('#homeSet'); await rain.page.uncheck('#weatherOn'); await rain.page.keyboard.press('Escape');
-    check('weather switched off', await until(async () => await rain.title() !== 'Quand il pleut') && (await stored(rain.page, 'prefs')).weather === false && !await rain.page.locator('#verseSky').isVisible(), await rain.title());
+    await home(rain.page); await rain.page.click('#homeSky');
+    check('a tap leads to its setting, which names it', await until(() => rain.page.locator('#setDlg a[href="https://open-meteo.com/"]').first().isVisible()));
+    await rain.page.uncheck('#weatherOn'); await rain.page.keyboard.press('Escape');
+    check('weather switched off', await until(async () => await rain.title() !== 'Quand il pleut') && (await stored(rain.page, 'prefs')).weather === false && !await rain.page.locator('#homeSky').isVisible(), await rain.title());
     await rain.context.close();
     const off = await card({ prayerCity: 'paris', weather: false }, { hour: 14, sky: [63, 5, 9, 1] });
     await off.page.waitForTimeout(500); check('nothing asked once off', !off.weather.length, off.weather); await off.context.close();

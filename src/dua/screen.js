@@ -5,7 +5,7 @@ import { showScreen } from '../listen/screen.js';
 import { verses } from '../library/verse.js';
 import { DUA_THEMES } from './data.js';
 import { threeDays, whiteDays } from '../home/date.js';
-import { verseCards } from '../home/screen.js';
+import { fitCard, verseCards } from '../home/screen.js';
 import { lookUp, skyNow } from '../home/weather.js';
 import { sourceLink } from '../library/hadiths.js';
 import { activeCoords } from '../prayer/screen.js';
@@ -92,21 +92,35 @@ function duaCards([theme, n]) {
   const card = (...nodes) => ({ ref: `${book} ›`, nodes: [arabicText(item.ar), ...nodes], open: () => openTheme(theme) });
   return code === 'ar' ? [card()] : [card(said(item[code] || item.fr)), card()];
 }
+// beside the date: the sky and the temperature. A tap leads to the setting, where the source of the weather is named.
+function paintSky(sky) {
+  const b = $('homeSky'), was = b.hidden;
+  b.hidden = !sky;
+  if (sky) {
+    const temp = el('b', '', `${new Intl.NumberFormat(currentLang(), { useGrouping: false }).format(sky.temp)}°`);
+    temp.dir = 'ltr';
+    b.replaceChildren(icon(sky.drawing), temp);
+    b.setAttribute('aria-label', `${t('skyNames')[sky.drawing]}, ${temp.textContent}`);
+  }
+  if (b.hidden !== was) fitCard(); // the date may take one more line
+}
 /** For the home screen: what suits the moment and the weather, drawn when it is shown. */
 export function moment(next, friday, now = new Date()) {
   if (wakingUp(now, prefs.woke)) { prefs.woke = +now; save(); }
   if (prefs.weather) lookUp(activeCoords());
-  const m = momentItem({ next, now, woke: prefs.woke, sky: prefs.weather ? skyNow(now) : null, friday, white: whiteDays(now) });
+  const sky = prefs.weather ? skyNow(now) : null, m = momentItem({ next, now, woke: prefs.woke, sky, friday, white: whiteDays(now) });
+  paintSky(sky);
   return {
     key: JSON.stringify(m), friday: m.friday,
     draw: async () => (m.dua ? duaCards(m.dua) : m.hadith ? await hadithCards(m.hadith, m.white) : await verseCards(m.verse.split(':').map(Number)))
-      .map(c => ({ ...c, title: t(m.title), icon: m.icon, sky: m.sky, special: m.special })),
+      .map(c => ({ ...c, title: t(m.title), icon: m.icon, special: m.special })),
   };
 }
 
 export function wireDua() {
   document.addEventListener('langchange', () => { renderDua(); renderTheme(); });
   renderDua();
+  $('homeSky').onclick = () => { $('setDlg').showModal(); $('weatherOn').scrollIntoView({ block: 'center' }); };
   $('weatherOn').checked = prefs.weather;
   $('weatherOn').onchange = e => { prefs.weather = e.target.checked; save(); document.dispatchEvent(new Event('sky')); };
 }

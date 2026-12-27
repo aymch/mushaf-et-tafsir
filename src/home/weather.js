@@ -1,4 +1,4 @@
-// The weather where the user is, for the card of the home screen: Open-Meteo.com (free without ads, CC BY 4.0, docs/DROITS.md).
+// The weather where the user is, for the home screen (its card, and the sky beside the date): Open-Meteo.com (free without ads, CC BY 4.0, docs/DROITS.md).
 // Only the position rounded to 0.1 degree (about 10 km) is sent, and nothing if prefs.weather is off.
 // One answer covers the 12 hours to come: the card goes on without a connection. Given to the home screen by src/more.js.
 import { read, write } from '../storage.js';
@@ -14,18 +14,28 @@ function kindOf([code, gust, temp]) {
   if (gust >= 50) return 'wind'; // km/h
   return temp >= 32 ? 'heat' : '';
 }
-/** What the sky is like: { kind, since (hours it has lasted), heavy, sun, stars }, or null if it is not known. */
+// the drawing of the sky (index.html)
+function drawingOf([code, , , day]) {
+  if (code >= 95) return 'storm';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+  if (code >= 51) return 'rain';
+  if (code >= 45) return 'fog';
+  if (code === 3) return 'cloud';
+  return code === 2 ? (day ? 'cloudsun' : 'cloudmoon') : day ? 'sun' : 'moon';
+}
+/** What the sky is like: { kind, since (hours it has lasted), heavy, sun, stars, drawing, temp (°C) }, or null if it is not known. */
 export function skyAt(data, now) {
   if (!data) return null;
   const i = Math.floor(now / HOUR) - data.from, at = n => data.hours[n];
   const seen = Math.abs(now - data.at) < HOUR * 0.75 ? data.now : at(i);
   if (!seen || i < 0) return null;
+  const look = { drawing: drawingOf(seen), temp: Math.round(seen[2]) || 0 }; // never "-0"
   const kind = kindOf(seen), before = at(i - 1) ? kindOf(at(i - 1)) : '';
-  if (kind !== 'rain' && kind !== 'storm' && (before === 'rain' || before === 'storm')) return { kind: 'after', since: 0 };
+  if (kind !== 'rain' && kind !== 'storm' && (before === 'rain' || before === 'storm')) return { kind: 'after', since: 0, ...look };
   let since = 0;
   while (kind && at(i - since - 1) && kindOf(at(i - since - 1)) === kind) since++;
   const clear = !kind && seen[0] <= 1;
-  return { kind, since, heavy: [65, 82].includes(seen[0]), sun: clear && seen[3] === 1, stars: clear && seen[3] === 0 };
+  return { kind, since, heavy: [65, 82].includes(seen[0]), sun: clear && seen[3] === 1, stars: clear && seen[3] === 0, ...look };
 }
 
 let data, tried = 0, asking = false;

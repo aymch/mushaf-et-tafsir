@@ -33,7 +33,7 @@ function ofSky(sky) {
   return turns ? turns()[sky.since % 3] : null;
 }
 /** `friday`: Al-Kahf is still to be read today. `white`: the first of the days to fast, when they are near (date.js).
- *  In the answer, `special`: a day that stands out; `sky`: owed to the weather, whose source is then named. */
+ *  In the answer, `special`: a day that stands out; `sky`: owed to the weather. */
 export function momentItem({ next, now, woke = 0, sky = null, friday = false, white = null }) {
   if (+now >= woke && +now - woke < HOUR) return { ...dua('sleep', 1, 'duaWake', 'sunrise') };
   const s = slot(next, now), h = now.getHours();
