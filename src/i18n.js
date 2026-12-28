@@ -3,7 +3,7 @@
 import { prefs, save } from './state.js';
 
 export const LANGS = [
-  { code: 'fr', label: 'Français', native: 'Français', sub: 'Interface, traduction Rashid Maach & Al-Mukhtasar FR' },
+  { code: 'fr', label: 'Français', native: 'Français', sub: 'Interface, traduction Hamidullah & Al-Mukhtasar FR' },
   { code: 'en', label: 'English', native: 'English', sub: 'Interface, Saheeh International & Al-Mukhtasar EN' },
   { code: 'ar', label: 'Arabic', native: 'العربية', sub: 'الواجهة الكاملة والتفسير الميسر بدون ترجمة' },
 ];
@@ -1618,7 +1618,7 @@ export function applyLangDefaults(code) {
     if (!prefs.tf || !prefs.tf.endsWith('-en')) prefs.tf = 'mukhtasar-en';
     prefs.showAr = true;
   } else {
-    if (!prefs.tr || !prefs.tr.startsWith('fr')) prefs.tr = 'fr2';
+    if (!prefs.tr || !prefs.tr.startsWith('fr')) prefs.tr = 'fr1';
     if (!prefs.tf || prefs.tf !== 'mukhtasar-fr') prefs.tf = 'mukhtasar-fr';
     prefs.showAr = true;
   }

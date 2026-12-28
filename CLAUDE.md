@@ -115,7 +115,7 @@ une fonction importée au niveau racine.
 - `p/N.json` : 4 pages par fichier, lignes et mots `[sourate, verset, glyphe, texte, glyphe coloré]`. `q/N.woff2` : les 47 polices.
   Le texte arabe est affiché par glyphes propres à chaque page : ne pas le remplacer par du texte Unicode
   sans changer de police.
-- `ph.json` : translittération. `t/<id>.json` : 6236 versets par traduction.
+- `ph.json` : translittération. `t/<id>.json` : 6236 versets par traduction. Par défaut en français : Hamidullah (`fr1`), édition révisée de QuranEnc avec ses notes.
 - `f/<id>/N.json` : tafsirs en blocs gzip + base64, repérés par `core.tf[].starts`.
   Les neuf longs (`src/tafsirs.js`) ne sont pas dans l’app Android ou iPhone (`scripts/lighten.mjs`, lancé tout seul par Capacitor avant la copie) :
   elle les lit bloc par bloc sur la version web (GitHub Pages) et les garde (`src/reader/online.js`) ; en Wi-Fi, le tafsir ouvert est gardé en entier tout seul, en données mobiles sur demande. Ce site doit donc rester en ligne, avec ses tafsirs ;

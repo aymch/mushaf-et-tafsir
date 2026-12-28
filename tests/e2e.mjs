@@ -270,7 +270,7 @@ const tests = {
   async 'first launch'() {
     const { page: p, context, outside } = await open(null, { permissions: [] }); // the position is refused
     check('language asked', await screen(p) === 'lang');
-    await p.click('[data-pick-lang=fr]');
+    await p.click('[data-pick-lang=fr]'); check('Hamidullah by default in French', await p.locator('#trSel').inputValue() === 'fr1', await p.locator('#trSel').inputValue());
     check('then home', await screen(p) === 'home');
     check('no prayer times before a place is chosen', await p.locator('#prayerDay').isHidden() && await until(async () => await text(p, '#homeCity') === 'Choisir ou écrire ma ville'), await text(p, '#homePrayer'));
     await p.click('#homePrayer');
@@ -412,8 +412,8 @@ const tests = {
     const isha = await card({ prayerCity: 'paris', weather: false }, { hour: 19 }), called = async (h, m) => { await isha.page.clock.setSystemTime(new Date(2026, 11, 24, h, m)); await isha.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await isha.page.waitForTimeout(250); return `${await isha.title()} ${await isha.body()}`; };
     await shot(isha.page, 'salat-isha');
     check('at Isha', (await isha.title()) === 'Hadith du moment' && (await isha.body()).includes('hypocrites'), await isha.body());
-    let sunset, noon; await until(async () => { sunset = await called(17, 20); return sunset.includes('étoiles'); }); await shot(isha.page, 'salat-maghrib'); await until(async () => { noon = await called(13, 5); return noon.startsWith('Verset') && noon.includes('la plus méritoire'); }); await shot(isha.page, 'salat-dhuhr'); const later = await called(14, 0); check('at Maghrib and Dhuhr', sunset.includes('étoiles') && sunset.includes('Abou Dawoud') && noon.startsWith('Verset du moment') && await until(async () => (await called(13, 5)).includes('la plus méritoire des prières')), [sunset, noon]);
-    check('then the usual card', later !== noon && !later.includes('la plus méritoire des prières'), later); await isha.context.close();
+    let sunset, noon; await until(async () => { sunset = await called(17, 20); return sunset.includes('étoiles'); }); await shot(isha.page, 'salat-maghrib'); await until(async () => { noon = await called(13, 5); return noon.startsWith('Verset') && noon.includes('la prière médiane'); }); await shot(isha.page, 'salat-dhuhr'); const later = await called(14, 0); check('at Maghrib and Dhuhr', sunset.includes('étoiles') && sunset.includes('Abou Dawoud') && noon.startsWith('Verset du moment') && await until(async () => (await called(13, 5)).includes('la prière médiane')), [sunset, noon]);
+    check('then the usual card', later !== noon && !later.includes('la prière médiane'), later); await isha.context.close();
     const wind = await card({ prayerCity: 'paris' }, { hour: 14, sky: ['partlycloudy_day', 10, 9] });
     check('in the wind', await until(async () => await wind.title() === 'Quand le vent souffle'), await wind.title()); await wind.context.close();
     const day = await card({ prayerCity: 'paris', weather: false }, { hour: 0, h: 780 }), alone = [], big = [], seen = new Set();

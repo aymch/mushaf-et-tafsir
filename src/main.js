@@ -209,10 +209,10 @@ async function boot() {
     await Promise.all([loadPrefs(), loadHifz(), loadJourney()]);
     applyTheme();
     await loadCore();
-    if (!core.tr.some(t => t.id === prefs.tr)) prefs.tr = 'fr2';
+    if (!core.tr.some(t => t.id === prefs.tr)) prefs.tr = 'fr1';
     if (!core.tf.some(t => t.id === prefs.tf)) prefs.tf = String(prefs.tf).endsWith('-en') ? 'mukhtasar-en' : 'mukhtasar-fr'; // one that is no longer in the app
     if (prefs.lang === 'en' && !prefs.tr.startsWith('en')) prefs.tr = 'en1';
-    if (prefs.lang === 'fr' && !prefs.tr.startsWith('fr')) prefs.tr = 'fr2';
+    if (prefs.lang === 'fr' && !prefs.tr.startsWith('fr')) prefs.tr = 'fr1';
     if (prefs.lang === 'ar') { prefs.showPh = false; prefs.showTr = false; }
     prefs.marks = (Array.isArray(prefs.marks) ? prefs.marks : []).filter(p => p >= 1 && p <= 604);
     prefs.verseMarks = (Array.isArray(prefs.verseMarks) ? prefs.verseMarks : []).filter(k => /^\d{1,3}:\d{1,3}$/.test(k));

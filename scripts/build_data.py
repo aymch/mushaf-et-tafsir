@@ -27,7 +27,6 @@ NPM = {  # folder name -> tarball
 }
 
 TRANSLATIONS = [
-    ('fr1', 'fra-muhammadhamidul', 'Français', 'Muhammad Hamidullah', 'fr'),
     ('en1', 'eng-ummmuhammad', 'English', 'Saheeh International', 'en'),
     ('en2', 'eng-muhammadtaqiudd', 'English', 'Hilali & Khan', 'en'),
     ('nl', 'nld-sofianssiregar', 'Nederlands', 'Sofian S. Siregar', 'nl'),
@@ -47,6 +46,12 @@ TRANSLATIONS = [
 # Official versioned QuranEnc CSV editions (kept verbatim, including footnotes).
 # id, key, version, csv_url, language, label, lang_code, publisher, page_url
 QURANENC_FR = [
+    (
+        'fr1', 'french_hameedullah', '1.0.5',
+        'https://quranenc.com/downloads/csv/french_hameedullah_v1.0.5-csv.1.csv',
+        'Français', 'Muhammad Hamidullah', 'fr', 'QuranEnc',
+        'https://quranenc.com/en/browse/french_hameedullah',
+    ),
     (
         'fr2', 'french_rashid', '1.0.6',
         'https://quranenc.com/downloads/csv/french_rashid_v1.0.6-csv.1.csv',
@@ -310,10 +315,14 @@ for code, key, ver, _, la, by, lg, publisher, page_url in QURANENC_FR:
     for s, a, t, fn in rows:
         if not fn:
             continue
+        marks = re.findall(r'\[(\d+)\]', t)
+        fn = re.sub(r'\s*<br\s*/?>\s*', '\n', fn)  # a line break written as a tag
         parts = re.split(r'(?m)^\[(\d+)\]\s*', fn)
+        if len(parts) // 2 < len(marks):  # two notes on the same line (2:253 in Hamidullah)
+            parts = re.split(r'(?:^|\s)\[(\d+)\]\s*', fn)
         assert not parts[0].strip(), (key, s, a, 'unexpected leading footnote text')
         d = {parts[i]: parts[i + 1].strip() for i in range(1, len(parts), 2)}
-        assert set(re.findall(r'\[(\d+)\]', t)) == set(d.keys()), (key, s, a, 'footnote mismatch')
+        assert set(marks) == set(d.keys()), (key, s, a, 'footnote mismatch')
         notes[f'{s}:{a}'] = d
     dump(f'{OUT}/t/{code}.json', texts)
     dump(f'{OUT}/t/{code}.notes.json', notes)
@@ -381,7 +390,7 @@ for s, f in zip(meta['surahs'], names_fr):
     surahs.append([s['name'], f['transliteration'], f['translation'], len(s['ayat']), s['revelationType'][:3] == 'Mec'])
 
 tr_catalog = [{'id': c, 'lang': lg, 'language': la, 'by': by} for c, _, la, by, lg in TRANSLATIONS]
-tr_catalog[1:1] = qe_meta  # keep all French editions grouped first
+tr_catalog[0:0] = qe_meta  # the French editions first
 
 dump(f'{OUT}/core.json', {
     'surahs': surahs,
