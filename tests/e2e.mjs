@@ -418,14 +418,15 @@ const tests = {
     check('in the wind', await until(async () => await wind.title() === 'Quand le vent souffle'), await wind.title()); await wind.context.close();
     const day = await card({ prayerCity: 'paris', weather: false }, { hour: 0, h: 780 }), alone = [], big = [], seen = new Set();
     await day.page.evaluate(() => document.fonts.ready);
-    for (let h = 0; h < 48; h++) {
-      const at = new Date(2026, 11, 27, h, 30);
+    // two ordinary days, a Friday, the white days; half past the hour, and just after: the times of the prayers
+    for (const [d, h, m] of [27, 28, 32, 51].flatMap(d => Array.from({ length: 24 }, (_, h) => [d, h, h % 2 ? 5 : 30]))) {
+      const at = new Date(2026, 11, d, h, m);
       await day.page.clock.setSystemTime(at); await day.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await day.page.waitForTimeout(60);
       seen.add(await day.title()); if (!await num(day.page, '#verseBody :is(.tr, .dua-tr)')) alone.push(`${h} h ${await day.title()}`);
-      const share = await day.page.evaluate(() => document.querySelector('#homeVerse').offsetHeight / document.querySelector('#home').clientHeight);
-      if (share > .2) big.push(`${h} h ${await day.title()} ${share.toFixed(3)}`);
+      const share = await day.page.evaluate(() => document.querySelector('#homeVerse').offsetHeight / Math.max(document.querySelector('#home').clientHeight * .16, 112));
+      if (share > 1) big.push(`${h} h ${await day.title()} ${share.toFixed(3)}`);
     }
-    check('in French, never the Arabic alone', !alone.length && seen.has('Dou‘a du soir') && seen.has('Dou‘a du matin'), alone.length ? alone : [...seen]); check('and never more than a fifth of the screen', !big.length, big); await day.context.close();
+    check('in French, never the Arabic alone', !alone.length && seen.has('Dou‘a du soir') && seen.has('Dou‘a du matin'), alone.length ? alone : [...seen]); check('and never more than 16 % of the screen', !big.length, big); await day.context.close();
     for (const [tf, now] of [['kathir-en', 'mukhtasar-en'], ['maarif-en', 'mukhtasar-en'], ['tabari', 'tabari']]) {
       const { page: p, context } = await open({ tf }); check(`tafsir ${tf}: ${now}`, await p.locator('#tfSel').inputValue() === now, await p.locator('#tfSel').inputValue()); await context.close();
     }

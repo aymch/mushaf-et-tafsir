@@ -8,12 +8,13 @@ const HOUR = 3600e3;
 const dua = (theme, n, title, icon) => ({ dua: [theme, n], title, icon });
 const verse = (ref, title, icon = 'book') => ({ verse: ref, title, icon });
 // hadiths by their number at HadeethEnc.com: texts in src/library/data/moment.*.json (scripts/build_library.mjs)
-const TIMED = [3579, 5443, 10412]; // these speak of the time of the day when they are shown: the rising day, from Fajr to Dhuhr, the last third of the night
+const TIMED = [5941, 10412, 11275]; // these speak of the time of the day when they are shown: the early day, the last third of the night, before dawn
 const hadith = (id, title = TIMED.includes(id) ? 'hadithNow' : 'hadithThink', icon = 'scroll') => ({ hadith: id, title, icon });
 
 const SLEEP = [dua('sleep', 0, 'duaSleep', 'bed'), dua('sleep', 2, 'duaSleep', 'bed'), hadith(6274, 'beforeSleep', 'bed')];
-const NIGHT = [SLEEP[0], hadith(10412), null];
-const HADITHS = { morning: [5516, 3579, 5443, 5346], noon: [5346, 5866, 5913, 5512], evening: [5402, 5913, 5866] };
+const NIGHT = [SLEEP[0], hadith(10412), hadith(11275), null];
+// short ones only: the card is small
+const HADITHS = { morning: [5941, 5346, 3295, 5518], noon: [5866, 5913, 5440, 5354, 66519], evening: [66541, 10847, 5496, 65255, 10119] };
 // when the time of a prayer comes: until sunrise for Fajr, three quarters of an hour for the others
 const SALAT = {
   fajr: [hadith(3366, 'hadithNow', 'mosque'), hadith(5435, 'hadithNow', 'mosque')],
@@ -34,7 +35,7 @@ function ofSky(sky) {
     rain: () => [dua('weather', 0, 'skyRain', 'rain'), sky.heavy ? dua('weather', 1, 'skyRain', 'rain') : verse(pick(SKY_VERSES.rain, sky.since), 'skyRain', 'rain')],
     after: () => [dua('weather', 2, 'skyAfter', 'rain')],
     storm: () => [dua('weather', 3, 'skyStorm', 'rain'), verse(SKY_VERSES.storm[0], 'skyStorm', 'rain')],
-    wind: () => [dua('weather', 4, 'skyWind', 'wind'), hadith(8957, 'skyWind', 'wind')],
+    wind: () => [verse(SKY_VERSES.wind[0], 'skyWind', 'wind')],
     heat: () => [hadith(3106, 'skyHeat', 'flame')],
   }[sky?.kind];
   // two hours out of three: the rest of the day has its turn, even when it rains until the evening
@@ -48,13 +49,13 @@ export function momentItem({ next, now, woke = 0, sky = null, friday = false, wh
   if (salat && (entered.key === 'fajr' || now - entered.time < 45 * 60e3)) return pick(salat, dayNumber(now));
   const s = slot(next, now), h = now.getHours(), any = n => { const ref = verseNow(next, now, n); return verse(ref, verseTitle(ref, next, now)); };
   if (s === 'sleep') return SLEEP[h - 21];
-  if (s === 'night') return NIGHT[h % 3] || any(turn(now) * 2);
+  if (s === 'night') return NIGHT[h % 4] || any(turn(now) * 2);
   const above = ofSky(sky), days = [friday && { friday, special: true }, white && { ...hadith(10108, 'whiteDays', 'moon'), white: +white, special: true }].filter(Boolean);
   // on those days the weather keeps one hour out of three, the one of its invocation
   if (days.length && !(above && sky.since % 3 === 0)) return pick(days, turn(now));
   if (above) return { ...above, sky: true };
   const n = turn(now), k = Math.floor(n / 3);
-  if (n % 3 === 0 && SAID[s]) return dua(s, k % count(s), ...SAID[s]);
+  if (n % 3 === 0 && SAID[s]) return dua(s, 1 + k % (count(s) - 1), ...SAID[s]); // the first one is too long for the card
   if (n % 3 === 1) return hadith(pick(HADITHS[s], k));
   if (sky?.sun) return { ...verse(pick(SKY_VERSES.sun, k), 'skySun', 'sunrise'), sky: true };
   if (sky?.stars) return { ...verse(pick(SKY_VERSES.stars, k), 'skyStars', 'moon'), sky: true };

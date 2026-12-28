@@ -320,14 +320,15 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   // "of the moment" is only said of a text that speaks of it
   const month = [...Array(31)].flatMap((_, d) => [...Array(24)].map((_, h) => [h, shown(h, { day: d + 1 })]));
   for (const [h, x] of month.filter(([, x]) => x.verse)) assert.equal(x.title, TIMED[slot(next(h), at(h))].includes(x.verse) ? 'verseNow' : 'verseThink', `${h} h, ${x.verse}`);
-  for (const [h, x] of month.filter(([h, x]) => x.hadith && h < 21)) assert.equal(x.title, [3579, 5443, 10412].includes(x.hadith) ? 'hadithNow' : 'hadithThink', `${h} h, ${x.hadith}`);
+  for (const [h, x] of month.filter(([h, x]) => x.hadith && h < 21)) assert.equal(x.title, [5941, 10412, 11275].includes(x.hadith) ? 'hadithNow' : 'hadithThink', `${h} h, ${x.hadith}`);
   assert.deepEqual([...new Set(month.map(([, x]) => x.title).filter(x => /Now|Think/.test(x)))].sort(), ['hadithNow', 'hadithThink', 'verseNow', 'verseThink']);
   assert.ok(Object.values(TIMED).flat().every(k => !VERSES.includes(k)), 'a verse is of one kind or the other');
   // the weather
   assert.deepEqual([0, 3, 6].map(n => shown(14, sky('rain', n)).dua), Array(3).fill(['weather', 0]), 'the invocation of the rain first');
   assert.ok(SKY_VERSES.rain.includes(shown(14, sky('rain', 1)).verse) && !shown(14, sky('rain', 2)).sky, 'the rest of the day keeps its turn');
   assert.deepEqual(shown(14, sky('rain', 1, { heavy: true })).dua, ['weather', 1]);
-  assert.deepEqual(['after', 'storm', 'wind'].map(k => shown(14, sky(k)).dua[1]), [2, 3, 4]);
+  assert.deepEqual(['after', 'storm'].map(k => shown(14, sky(k)).dua[1]), [2, 3]);
+  assert.equal(shown(14, sky('wind')).verse, '25:48');
   assert.ok(Object.values(SKY_VERSES).concat(Object.values(TIMED)).flat().every(k => /^\d+:\d+$/.test(k)));
   // Friday and the white days: every hour of the day but waking up and the night, one hour out of three left to the rain
   const white = new Date(2026, 11, 22), days = [7, 10, 14, 16, 19, 20];
@@ -344,7 +345,7 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.ok(['ar', 'fr', 'en'].every(l => OWN.maghrib[l].title && OWN.maghrib[l].by));
   // the texts of every hadith named are in the app, in the three languages
   const texts = ['ar', 'fr', 'en'].map(l => JSON.parse(readFileSync(new URL(`../src/library/data/moment.${l}.json`, import.meta.url), 'utf8')));
-  const named = new Set([8957, 3106, 10108, 3366, 5435]); for (let d = 1; d < 29; d++) for (let h = 0; h < 24; h++) { const x = shown(h, { day: d }); if (x.hadith) named.add(x.hadith); }
+  const named = new Set([3106, 10108, 3366, 5435]); for (let d = 1; d < 29; d++) for (let h = 0; h < 24; h++) { const x = shown(h, { day: d }); if (x.hadith) named.add(x.hadith); }
   assert.deepEqual([...named].sort(), texts[0].map(h => h.id).sort());
   texts.forEach((list, i) => { for (const { id } of texts[0]) { const h = list.find(x => x.id === id) || OWN[id]?.[['ar', 'fr', 'en'][i]]; assert.ok(h?.title && h.by, `${id}`); } });
 
