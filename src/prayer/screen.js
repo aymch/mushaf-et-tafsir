@@ -8,6 +8,8 @@ import { prefs, save } from '../state.js';
 import { CITIES, METHODS, distanceKm, methodNear } from './cities.js';
 import { toast } from '../ui/elements.js';
 import { locate, openPlaceSettings, townNear } from './place.js';
+import { findTowns, loadTowns } from './towns.js';
+import { choose } from '../ui/picker.js';
 import { findMosques, formatDist } from './mosques.js';
 import { PRAYERS, matchMosque, timesOf } from './method.js';
 import { planReminders } from './plan.js';
@@ -33,7 +35,8 @@ export function activeCoords() {
     const { lat, lng, town } = prefs.prayerGps, own = CITIES.find(c => c.id === town?.id);
     return { lat, lng, label: town ? `${own ? own[currentLang()] || own.fr : town.name} (${town.cc})` : t('prGpsLabel'), cc: town?.cc, isGps: true };
   }
-  const city = CITIES.find(c => c.id === prefs.prayerCity);
+  const city = CITIES.find(c => c.id === prefs.prayerCity), own = prefs.prayerTown;
+  if (!city && own.name) return { lat: own.lat, lng: own.lng, label: `${own.name} (${own.cc})`, cc: own.cc, isGps: false };
   if (!city) return null;
   const code = currentLang();
   return { lat: city.lat, lng: city.lng, label: `${city[code] || city.fr} (${city.cc})`, cc: city.cc, isGps: false };
@@ -121,7 +124,7 @@ async function setReminders(ask, test) {
 
 async function setPosition({ lat, lng }) {
   const town = await townNear(lat, lng).catch(e => { console.warn(e); return null; });
-  prefs.prayerGps = { lat, lng, town }; prefs.prayerAsked = false;
+  prefs.prayerGps = { lat, lng, town }; prefs.prayerTown = {}; prefs.prayerAsked = false;
   if (!prefs.prayerMethodCustom) prefs.prayerMethod = methodNear(lat, lng, town?.cc);
   mosqueCache = { key: '', items: null };
   save(); schedulePrayerNotifs();
@@ -183,7 +186,11 @@ function paintGpsButton(b) {
   if (!looking && !active) b.prepend(icon('pin'));
   b.disabled = looking;
   b.setAttribute('aria-pressed', String(active));
-  b.onclick = () => { if (fixable) fixing = openPlaceSettings(trouble); else search(); };
+  b.onclick = searchAgain;
+}
+/** Asks the phone again; where it refused, opens the settings that can allow it. */
+export function searchAgain() {
+  if (Capacitor.getPlatform() === 'android' && ['DENIED', 'OFF'].includes(trouble)) fixing = openPlaceSettings(trouble); else search();
 }
 
 const PRAYER_NAMES = {
@@ -210,16 +217,42 @@ export function dayPrayers() {
   };
 }
 
+// a city of the list ({ id }), or a town found by its name
+function setCity({ id, cc, name, lat, lng }) {
+  const city = CITIES.find(c => c.id === id);
+  prefs.prayerCity = city ? id : '';
+  prefs.prayerTown = city ? {} : { cc, name, lat, lng };
+  prefs.prayerGps = null;
+  if (!prefs.prayerMethodCustom) prefs.prayerMethod = city ? city.method : methodNear(lat, lng, cc);
+  save(); schedulePrayerNotifs();
+  if (document.body.dataset.screen === 'prayer') renderPrayer();
+  document.dispatchEvent(new Event('place'));
+}
+/** The list of the cities, where a name can also be written, without going to the screen of the prayers. */
+export function pickCity() {
+  const select = makeCitySelect();
+  select.setAttribute('aria-label', t('prCity'));
+  choose(select, matchMedia('(pointer: fine)').matches); // under the finger, the keyboard would hide the list
+}
 function makeCitySelect() {
   const code = currentLang(), citySel = el('select');
-  if (!CITIES.some(c => c.id === prefs.prayerCity)) citySel.append(Object.assign(el('option', '', t('prPickCity')), { value: '', disabled: true }));
+  const known = CITIES.some(c => c.id === prefs.prayerCity), own = !known && prefs.prayerTown.name;
+  if (own) citySel.append(Object.assign(el('option', '', `${prefs.prayerTown.name} (${prefs.prayerTown.cc})`), { value: 'town' }));
+  else if (!known) citySel.append(Object.assign(el('option', '', t('prPickCity')), { value: '', disabled: true }));
+  citySel.append(Object.assign(el('option', '', t('prOtherCity')), { value: 'other' })); // opens the list where a name can be written
   CITIES.forEach(c => citySel.append(Object.assign(el('option', '', `${c[code] || c.fr} (${c.cc})`), { value: c.id })));
-  citySel.value = prefs.prayerCity;
+  const now = own ? 'town' : prefs.prayerCity;
+  citySel.value = now;
   citySel.onchange = () => {
-    prefs.prayerCity = citySel.value;
-    prefs.prayerGps = null;
-    if (!prefs.prayerMethodCustom) prefs.prayerMethod = CITIES.find(c => c.id === citySel.value).method;
-    save(); schedulePrayerNotifs(); renderPrayer();
+    if (citySel.value === 'other') { citySel.value = now; choose(citySel, true); } else if (citySel.value !== 'town') setCity({ id: citySel.value });
+  };
+  // what is written is looked for among all the towns kept in the app
+  citySel.lookUp = {
+    hint: t('prWriteCity'), none: t('prNoCity'),
+    find: async (text, countries = new Intl.DisplayNames([code], { type: 'region' })) => findTowns(text, await loadTowns()).map(town => {
+      const c = CITIES.find(x => x.id === town.id);
+      return { text: `${c ? c[code] || c.fr : town.name} (${town.cc})`, more: [town.region, countries.of(town.cc)].filter(Boolean).join(' · '), pick: () => setCity(town) };
+    }),
   };
   return citySel;
 }

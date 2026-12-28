@@ -4,7 +4,9 @@
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { CITIES } from '../src/prayer/cities.js';
 import { MUEZZINS } from '../src/prayer/voices.js';
+import { colourFont } from './colourfont.mjs';
 
 const server = await preview({ preview: { port: 4173, strictPort: true }, logLevel: 'silent' });
 const URL_ = 'http://localhost:4173/', K = 'CapacitorStorage.mushaf-';
@@ -26,17 +28,16 @@ const forecast = (sky, date) => ({ properties: { timeseries: Array.from({ length
   const [symbol_code, wind_speed, air_temperature] = i ? ['cloudy', 2, 9] : sky;
   return { time: new Date((Math.floor(date / 36e5) + i) * 36e5).toISOString(), data: { instant: { details: { wind_speed, air_temperature } }, next_1_hours: { summary: { symbol_code } } } };
 }) } });
-const anyFont = readFileSync('public/data/q/1.woff2');
 // prefs: null for a first launch. hour: fixed local time, for what depends on the time of day.
 async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, android, offline, sky, day = 24, scene = false, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, colorScheme: dark ? 'dark' : 'light', ...options });
   const audio = [], outside = [], fonts = [], weather = [], tafsirs = [];
   await context.route(u => u.hostname !== 'localhost', route => { // the two servers of the recitations
-    const u = route.request().url(), colours = /^https:\/\/verses\.quran\.foundation\/fonts\/quran\/hafs\/v4\/colrv1\/woff2\/p(\d+)\.woff2$/.exec(u);
+    const u = route.request().url(), colours = /^https:\/\/verses\.quran\.foundation\/fonts\/quran\/hafs\/v4\/colrv1\/woff\/p(\d+)\.woff$/.exec(u);
     if (colours) {
       if (offline) return route.abort();
       fonts.push(+colours[1]);
-      return route.fulfill({ contentType: 'font/woff2', headers: { 'access-control-allow-origin': '*' }, body: anyFont });
+      return route.fulfill({ contentType: 'font/woff', headers: { 'access-control-allow-origin': '*' }, body: colourFont });
     }
     const long = /^https:\/\/aymch\.github\.io\/mushaf-et-tafsir\/(data\/f\/[a-z]+\/\d+\.json)$/.exec(u);
     if (long && android) { // the long tafsirs, in the app
@@ -271,7 +272,7 @@ const tests = {
     check('language asked', await screen(p) === 'lang');
     await p.click('[data-pick-lang=fr]');
     check('then home', await screen(p) === 'home');
-    check('no prayer times before a place is chosen', await p.locator('#prayerDay').isHidden() && await until(async () => await text(p, '#prayerNext') === 'Choisir ma ville'), await text(p, '#homePrayer'));
+    check('no prayer times before a place is chosen', await p.locator('#prayerDay').isHidden() && await until(async () => await text(p, '#homeCity') === 'Choisir ou écrire ma ville'), await text(p, '#homePrayer'));
     await p.click('#homePrayer');
     for (const i of [0, 1, 2]) {
       await p.locator('#prayerTabs button').nth(i).click();
@@ -329,12 +330,35 @@ const tests = {
     check('in the app, a refusal is remembered and the place kept', await until(async () => (await stored(n, 'prefs')).prayerAsked === true) && (await text(n, '#prayerPlace')).includes('Paris'));
     await app.close();
     const { page: q, context: other } = await open({}, { permissions: [] });
-    check('refused: not asked again', await until(async () => (await stored(q, 'prefs')).prayerAsked === true) && await text(q, '#prayerNext') === 'Choisir ma ville');
+    check('refused: not asked again', await until(async () => (await stored(q, 'prefs')).prayerAsked === true) && await text(q, '#homeCity') === 'Choisir ou écrire ma ville' && await text(q, '#prayerNext') === 'Position refusée', await text(q, '#homePrayers'));
+    const l = await layout(q); check('the choice of a town fits', sound(l), l);
+    await q.click('#cityPick'); await q.fill('#pickSearch', 'charler'); await until(async () => (await text(q, '#pickBody')).startsWith('Charleroi (BE)')); await q.locator('#pickBody .pick').first().click();
+    check('chosen from the home screen: the times take its place', await screen(q) === 'home' && await until(async () => (await text(q, '#prayerPlace')).includes('Charleroi')) && await q.locator('#prayerDay').isVisible() && await q.locator('#homeCity').isHidden(), await text(q, '#homePrayers'));
     await other.close();
     const { page: r, context: third } = await open({ prayerCity: 'paris' }, { geolocation: { latitude: 50.467, longitude: 4.867 }, permissions: ['geolocation'] });
     await r.waitForTimeout(500);
     check('a chosen city stays', (await text(r, '#prayerPlace')).includes('Paris'));
     await third.close();
+  },
+  async 'a town written by hand'() {
+    const { page: p, context, outside } = await open({}, { permissions: [], android: { display: 'denied' } });
+    await p.click('#homePrayer'); await p.waitForSelector('#prayerContent select');
+    await p.locator('#prayerContent label.wide').first().tap(); await p.waitForSelector('#pickDlg[open]');
+    check('the list, and where to write', await p.locator('#pickSearch').isVisible() && await num(p, '#pickBody .pick') === CITIES.length, await num(p, '#pickBody .pick'));
+    await p.fill('#pickSearch', 'xzqk'); check('unknown: what to do', await until(async () => (await text(p, '#pickBody')).includes('ville proche')), await text(p, '#pickBody'));
+    await p.fill('#pickSearch', 'saint denis'); check('told apart', await until(async () => (await text(p, '#pickBody')).includes('Province de Namur · Belgique')), (await text(p, '#pickBody')).slice(0, 200));
+    await p.fill('#pickSearch', 'wavr'); await until(async () => (await text(p, '#pickBody')).startsWith('Wavre (BE)')); await p.locator('#pickBody .pick').first().tap();
+    const saved = await stored(p, 'prefs'); check('kept, with the method of its country', saved.prayerTown.name === 'Wavre' && saved.prayerCity === '' && saved.prayerMethod === 'BEL', saved.prayerTown);
+    check('its times', await num(p, '.pr-row') >= 5 && (await text(p, '#prayerContent')).includes('Wavre (BE)') && !outside.length, outside);
+    await home(p); check('on the home screen', (await text(p, '#prayerPlace')).includes('Wavre'), await text(p, '#prayerPlace'));
+    await p.reload(); check('still there', await until(async () => (await text(p, '#prayerPlace')).includes('Wavre')));
+    await context.close();
+    const { page: q, context: wide } = await open({ prayerTown: { cc: 'BE', name: 'Wavre', lat: 50.72, lng: 4.61 } }, { w: 1200, h: 800 });
+    await q.click('#homePrayer'); const city = q.locator('#prayerContent select').filter({ has: q.locator('option[value=other]') });
+    check('chosen in the list', await city.inputValue() === 'town'); await city.selectOption('other');
+    check('with a mouse too: ready to write', await q.locator('#pickDlg').isVisible() && await q.evaluate(() => document.activeElement.id) === 'pickSearch');
+    await q.fill('#pickSearch', 'bruxelles'); await until(async () => await num(q, '#pickBody .pick') === 1); await q.click('#pickBody .pick');
+    const now = await stored(q, 'prefs'); check('a city of the list', now.prayerCity === 'brussels' && !now.prayerTown.name, now.prayerCity); await wide.close();
   },
   async 'settings of before'() {
     const place = async prefs => { const { page: p, context } = await open(prefs); await p.waitForFunction(() => document.querySelector('#prayerPlace').textContent); const x = await p.locator('#prayerDay').isVisible(); await context.close(); return x; };
@@ -388,7 +412,7 @@ const tests = {
     const isha = await card({ prayerCity: 'paris', weather: false }, { hour: 19 }), called = async (h, m) => { await isha.page.clock.setSystemTime(new Date(2026, 11, 24, h, m)); await isha.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await isha.page.waitForTimeout(250); return `${await isha.title()} ${await isha.body()}`; };
     await shot(isha.page, 'salat-isha');
     check('at Isha', (await isha.title()) === 'Hadith du moment' && (await isha.body()).includes('hypocrites'), await isha.body());
-    const sunset = await called(17, 20); await shot(isha.page, 'salat-maghrib'); const noon = await called(13, 5); await shot(isha.page, 'salat-dhuhr'); const later = await called(14, 0); check('at Maghrib and Dhuhr', sunset.includes('étoiles') && sunset.includes('Abou Dawoud') && noon.startsWith('Verset du moment') && await until(async () => (await called(13, 5)).includes('la plus méritoire des prières')), [sunset, noon]);
+    let sunset, noon; await until(async () => { sunset = await called(17, 20); return sunset.includes('étoiles'); }); await shot(isha.page, 'salat-maghrib'); await until(async () => { noon = await called(13, 5); return noon.startsWith('Verset') && noon.includes('la plus méritoire'); }); await shot(isha.page, 'salat-dhuhr'); const later = await called(14, 0); check('at Maghrib and Dhuhr', sunset.includes('étoiles') && sunset.includes('Abou Dawoud') && noon.startsWith('Verset du moment') && await until(async () => (await called(13, 5)).includes('la plus méritoire des prières')), [sunset, noon]);
     check('then the usual card', later !== noon && !later.includes('la plus méritoire des prières'), later); await isha.context.close();
     const wind = await card({ prayerCity: 'paris' }, { hour: 14, sky: ['partlycloudy_day', 10, 9] });
     check('in the wind', await until(async () => await wind.title() === 'Quand le vent souffle'), await wind.title()); await wind.context.close();
@@ -632,15 +656,19 @@ const tests = {
     const words = () => p.$$eval('.leaf .ln', l => l.map(x => [getComputedStyle(x).fontSize, ...[...x.querySelectorAll('.g')].map(w => w.dataset.v)].join()).join('|')), family = () => p.$eval('.leaf .wd', x => getComputedStyle(x).fontFamily);
     const tick = on => p.evaluate(v => { const b = document.querySelector('#showTajweed'); if (b.checked !== v) b.click(); }, on);
     await p.click('#hubRead');
-    const size = () => p.$eval('.lines', x => [x.style.fontSize, x.style.width].join()), before = await words(), was = await size();
+    const size = () => p.$eval('.lines', x => [x.style.fontSize, x.style.width].join()), tops = () => p.$$eval('.leaf .g', l => l.map(x => { const r = x.getBoundingClientRect(), o = x.closest('.leaf').getBoundingClientRect(); return [r.y - o.y, r.height].map(n => n.toFixed(1)).join(); }).join('|')), before = await words(), was = await size();
     check('usual letters', await family() === 'qpc5', await family());
     await tick(true); await p.waitForSelector('.leaf .wd.tj');
     check('same lines, same sizes', await words() === before && await size() === was, [was, await size()]);
     await p.click('#fsBtn'); await p.waitForTimeout(400);
     check('coloured page on one screen', await p.$eval('#leafWrap', x => x.scrollHeight <= x.clientHeight + 1) && await p.locator('.tj-legend').isHidden(), await p.$eval('#leafWrap', x => [x.scrollHeight, x.clientHeight]));
+    const high = await tops(); await tick(false); await p.waitForSelector('.leaf .wd:not(.tj)'); await p.waitForTimeout(300);
+    check('no line moves with the colours', await tops() === high, [high.slice(0, 40), (await tops()).slice(0, 40)]); await tick(true); await p.waitForSelector('.leaf .wd.tj');
     await p.locator('#leafWrap').click({ position: { x: 190, y: 400 } }); await p.waitForTimeout(400);
     check('coloured font', await family() === 'qtj56' && fonts.includes(56), [await family(), fonts]);
-    check('its palette', await p.$eval('.leaf .wd', x => getComputedStyle(x).fontPalette) === '--tj-light');
+    const [ink, green] = await p.$eval('.leaf .tj-l', l => [...l.children].map(x => { const s = getComputedStyle(x), r = x.getBoundingClientRect(); return [s.color, s.webkitTextStrokeWidth, r.x, r.y, r.width].join(); }));
+    check('its colours, as heavy as the usual letters', green.startsWith('rgb(9, 176, 0)') && ink.startsWith('rgb(21, 33, 27)') && parseFloat(green.split('),')[1]) > .2, [ink, green]);
+    check('the pieces of a letter lie one over the other', ink.split('),')[1] === green.split('),')[1], [ink, green]);
     check('legend', await num(p, '.tj-chip') === 9);
     check('lines within the page', await p.$$eval('.leaf .ln', l => l.every(x => x.scrollWidth <= x.clientWidth + 1)));
     await p.waitForTimeout(400); const asked = fonts.length;

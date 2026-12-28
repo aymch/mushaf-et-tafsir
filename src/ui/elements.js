@@ -1,6 +1,7 @@
 import { pageFont, surah, wordCut } from '../data.js';
 import { $, el } from '../dom.js';
 import { t } from '../i18n.js';
+import { colouredLetters } from '../reader/tajweed.js';
 
 export const stage = $('stage'), leafWrap = $('leafWrap'), cards = $('cards');
 export const RTL = new Set(['ur', 'fa', 'ar']);
@@ -9,8 +10,8 @@ export const glyph = (g, k) => { const n = el('span', 'g', g); n.dataset.v = k; 
 export function wordNodes(g, text, p, tj) {
   const cut = wordCut(g, text), out = [];
   if (cut) {
-    const w = el('span', 'wd', tj || g.slice(0, cut));
-    if (tj) { w.classList.add('tj'); w.style.fontFamily = 'qtj' + p; }
+    const w = el('span', 'wd', tj ? '' : g.slice(0, cut));
+    if (tj) { w.classList.add('tj'); w.style.fontFamily = 'qtj' + p; w.append(...colouredLetters(tj, p)); }
     out.push(w);
   }
   if (cut < g.length) out.push(el('span', 'mk', g.slice(cut)));

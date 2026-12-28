@@ -8,7 +8,7 @@ import { translation } from '../reader/study.js';
 import { leftText, openMemo, refreshMemo, todo, versesLeft } from '../memo/dashboard.js';
 import { label, size } from '../memo/passage.js';
 import { hifz } from '../memo/store.js';
-import { dayPrayers, findPlace, isLocating, placeTrouble, setPrayerTab } from '../prayer/screen.js';
+import { dayPrayers, findPlace, isLocating, pickCity, placeTrouble, searchAgain, setPrayerTab } from '../prayer/screen.js';
 import { isFriday, portion } from '../today/logic.js';
 import { readNow } from '../today/screen.js';
 import { reading, surahs, today, unitName } from '../today/store.js';
@@ -58,10 +58,11 @@ function paintDaily() {
   $('dailyMemoBar').max = total || 1; $('dailyMemoBar').value = total - left;
   $('dailyMemoLeft').textContent = list.length ? leftText(list, true) : t('dailyChoose');
   const pr = dayPrayers();
-  $('prayerDay').hidden = !pr.place;
+  $('prayerDay').hidden = !pr.place; $('homeCity').hidden = Boolean(pr.place);
   if (!pr.place) {
     $('prayerPlace').replaceChildren(icon('mosque'), t('prTimesTitle'));
-    $('prayerNext').textContent = t(isLocating() ? 'prLocating' : placeTrouble() === 'OFF' ? 'prGpsOffShort' : 'prChoose');
+    const why = isLocating() ? 'prLocating' : { OFF: 'prGpsOffShort', DENIED: 'prGpsDeniedShort', TIMEOUT: 'prGpsLost' }[placeTrouble()];
+    $('prayerNext').textContent = why ? t(why) : ''; $('cityFind').disabled = isLocating();
     return;
   }
   const h = Math.floor(pr.minutes / 60), m = pr.minutes % 60;
@@ -147,6 +148,7 @@ export function wireHome() {
   $('dailyRead').onclick = () => (reading().set ? readNow() : showScreen('today'));
   $('dailySurah').onclick = () => { surahsLine()?.open(); };
   for (const [id, tab] of [['homePrayer', 'times'], ['homeQibla', 'qibla'], ['homeMosques', 'mosques']]) $(id).onclick = () => { setPrayerTab(tab); showScreen('prayer'); };
+  $('cityPick').onclick = pickCity; $('cityFind').onclick = searchAgain; // in the place of the times, until a town is known
   // the phone is asked where it is on the home screen, where the prayer times are
   document.addEventListener('screen', () => { if (document.body.dataset.screen === 'home') findPlace(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && document.body.dataset.screen === 'home') findPlace(); });

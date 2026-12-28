@@ -55,3 +55,7 @@ export function distanceKm(lat1, lng1, lat2 = KAABA.lat, lng2 = KAABA.lng) {
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
   return Math.round(2 * R * Math.asin(Math.sqrt(a)));
 }
+
+/** A town written by the user, not one of the list above: { cc, name, lat, lng }. */
+export const isTown = x => Boolean(x) && /^[A-Z]{2}$/.test(x.cc) && typeof x.name === 'string' && x.name.length > 0 && x.name.length < 200
+  && Number.isFinite(x.lat) && Math.abs(x.lat) <= 90 && Number.isFinite(x.lng) && Math.abs(x.lng) <= 180;

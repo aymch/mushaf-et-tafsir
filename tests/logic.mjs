@@ -6,6 +6,10 @@ import { planReminders } from '../src/prayer/plan.js';
 import { DUA_THEMES } from '../src/dua/data.js';
 import { momentItem, wakingUp } from '../src/dua/moment.js';
 import { OWN } from '../src/dua/salat.js';
+import { isTown } from '../src/prayer/cities.js';
+import { findTowns, readTowns } from '../src/prayer/towns.js';
+import { splitColours } from '../src/reader/colourfont.js';
+import { FIRST, LAST, colourFont } from './colourfont.mjs';
 import { civilDate, hijriDate, threeDays, whiteDays } from '../src/home/date.js';
 import { SKY_VERSES, TIMED, VERSES, slot } from '../src/home/verses.js';
 import { hoursOf, skyAt } from '../src/home/weather.js';
@@ -471,6 +475,29 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   const read = f => readFileSync(f, 'utf8'), html = read('index.html');
   assert.ok(html.includes(read('assets/splash.svg').trim().replace(/\n\s*/g, '')), 'run node scripts/build_icons.mjs');
   assert.ok(html.includes('background:#0a4a3a') && read('capacitor.config.json').includes('#0a4a3a') && read('android/app/src/main/res/values/ic_launcher_background.xml').includes('#0A4A3A'));
+}
+
+// the letters in colours, one character per piece
+{
+  const { font, pieces, palettes } = await splitColours(colourFont.buffer.slice(colourFont.byteOffset, colourFont.byteOffset + colourFont.length));
+  const v = new DataView(font), tables = new Map(Array.from({ length: v.getUint16(4) }, (_, i) => [String.fromCharCode(...new Uint8Array(font, 12 + i * 16, 4)), v.getUint32(12 + i * 16 + 8)]));
+  assert.ok(!tables.has('COLR') && pieces.size === LAST - FIRST + 1);
+  const letter = pieces.get(String.fromCodePoint(FIRST)), cmap = tables.get('cmap');
+  assert.deepEqual(letter.map(([, colour]) => colour), [0, 6]);
+  assert.deepEqual([palettes[0][6], palettes[1][6]], ['#09b000', '#26b55d']);
+  const drawing = c => { for (let g = 0; g < v.getUint32(cmap + 24); g++) if (v.getUint32(cmap + 28 + g * 12) === c.codePointAt(0)) return v.getUint32(cmap + 36 + g * 12); return 0; };
+  assert.deepEqual([drawing(String.fromCodePoint(FIRST)), ...letter.map(([c]) => drawing(c))], [1, 2, 3], 'each piece leads to its own drawing');
+  assert.equal(v.getUint16(tables.get('hmtx') + 12), 300, 'a piece is as wide as its letter');
+}
+
+// a town written by hand
+{
+  const all = readTowns(JSON.parse(readFileSync(new URL('../src/prayer/data/places.json', import.meta.url)))), first = q => { const x = findTowns(q, all)[0]; return x && (x.id || `${x.name} ${x.cc}`); };
+  assert.deepEqual(['wavre', 'Malines', 'BRUXELLES', 'mantes la jol', 'وجده', 'الدار البيضاء', 'Alger', 'st-denis'].map(first), ['Wavre BE', 'Malines BE', 'brussels', 'Mantes-la-Jolie FR', 'وجدة MA', 'casablanca', 'algiers', 'Saint-Denis RE']);
+  assert.ok(!first('xzqk') && !first('p') && findTowns('saint', all).length === 40);
+  const alike = findTowns('Saint-Denis', all).filter((x, i, l) => l.some((y, k) => k !== i && y.cc === x.cc && y.name === x.name));
+  assert.ok(alike.length > 1 && alike.every(x => x.region), 'towns of the same name are told apart');
+  assert.ok(all.every(isTown) && !isTown({}) && !isTown({ cc: 'BE', name: 'x', lat: 91, lng: 0 }) && !isTown({ cc: 'BE', name: '', lat: 1, lng: 0 }));
 }
 
 console.log('logic: ok');

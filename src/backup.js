@@ -7,6 +7,7 @@ import { SIZE, bounds, journey, emptyJourney, fromKhatma, saveJourney, span } fr
 import { EVERY, newReading, newSurah, surahKey, upgrade } from './today/logic.js';
 import { day } from './memo/dashboard.js';
 import { core, surah } from './data.js';
+import { isTown } from './prayer/cities.js';
 import { MAX_GAP, PRAYERS } from './prayer/method.js';
 import { THEMES } from './ui/theme.js';
 import { TIPS } from './ui/tips.js';
@@ -31,6 +32,7 @@ function repairPrefs() {
     if (prefs.prayerMethod === 'Custom') { prefs.prayerMethod = 'MWL'; prefs.prayerMethodCustom = false; }
   }
   prefs.prayerAdjust = Object.fromEntries(Object.entries(prefs.prayerAdjust || {}).filter(([k, m]) => PRAYERS.includes(k) && int(m, -MAX_GAP, MAX_GAP)));
+  if (!isTown(prefs.prayerTown)) prefs.prayerTown = {};
   repairAdhan();
   prefs.woke = 0;
   prefs.tips = TIPS.filter(id => prefs.tips.includes(id));

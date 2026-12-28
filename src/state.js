@@ -1,7 +1,7 @@
 // The reader's settings, saved on the device.
 import { read, write } from './storage.js';
 import { RENAMED } from './listen/reciters.js';
-import { CITIES, methodNear } from './prayer/cities.js';
+import { CITIES, isTown, methodNear } from './prayer/cities.js';
 import { MUEZZINS, muezzinOf } from './prayer/voices.js';
 
 const KEY = 'mushaf-prefs-v1';
@@ -9,7 +9,7 @@ export const prefs = {
   lang: '', theme: 'auto', page: 1, mode: null, readCtx: 'read', tr: 'fr2', tf: 'mukhtasar-fr', showAr: true, showPh: false, showTr: false, showTajweed: false,
   arSize: 30, txtSize: 17, tfScale: 1, marks: [], verseMarks: [],
   reciter: 'mp3q.alafasy', verseRepeat: 1, rangeRepeat: 1, gap: 0, speed: 1, follow: true, chain: true, hifzBy: 'verses', omraTawaf: 0, omraSai: 0,
-  prayerCity: '', prayerMethod: 'BEL', prayerMethodCustom: false, prayerMadhab: 'shafi', prayerAngles: [], prayerAdjust: {}, prayerGps: null, prayerNotifs: false, prayerAsked: false,
+  prayerCity: '', prayerTown: {}, prayerMethod: 'BEL', prayerMethodCustom: false, prayerMadhab: 'shafi', prayerAngles: [], prayerAdjust: {}, prayerGps: null, prayerNotifs: false, prayerAsked: false,
   adhan: 'off', muezzin: MUEZZINS[0].id, // 'off': a plain notification; 'short': only the first takbirs; 'full'
   tips: [], // those already seen (ui/tips.js)
   weather: true, woke: 0, // the card of the home screen: follows the weather; when the app was first opened that day
@@ -30,6 +30,7 @@ export async function loadPrefs() {
     else if (city) prefs.prayerMethod = city.method;
   }
   if (Object.hasOwn(RENAMED, prefs.reciter)) prefs.reciter = RENAMED[prefs.reciter];
+  if (!isTown(prefs.prayerTown)) prefs.prayerTown = {};
   repairAdhan();
   prefs.rev = 4;
 }

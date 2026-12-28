@@ -32,6 +32,7 @@
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7" stroke-width="2"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11" stroke-width="2"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.5 12 4.2l8.5 7.3M6 9.8v9.7h12V9.8"/><path style="stroke:var(--gold)" d="M10 19.5v-5h4v5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21c4.5-4.8 6.5-7.9 6.5-10.8a6.5 6.5 0 0 0-13 0C5.5 13.1 7.5 16.2 12 21Z"/><circle style="stroke:var(--gold)" cx="12" cy="10.2" r="2.3"/></symbol>
 </svg>
 <!-- plus -->
@@ -120,6 +121,10 @@
         <span class="hp-head"><small id="prayerPlace"></small><b id="prayerNext"></b></span>
         <span class="hp-day" id="prayerDay"></span>
       </button>
+      <div id="homeCity" hidden>
+        <button type="button" id="cityPick" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span data-i18n="prChooseOrWrite">Choisir ou écrire ma ville</span></button>
+        <button type="button" id="cityFind" data-i18n-aria="prUseGps" aria-label="Détecter ma ville"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg></button>
+      </div>
       <div class="hp-go">
         <button type="button" id="homeQibla"><svg class="ico" aria-hidden="true"><use href="#i-compass"/></svg><span data-i18n="prTabQibla">Qibla</span></button>
         <button type="button" id="homeMosques"><svg class="ico" aria-hidden="true"><use href="#i-mosque"/></svg><span data-i18n="prTabMosques">Mosquées</span></button>

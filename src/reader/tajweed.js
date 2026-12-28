@@ -1,13 +1,14 @@
 // Tajweed colours: the letters of the page, from a font that carries the colours (King Fahd Complex, V4, given by Quran Foundation).
-// Same drawing and same widths as the font of the page. It is fetched the first time a page is shown in colour, then kept on the device.
+// Same drawing and same widths as the font of the page, and drawn as heavy (colourfont.js). It is fetched the first time a page is shown in colour, then kept on the device.
 import { addFont } from '../data.js';
 import { t } from '../i18n.js';
 import { keeper } from '../kept.js';
+import { splitColours } from './colourfont.js';
 import { toast } from '../ui/elements.js';
 
-const PAGES = 604, url = p => `https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p${p}.woff2`;
+const PAGES = 604, url = p => `https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff/p${p}.woff`;
 
-const store = keeper('tajweed-fonts', 'v4');
+const store = keeper('tajweed-woff', 'v4');
 const kept = p => store('readonly', s => s.get(p)).catch(() => null);
 async function fetchFont(p) {
   const r = await fetch(url(p), { signal: AbortSignal.timeout(30000) });
@@ -18,19 +19,38 @@ async function fetchFont(p) {
 }
 
 // ordinary letters take the ink of the theme; the other colours are those of the font, for a light or a dark page
-let sheet = null;
-function palettes(p) {
-  sheet ||= document.head.appendChild(document.createElement('style')).sheet;
-  for (const [name, base, ink] of [['--tj-light', 0, '#15211b'], ['--tj-dark', 1, '#e9e4d2']]) {
-    try { sheet.insertRule(`@font-palette-values ${name}{font-family:qtj${p};base-palette:${base};override-colors:0 ${ink},14 ${ink}}`); } catch (e) { console.warn(e); }
-  }
+let painted = false;
+function paint([light, dark]) {
+  if (painted) return;
+  painted = true;
+  const sheet = document.head.appendChild(document.createElement('style')).sheet;
+  light.forEach((c, i) => { if (![0, 13, 14].includes(i)) { sheet.insertRule(`.tj-c${i}{color:${c}}`); sheet.insertRule(`:root[data-theme="dark"] .tj-c${i}{color:${dark[i]}}`); } });
 }
+
+const pieces = new Map();
+/** The letters of a word of page p in colours: for each one, its pieces laid one over the other. */
+export function colouredLetters(text, p) {
+  return [...text].map(c => {
+    const parts = pieces.get(p)?.get(c);
+    if (!parts) return c;
+    const box = document.createElement('span'); box.className = 'tj-l';
+    box.append(...parts.map(([piece, colour]) => { const n = document.createElement('i'); n.className = `tj-c${colour}`; n.textContent = piece; return n; }));
+    return box;
+  });
+}
+
+// the fonts kept by the first versions, of another format
+try { indexedDB.deleteDatabase('tajweed-fonts'); } catch (e) { console.warn(e); }
 
 const ready = new Map();
 /** Loads the coloured letters of page p. False if they cannot be had: the page is then shown without colours. */
 export function tajweedFont(p, quiet = false) {
   if (!ready.has(p)) ready.set(p, (async () => {
-    try { await addFont('qtj' + p, await kept(p) || await fetchFont(p)); palettes(p); return true; } catch (e) { console.warn(e); ready.delete(p); return false; }
+    try {
+      const made = await splitColours(await kept(p) || await fetchFont(p));
+      await addFont('qtj' + p, made.font); pieces.set(p, made.pieces); paint(made.palettes);
+      return true;
+    } catch (e) { console.warn(e); ready.delete(p); return false; }
   })());
   return ready.get(p).then(ok => { if (!ok && !quiet) toast(t('tjOffline')); return ok; });
 }

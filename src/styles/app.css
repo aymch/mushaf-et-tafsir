@@ -9,13 +9,13 @@ img{max-width:100%}
   --desk:#e4ebe6; --row:#fff; --surface:#f6f8f5; --leaf:#fdfaef; --ink:#15211b; --muted:#566760;
   --amber:#b45309; --on-amber:#ffffff; --green:#0d6650; --on-green:#ffffff; --gold:#a8842f; --rule:#cdd8d1; --mark:rgba(190,150,50,.26); --hover:rgba(13,102,80,.09); --lift:0 1px 2px rgba(4,38,30,.07),0 3px 10px rgba(4,38,30,.06); --soft:color-mix(in srgb,var(--green) 18%,var(--surface));
   --ui:'Figtree','Amiri',system-ui,sans-serif; --read:'Source Serif 4','Amiri',Georgia,serif; --arab:'Amiri','Noto Naskh Arabic',serif;
-  --mk:#8a5a2b; --tj:--tj-light; --tj-ghunnah:#09b000; --tj-qalqalah:#2fadff; --tj-heavy:#3f48e6; --tj-madd-2:#ce9e00; --tj-madd-stop:#ff7b00; --tj-madd-long:#f40000; --tj-madd-must:#b50000; --tj-silent:#a5a5a5;
+  --mk:#8a5a2b; --tj-ghunnah:#09b000; --tj-qalqalah:#2fadff; --tj-heavy:#3f48e6; --tj-madd-2:#ce9e00; --tj-madd-stop:#ff7b00; --tj-madd-long:#f40000; --tj-madd-must:#b50000; --tj-silent:#a5a5a5;
   --heavy:.016em; --ar-size:30px; --txt-size:17px; --tf-scale:1;
 }
 /* set by src/ui/theme.js, from the setting or from the phone */
 :root[data-theme="dark"]{
   --desk:#0b110e; --row:#0e1512; --surface:#121a16; --leaf:#161f1a; --ink:#e9e4d2; --muted:#92a69b;
-  --amber:#fb923c; --on-amber:#1c0f02; --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark; --mk:#d3ae63; --tj:--tj-dark; --tj-ghunnah:#26b55d; --tj-qalqalah:#00deff; --tj-heavy:#3c84d5; --tj-madd-2:#ffc1e0; --tj-madd-stop:#ff8e3b; --tj-madd-long:#ff5e8e; --tj-madd-must:#e30000; --tj-silent:#999999; --lift:inset 0 0 0 1px rgba(255,255,255,.07),0 2px 8px rgba(0,0,0,.35);}
+  --amber:#fb923c; --on-amber:#1c0f02; --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark; --mk:#d3ae63; --tj-ghunnah:#26b55d; --tj-qalqalah:#00deff; --tj-heavy:#3c84d5; --tj-madd-2:#ffc1e0; --tj-madd-stop:#ff8e3b; --tj-madd-long:#ff5e8e; --tj-madd-must:#e30000; --tj-silent:#999999; --lift:inset 0 0 0 1px rgba(255,255,255,.07),0 2px 8px rgba(0,0,0,.35);}
 html,body{height:100%}
 *{box-sizing:border-box}
 body{background:var(--desk);color:var(--ink);font:15px/1.4 var(--ui);display:flex;flex-direction:column;overflow:hidden}
@@ -184,9 +184,11 @@ body:not([data-screen=read]) footer>.round,body:is([data-screen=home],[data-scre
 .tr-credit a{color:var(--green)}
 
 /* tajweed: the colours are in the font (src/reader/tajweed.js), those below are for the legend */
-/* the letters are drawn a little heavier, as on paper; not the coloured ones, whose font has its own colours */
+/* the letters are drawn a little heavier, as on paper; the coloured ones too: their pieces lie one over the other */
 .wd{white-space:pre;word-spacing:.06em;-webkit-text-stroke:var(--heavy) currentColor}
-.wd.tj{font-palette:var(--tj);-webkit-text-stroke:0}
+.wd.tj{line-height:0}
+.tj-l{display:inline-grid}
+.tj-l>i{grid-area:1/1;font-style:normal}
 .tj-keep{display:block;margin:4px auto 0;min-height:32px;padding:0 12px;font-size:12px;border-radius:999px}
 .tj-legend{font-size:12px;color:var(--muted);margin-bottom:10px}
 .tj-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:0 2px}
@@ -356,6 +358,11 @@ html[dir=rtl] #dailyOpen span{transform:scaleX(-1)}
 #hubMore i{font-style:normal;font-size:22px;line-height:1;color:var(--green)}
 html[dir=rtl] #hubMore i{transform:scaleX(-1)}
 #homePrayers{background:var(--surface);box-shadow:var(--lift);flex:0 0 auto;margin-bottom:9px;border-radius:14px}
+#homeCity{display:flex;gap:8px;padding:2px 8px 8px}
+#homeCity[hidden]{display:none}
+#homeCity button{min-height:44px;border-radius:12px;background:var(--soft);color:var(--green)}
+#cityPick{flex:1;min-width:0;padding:0 12px;text-align:start;font-weight:600;display:flex;align-items:center;gap:8px}
+#cityFind{flex:0 0 48px;padding:0;display:grid;place-items:center}
 #homePrayer{background:transparent;display:block;width:100%;padding:9px 8px 5px;border-radius:14px;text-align:start}
 .hp-go{display:flex;gap:8px;padding:0 8px 8px}
 .hp-go button{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:34px;font-size:13.5px;font-weight:600;color:var(--green)}
@@ -783,6 +790,8 @@ html[dir=rtl] select{background-position:left 10px center}
 #pickBody{padding:6px 10px 18px}
 #pickBody h3{margin:14px 10px 4px;color:var(--green)}
 .pick{display:block;width:100%;min-height:48px;padding:8px 12px;background:transparent;text-align:start;white-space:normal;font-size:16px}
+.pick small{display:block;color:var(--muted);font-size:13px}
+#pickBody .hint{margin:14px 12px}
 .pick[aria-current]{background:var(--soft);font-weight:600}
 .pick[aria-current]::after{content:"✓";float:inline-end;color:var(--green)}
 
