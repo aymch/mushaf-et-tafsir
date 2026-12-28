@@ -81,7 +81,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
   const answers = {
     Preferences: { get: o => ({ value: localStorage.getItem('CapacitorStorage.' + o.key) }), set: o => { localStorage.setItem('CapacitorStorage.' + o.key, o.value); } },
     LocalNotifications: {
-      addListener() {}, checkPermissions: () => ({ display: phone.granted.display }), requestPermissions: () => ({ display: phone.granted.display }),
+      addListener() {}, checkPermissions: () => ({ display: phone.granted.display }), requestPermissions: () => { if (phone.granted.display === 'prompt') phone.granted.display = phone.granted.answer; return { display: phone.granted.display }; },
       checkExactNotificationSetting: () => ({ exact_alarm: phone.granted.exact }), changeExactNotificationSetting: () => { phone.granted.exact = 'granted'; return { exact_alarm: 'granted' }; },
       cancel: o => { for (const n of o.notifications) delete phone.pending[n.id]; }, schedule: o => { for (const n of o.notifications) phone.pending[n.id] = n; return { notifications: [] }; },
     },
@@ -97,7 +97,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
   window.androidBridge = { postMessage(json) {
     const { callbackId, pluginId, methodName, options } = JSON.parse(json), f = answers[pluginId]?.[methodName];
     phone.calls.push([pluginId, methodName, options]);
-    if (methodName === 'addListener') { phone.listeners[pluginId + ':' + options.eventName] = callbackId; if (phone.granted.reminder && options.eventName === 'localNotificationActionPerformed') setTimeout(() => Capacitor.fromNative({ callbackId, pluginId, methodName, success: true, save: true, data: {} })); return; }
+    if (methodName === 'addListener') { phone.listeners[pluginId + ':' + options.eventName] = callbackId; if (phone.granted.reminder && options.eventName === 'localNotificationActionPerformed') setTimeout(() => Capacitor.fromNative({ callbackId, pluginId, methodName, success: true, save: true, data: { notification: { id: phone.granted.reminder } } })); return; }
     if (callbackId && callbackId !== '-1' && f) { const data = f(options) || {}, refused = data.refused; setTimeout(() => Capacitor.fromNative({ callbackId, pluginId, methodName, success: !refused, ...(refused ? { error: { message: 'no position', code: refused } } : { data }) })); }
   } };
   window.Capacitor = { DEBUG: false, isLoggingEnabled: false, Plugins: {}, PluginHeaders: Object.entries(answers).map(([name, m]) => ({ name, methods: Object.keys(m).map(x => ({ name: x, rtype: x === 'addListener' ? 'callback' : 'promise' })) })) };
@@ -583,6 +583,54 @@ const tests = {
     await p.locator('.pr-mosque button:not(.primary)').click();
     check('back to the calculation', await time(4) === was && !Object.keys((await stored(p, 'prefs')).prayerAdjust).length);
     await context.close();
+  },
+  async 'reading left unfinished in the evening'() {
+    const evenings = q => q.evaluate(() => Object.values(phone.pending).filter(n => n.id >= 2000).map(n => ({ ...n, at: new Date(n.schedule.at) })).map(n => ({ ...n, when: `${n.at.getDate()} ${n.at.getHours()}:${n.at.getMinutes()}` })));
+    const asked = q => q.evaluate(() => phone.calls.filter(c => c[1] === 'requestPermissions').length);
+    const { page: p, context } = await open({ prayerCity: 'paris' }, { w: 360, hour: 15, android: { display: 'prompt', answer: 'granted', exact: 'denied' } });
+    check('nothing asked nor planned without a daily reading', !await asked(p) && !(await evenings(p)).length);
+    await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '2'); await p.click('#readSave');
+    check('reading chosen: allowed, then planned', await until(async () => (await evenings(p)).length === 14) && await asked(p) === 1);
+    const [first, second] = await evenings(p);
+    check('tonight at ten, then every evening', first.when === '24 22:0' && second.when === '25 22:0', [first, second]);
+    check('the hadith, whole', first.title.includes('lecture du jour') && first.largeBody === first.body && first.body.includes('ce qui fait 30') && first.body.includes('1164') && first.body.length < 400, first);
+    check('no settings screen opened by surprise', first.isExactNotification === false);
+    check('nothing more to ask', !await p.isVisible('#eveAsk'));
+    await p.click('#readGo'); await p.click('#next'); await p.waitForTimeout(300);
+    check('one page out of two: still there', (await evenings(p))[0].when === '24 22:0');
+    await p.click('#next');
+    check('reading done: not tonight', await until(async () => (await evenings(p))[0]?.when === '25 22:0') && (await evenings(p)).length === 13, await evenings(p));
+    await home(p); await p.click('#homeSet');
+    check('on in the settings', await p.isChecked('#eveOn') && await p.inputValue('#eveAt') === '22:00');
+    await p.locator('#eveOn').scrollIntoViewIfNeeded(); await shot(p, 'evening-settings');
+    check('settings fit', sound(await layout(p)), await layout(p));
+    await p.fill('#eveAt', '21:30');
+    check('another time', await until(async () => (await evenings(p))[0]?.when === '25 21:30'));
+    await p.click('#eveOn');
+    check('switched off: none left, kept', await until(async () => !(await evenings(p)).length) && (await stored(p, 'journey')).evening.on === false);
+    await context.close();
+    const set = JSON.stringify({ reading: { goal: 2, date: '2026-12-24', from: 57, at: 57, set: true } });
+    const late = async (granted, hour) => {
+      const o = await open({ prayerCity: 'paris' }, { w: 360, hour, android: { exact: 'granted', ...granted } });
+      await o.page.evaluate(([k, v]) => { localStorage.setItem('CapacitorStorage.' + k, v); localStorage.setItem(k, v); }, [K + 'journey-v1', set]);
+      await o.page.reload(); await o.page.waitForFunction(() => document.body.dataset.screen);
+      return o;
+    };
+    const { page: q, context: other } = await late({ display: 'granted' }, 23);
+    check('older data, after ten: from tomorrow', await until(async () => (await evenings(q))[0]?.when === '25 22:0'), await evenings(q));
+    await other.close();
+    const { page: r, context: third } = await late({ display: 'denied' }, 15);
+    await r.click('#dailyOpen');
+    check('refused: said where the reading is, never asked by itself', await until(() => r.isVisible('#eveAsk')) && !await asked(r) && (await text(r, '#eveAsk')).includes('22:00'));
+    await shot(r, 'evening-refused'); check('fits', sound(await layout(r)), await layout(r));
+    await r.click('#eveAsk');
+    check('leads to the settings of the phone', await until(() => r.evaluate(() => phone.calls.some(c => c[0] === 'Place' && c[1] === 'settings'))));
+    await r.evaluate(() => { phone.granted.display = 'granted'; document.dispatchEvent(new Event('visibilitychange')); });
+    check('allowed there: planned on the way back', await until(async () => (await evenings(r)).length === 14 && !await r.isVisible('#eveAsk')));
+    await third.close();
+    const { page: s, context: fourth } = await late({ display: 'granted', reminder: 2000 }, 22);
+    check('tapped: opens the daily reading', await until(async () => await screen(s) === 'today'));
+    await fourth.close();
   },
   async 'prayer reminders on Android'() {
     const names = { prayerCity: 'paris', prayerMethod: 'UOIF', prayerNotifs: true };

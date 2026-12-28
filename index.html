@@ -224,6 +224,7 @@
         <p id="readState" class="hint"></p>
         <button type="button" id="readGo" class="primary"></button>
         <p class="hint" data-i18n="readOnly">Seule cette lecture compte. La « Lecture libre » de l’accueil n’y change rien.</p>
+        <button type="button" id="eveAsk" class="add" hidden></button>
         <div class="row wrap-row"><button type="button" id="readEdit" data-i18n="readEdit">Modifier ma lecture</button><button type="button" id="readMark" class="quiet" data-i18n="readMark">Je les ai lues ailleurs</button><button type="button" id="readStop" class="quiet" data-i18n="btnRemove">Retirer</button></div>
       </div>
       <div id="surahList"></div>
@@ -626,6 +627,11 @@
       <input type="time" id="remindAt" aria-label="Heure du rappel">
     </div>
     <p id="remindMsg" class="hint"></p>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="eveOn"> <span data-i18n="eveOn">Si je n’ai pas fini, à</span></label>
+      <input type="time" id="eveAt" data-i18n-aria="eveOn" aria-label="Si je n’ai pas fini, à">
+    </div>
+    <p id="eveMsg" class="hint"></p>
     <h3 data-i18n="backupTitle">Sauvegarde de mes données</h3>
     <p data-i18n="backupDesc">Réglages, mémorisation, notes et suivi, sous forme de texte à garder ou à coller sur un autre appareil.</p>
     <div class="row wrap-row"><button type="button" id="backupMake" data-i18n="backupMake">Préparer la sauvegarde</button><button type="button" id="backupCopy" data-i18n="backupCopy">Copier</button></div>

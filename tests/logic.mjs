@@ -18,7 +18,7 @@ import { FROM_QURAN, NAMES } from '../src/library/names.js';
 import { EXPLAINED } from '../src/library/explained.js';
 import { gunzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
-import { finish, isFriday, moveSurah, moveTo, newDay, newReading, newSurah, portion, surahDay, surahDue, upgrade } from '../src/today/logic.js';
+import { evenings, finish, isFriday, moveSurah, moveTo, newDay, newReading, newSurah, portion, surahDay, surahDue, upgrade } from '../src/today/logic.js';
 import { alignUtterance, cleanWhisperTokens, normalizeAr, skeletonAr, wordSimilarity, wordsMatch } from '../src/memo/align.js';
 import { makeSegmenter } from '../src/memo/segment.js';
 import { shrinkEncoder } from '../src/memo/shrink.js';
@@ -453,6 +453,17 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.equal(+last.time, +expected.time);
   assert.ok((last.time - plan[0].time) % 864e5 > 30 * 60000, 'Maghrib is more than 30 minutes later after 29 days');
   assert.ok(planReminders(now, 12, timesOf).length <= 60, 'iOS keeps 64 at most');
+}
+
+// reminder of the evening: only when the reading of the day is not finished, none in the past
+{
+  const list = (hour, minute, done, time = '22:00') => evenings(new Date(2026, 11, 30, hour, minute), 4, time, done).map(x => `${x.getMonth() + 1}/${x.getDate()} ${x.getHours()}:${x.getMinutes()}`);
+  assert.deepEqual(list(15, 0, false), ['12/30 22:0', '12/31 22:0', '1/1 22:0', '1/2 22:0'], 'tonight first, over the new year');
+  assert.deepEqual(list(15, 0, true), ['12/31 22:0', '1/1 22:0', '1/2 22:0'], 'done: not tonight');
+  assert.deepEqual(list(22, 0, false), ['12/31 22:0', '1/1 22:0', '1/2 22:0'], 'too late for tonight');
+  assert.equal(list(15, 0, false, '21:05')[0], '12/30 21:5');
+  const spring = evenings(new Date(2027, 2, 27, 12), 3, '22:00', false);
+  assert.ok(spring.every(x => x.getHours() === 22), 'ten in the evening also after the clocks change');
 }
 
 // both calendars: known days of the Umm al-Qura calendar

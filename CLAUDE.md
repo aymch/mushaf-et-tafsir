@@ -91,6 +91,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   `voices.js` : liste vérifiée par mesure et par transcription (taille exacte du fichier, `short` = fin des premiers takbirs, `fajr` = enregistrement qui contient « la prière est meilleure que le sommeil ») ; un muezzin sans adhan du Fajr emprunte celui d’un autre, dit à l’écran ; jamais un adhan du Fajr pour les autres prières. Fichiers pris chez Assabile et TvQuran, jamais dans l’app ni dans le dépôt : **accords pas encore reçus**, voir `docs/DROITS.md`.
 - `src/today/` : « Mon quotidien coranique » (`screen.js`) avec deux blocs : lecture du jour et versets à mémoriser.
   Une seule question pour la lecture (`readForm`, « Lire par ») : pages, hizb ou juz’ (la lecture du jour, une seule ; `u`, `n`, `q` en quarts de hizb), sourate ou versets (en plus).
+  Rappel du soir (`setEvenings` dans `reminder.js`, `journey.evening`, 22 h) : activé d’office dès qu’une lecture du jour est choisie, l’autorisation est demandée à ce moment-là ; notifications datées, 14 soirs d’avance (3 sur iOS), celle du soir retirée dès que la lecture est finie.
   Un hizb non terminé reste celui du lendemain. La lecture se choisit d’abord : sans `set`, ce n’est qu’une suggestion, ni comptée ni suivie.
   Règles sans interface (`logic.js`, testé par `tests/logic.mjs`), la position suit la page où le lecteur s'arrête, sans minuteur
   (`track.js`), suivi (`store.js`), notes écrites depuis le tafsir (`journal.js`), rappel local (`reminder.js`, dans

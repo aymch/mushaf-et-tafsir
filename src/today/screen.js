@@ -14,7 +14,9 @@ import { wireNote } from './journal.js';
 import { follow, resumable, wireTracking } from './track.js';
 import { KAHF, readSurah, renderSurahs } from './surahs.js';
 import { toast } from '../ui/elements.js';
-import { canRemind, setReminder } from './reminder.js';
+import { practice } from '../memo/practice.js';
+import { openPlaceSettings } from '../prayer/place.js';
+import { askEvenings, canRemind, isReadingReminder, refused, setEvenings, setReminder } from './reminder.js';
 
 // What to read: one question, the same way as for the memorisation. By pages, hizb or juz’, it is the daily reading, which
 // goes on from day to day; surahs or verses come beside it. Asked first, then behind "Modifier" and "+ Ajouter une lecture".
@@ -88,6 +90,8 @@ function renderReading() {
   $('readState').textContent = [r.u && unitName(r), t('readRange')(p.pages[0], p.to), t('readCount')(p.count, p.pages.length)].filter(Boolean).join(' · ');
   $('readGo').textContent = p.done ? t('readMore')(next) : t('readGo')(next);
   $('readMark').hidden = p.done;
+  $('eveAsk').hidden = !refused;
+  $('eveAsk').textContent = t('eveAsk')(journey.evening.time);
 }
 
 function renderMemo() {
@@ -110,7 +114,9 @@ export function renderToday() {
 }
 function renderReminder() {
   $('remindOn').checked = journey.reminder.on; $('remindAt').value = journey.reminder.time;
-  $('remindOn').disabled = $('remindAt').disabled = !canRemind();
+  $('eveOn').checked = journey.evening.on; $('eveAt').value = journey.evening.time;
+  $('eveMsg').textContent = refused ? t('remindPermErr') : '';
+  for (const id of ['remindOn', 'remindAt', 'eveOn', 'eveAt']) $(id).disabled = !canRemind();
   if (!canRemind()) $('remindMsg').textContent = t('remindNativeOnly');
 }
 
@@ -141,8 +147,12 @@ function wireReading() {
     if (x.s) return added(x, $('readEvery').value);
     editing = false;
     setReading({ ...x, set: true });
+    setEvenings({ ask: true }); // the moment when the reminder of the evening makes sense
   };
 }
+
+/** A reminder of the reading was tapped, id: its number. */
+export const openReminder = id => { if (isReadingReminder(id) && !practice && document.body.dataset.screen !== 'lang') showScreen('today'); };
 
 export function wireToday() {
   wireNote(); wireReading(); wireTracking();
@@ -158,6 +168,14 @@ export function wireToday() {
     saveJourney(); renderReminder();
   };
   $('remindOn').onchange = $('remindAt').onchange = remind;
+  $('eveOn').onchange = $('eveAt').onchange = () => {
+    journey.evening = { on: $('eveOn').checked, time: $('eveAt').value || '22:00' };
+    saveJourney(); setEvenings({ ask: journey.evening.on, again: true });
+  };
+  $('eveAsk').onclick = async () => { if (!await askEvenings()) { toast(t('remindPermErr')); openPlaceSettings('DENIED'); } };
+  document.addEventListener('evenings', () => { renderToday(); renderReminder(); });
+  for (const name of ['reading', 'langchange']) document.addEventListener(name, () => setEvenings()); // langchange: also sent when the app starts
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setEvenings({ again: refused }); }); // another day, or back from the settings of the phone
   renderReminder();
 
   document.addEventListener('screen', e => { editing = false; if (e.detail === 'today') { $('goalMsg').replaceChildren(); renderToday(); } });

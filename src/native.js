@@ -49,9 +49,9 @@ export function toggleChrome() {
   requestAnimationFrame(() => dispatchEvent(new Event('resize')));
 }
 
-/** Resolves if a tap on a reminder opened the app; the phone keeps the tap until it is asked for. */
-export const openedByReminder = () => new Promise(done => {
-  if (Capacitor.isNativePlatform()) LocalNotifications.addListener('localNotificationActionPerformed', () => done()).catch(() => {});
+/** Resolves if a tap on a reminder opened the app; the phone keeps the tap until it is asked for. tapped(id): at each tap, also later. */
+export const openedByReminder = tapped => new Promise(done => {
+  if (Capacitor.isNativePlatform()) LocalNotifications.addListener('localNotificationActionPerformed', e => { tapped(e?.notification?.id); done(); }).catch(() => {});
 });
 
 export function wireNative() {

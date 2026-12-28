@@ -24,6 +24,12 @@ export function portion(r) {
   const pages = Array.from({ length: r.goal }, (_, i) => wrap(r.from + i)), count = Math.min(r.goal, read(r));
   return { pages, to: pages.at(-1), count, done: count === r.goal };
 }
+/** When to remind of a reading left unfinished: each evening to come, today included unless it is done. time: "22:00". */
+export function evenings(now, days, time, done) {
+  const [h, m] = time.split(':').map(Number), at = d => new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, h, m);
+  // one already past would be shown at once
+  return Array.from({ length: days }, (_, d) => at(d)).filter((x, d) => x - now > 10000 && !(d === 0 && done));
+}
 export const finish = r => ({ ...r, at: wrap(r.from + r.goal) });
 // The reader goes from page `last` to `page`: the place follows page after page, back and forth, and anywhere in the
 // portion of the day. A page opened elsewhere (search, index, bookmark) does not move it.

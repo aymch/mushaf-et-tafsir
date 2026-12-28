@@ -11,7 +11,7 @@ import { isTown } from './prayer/cities.js';
 import { MAX_GAP, PRAYERS } from './prayer/method.js';
 import { THEMES } from './ui/theme.js';
 import { TIPS } from './ui/tips.js';
-import { setReminder } from './today/reminder.js';
+import { setEvenings, setReminder } from './today/reminder.js';
 
 export const makeBackup = () => JSON.stringify({ app: 'mushaf-tafsir', version: 1, date: day(), prefs, hifz: hifz.items, journey });
 
@@ -66,7 +66,9 @@ export async function restoreBackup(text) {
     if (verse(s, a) && typeof n?.text === 'string' && date(n.date)) next.notes[key] = { text: n.text, date: n.date };
   }
   if (object(j.reminder) && /^\d\d:\d\d$/.test(j.reminder.time)) next.reminder = { on: false, time: j.reminder.time };
+  if (object(j.evening) && /^([01]\d|2[0-3]):[0-5]\d$/.test(j.evening.time)) next.evening = { on: j.evening.on !== false, time: j.evening.time };
   Object.assign(journey, next);
   await setReminder(false); // a restored reminder has to be switched on again on this device
+  setEvenings({ again: true });
   await Promise.all([save(), saveHifz(), saveJourney()]);
 }

@@ -10,7 +10,7 @@ import './styles/app.css';
 import { makeBackup, restoreBackup } from './backup.js';
 import { loadJourney } from './today/store.js';
 import { openNote } from './today/journal.js';
-import { wireToday } from './today/screen.js';
+import { openReminder, wireToday } from './today/screen.js';
 import { wirePrayer } from './prayer/screen.js';
 import { playIntro } from './home/intro.js';
 import { cardReady, wireHome } from './home/screen.js';
@@ -204,7 +204,8 @@ async function lift(reminded) {
 
 async function boot() {
   const reminded = { now: false };
-  reminded.tap = openedByReminder().then(() => { reminded.now = true; });
+  let tapped = id => { reminded.id = id; }; // until the screens are ready
+  reminded.tap = openedByReminder(id => tapped(id)).then(() => { reminded.now = true; });
   try {
     await Promise.all([loadPrefs(), loadHifz(), loadJourney()]);
     applyTheme();
@@ -229,6 +230,8 @@ async function boot() {
     wireNative();
     syncStudyMode();
     redraw();
+    tapped = openReminder;
+    openReminder(reminded.id);
   } catch (e) {
     console.error(e);
     stage.dataset.mode = 'page';
