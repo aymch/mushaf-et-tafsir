@@ -39,7 +39,7 @@ async function planEvenings(ask, again) {
   await LocalNotifications.cancel({ notifications: EVENINGS.map(id => ({ id })) });
   refused = list.length > 0 && (await (ask ? LocalNotifications.requestPermissions() : LocalNotifications.checkPermissions())).display !== 'granted';
   if (list.length && !refused) {
-    // without this check, Android would open its "Alarms & reminders" settings: "around ten" is enough here
+    // without this check, Android would open its "Alarms & reminders" settings: "around nine" is enough here
     const exact = Capacitor.getPlatform() !== 'android' || (await LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted';
     const text = { title: t('eveTitle'), body: t('eveBody'), largeBody: t('eveBody'), smallIcon: ICON, isExactNotification: exact };
     await LocalNotifications.schedule({ notifications: list.map((at, i) => ({ id: EVENINGS[i], ...text, schedule: { at, allowWhileIdle: true } })) });

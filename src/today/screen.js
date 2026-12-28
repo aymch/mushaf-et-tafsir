@@ -169,7 +169,7 @@ export function wireToday() {
   };
   $('remindOn').onchange = $('remindAt').onchange = remind;
   $('eveOn').onchange = $('eveAt').onchange = () => {
-    journey.evening = { on: $('eveOn').checked, time: $('eveAt').value || '22:00' };
+    journey.evening = { on: $('eveOn').checked, time: $('eveAt').value || '21:00' };
     saveJourney(); setEvenings({ ask: journey.evening.on, again: true });
   };
   $('eveAsk').onclick = async () => { if (!await askEvenings()) { toast(t('remindPermErr')); openPlaceSettings('DENIED'); } };
