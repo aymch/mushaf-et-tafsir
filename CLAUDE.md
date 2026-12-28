@@ -112,6 +112,9 @@ une fonction importée au niveau racine.
   sans changer de police.
 - `ph.json` : translittération. `t/<id>.json` : 6236 versets par traduction.
 - `f/<id>/N.json` : tafsirs en blocs gzip + base64, repérés par `core.tf[].starts`.
+  Les neuf longs (`src/tafsirs.js`) ne sont pas dans l’app Android ou iPhone (`scripts/lighten.mjs`, lancé tout seul par Capacitor avant la copie) :
+  elle les lit bloc par bloc sur la version web (GitHub Pages) et les garde (`src/reader/online.js`). Ce site doit donc rester en ligne, avec ses tafsirs ;
+  un découpage changé là-bas est refusé par les anciennes versions de l’app (`starts`), jamais lu de travers.
 - Un verset est identifié par `sourate:verset` ; son rang de 1 à 6236 sert au serveur audio.
 - Lecture : Hafs ‘an ‘Asim. Un récitateur d'une autre riwaya ne correspondrait pas au texte affiché.
 - Défaut constaté dans la source : 26 des 6212 entrées d'Al-Mukhtasar en français contiennent « ( ) » vide
@@ -143,7 +146,7 @@ Vérifier aussi à l'oreille la basmala au début des sourates, selon le récita
    demande un fichier `PrivacyInfo.xcprivacy` (NSPrivacyAccessedAPICategoryFileTimestamp, raison C617.1).
 5. Bouton retour Android (fermer tafsir, dialogues, séance) avec `@capacitor/app`.
 6. Garder l'écran allumé pendant la lecture ; zones sûres sur appareils réels.
-7. Taille de l'app : envisager le téléchargement des tafsirs à la demande.
+7. Taille de l'app : les longs tafsirs sont téléchargés à la demande (fait) ; restent surtout les polices du mushaf (37 Mo).
 8. Politique de confidentialité en ligne, fiches des stores, signature, tests fermés Google Play.
 9. Option : comptes et synchronisation de la mémorisation (`src/memo/store.js`).
 10. Idées non faites : mot à mot et versets semblables (demandent des données sous

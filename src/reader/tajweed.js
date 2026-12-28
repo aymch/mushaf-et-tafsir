@@ -2,20 +2,12 @@
 // Same drawing and same widths as the font of the page. It is fetched the first time a page is shown in colour, then kept on the device.
 import { addFont } from '../data.js';
 import { t } from '../i18n.js';
+import { keeper } from '../kept.js';
 import { toast } from '../ui/elements.js';
 
 const PAGES = 604, url = p => `https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p${p}.woff2`;
 
-let db = null;
-const open = () => (db ||= new Promise((done, fail) => {
-  const r = indexedDB.open('tajweed-fonts', 1);
-  r.onupgradeneeded = () => r.result.createObjectStore('v4');
-  r.onsuccess = () => done(r.result); r.onerror = () => fail(r.error);
-}));
-async function store(mode, run) {
-  const s = (await open()).transaction('v4', mode).objectStore('v4');
-  return new Promise((done, fail) => { const r = run(s); r.onsuccess = () => done(r.result); r.onerror = () => fail(r.error); });
-}
+const store = keeper('tajweed-fonts', 'v4');
 const kept = p => store('readonly', s => s.get(p)).catch(() => null);
 async function fetchFont(p) {
   const r = await fetch(url(p), { signal: AbortSignal.timeout(30000) });

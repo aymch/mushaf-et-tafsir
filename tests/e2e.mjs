@@ -29,13 +29,19 @@ const anyFont = readFileSync('public/data/q/1.woff2');
 // prefs: null for a first launch. hour: fixed local time, for what depends on the time of day.
 async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, android, offline, sky, day = 24, scene = false, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, colorScheme: dark ? 'dark' : 'light', ...options });
-  const audio = [], outside = [], fonts = [], weather = [];
+  const audio = [], outside = [], fonts = [], weather = [], tafsirs = [];
   await context.route(u => u.hostname !== 'localhost', route => { // the two servers of the recitations
     const u = route.request().url(), colours = /^https:\/\/verses\.quran\.foundation\/fonts\/quran\/hafs\/v4\/colrv1\/woff2\/p(\d+)\.woff2$/.exec(u);
     if (colours) {
       if (offline) return route.abort();
       fonts.push(+colours[1]);
       return route.fulfill({ contentType: 'font/woff2', headers: { 'access-control-allow-origin': '*' }, body: anyFont });
+    }
+    const long = /^https:\/\/aymch\.github\.io\/mushaf-et-tafsir\/(data\/f\/[a-z]+\/\d+\.json)$/.exec(u);
+    if (long && android) { // the long tafsirs, in the app
+      if (tafsirs.off) return route.abort();
+      tafsirs.push(long[1]);
+      return route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: readFileSync(`public/${long[1]}`) });
     }
     if (u.startsWith('https://api.met.no/')) { // sky: [symbol, wind, temperature] for this hour, cloudy afterwards
       weather.push(u);
@@ -58,7 +64,7 @@ async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6
   await page.goto(URL_);
   await page.waitForSelector('.leaf', { state: 'attached' });
   if (prefs && !scene) await page.evaluate(() => document.querySelector('#splash')?.click()); // the opening scene has its own test
-  return { page, context, audio, outside, fonts, weather };
+  return { page, context, audio, outside, fonts, weather, tafsirs };
 }
 // silent MP3, 128 kbps: an empty frame lasts 26 ms
 function mp3(seconds) {
@@ -619,6 +625,20 @@ const tests = {
     check('the name of the surah in its frame', frame > 20 && name > 10, [frame, name]);
     await p.locator('#leafWrap').click({ position: { x: 180, y: 300 } }); await p.waitForTimeout(300);
     check('a tap brings the buttons back', await p.evaluate(() => { const c = phone.calls.filter(([a, , o]) => a === 'SystemBars' && o.bar === 'NavigationBar'); return c.at(-1)[1] === 'show'; }));
+    await context.close();
+  },
+  async 'long tafsirs, read online by the app'() {
+    const { page: p, context, tafsirs } = await open({ page: 1, readCtx: 'tafsir', rev: 4, tf: 'kathir' }, { android: { display: 'granted', exact: 'granted' } });
+    const parts = JSON.parse(readFileSync('public/data/core.json', 'utf8')).tf.find(x => x.id === 'kathir').starts.length, body = () => text(p, '#tfBody'), back = async () => { await p.reload(); await p.waitForSelector('.leaf', { state: 'attached' }); await p.evaluate(() => document.querySelector('#splash')?.click()); };
+    const verse = async k => { await p.click('#hubRead'); await p.locator(`.ln .g[data-v="${k}"]`).first().click(); };
+    await verse('1:2'); check('a long tafsir', await until(async () => (await body()).length > 300) && tafsirs.join() === 'data/f/kathir/0.json', tafsirs);
+    check('offers to keep it', (await text(p, '#tfKeep')).includes('(5 Mo)'), await text(p, '#tfKeep')); await shot(p, 'tafsir-online');
+    tafsirs.off = true; await back(); await verse('1:2'); check('kept: read again without a connection', await until(async () => (await body()).length > 300) && tafsirs.length === 1, await body());
+    await p.selectOption('#tfSel', 'tabari'); check('another, without a connection: said plainly', await until(async () => (await body()).includes('une connexion la première fois')), await body());
+    await p.selectOption('#tfSel', 'saadi'); check('a short one is in the app', await until(async () => (await body()).length > 100 && !(await body()).includes('connexion')) && !await p.locator('#tfKeep').isVisible(), await body());
+    tafsirs.off = false; await p.selectOption('#tfSel', 'kathir'); await p.locator('#tfKeep:not([hidden])').click();
+    check('kept whole', await until(async () => (await text(p, '#tfKeep')).startsWith('✓')) && new Set(tafsirs).size === parts && tafsirs.length === parts, [tafsirs.length, parts, await text(p, '#tfKeep')]);
+    tafsirs.off = true; await back(); await verse('1:7'); check('nothing more to keep', await until(async () => (await body()).length > 300) && !await p.locator('#tfKeep').isVisible());
     await context.close();
   },
   async 'the tafsir in full screen'() {

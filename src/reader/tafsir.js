@@ -2,6 +2,7 @@ import { core, getPage, getTafsir, getTr, getTrNotes, pageVerses, surah, surahNa
 import { t } from '../i18n.js';
 import { $, el } from '../dom.js';
 import { page, show } from './pages.js';
+import { isKept, isOnline, keepWhole, megabytes } from './online.js';
 import { translation } from './study.js';
 import { prefs } from '../state.js';
 import { arabicBlock, fail, stage } from '../ui/elements.js';
@@ -45,6 +46,21 @@ export function richText(host, text) {
   }
   host.replaceChildren(out);
 }
+// a long tafsir, read from the web: may be kept whole on the device
+async function paintKeep({ id, starts }) {
+  const b = $('tfKeep');
+  if (b.dataset.busy === id) return;
+  b.hidden = true;
+  if (!isOnline(id) || await isKept(id, starts) || prefs.tf !== id || b.dataset.busy) return;
+  b.hidden = b.disabled = false; b.textContent = t('tfKeep')(megabytes(id));
+  b.onclick = async () => {
+    b.disabled = true; b.dataset.busy = id;
+    try { await keepWhole(id, starts, x => { b.textContent = `${t('tjKeeping')} ${Math.floor(x * 100)} %`; }); b.textContent = t('tfKept'); }
+    catch (e) { console.warn(e); b.textContent = t('tjKeepFail'); b.disabled = false; }
+    delete b.dataset.busy;
+    if (prefs.tf !== id) paintKeep(core.tf.find(x => x.id === prefs.tf));
+  };
+}
 export async function openTafsir(s, a) {
   selected = { s, a };
   const mine = ++tfToken;
@@ -54,6 +70,7 @@ export async function openTafsir(s, a) {
   $('tfTitle').textContent = t('listenNowVerse')(surahName(s), a);
   $('tfSel').value = info.id;
   $('tfAbout').textContent = `${info.ar} · ${info.by}. ${info.desc}`;
+  paintKeep(info);
   $('tfBody').replaceChildren(el('p', '', t('statusLoading')));
   $('tfBody').dir = 'ltr'; $('tfRange').hidden = true; $('tfVerse').replaceChildren();
   $('tfScroll').scrollTop = 0;
@@ -86,7 +103,7 @@ export async function openTafsir(s, a) {
     }
   } catch (e) {
     console.error(e);
-    if (mine === tfToken) fail($('tfBody'), () => openTafsir(s, a));
+    if (mine === tfToken) { $('tfBody').dir = document.documentElement.dir; fail($('tfBody'), () => openTafsir(s, a), isOnline(info.id) ? t('tfOffline') : undefined); }
   }
 }
 export function closeTafsir() { tfToken++; $('tafsir').hidden = true; selected = null; paintSelection(); }

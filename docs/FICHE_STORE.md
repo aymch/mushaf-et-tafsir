@@ -55,7 +55,7 @@ VOTRE VIE PRIVÉE
 Vos réglages, vos notes et votre progression restent sur votre appareil. Votre position n’est envoyée qu’à deux services : arrondie à 10 km environ, à MET Norway pour la météo de l’accueil (désactivable), et à OpenStreetMap si vous cherchez les mosquées proches.
 
 SANS CONNEXION
-Le texte du Coran, les traductions et les tafsirs sont inclus dans l’application. Internet sert à écouter les récitations, à afficher les couleurs du tajwid la première fois et à trouver les mosquées.
+Le texte du Coran, les traductions et les tafsirs courts sont inclus dans l’application. Internet sert à ouvrir la première fois les longs tafsirs en arabe (on peut ensuite les garder), à écouter les récitations, à afficher les couleurs du tajwid la première fois et à trouver les mosquées.
 
 Interface en français, en anglais et en arabe.
 
@@ -113,7 +113,7 @@ YOUR PRIVACY
 Your settings, notes and progress stay on your device. Your location is only sent to two services: rounded to about 10 km, to MET Norway for the weather of the home screen (can be turned off), and to OpenStreetMap if you look for nearby mosques.
 
 OFFLINE
-The text of the Quran, the translations and the tafsirs are included in the app. The internet is used to listen to recitations, to show the tajweed colours the first time, and to find mosques.
+The text of the Quran, the translations and the short tafsirs are included in the app. The internet is used to open the long Arabic tafsirs the first time (they can then be kept), to listen to recitations, to show the tajweed colours the first time, and to find mosques.
 
 Interface in English, French and Arabic.
 
@@ -170,7 +170,7 @@ Found a mistake, or have an idea? Write to us: every message helps improve the a
 تبقى إعداداتك وملاحظاتك وتقدّمك على جهازك. ولا يُرسَل موقعك إلا إلى خدمتين: مقرّبًا إلى نحو 10 كم إلى MET Norway لطقس الشاشة الرئيسية (يمكن إيقافه)، وإلى OpenStreetMap إذا بحثت عن المساجد القريبة.
 
 دون اتصال
-نص القرآن والترجمات والتفاسير مضمّنة في التطبيق. ويلزم الإنترنت للاستماع إلى التلاوات، ولإظهار ألوان التجويد أول مرة، وللبحث عن المساجد.
+نص القرآن والترجمات والتفاسير المختصرة مضمّنة في التطبيق. ويلزم الإنترنت لفتح التفاسير الطويلة أول مرة (ويمكن حفظها بعد ذلك)، وللاستماع إلى التلاوات، ولإظهار ألوان التجويد أول مرة، وللبحث عن المساجد.
 
 واجهة بالعربية والفرنسية والإنجليزية.
 

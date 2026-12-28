@@ -1,4 +1,5 @@
 // Static data: pages and their fonts, translations, transliteration, tafsirs.
+import { bytes, isOnline, part, unzip } from './reader/online.js';
 import { prefs } from './state.js';
 
 export let core;
@@ -19,7 +20,6 @@ const json = url => once(url, async () => { const r = await fetch(url); if (!r.o
 const raw = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status + ' ' + url); return r.arrayBuffer(); };
 /** The font of the words of page p. */
 export const pageFont = p => 'qpc' + core.pf[p - 1];
-const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 export async function addFont(name, b64) { const f = new FontFace(name, typeof b64 === 'string' ? bytes(b64) : b64); await f.load(); document.fonts.add(f); }
 
 export const getPage = p => once('page' + p, async () => {
@@ -37,9 +37,8 @@ export async function getTafsir(id, s, a) {
   let n = 0;
   while (n + 1 < meta.starts.length && meta.starts[n + 1] <= key) n++;
   const list = await once(`tf-${id}-${n}`, async () => {
-    const { z } = await json(`data/f/${id}/${n}.json`);
-    const stream = new Blob([bytes(z)]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return JSON.parse(await new Response(stream).text());
+    if (isOnline(id)) return part(id, n, meta.starts[n]);
+    return unzip(bytes((await json(`data/f/${id}/${n}.json`)).z));
   });
   let before = null;
   for (const e of list) {

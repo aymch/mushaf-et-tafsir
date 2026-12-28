@@ -16,6 +16,7 @@
     "test": "node tests/logic.mjs && vite build && node tests/e2e.mjs",
     "check:audio": "node scripts/check_audio.mjs",
     "sync": "vite build && cap sync",
+    "capacitor:copy:before": "node scripts/lighten.mjs",
     "android": "npm run sync && cap open android",
     "ios": "npm run sync && cap open ios"
   },

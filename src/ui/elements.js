@@ -1,5 +1,6 @@
 import { pageFont, surah, wordCut } from '../data.js';
 import { $, el } from '../dom.js';
+import { t } from '../i18n.js';
 
 export const stage = $('stage'), leafWrap = $('leafWrap'), cards = $('cards');
 export const RTL = new Set(['ur', 'fa', 'ar']);
@@ -25,9 +26,9 @@ export function arabicBlock(v, p, { numbered = true, tj = false } = {}) {
   return n;
 }
 export const sname = s => { const n = el('span', 'sname', String(s).padStart(3, '0')); n.setAttribute('aria-label', 'Sourate ' + surah(s)[1]); return n; };
-export function fail(host, retry) {
-  const box = el('div', 'msg', 'Le chargement a échoué. Vérifiez la connexion puis réessayez. ');
-  const b = el('button', '', 'Réessayer'); b.onclick = retry; box.append(b);
+export function fail(host, retry, text = t('loadFailed')) {
+  const box = el('div', 'msg', `${text} `);
+  const b = el('button', '', t('retry')); b.onclick = retry; box.append(b);
   host.replaceChildren(box);
 }
 let toastTimer = 0;

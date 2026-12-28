@@ -8,7 +8,7 @@ import { momentItem, wakingUp } from '../src/dua/moment.js';
 import { civilDate, hijriDate, threeDays, whiteDays } from '../src/home/date.js';
 import { SKY_VERSES, TIMED, VERSES, slot } from '../src/home/verses.js';
 import { hoursOf, skyAt } from '../src/home/weather.js';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { FROM_QURAN, NAMES } from '../src/library/names.js';
 import { EXPLAINED } from '../src/library/explained.js';
 import { gunzipSync } from 'node:zlib';
@@ -18,6 +18,7 @@ import { alignUtterance, cleanWhisperTokens, normalizeAr, skeletonAr, wordSimila
 import { makeSegmenter } from '../src/memo/segment.js';
 import { shrinkEncoder } from '../src/memo/shrink.js';
 import { mergeMosques } from '../src/prayer/merge.js';
+import { ONLINE } from '../src/tafsirs.js';
 import { RECITERS, RENAMED } from '../src/listen/reciters.js';
 
 // a surah read in full, beside the daily reading
@@ -195,6 +196,16 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.equal(rHalluc.cursor, 0);
   assert.deepEqual(rHalluc.vStatus, {});
   assert.deepEqual(rHalluc.vHeard, {});
+}
+
+// Long tafsirs, read online by the app: known ones, of the size told, never those opened by default nor by the 99 names
+{
+  const ids = JSON.parse(readFileSync('public/data/core.json', 'utf8')).tf.map(x => x.id);
+  for (const [id, mb] of Object.entries(ONLINE)) {
+    const size = readdirSync(`public/data/f/${id}`).reduce((n, f) => n + statSync(`public/data/f/${id}/${f}`).size * .75, 0) / 1e6;
+    assert.ok(ids.includes(id) && Math.abs(size - mb) < 1, `${id}: ${size.toFixed(1)} MB`);
+  }
+  assert.ok(['mukhtasar-fr', 'mukhtasar-en', 'muyassar'].every(id => ids.includes(id) && !(id in ONLINE)));
 }
 
 // Reciters: once each, the 114 surahs, and a time for every verse when a file holds a whole surah
