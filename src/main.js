@@ -26,7 +26,7 @@ import { wireNav } from './reader/nav.js';
 import { chrome, page, redraw, setPage, show, slideTo, syncStudyMode } from './reader/pages.js';
 import { paintBookmarks } from './reader/leaf.js';
 import { t as trText } from './i18n.js';
-import { closeTafsir, openTafsir, selected, stepVerse } from './reader/tafsir.js';
+import { closeTafsir, openTafsir, selected, stepVerse, tellOnline } from './reader/tafsir.js';
 import { loadPrefs, prefs, save } from './state.js';
 import { fail, leafWrap, stage, toast } from './ui/elements.js';
 import { wireTips } from './ui/tips.js';
@@ -79,7 +79,7 @@ function wire() {
   $('tfSmall').onclick = () => scale(-.1);
   $('tfBig').onclick = () => scale(.1);
   $('tfClose').onclick = closeTafsir;
-  $('tfSel').onchange = e => { prefs.tf = e.target.value; save(); if (selected) openTafsir(selected.s, selected.a); };
+  $('tfSel').onchange = e => { prefs.tf = e.target.value; save(); tellOnline(prefs.tf); if (selected) openTafsir(selected.s, selected.a); };
   $('tfNote').onclick = () => { if (selected) openNote(selected.s, selected.a); };
   $('tfNext').onclick = () => stepVerse(1);
   $('tfPrev').onclick = () => stepVerse(-1);

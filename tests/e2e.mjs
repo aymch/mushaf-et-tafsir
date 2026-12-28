@@ -669,10 +669,12 @@ const tests = {
     await verse('1:2'); check('a long tafsir', await until(async () => (await body()).length > 300) && tafsirs.join() === 'data/f/kathir/0.json', tafsirs);
     check('offers to keep it', (await text(p, '#tfKeep')).includes('(5 Mo)') && tafsirs.length === 1, await text(p, '#tfKeep')); await shot(p, 'tafsir-online');
     tafsirs.off = true; await back(); await verse('1:2'); check('kept: read again without a connection', await until(async () => (await body()).length > 300) && tafsirs.length === 1, await body());
-    await p.selectOption('#tfSel', 'tabari'); check('another, without a connection: said plainly', await until(async () => (await body()).includes('une connexion la première fois')), await body());
-    await p.selectOption('#tfSel', 'saadi'); check('a short one is in the app', await until(async () => (await body()).length > 100 && !(await body()).includes('connexion')) && !await p.locator('#tfKeep').isVisible(), await body());
+    const bubble = () => p.evaluate(() => { const n = document.querySelector('#toast'), r = n.getBoundingClientRect(); return !n.hidden && r.left >= 0 && r.right <= innerWidth && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === n ? n.textContent : ''; });
+    await p.selectOption('#tfSel', 'tabari'); check('a bubble says that a connection is needed', await until(async () => (await bubble()).includes('la première fois')), await bubble()); await shot(p, 'tafsir-bubble'); check('another, without a connection: said plainly', await until(async () => (await body()).includes('une connexion la première fois')), await body());
+    await p.evaluate(() => { document.querySelector('#toast').hidden = true; }); await p.selectOption('#tfSel', 'saadi'); check('a short one is in the app', await until(async () => (await body()).length > 100 && !(await body()).includes('connexion')) && !await p.locator('#tfKeep').isVisible() && !await bubble(), await body());
     tafsirs.off = false; await p.selectOption('#tfSel', 'kathir'); check('kept whole by itself', await until(async () => (await text(p, '#tfKeep')).startsWith('✓')) && new Set(tafsirs).size === parts && tafsirs.length === parts, [tafsirs.length, parts, await text(p, '#tfKeep')]);
     tafsirs.off = true; await back(); await verse('1:7'); check('nothing more to keep', await until(async () => (await body()).length > 300) && !await p.locator('#tfKeep').isVisible());
+    await p.selectOption('#tfSel', 'saadi'); await p.selectOption('#tfSel', 'kathir'); await p.waitForTimeout(400); check('on the device: no bubble any more', !await bubble(), await bubble());
     await context.close();
   },
   async 'the tafsir in full screen'() {

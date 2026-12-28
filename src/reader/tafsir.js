@@ -5,7 +5,7 @@ import { page, show } from './pages.js';
 import { isKept, isOnline, keepWhole, megabytes } from './online.js';
 import { translation } from './study.js';
 import { prefs } from '../state.js';
-import { arabicBlock, fail, stage } from '../ui/elements.js';
+import { arabicBlock, fail, stage, toast } from '../ui/elements.js';
 
 /* ---------- tafsir ---------- */
 export let selected = null;
@@ -45,6 +45,10 @@ export function richText(host, text) {
     out.append(p);
   }
   host.replaceChildren(out);
+}
+/** The reader has just chosen this tafsir: a long one, not yet on the device, needs a connection. */
+export async function tellOnline(id) {
+  if (isOnline(id) && !await isKept(id, core.tf.find(x => x.id === id).starts) && prefs.tf === id) toast(t('tfOnline'), 5000);
 }
 // a long tafsir, read from the web: may be kept whole on the device
 async function paintKeep({ id, starts }) {

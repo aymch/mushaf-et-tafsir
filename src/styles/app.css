@@ -89,7 +89,7 @@ main[data-mode=verses] #study{flex:1 1 100%;max-width:760px}
 main[data-ctx=read] .ln .g{cursor:default}
 main[data-ctx=read] .g.hv{background:transparent}
 .g.bmk{background:rgba(212,175,90,.34);border-radius:3px}
-#toast{position:fixed;left:50%;bottom:max(76px,calc(env(safe-area-inset-bottom,0px) + 64px));transform:translateX(-50%);z-index:20;background:var(--green);color:var(--on-green);border:1px solid var(--gold);border-radius:999px;padding:8px 18px;font-size:13.5px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.22);white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:max(76px,calc(env(safe-area-inset-bottom,0px) + 64px));transform:translateX(-50%);z-index:20;background:var(--green);color:var(--on-green);border:1px solid var(--gold);border-radius:999px;padding:8px 18px;font-size:13.5px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.22);width:max-content;max-width:calc(100vw - 32px);text-align:center;text-wrap:balance}
 /* a tip, once for all: under the tafsir panel, over the page */
 #tip{position:fixed;z-index:4;left:50%;translate:-50% 0;width:min(420px,calc(100vw - 24px));padding:12px 14px;border:1px solid var(--gold);border-radius:16px;background:var(--surface);box-shadow:0 8px 28px rgba(4,38,30,.28)}
 #tip[hidden],body.chrome-hidden #tip,body.memo-min #tip{display:none}
