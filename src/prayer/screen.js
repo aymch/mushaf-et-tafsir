@@ -11,6 +11,9 @@ import { locate, openPlaceSettings, townNear } from './place.js';
 import { findMosques, formatDist } from './mosques.js';
 import { PRAYERS, matchMosque, timesOf } from './method.js';
 import { planReminders } from './plan.js';
+import { canAdhan, fileOf, keepVoices, setAdhans } from './adhan.js';
+import { makeAdhanBox, stopSample } from './adhanbox.js';
+import { muezzinOf, voiceFor } from './voices.js';
 
 let mosqueRadius = 5;
 let mosqueCache = { key: '', items: null };
@@ -75,13 +78,20 @@ const REMIND_IDS = [201, 202, 203, 204, 205, ...Array.from({ length: 150 }, (_, 
 let remindQueue = Promise.resolve(), remindedOn = '';
 
 // ask: the user has just ticked the box, permissions may be requested; otherwise nothing is shown
-function schedulePrayerNotifs(ask = false) {
+function schedulePrayerNotifs(ask = false, test = false) {
   if (!Capacitor.isNativePlatform()) return;
-  remindQueue = remindQueue.then(() => setPrayerNotifs(ask)).catch(e => console.warn('prayer notif failed', e));
+  remindQueue = remindQueue.then(() => setPrayerNotifs(ask, test)).catch(e => console.warn('prayer notif failed', e));
 }
-async function setPrayerNotifs(ask) {
+async function setPrayerNotifs(ask, test) {
   remindedOn = new Date().toDateString();
   await LocalNotifications.cancel({ notifications: REMIND_IDS.map(id => ({ id })) });
+  const adhans = await setReminders(ask, test);
+  if (!canAdhan) return;
+  await setAdhans(adhans || []);
+  if (adhans || prefs.adhan === 'off') keepVoices(); // until the file is there, the phone shows the notification alone
+}
+// returns the adhans to hand over to the phone, when a muezzin was chosen and the phone lets them ring at the exact time
+async function setReminders(ask, test) {
   if (!prefs.prayerNotifs || !activeCoords()) return;
   const perm = await (ask ? LocalNotifications.requestPermissions() : LocalNotifications.checkPermissions());
   if (perm.display !== 'granted') {
@@ -91,12 +101,19 @@ async function setPrayerNotifs(ask) {
     return;
   }
   // without this check, Android would open its "Alarms & reminders" settings each time the app starts
-  const exact = ask || Capacitor.getPlatform() !== 'android' || (await LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted';
+  const allowed = Capacitor.getPlatform() !== 'android' || (await LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted', exact = ask || allowed;
   const plan = planReminders(new Date(), REMIND_DAYS, date => computeSchedule(date).list), code = currentLang();
+  const body = i => t(i === plan.length - 1 ? 'prNotifLast' : 'prNotifBody');
+  if (canAdhan && allowed && prefs.adhan !== 'off') {
+    const names = { stop: t('bgStop'), channel: t('adChannel'), reminders: t('adReminders') };
+    const adhan = (key, at, title, text) => { const v = voiceFor(muezzinOf(prefs.muezzin), key); return { at, title, body: text, file: fileOf(v), end: prefs.adhan === 'short' ? v.short : 0, ...names }; };
+    return [...test ? [adhan('dhuhr', Date.now() + 10000, t('adTest'), t('adTestBody'))] : [],
+      ...plan.map(({ key, time }, i) => adhan(key, time.getTime(), `${PRAYER_NAMES[key][code]} · ${fmtTime(time)}`, body(i)))];
+  }
   await LocalNotifications.schedule({
     notifications: plan.map(({ key, time }, i) => ({
       id: 1000 + i, title: `${PRAYER_NAMES[key][code]} · ${fmtTime(time)}`,
-      body: t(i === plan.length - 1 ? 'prNotifLast' : 'prNotifBody'),
+      body: body(i),
       isExactNotification: exact, schedule: { at: time, allowWhileIdle: true },
     })),
   });
@@ -299,18 +316,11 @@ function renderTimes(host) {
   madSel.onchange = () => { prefs.prayerMadhab = madSel.value; delete prefs.prayerAdjust.asr; save(); schedulePrayerNotifs(); renderPrayer(); };
   madLabel.append(madSel);
 
-  const nWrap = el('label', 'chk wide');
-  const nChk = el('input'); nChk.type = 'checkbox';
-  nChk.checked = Boolean(prefs.prayerNotifs);
-  nChk.disabled = !Capacitor.isNativePlatform();
-  nChk.onchange = () => { prefs.prayerNotifs = nChk.checked; save(); schedulePrayerNotifs(true); };
-  nWrap.append(nChk, el('span', '', t('prNotifToggle')));
-
-  form.append(cityLabel, gpsBtn, mLabel, madLabel, nWrap);
+  form.append(cityLabel, gpsBtn, mLabel, madLabel);
   controls.append(form);
-  if (!Capacitor.isNativePlatform()) controls.append(el('p', 'hint', t('remindNativeOnly')));
 
-  host.replaceChildren(hero, makeGpsButton('wide pr-gps-top'), grid, makeMosque(loc, list), controls);
+  const adhan = makeAdhanBox({ schedule: schedulePrayerNotifs, tryOut: () => { schedulePrayerNotifs(false, true); toast(t('adTryDone')); } });
+  host.replaceChildren(hero, makeGpsButton('wide pr-gps-top'), grid, adhan, makeMosque(loc, list), controls);
 
   clearInterval(tickTimer);
   tickTimer = setInterval(() => {
@@ -545,6 +555,7 @@ function missingMosque(loc) {
 function renderPrayer() {
   const host = $('prayerContent'), tabs = $('prayerTabs');
   if (!host || !tabs) return;
+  stopSample();
   const list = [
     { id: 'times', label: t('prTabTimes') },
     { id: 'qibla', label: t('prTabQibla') },
@@ -567,7 +578,7 @@ function renderPrayer() {
 export function wirePrayer() {
   document.addEventListener('screen', e => {
     if (e.detail === 'prayer') renderPrayer();
-    else { clearInterval(tickTimer); stopCompass(); }
+    else { clearInterval(tickTimer); stopCompass(); stopSample(); }
   });
   // also sent when the app starts: the reminders of the coming days are renewed
   document.addEventListener('langchange', () => schedulePrayerNotifs());

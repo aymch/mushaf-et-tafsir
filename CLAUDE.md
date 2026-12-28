@@ -84,6 +84,8 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Méthodes et « Caler sur ma mosquée » : `method.js` (sans interface). L’utilisateur recopie les horaires du jour ; on en déduit la méthode (ou les angles) et des minutes de marge (`prefs.prayerAngles`, `prefs.prayerAdjust`). L’API de Mawaqit est privée : ne pas l’utiliser sans leur accord écrit.
   Aucune ville par défaut : tant que `prefs.prayerCity` est vide et sans GPS, l’app demande le lieu et n’affiche aucun horaire.
   Rappels : une notification datée par prière (`plan.js`), sur 30 jours (12 sur iOS, limité à 64), renouvelées à chaque ouverture.
+  Adhan (Android seulement, `adhan.js`, `adhanbox.js`) : désactivé, court (les premiers takbirs) ou complet (`prefs.adhan`), six muezzins au plus (`prefs.muezzin`) ; activé, les 30 jours sont confiés au téléphone (`AdhanPlan.java`, une alarme exacte à la fois, `AdhanService.java` joue le fichier sur le volume des alarmes) à la place des notifications. Silencieux, « Ne pas déranger », appel, fichier absent ou alarmes exactes refusées : la notification seule.
+  `voices.js` : liste vérifiée par mesure et par transcription (taille exacte du fichier, `short` = fin des premiers takbirs, `fajr` = enregistrement qui contient « la prière est meilleure que le sommeil ») ; un muezzin sans adhan du Fajr emprunte celui d’un autre, dit à l’écran ; jamais un adhan du Fajr pour les autres prières. Fichiers pris chez Assabile et TvQuran, jamais dans l’app ni dans le dépôt : **accords pas encore reçus**, voir `docs/DROITS.md`.
 - `src/today/` : « Mon quotidien coranique » (`screen.js`) avec deux blocs : lecture du jour et versets à mémoriser.
   Une seule question pour la lecture (`readForm`, « Lire par ») : pages, hizb ou juz’ (la lecture du jour, une seule ; `u`, `n`, `q` en quarts de hizb), sourate ou versets (en plus).
   Un hizb non terminé reste celui du lendemain. La lecture se choisit d’abord : sans `set`, ce n’est qu’une suggestion, ni comptée ni suivie.
@@ -113,7 +115,7 @@ une fonction importée au niveau racine.
 - `ph.json` : translittération. `t/<id>.json` : 6236 versets par traduction.
 - `f/<id>/N.json` : tafsirs en blocs gzip + base64, repérés par `core.tf[].starts`.
   Les neuf longs (`src/tafsirs.js`) ne sont pas dans l’app Android ou iPhone (`scripts/lighten.mjs`, lancé tout seul par Capacitor avant la copie) :
-  elle les lit bloc par bloc sur la version web (GitHub Pages) et les garde (`src/reader/online.js`). Ce site doit donc rester en ligne, avec ses tafsirs ;
+  elle les lit bloc par bloc sur la version web (GitHub Pages) et les garde (`src/reader/online.js`) ; en Wi-Fi, le tafsir ouvert est gardé en entier tout seul, en données mobiles sur demande. Ce site doit donc rester en ligne, avec ses tafsirs ;
   un découpage changé là-bas est refusé par les anciennes versions de l’app (`starts`), jamais lu de travers.
 - Un verset est identifié par `sourate:verset` ; son rang de 1 à 6236 sert au serveur audio.
 - Lecture : Hafs ‘an ‘Asim. Un récitateur d'une autre riwaya ne correspondrait pas au texte affiché.

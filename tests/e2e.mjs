@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { MUEZZINS } from '../src/prayer/voices.js';
 
 const server = await preview({ preview: { port: 4173, strictPort: true }, logLevel: 'silent' });
 const URL_ = 'http://localhost:4173/', K = 'CapacitorStorage.mushaf-';
@@ -75,19 +76,22 @@ function mp3(seconds) {
 // The Android app, with Capacitor's own bridge and a simulated phone behind it: window.phone records the calls.
 const bridge = readFileSync('node_modules/@capacitor/android/capacitor/src/main/assets/native-bridge.js', 'utf8');
 const asAndroid = (context, granted) => context.addInitScript({ content: `
-  window.phone = { calls: [], asked: [], sound: ${JSON.stringify(granted.sound || '')}, pending: {}, listeners: {}, granted: ${JSON.stringify(granted)} };
+  window.phone = { calls: [], asked: [], files: {}, fetched: [], adhans: null, sound: ${JSON.stringify(granted.sound || '')}, pending: {}, listeners: {}, granted: ${JSON.stringify(granted)} };
   const answers = {
     Preferences: { get: o => ({ value: localStorage.getItem('CapacitorStorage.' + o.key) }), set: o => { localStorage.setItem('CapacitorStorage.' + o.key, o.value); } },
     LocalNotifications: {
       addListener() {}, checkPermissions: () => ({ display: phone.granted.display }), requestPermissions: () => ({ display: phone.granted.display }),
-      checkExactNotificationSetting: () => ({ exact_alarm: phone.granted.exact }),
+      checkExactNotificationSetting: () => ({ exact_alarm: phone.granted.exact }), changeExactNotificationSetting: () => { phone.granted.exact = 'granted'; return { exact_alarm: 'granted' }; },
       cancel: o => { for (const n of o.notifications) delete phone.pending[n.id]; }, schedule: o => { for (const n of o.notifications) phone.pending[n.id] = n; return { notifications: [] }; },
     },
     CapacitorHttp: { get: o => { if (o.url.includes('api.met.no')) return phone.met?.(o) || { status: 503, data: '', headers: {}, url: o.url }; phone.asked.push(o.url); return phone.sound ? { status: 200, data: phone.sound, headers: {}, url: o.url } : { status: 404, data: '', headers: {}, url: o.url }; } },
     Playback: { update() {}, stop() {}, addListener() {} }, App: { addListener() {}, exitApp() {} },
     Place: { find: () => typeof phone.granted.place === 'object' ? phone.granted.place : { refused: phone.granted.place || 'DENIED' }, settings() {} },
+    Adhan: { set: o => { phone.adhans = o.list; return { exact: phone.granted.exact === 'granted' }; } },
     StatusBar: { setOverlaysWebView() {} }, SystemBars: { hide() {}, show() {} },
-    Filesystem: { getUri: () => ({ uri: 'file:///data/recitations' }), readdir: o => ({ files: o.path === 'recitations' ? (phone.granted.kept || []).map(name => ({ name, type: 'directory', size: 0 })) : [] }), rmdir() {}, addListener() {} },
+    Filesystem: { getUri: () => ({ uri: 'file:///data/recitations' }), readdir: o => ({ files: o.path === 'recitations' ? (phone.granted.kept || []).map(name => ({ name, type: 'directory', size: 0 })) : Object.keys(phone.files).filter(f => f.startsWith(o.path + '/')).map(f => ({ name: f.split('/')[1], type: 'file', size: phone.files[f] })) }), rmdir() {}, addListener() {}, mkdir() {},
+      stat: o => o.path in phone.files ? { size: phone.files[o.path] } : { refused: 'NONE' }, deleteFile: o => { delete phone.files[o.path]; }, rename: o => { phone.files[o.to] = phone.files[o.from]; delete phone.files[o.from]; },
+      downloadFile: o => { phone.fetched.push(o.url); if (phone.offline) return { refused: 'OFFLINE' }; phone.files[o.path] = phone.sizes?.[o.url] ?? 1; return { path: o.path }; } },
   };
   window.androidBridge = { postMessage(json) {
     const { callbackId, pluginId, methodName, options } = JSON.parse(json), f = answers[pluginId]?.[methodName];
@@ -564,13 +568,43 @@ const tests = {
     await p.locator('#prayerContent .chk').click();
     check('ticked: exact times asked for', await until(() => p.evaluate(() => Object.values(phone.pending).length > 140 && Object.values(phone.pending).every(n => n.isExactNotification))));
     const before = await p.evaluate(() => phone.pending[1010].schedule.at);
-    await p.locator('#prayerContent select').first().selectOption('algiers');
+    await p.locator('#prayerContent select:has([value=algiers])').selectOption('algiers');
     check('another city: other times', await until(() => p.evaluate(x => phone.pending[1010] && phone.pending[1010].schedule.at !== x, before)));
     await context.close();
     const { page: q, context: other } = await open({ ...names, prayerNotifs: false }, { android: { display: 'denied', exact: 'denied' } });
     await q.click('#homePrayer'); await q.locator('#prayerContent .chk').click();
     check('refused: box unticked and said', await until(async () => !(await q.locator('#prayerContent .chk input').isChecked()) && (await text(q, '#toast')).includes('Autorisez')));
     await other.close();
+  },
+  async 'the adhan on Android'() {
+    const VOICES = MUEZZINS.flatMap(m => [m.adhan, m.fajr].filter(Boolean)), sizes = Object.fromEntries(VOICES.map(v => [v.url, v.size])), own = MUEZZINS.find(m => m.fajr), other = MUEZZINS.find(m => !m.fajr);
+    const { page: p, context, outside } = await open({ prayerCity: 'paris', prayerNotifs: true, rev: 4 }, { android: { display: 'granted', exact: 'denied' } });
+    await p.evaluate(s => { phone.sizes = s; }, sizes); await p.click('#homePrayer');
+    const mode = async name => p.locator('.pr-adhan .seg button', { hasText: name }).click(), pick = m => p.locator('.pr-adhan select').selectOption(m.id), adhans = () => p.evaluate(() => phone.adhans), waiting = () => p.evaluate(() => Object.keys(phone.pending).length), box = () => text(p, '.pr-adhan');
+    check('off at first: a plain notification', await until(async () => await waiting() > 140) && !(await adhans()).length && await text(p, '.pr-adhan .seg [aria-pressed=true]') === 'Désactivé' && !await num(p, '.pr-adhan select'));
+    check('off, short or full', (await p.locator('.pr-adhan .seg button').allInnerTexts()).join() === 'Désactivé,Court,Complet');
+    await mode('Complet'); await pick(own); check('told that Android needs a permission', await until(async () => (await box()).includes('Alarmes et rappels')), await box());
+    check('meanwhile, notifications', await until(async () => await waiting() > 140) && !(await adhans()).length);
+    await p.locator('.pr-exact button').click();
+    check('allowed: adhans instead of notifications', await until(async () => (await adhans()).length > 140 && !await waiting()), await adhans());
+    check('nothing more to allow', await until(async () => !(await box()).includes('Alarmes et rappels')));
+    const list = await adhans(), fajr = list.filter(a => a.title.startsWith('Fajr'));
+    check('each at its time, in the future', list.every((a, i) => a.at > Date.now() && (!i || a.at > list[i - 1].at) && a.end === 0 && a.stop === 'Arrêter' && a.channel && a.reminders), list[0]);
+    check('Fajr has its own adhan', fajr.length >= 29 && fajr.every(a => a.file === `${own.fajr.id}.mp3`) && list.filter(a => !fajr.includes(a)).every(a => a.file === `${own.adhan.id}.mp3`), fajr[0]);
+    check('both files kept on the phone', await until(async () => (await box()).includes('même sans connexion')) && await p.evaluate(() => Object.keys(phone.files).length === 2 && phone.fetched.length === 2), await p.evaluate(() => [phone.files, phone.fetched]));
+    await mode('Court'); check('only the beginning', await until(async () => (await adhans()).every(a => a.end === VOICES.find(x => `${x.id}.mp3` === a.file).short)));
+    await p.getByRole('button', { name: 'Essayer dans 10 secondes' }).click();
+    check('tried in real conditions', await until(async () => { const [a] = await adhans(); return a.title.includes('Essai') && a.at - Date.now() < 10000 && a.at > Date.now(); }), (await adhans())[0]);
+    await p.locator('.pr-adhan').scrollIntoViewIfNeeded(); await shot(p, 'adhan'); const l = await layout(p); check('layout', sound(l), l);
+    await pick(other); check('no Fajr adhan of his own: said, with the name of the other', await until(async () => (await box()).includes('Pour le Fajr, l’adhan de')), await box());
+    check('the other files are removed', await until(() => p.evaluate(n => Object.keys(phone.files).length === 2 && !phone.files['adhan/' + n], `${own.adhan.id}.mp3`)), await p.evaluate(() => phone.files));
+    const before = outside.length; await p.locator('.pr-adhan').getByRole('button', { name: 'Écouter', exact: true }).click(); check('listened to from its site', await until(async () => outside.slice(before).includes(other.adhan.url)), outside);
+    await p.evaluate(() => { phone.sizes = {}; phone.files = {}; }); await pick(own);
+    check('another file than the one checked is refused', await until(async () => (await box()).includes('Réessayer')) && await p.evaluate(() => !Object.keys(phone.files).length), await p.evaluate(() => phone.files));
+    await p.evaluate(s => { phone.sizes = s; }, sizes); await p.locator('.pr-kept button').click(); check('tried again', await until(async () => (await box()).includes('même sans connexion')));
+    await mode('Désactivé'); check('off: notifications again, files removed', await until(async () => await waiting() > 140 && !(await adhans()).length && await p.evaluate(() => !Object.keys(phone.files).length)));
+    await p.locator('.pr-adhan .chk').click(); check('unticked: nothing left', await until(async () => !await waiting() && !(await adhans()).length));
+    await context.close();
   },
   async 'listening with the screen off'() {
     const { page: p, context } = await open({}, { android: { display: 'granted', exact: 'granted' }, seconds: 2 });
@@ -631,13 +665,13 @@ const tests = {
     const { page: p, context, tafsirs } = await open({ page: 1, readCtx: 'tafsir', rev: 4, tf: 'kathir' }, { android: { display: 'granted', exact: 'granted' } });
     const parts = JSON.parse(readFileSync('public/data/core.json', 'utf8')).tf.find(x => x.id === 'kathir').starts.length, body = () => text(p, '#tfBody'), back = async () => { await p.reload(); await p.waitForSelector('.leaf', { state: 'attached' }); await p.evaluate(() => document.querySelector('#splash')?.click()); };
     const verse = async k => { await p.click('#hubRead'); await p.locator(`.ln .g[data-v="${k}"]`).first().click(); };
+    await p.evaluate(() => Object.defineProperty(navigator, 'connection', { value: { type: 'cellular' } }));
     await verse('1:2'); check('a long tafsir', await until(async () => (await body()).length > 300) && tafsirs.join() === 'data/f/kathir/0.json', tafsirs);
-    check('offers to keep it', (await text(p, '#tfKeep')).includes('(5 Mo)'), await text(p, '#tfKeep')); await shot(p, 'tafsir-online');
+    check('offers to keep it', (await text(p, '#tfKeep')).includes('(5 Mo)') && tafsirs.length === 1, await text(p, '#tfKeep')); await shot(p, 'tafsir-online');
     tafsirs.off = true; await back(); await verse('1:2'); check('kept: read again without a connection', await until(async () => (await body()).length > 300) && tafsirs.length === 1, await body());
     await p.selectOption('#tfSel', 'tabari'); check('another, without a connection: said plainly', await until(async () => (await body()).includes('une connexion la première fois')), await body());
     await p.selectOption('#tfSel', 'saadi'); check('a short one is in the app', await until(async () => (await body()).length > 100 && !(await body()).includes('connexion')) && !await p.locator('#tfKeep').isVisible(), await body());
-    tafsirs.off = false; await p.selectOption('#tfSel', 'kathir'); await p.locator('#tfKeep:not([hidden])').click();
-    check('kept whole', await until(async () => (await text(p, '#tfKeep')).startsWith('✓')) && new Set(tafsirs).size === parts && tafsirs.length === parts, [tafsirs.length, parts, await text(p, '#tfKeep')]);
+    tafsirs.off = false; await p.selectOption('#tfSel', 'kathir'); check('kept whole by itself', await until(async () => (await text(p, '#tfKeep')).startsWith('✓')) && new Set(tafsirs).size === parts && tafsirs.length === parts, [tafsirs.length, parts, await text(p, '#tfKeep')]);
     tafsirs.off = true; await back(); await verse('1:7'); check('nothing more to keep', await until(async () => (await body()).length > 300) && !await p.locator('#tfKeep').isVisible());
     await context.close();
   },

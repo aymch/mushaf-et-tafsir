@@ -1,6 +1,6 @@
 // Copy of the personal data as text, to keep it or move it to another device. No account needed.
 import { RENAMED } from './listen/reciters.js';
-import { prefs, save } from './state.js';
+import { prefs, repairAdhan, save } from './state.js';
 import { UNITS } from './memo/passage.js';
 import { hifz, valid, saveHifz } from './memo/store.js';
 import { SIZE, bounds, journey, emptyJourney, fromKhatma, saveJourney, span } from './today/store.js';
@@ -31,6 +31,7 @@ function repairPrefs() {
     if (prefs.prayerMethod === 'Custom') { prefs.prayerMethod = 'MWL'; prefs.prayerMethodCustom = false; }
   }
   prefs.prayerAdjust = Object.fromEntries(Object.entries(prefs.prayerAdjust || {}).filter(([k, m]) => PRAYERS.includes(k) && int(m, -MAX_GAP, MAX_GAP)));
+  repairAdhan();
   prefs.woke = 0;
   prefs.tips = TIPS.filter(id => prefs.tips.includes(id));
   for (const k of ['omraTawaf', 'omraSai']) if (!int(prefs[k], 0, 7)) prefs[k] = 0;

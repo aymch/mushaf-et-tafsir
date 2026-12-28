@@ -19,6 +19,7 @@ import { makeSegmenter } from '../src/memo/segment.js';
 import { shrinkEncoder } from '../src/memo/shrink.js';
 import { mergeMosques } from '../src/prayer/merge.js';
 import { ONLINE } from '../src/tafsirs.js';
+import { MUEZZINS, muezzinOf, voiceFor } from '../src/prayer/voices.js';
 import { RECITERS, RENAMED } from '../src/listen/reciters.js';
 
 // a surah read in full, beside the daily reading
@@ -206,6 +207,15 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
     assert.ok(ids.includes(id) && Math.abs(size - mb) < 1, `${id}: ${size.toFixed(1)} MB`);
   }
   assert.ok(['mukhtasar-fr', 'mukhtasar-en', 'muyassar'].every(id => ids.includes(id) && !(id in ONLINE)));
+}
+
+// Muezzins: six at most, a Fajr adhan for Fajr only, and files the phone accepts (AdhanService.java)
+{
+  const all = MUEZZINS.flatMap(m => [m.adhan, m.fajr].filter(Boolean));
+  assert.ok(MUEZZINS.length <= 6 && new Set(all.map(v => v.id)).size === all.length && new Set(all.map(v => v.url)).size === all.length);
+  for (const v of all) assert.ok(/^[a-z0-9-]+$/.test(v.id) && v.url.startsWith('https://') && v.size > 0 && v.short > 5000 && v.short < 45000, v.id);
+  for (const m of MUEZZINS) assert.ok(voiceFor(m, 'dhuhr') === m.adhan && voiceFor(m, 'fajr').id.endsWith('-fajr') && !m.adhan.id.endsWith('-fajr'), m.id);
+  assert.equal(muezzinOf('gone'), MUEZZINS[0]);
 }
 
 // Reciters: once each, the 114 surahs, and a time for every verse when a file holds a whole surah

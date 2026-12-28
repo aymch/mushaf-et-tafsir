@@ -53,13 +53,17 @@ async function paintKeep({ id, starts }) {
   b.hidden = true;
   if (!isOnline(id) || await isKept(id, starts) || prefs.tf !== id || b.dataset.busy) return;
   b.hidden = b.disabled = false; b.textContent = t('tfKeep')(megabytes(id));
-  b.onclick = async () => {
-    b.disabled = true; b.dataset.busy = id;
+  const keep = async () => {
+    b.disabled = true; b.dataset.busy = id; b.textContent = `${t('tjKeeping')} 0 %`;
     try { await keepWhole(id, starts, x => { b.textContent = `${t('tjKeeping')} ${Math.floor(x * 100)} %`; }); b.textContent = t('tfKept'); }
     catch (e) { console.warn(e); b.textContent = t('tjKeepFail'); b.disabled = false; }
     delete b.dataset.busy;
     if (prefs.tf !== id) paintKeep(core.tf.find(x => x.id === prefs.tf));
   };
+  b.onclick = keep;
+  // the rest of the tafsir comes by itself while the reader is on this verse; on mobile data, only if asked
+  const net = navigator.connection;
+  if (net?.type !== 'cellular' && !net?.saveData) keep();
 }
 export async function openTafsir(s, a) {
   selected = { s, a };

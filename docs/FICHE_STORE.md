@@ -44,6 +44,7 @@ Cette aide ne remplace pas un enseignant.
 CHAQUE JOUR
 • Votre lecture du jour et votre mémorisation, par page, hizb, juz’ ou versets, à votre rythme
 • Horaires de prière calculés sur votre téléphone, à caler sur ceux de votre mosquée
+• Adhan à l’heure de la prière, court ou complet, avec le muezzin de votre choix
 • Direction de la Qibla, mosquées proches et rappels, si vous les activez
 
 LA BIBLIOTHÈQUE
@@ -102,6 +103,7 @@ LISTEN
 EVERY DAY
 • Your daily reading and memorization, by page, hizb, juz’ or verses, at your own pace
 • Prayer times calculated on your phone, which you can match to your mosque
+• Adhan at prayer time, short or full, with the muezzin of your choice
 • Qibla direction, nearby mosques, and reminders if you turn them on
 
 THE LIBRARY
@@ -159,6 +161,7 @@ Found a mistake, or have an idea? Write to us: every message helps improve the a
 كل يوم
 • وردك اليومي وحفظك، بالصفحة أو الحزب أو الجزء أو الآيات، بالقدر الذي يناسبك
 • مواقيت الصلاة محسوبة على هاتفك، ويمكن ضبطها على مسجدك
+• الأذان عند دخول وقت الصلاة، قصيرًا أو كاملًا، بصوت المؤذن الذي تختاره
 • اتجاه القبلة والمساجد القريبة، والتذكير بالصلاة إن فعّلته
 
 المكتبة

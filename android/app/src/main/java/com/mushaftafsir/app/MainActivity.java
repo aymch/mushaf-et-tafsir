@@ -21,6 +21,7 @@ public class MainActivity extends BridgeActivity {
         SplashScreen.installSplashScreen(this).setKeepOnScreenCondition(() -> !pageShown);
         registerPlugin(PlaybackPlugin.class);
         registerPlugin(PlacePlugin.class);
+        registerPlugin(AdhanPlugin.class);
         super.onCreate(savedInstanceState);
         if (bridge == null) {
             pageShown = true; // no WebView on this phone: its message must be seen

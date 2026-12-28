@@ -56,13 +56,15 @@ Fiche : textes de `docs/FICHE_STORE.md`, images du dossier `store/`. Catégorie 
 À déclarer pour `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, usage « Media playback ».
 
 ```text
-The user starts a Quran recitation by tapping "Listen". The service keeps this audio playing when the screen is off or another app is open, and shows a notification with previous, pause, next and stop buttons. It starts only when the user plays a recitation, and ends when the recitation stops. Without it, the recitation would be cut off as soon as the screen turns off.
+1) Quran recitation. The user starts it by tapping "Listen". The service keeps this audio playing when the screen is off or another app is open, and shows a notification with previous, pause, next and stop buttons. It ends when the recitation stops. Without it, the recitation would be cut off as soon as the screen turns off.
+2) Adhan (call to prayer). If the user turned it on and chose a muezzin, an exact alarm starts the service at each prayer time to play the adhan (about 3 minutes, or only its first seconds), with a notification and a Stop button. It ends by itself, and does not play when the phone is on silent, in "Do not disturb" or in a call.
 ```
 
 Vidéo demandée (30 secondes suffisent, filmée sur le téléphone, sur YouTube en « non répertoriée ») :
 1. ouvrir l'app, toucher Écouter, choisir une sourate, lancer ;
 2. montrer la notification et ses boutons ;
-3. éteindre l'écran : le son continue ; rallumer et arrêter depuis la notification.
+3. éteindre l'écran : le son continue ; rallumer et arrêter depuis la notification ;
+4. Prière → Rappels et adhan → choisir « Complet », « Essayer dans 10 secondes », éteindre l'écran : l'adhan sonne ; l'arrêter depuis la notification.
 
 ## 5. Le test fermé
 

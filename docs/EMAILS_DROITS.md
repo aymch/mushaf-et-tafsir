@@ -170,7 +170,55 @@ Première réponse reçue le 27 décembre 2026 : ni accord ni refus. Ils demande
 
 ---
 
-## 8. Checklist avant la mise en ligne **publique** Google Play
+## 8. Adhan (TvQuran, Islamweb, Assabile) : à envoyer dès le début du test fermé
+Les enregistrements sont servis par Assabile et TvQuran ; ceux d’Assabile se retrouvent presque tous chez Islamweb.
+- **TvQuran** : formulaire de https://www.tvquran.com/ar/contact
+- **Islamweb** : https://www.islamweb.net/ar/index.php?page=contactus
+- **Assabile** : aucune adresse trouvée sur leur site le 28 décembre 2026 (https://www.assabile.com/about). Sans réponse possible de leur part, s’appuyer sur l’accord d’Islamweb ou retirer les voix.
+
+Sans accord écrit à la fin du test : retirer les voix concernées de `src/prayer/voices.js`. Un accord doit venir de quelqu’un qui a le droit de le donner : demander aussi s’ils détiennent les droits de ces enregistrements.
+
+```text
+السلام عليكم ورحمة الله وبركاته،
+
+أطوّر تطبيقًا مجانيًا للقرآن الكريم باسم «الخليل»، بلا إعلانات ولا اشتراكات ولا حساب، وهو الآن في مرحلة الاختبار مع عدد محدود من المستخدمين قبل نشره في متجر Google Play.
+
+أودّ أن يُرفع الأذان في التطبيق عند دخول وقت الصلاة بصوت المؤذن الذي يختاره المستخدم، من التسجيلات المنشورة في موقعكم. ينزّل الهاتف التسجيل المختار مرة واحدة من خوادمكم، دون أي تعديل، ويُذكر موقعكم مصدرًا داخل التطبيق.
+
+- هل تأذنون لي بهذا الاستخدام؟
+- هل تملكون حقوق هذه التسجيلات، أم ينبغي أن أستأذن المؤذن أو جهة أخرى؟
+- هل لديكم شروط، أو تفضّلون أن أستضيف الملفات بنفسي؟
+
+وإن لم تأذنوا بذلك أزلت هذه التسجيلات قبل نشر التطبيق للعموم.
+
+جزاكم الله خيرًا على خدمتكم للإسلام والمسلمين.
+
+أيمن
+https://aymch.github.io/mushaf-et-tafsir/
+```
+
+```text
+Assalamu alaikum,
+
+I am developing "Al-Khalil", a free Quran app with no ads, no subscription and no account. It is currently being tested by a small group before its release on Google Play.
+
+I would like the app to play the adhan at prayer time, in the voice of the muezzin the user chooses, from the recordings published on your website. The phone downloads the chosen recording once from your servers, unchanged, and your website is credited in the app.
+
+- Do you allow this use?
+- Do you hold the rights to these recordings, or should I ask the muezzin or someone else?
+- Do you have any conditions, or would you prefer that I host the files myself?
+
+If you do not agree, I will remove these recordings before the public release.
+
+May Allah reward you for your work.
+
+Aymen
+https://aymch.github.io/mushaf-et-tafsir/
+```
+
+---
+
+## 9. Checklist avant la mise en ligne **publique** Google Play
 - [x] Crédits et liens cliquables ajoutés dans `Réglages → Sources des textes` (QuranEnc, Tanzil, KFGQPC, CC BY 4.0, Apache 2.0, MIT `adhan`, Islamic Network, mp3quran.net).
 - [x] Politique de confidentialité en ligne (`https://aymch.github.io/mushaf-et-tafsir/privacy.html`).
 - [x] Accord écrit du **Centre Tafsir** pour *Al-Mukhtasar* FR/EN.
@@ -179,6 +227,7 @@ Première réponse reçue le 27 décembre 2026 : ni accord ni refus. Ils demande
 - [ ] Vérifier avant chaque version si IslamHouse a corrigé le nom n° 15.
 - [ ] Correction de **HadeethEnc** pour le hadith 4709, puis relancer `node scripts/build_library.mjs`.
 - [ ] Accord écrit du **Complexe du Roi Fahd** pour les polices, y compris l'épaississement à l'écran (sinon : `--heavy:0` dans `app.css`).
+- [ ] Accord écrit pour chaque voix de l’**adhan** (point 8), sinon la retirer de `src/prayer/voices.js`.
 - [ ] Choix pour **`Surahs.ttf`** (autorisation ou remplacement par `Amiri`).
 - [ ] Relecture humaine des contenus pédagogiques (**Histoires des prophètes**, **La Omra**, **Dou‘a**, **Étapes de la prière**, **sens français des 99 noms**).
 - [ ] Vérifier périodiquement les versions QuranEnc (`french_rashid v1.0.6`, `french_montada v1.0.0`).

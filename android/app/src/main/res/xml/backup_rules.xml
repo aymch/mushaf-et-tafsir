@@ -2,4 +2,5 @@
 <!-- Android 11 and earlier. Downloaded recitations would exceed the 25 MB limit and block the whole backup. -->
 <full-backup-content>
     <exclude domain="file" path="recitations/" />
+    <exclude domain="file" path="adhan/" />
 </full-backup-content>

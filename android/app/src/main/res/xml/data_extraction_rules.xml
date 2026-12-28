@@ -3,5 +3,6 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="recitations/" />
+        <exclude domain="file" path="adhan/" />
     </cloud-backup>
 </data-extraction-rules>

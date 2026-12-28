@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification of the adhan: a dome and its minaret. Android only keeps the shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M9,5 C11,7.2 15,8.6 15,12 L15,13 L3,13 L3,12 C3,8.6 7,7.2 9,5 Z M2,14 L16,14 L16,21 L11,21 L11,19 A2,2 0,0 0,7 19 L7,21 L2,21 Z M19.5,2 L21.5,6 L21.5,21 L17.5,21 L17.5,6 Z" />
+</vector>
