@@ -1,7 +1,7 @@
 // What the card of the home screen shows, hour by hour: waking up, going to bed, the days that stand out (Friday, the white
 // days), the weather, the time of the day.
 // Only names and references here, without interface: drawn by screen.js, tested by tests/logic.mjs.
-import { SKY_VERSES, pick, slot, turn, verseNow, verseTitle } from '../home/verses.js';
+import { SKY_VERSES, dayNumber, pick, slot, turn, verseNow, verseTitle } from '../home/verses.js';
 import { DUA_THEMES } from './data.js';
 
 const HOUR = 3600e3;
@@ -14,6 +14,13 @@ const hadith = (id, title = TIMED.includes(id) ? 'hadithNow' : 'hadithThink', ic
 const SLEEP = [dua('sleep', 0, 'duaSleep', 'bed'), dua('sleep', 2, 'duaSleep', 'bed'), hadith(6274, 'beforeSleep', 'bed')];
 const NIGHT = [SLEEP[0], hadith(10412), null];
 const HADITHS = { morning: [5516, 3579, 5443, 5346], noon: [5346, 5866, 5913, 5512], evening: [5402, 5913, 5866] };
+// when the time of a prayer comes: until sunrise for Fajr, three quarters of an hour for the others
+const SALAT = {
+  fajr: [hadith(3366, 'hadithNow', 'mosque'), hadith(5435, 'hadithNow', 'mosque')],
+  dhuhr: [verse('2:238', 'verseNow', 'mosque')], asr: [verse('2:238', 'verseNow', 'mosque')], // « the middle prayer »
+  maghrib: [hadith('maghrib', 'hadithNow', 'mosque')], // texts of its own: salat.js
+  isha: [hadith(3366, 'hadithNow', 'mosque')],
+};
 const SAID = { morning: ['duaMorning', 'sunrise'], evening: ['duaEvening', 'moon'] };
 const count = id => DUA_THEMES.find(x => x.id === id).items.length;
 
@@ -34,9 +41,11 @@ function ofSky(sky) {
   return turns ? turns()[sky.since % 3] : null;
 }
 /** `friday`: Al-Kahf is still to be read today. `white`: the first of the days to fast, when they are near (date.js).
- *  In the answer, `special`: a day that stands out; `sky`: owed to the weather. */
-export function momentItem({ next, now, woke = 0, sky = null, friday = false, white = null }) {
+ *  `entered`: the last prayer whose time has come, { key, time }. In the answer, `special`: a day that stands out; `sky`: owed to the weather. */
+export function momentItem({ next, now, woke = 0, sky = null, friday = false, white = null, entered = null }) {
   if (+now >= woke && +now - woke < HOUR) return { ...dua('sleep', 1, 'duaWake', 'sunrise') };
+  const salat = entered && SALAT[entered.key];
+  if (salat && (entered.key === 'fajr' || now - entered.time < 45 * 60e3)) return pick(salat, dayNumber(now));
   const s = slot(next, now), h = now.getHours(), any = n => { const ref = verseNow(next, now, n); return verse(ref, verseTitle(ref, next, now)); };
   if (s === 'sleep') return SLEEP[h - 21];
   if (s === 'night') return NIGHT[h % 3] || any(turn(now) * 2);

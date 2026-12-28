@@ -385,6 +385,11 @@ const tests = {
     await white.page.click('#verseBody'); check('a tap stays on the home screen', await screen(white.page) === 'home' && white.context.pages().length === 1);
     await white.page.click('#homeSet'); check('its source is in the settings', await white.page.locator('#setDlg a[href^="https://hadeethenc.com"]').count() === 1);
     await white.context.close();
+    const isha = await card({ prayerCity: 'paris', weather: false }, { hour: 19 }), called = async (h, m) => { await isha.page.clock.setSystemTime(new Date(2026, 11, 24, h, m)); await isha.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await isha.page.waitForTimeout(250); return `${await isha.title()} ${await isha.body()}`; };
+    await shot(isha.page, 'salat-isha');
+    check('at Isha', (await isha.title()) === 'Hadith du moment' && (await isha.body()).includes('hypocrites'), await isha.body());
+    const sunset = await called(17, 20); await shot(isha.page, 'salat-maghrib'); const noon = await called(13, 5); await shot(isha.page, 'salat-dhuhr'); const later = await called(14, 0); check('at Maghrib and Dhuhr', sunset.includes('étoiles') && sunset.includes('Abou Dawoud') && noon.startsWith('Verset du moment') && await until(async () => (await called(13, 5)).includes('la plus méritoire des prières')), [sunset, noon]);
+    check('then the usual card', later !== noon && !later.includes('la plus méritoire des prières'), later); await isha.context.close();
     const wind = await card({ prayerCity: 'paris' }, { hour: 14, sky: ['partlycloudy_day', 10, 9] });
     check('in the wind', await until(async () => await wind.title() === 'Quand le vent souffle'), await wind.title()); await wind.context.close();
     const day = await card({ prayerCity: 'paris', weather: false }, { hour: 0, h: 780 }), alone = [], big = [], seen = new Set();
@@ -400,7 +405,7 @@ const tests = {
     for (const [tf, now] of [['kathir-en', 'mukhtasar-en'], ['maarif-en', 'mukhtasar-en'], ['tabari', 'tabari']]) {
       const { page: p, context } = await open({ tf }); check(`tafsir ${tf}: ${now}`, await p.locator('#tfSel').inputValue() === now, await p.locator('#tfSel').inputValue()); await context.close();
     }
-    const app = await card({ prayerCity: 'paris' }, { hour: 14, sky: ['rain', 2, 9], android: { display: 'granted', exact: 'granted' } });
+    const app = await card({ prayerCity: 'paris', woke: +new Date(2026, 11, 24, 5) }, { hour: 11, sky: ['rain', 2, 9], android: { display: 'granted', exact: 'granted' } });
     const met = () => app.page.evaluate(() => phone.calls.filter(([a, , o]) => a === 'CapacitorHttp' && o.url.includes('api.met.no')).map(([, , o]) => o.headers));
     check('asked by the Android app, which says who it is', await until(async () => await app.title() === 'Quand il pleut') && !app.weather.length && (await met()).length === 1 && /^Al-Khalil\/1\.0 .*https:/.test((await met())[0]['User-Agent']), await met());
     await app.page.clock.runFor(50 * 60e3); check('not again before it expires', (await met()).length === 1, await met());

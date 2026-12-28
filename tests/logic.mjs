@@ -5,6 +5,7 @@ import { methodNear } from '../src/prayer/cities.js';
 import { planReminders } from '../src/prayer/plan.js';
 import { DUA_THEMES } from '../src/dua/data.js';
 import { momentItem, wakingUp } from '../src/dua/moment.js';
+import { OWN } from '../src/dua/salat.js';
 import { civilDate, hijriDate, threeDays, whiteDays } from '../src/home/date.js';
 import { SKY_VERSES, TIMED, VERSES, slot } from '../src/home/verses.js';
 import { hoursOf, skyAt } from '../src/home/weather.js';
@@ -330,11 +331,18 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.equal(new Set([10, 11].map(h => Boolean(shown(h, { friday: true, white }).friday))).size, 2, 'both the same day: in turn');
   assert.deepEqual([0, 1, 2, 3].map(n => Boolean(shown(14, { friday: true, ...sky('rain', n) }).friday)), [false, true, true, false]);
   assert.ok(!shown(21, { friday: true, white }).special && !shown(8, { woke: +at(8), friday: true }).special);
+  // when a prayer comes: before the weather and the days that stand out, never before waking up
+  const called = (key, h, minutes, x = {}) => shown(h, { entered: { key, time: new Date(+at(h, x.day) - minutes * 60e3) }, ...x });
+  assert.deepEqual([called('maghrib', 17, 5).hadith, called('isha', 19, 44).hadith, called('dhuhr', 13, 0).verse, called('asr', 15, 20).verse], ['maghrib', 3366, '2:238', '2:238']);
+  assert.deepEqual([24, 25].map(day => called('fajr', 8, 80, { day }).hadith).sort(), [3366, 5435], 'Fajr: until sunrise, in turn');
+  assert.ok(called('maghrib', 17, 5, { friday: true, ...sky('rain') }).hadith === 'maghrib' && called('fajr', 7, 5, { woke: +at(7) }).dua[1] === 1);
+  for (const [key, h] of [['dhuhr', 14], ['asr', 16], ['maghrib', 18], ['isha', 20], ['sunrise', 9]]) assert.deepEqual(called(key, h, 46), shown(h), `${key}: over after three quarters of an hour`);
+  assert.ok(['ar', 'fr', 'en'].every(l => OWN.maghrib[l].title && OWN.maghrib[l].by));
   // the texts of every hadith named are in the app, in the three languages
   const texts = ['ar', 'fr', 'en'].map(l => JSON.parse(readFileSync(new URL(`../src/library/data/moment.${l}.json`, import.meta.url), 'utf8')));
-  const named = new Set([8957, 3106, 10108]); for (let d = 1; d < 29; d++) for (let h = 0; h < 24; h++) { const x = shown(h, { day: d }); if (x.hadith) named.add(x.hadith); }
+  const named = new Set([8957, 3106, 10108, 3366, 5435]); for (let d = 1; d < 29; d++) for (let h = 0; h < 24; h++) { const x = shown(h, { day: d }); if (x.hadith) named.add(x.hadith); }
   assert.deepEqual([...named].sort(), texts[0].map(h => h.id).sort());
-  for (const list of texts) assert.ok(list.every((h, i) => h.id === texts[0][i].id && h.title && h.by));
+  texts.forEach((list, i) => { for (const { id } of texts[0]) { const h = list.find(x => x.id === id) || OWN[id]?.[['ar', 'fr', 'en'][i]]; assert.ok(h?.title && h.by, `${id}`); } });
 
   // reading the weather: 12 hours before and after
   const T = 500000, hours = [...Array(25)].map(() => ['cloudy', 2, 8]), data = { from: T - 12, hours }, look = (h = 0) => skyAt(data, (T + h) * 36e5);

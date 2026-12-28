@@ -10,6 +10,7 @@ import { lookUp, skyNow } from '../home/weather.js';
 import { activeCoords } from '../prayer/screen.js';
 import { prefs, save } from '../state.js';
 import { momentItem, wakingUp } from './moment.js';
+import { OWN } from './salat.js';
 
 // counts the repetitions; nothing is saved
 function repeat(max) {
@@ -80,7 +81,7 @@ const arabicText = text => { const p = el('p', 'dua-ar', text); p.dir = 'rtl'; p
 const said = text => { const p = el('p', 'tr', text); p.lang = currentLang(); return p; };
 // a hadith comes in two versions, for small screens: with the Arabic, or the translation alone
 async function hadithCards(id, white) {
-  const code = currentLang(), [ar, own] = (await Promise.all([HADITHS.ar(), HADITHS[code]()])).map(m => m.default.find(h => h.id === id));
+  const code = currentLang(), [ar, own] = (await Promise.all([HADITHS.ar(), HADITHS[code]()])).map((m, i) => m.default.find(h => h.id === id) || OWN[id][i ? code : 'ar']);
   // its source, HadeethEnc.com, is named in the settings, with the other sources
   const card = (...nodes) => ({ ref: '', nodes: [...nodes, ...(white ? [el('b', 'days', t('whiteDates')(threeDays(new Date(white), code)))] : []), el('small', 'by', own.by)] });
   return code === 'ar' ? [card(arabicText(ar.title))] : [card(arabicText(ar.title), said(own.title)), card(said(own.title))];
@@ -105,10 +106,10 @@ function paintSky(sky) {
   if (b.hidden !== was) fitCard(); // the date may take one more line
 }
 /** For the home screen: what suits the moment and the weather, drawn when it is shown. */
-export function moment(next, friday, now = new Date()) {
+export function moment(next, friday, entered, now = new Date()) {
   if (wakingUp(now, prefs.woke)) { prefs.woke = +now; save(); }
   if (prefs.weather) lookUp(activeCoords());
-  const sky = prefs.weather ? skyNow(now) : null, m = momentItem({ next, now, woke: prefs.woke, sky, friday, white: whiteDays(now) });
+  const sky = prefs.weather ? skyNow(now) : null, m = momentItem({ next, now, woke: prefs.woke, sky, friday, white: whiteDays(now), entered });
   paintSky(sky);
   return {
     key: JSON.stringify(m), friday: m.friday,

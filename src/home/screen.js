@@ -121,7 +121,7 @@ function fridayCards(next) {
 export let cardReady = null;
 function paintCard() {
   if (!core || document.body.dataset.screen !== 'home') return;
-  const next = dayPrayers().key, now = new Date(), verse = verseNow(next, now), title = verseTitle(verse, next, now), kahf = fridayCards(next), m = moment?.(next, Boolean(kahf)), friday = !m || m.friday ? kahf : null;
+  const { key: next, entered } = dayPrayers(), now = new Date(), verse = verseNow(next, now), title = verseTitle(verse, next, now), kahf = fridayCards(next), m = moment?.(next, Boolean(kahf), entered), friday = !m || m.friday ? kahf : null;
   const key = [friday ? 'friday' : m ? m.key : verse + title, prefs.tr, prefs.lang].join();
   if (key === painted) return;
   painted = key;
