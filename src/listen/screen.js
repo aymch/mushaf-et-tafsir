@@ -17,7 +17,7 @@ import { player, onPlayer, reciter, playRange, toggle, canSkip, skip, stop, relo
 const key = () => player.status === 'idle' ? '' : `${player.s}:${player.a}`;
 const reading = () => document.body.dataset.screen === 'read' && !document.querySelector('dialog[open]');
 
-const LIBRARY = ['wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'mood', 'names', 'nawawi', 'hadiths', 'prophets'];
+const LIBRARY = ['wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'mood', 'names', 'nawawi', 'prophets'];
 let readFrom = 'home'; // the reader goes back to the screen it was opened from
 /** Where the back arrow, or the back button of the phone, leads; null: out of the app. */
 export const up = (name = document.body.dataset.screen) => (name === 'home' || name === 'lang' ? null : name === 'read' ? readFrom : name === 'duas' ? 'dua' : name === 'moods' ? 'mood' : LIBRARY.includes(name) ? 'more' : 'home');
@@ -35,7 +35,7 @@ export function showScreen(name) {
   document.body.dataset.screen = name;
   $('langScreen').hidden = name !== 'lang';
   // the "coran" edition does not have them all
-  for (const id of ['home', 'listen', 'today', 'prayer', 'more', 'wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'duas', 'mood', 'moods', 'names', 'nawawi', 'hadiths', 'prophets']) if ($(id)) $(id).hidden = name !== id;
+  for (const id of ['home', 'listen', 'today', 'prayer', 'more', 'wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'duas', 'mood', 'moods', 'names', 'nawawi', 'prophets']) if ($(id)) $(id).hidden = name !== id;
   if (name !== 'read') { stopPractice(null); closeTafsir(); }
   if (name === 'listen' && player.status === 'idle') defaultRange();
   if (document.body.dataset.move === 'in' && $(name)) $(name).scrollTop = 0; // back: where it was left

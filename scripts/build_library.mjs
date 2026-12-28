@@ -14,7 +14,7 @@ const INCOMPLETE = { fr: [4709] };
 // hadiths quoted with a name of Allah whose explanation speaks of the name itself: the others (5541, 6326) are only linked
 const EXPLAINS = [6209, 8292, 5797, 6015, 3389, 66518, 8290, 8280, 10416];
 
-// hadiths of the card of the home screen, whole in the library ("Hadiths choisis"), by the time of the day and the weather (src/dua/moment.js): the title given by the
+// hadiths of the card of the home screen, by the time of the day and the weather (src/dua/moment.js): the title given by the
 // source, which is the hadith without its narrators. 5507 is left out: its title stops before the two words it announces.
 const MOMENT = [5516, 3579, 5443, 5346, 5866, 5913, 5512, 6274, 5402, 10412, 8957, 3106, 10108];
 
@@ -36,7 +36,7 @@ for (const lang of ['ar', 'fr', 'en']) {
   const names = (await Promise.all(quoted.map(id => get(lang, id)))).filter(Boolean).map(({ id, title, text, by, about }) => ({ id, title, text, by, ...(EXPLAINS.includes(id) && { about }) }));
   writeFileSync(new URL(`nawawi.${lang}.json`, dir), JSON.stringify(nawawi, null, 1) + '\n');
   writeFileSync(new URL(`names.${lang}.json`, dir), JSON.stringify(names, null, 1) + '\n');
-  const moment = await Promise.all(MOMENT.map(id => get(lang, id)));
+  const moment = (await Promise.all(MOMENT.map(id => get(lang, id)))).map(({ id, title, by }) => ({ id, title, by }));
   writeFileSync(new URL(`moment.${lang}.json`, dir), JSON.stringify(moment, null, 1) + '\n');
   console.log(lang, nawawi.length, 'hadiths,', names.length, 'quoted');
 }

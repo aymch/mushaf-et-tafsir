@@ -5,7 +5,6 @@ import { applyLang, applyLangDefaults, currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { chrome, drawn, redraw, show, syncStudyMode } from '../reader/pages.js';
 import { translation } from '../reader/study.js';
-import { openTafsir } from '../reader/tafsir.js';
 import { leftText, openMemo, refreshMemo, todo, versesLeft } from '../memo/dashboard.js';
 import { label, size } from '../memo/passage.js';
 import { hifz } from '../memo/store.js';
@@ -89,21 +88,20 @@ export function fitCard() {
   for (const c of cards) {
     if (c !== shown) {
       $('verseTitle').replaceChildren(icon(c.icon || 'book'), c.title); $('verseRef').textContent = c.ref; $('verseBody').replaceChildren(...c.nodes);
-      box.classList.toggle('special', Boolean(c.special));
+      box.classList.toggle('special', Boolean(c.special)); $('verseOpen').disabled = !c.open;
       shown = c;
     }
     for (const size of c === cards.at(-1) ? [0, 1, 2] : [0, 1]) { box.classList.toggle('tight', size > 0); box.classList.toggle('tiny', size > 1); if (!over(1 / 5)) return; }
   }
 }
-/** The verse with its translation, then the translation alone when both would take too much room: a tap opens the verse. */
+/** The verse with its translation, then the translation alone when both would take too much room. */
 export async function verseCards([s, a], title = 'verseNow') {
   const ar = document.documentElement.lang === 'ar', p = core.vp[s - 1][a - 1], info = core.tr.find(x => x.id === prefs.tr);
   const [d, tr, notes] = await Promise.all([getPage(p), ar ? null : getTr(), !ar && info.notes ? getTrNotes(info.id) : null]);
   const v = pageVerses(d).find(x => x.k === `${s}:${a}`);
   const meaning = () => translation(tr[verseIndex(s, a)], info, notes?.[v.k] || null);
   return (ar ? [[arabicBlock(v, p)]] : [[arabicBlock(v, p), meaning()], [meaning()]]).map(nodes => ({
-    title: t(title), ref: `${surahName(s)} ${v.k} ›`, nodes,
-    open: async () => { await openReader(p); if (prefs.readCtx !== 'read') openTafsir(s, a); },
+    title: t(title), ref: `${surahName(s)} ${v.k}`, nodes,
   }));
 }
 // On Friday, until Maghrib and until it is read: the hadith about surah Al-Kahf. The usual card then comes back.
@@ -159,7 +157,7 @@ export function wireHome() {
   setInterval(() => { paintDaily(); paintCard(); }, 30000);
   addEventListener('resize', fitCard);
   document.fonts.addEventListener('loadingdone', fitCard); // a font that arrives late changes the heights
-  $('homeVerse').onclick = e => { if (!e.target.closest('.note, a')) shown?.open(); };
+  $('homeVerse').onclick = e => { if (!e.target.closest('.note, a')) shown?.open?.(); }; // only what has its page in the app: an invocation, Al-Kahf on Friday
   document.querySelectorAll('[data-pick-lang]').forEach(b => {
     b.onclick = () => chooseLang(b.dataset.pickLang);
   });

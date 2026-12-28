@@ -7,7 +7,6 @@ import { DUA_THEMES } from './data.js';
 import { threeDays, whiteDays } from '../home/date.js';
 import { fitCard, verseCards } from '../home/screen.js';
 import { lookUp, skyNow } from '../home/weather.js';
-import { FILES, openHadith } from '../library/hadiths.js';
 import { activeCoords } from '../prayer/screen.js';
 import { prefs, save } from '../state.js';
 import { momentItem, wakingUp } from './moment.js';
@@ -76,13 +75,14 @@ function renderTheme() {
 }
 
 // for the home screen: the invocations of the moment, each with what to draw
+const HADITHS = { ar: () => import('../library/data/moment.ar.json'), fr: () => import('../library/data/moment.fr.json'), en: () => import('../library/data/moment.en.json') };
 const arabicText = text => { const p = el('p', 'dua-ar', text); p.dir = 'rtl'; p.lang = 'ar'; return p; };
 const said = text => { const p = el('p', 'tr', text); p.lang = currentLang(); return p; };
 // a hadith comes in two versions, for small screens: with the Arabic, or the translation alone
 async function hadithCards(id, white) {
-  const code = currentLang(), [ar, own] = (await Promise.all([FILES.hadiths.ar(), FILES.hadiths[code]()])).map(m => m.default.find(h => h.id === id));
-  // its source, HadeethEnc.com, is named with the whole text, one tap away
-  const card = (...nodes) => ({ ref: `${t('hadithAbout')} ›`, nodes: [...nodes, ...(white ? [el('b', 'days', t('whiteDates')(threeDays(new Date(white), code)))] : []), el('small', 'by', own.by)], open: () => openHadith(id) });
+  const code = currentLang(), [ar, own] = (await Promise.all([HADITHS.ar(), HADITHS[code]()])).map(m => m.default.find(h => h.id === id));
+  // its source, HadeethEnc.com, is named in the settings, with the other sources
+  const card = (...nodes) => ({ ref: '', nodes: [...nodes, ...(white ? [el('b', 'days', t('whiteDates')(threeDays(new Date(white), code)))] : []), el('small', 'by', own.by)] });
   return code === 'ar' ? [card(arabicText(ar.title))] : [card(arabicText(ar.title), said(own.title)), card(said(own.title))];
 }
 // an invocation too long for the card keeps its translation, as verses and hadiths do: a tap opens the Arabic and the phonetics
