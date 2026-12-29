@@ -924,10 +924,12 @@ html[dir=rtl] .hs-fall{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.3) 
 .time-row input{width:auto}
 
 /* home: the three things of every day, under the goals */
-#homeGo{display:grid;grid-template-columns:1.1fr .84fr 1.3fr;gap:8px;flex:0 0 auto}
+#homeGo{display:grid;grid-template-columns:1.06fr .78fr 1.32fr;gap:8px;flex:0 0 auto}
 #homeGo button{min-height:44px;min-width:0;padding:3px 6px;gap:6px;border-radius:14px;background:var(--surface);box-shadow:var(--lift);font-size:13px;font-weight:600;line-height:1.15;text-align:start}
 #homeGo .ico{width:20px;height:20px;color:var(--gilt)}
-#homeGo small{display:block;margin-top:1px;font-size:11.5px;font-weight:500;color:var(--muted)}
+#homeGo #goNames{display:flex;align-items:center;justify-content:center;gap:4px;padding-inline:5px}
+#homeGo .names-count{flex:0 0 auto;display:grid;justify-items:center;gap:2px}
+#homeGo small{font-size:10.5px;line-height:1;font-weight:600;color:var(--muted)}
 #homeGo .ring{transform:rotate(-90deg)}
 #homeGo .ring circle{stroke-width:3.4;stroke-linecap:butt}
 #homeGo .ring circle:first-child{opacity:.25}
@@ -944,7 +946,7 @@ html[dir=rtl] .hs-fall{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.3) 
 .name-mark{margin-top:10px;min-height:44px}
 .lib-name.known .lib-num{background:var(--green);color:transparent;position:relative}
 .lib-name.known .lib-num::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:var(--surface);font-size:16px}
-@media (max-height:740px){#homeGo button{min-height:38px}#home{padding-bottom:8px}#home .home-wrap{--gap:9px}.daily{padding:8px}.daily-tiles button{padding-block:7px;gap:2px}}
+@media (max-height:740px){#homeGo button{min-height:38px}#homeGo .ring{width:17px;height:17px}#homeGo .names-count{gap:1px}#home{padding-bottom:8px}#home .home-wrap{--gap:9px}.daily{padding:8px}.daily-tiles button{padding-block:7px;gap:2px}}
 
 /* tasbih */
 #tasbih .wrap{display:flex;flex-direction:column;gap:12px}

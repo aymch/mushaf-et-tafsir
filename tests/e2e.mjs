@@ -601,16 +601,16 @@ const tests = {
   async 'the names of Allah, one after the other'() {
     const { page: p, context } = await open({ prayerCity: 'paris', weather: false }, { w: 360, hour: 10, day: 28 });
     const now = () => text(p, '#nameNow .lib-names b'), left = () => text(p, '#goNamesN'), learn = () => p.click('#nameNow .primary');
-    check('none yet', await left() === '99 à apprendre', await left());
+    check('none yet', await left() === '0/99' && (await text(p, '#goNames')).includes('Apprendre les noms d’Allah'), await left());
     await p.click('#goNames'); check('the first one, with its explanation', await now() === 'Allâh' && await until(async () => await num(p, '#nameNow .lib-tafsir') === 1 && await num(p, '#nameNow .lib-body .ar') === 1), await text(p, '#nameNow'));
     check('the button without scrolling', await p.$eval('#nameNow .primary', b => b.getBoundingClientRect().bottom < innerHeight - 90)); await shot(p, 'name-to-learn');
     await learn(); check('learnt: the next one tomorrow', (await text(p, '#nameNow')).includes('demain') && await now() === 'Allâh' && (await text(p, '#nameNow .name-head')).includes('1 sur 99'), await text(p, '#nameNow'));
     check('ticked in the list', await p.locator('.lib-name.known').count() === 1); await shot(p, 'name-learnt');
     await p.click('.name-more'); check('or now', await now() === 'Al-Ahad'); await learn(); check('one more at a time', (await text(p, '#nameNow')).includes('demain') && await now() === 'Al-Ahad');
-    await p.click('#backBtn'); check('back home, counted', await screen(p) === 'home' && await left() === '2 sur 99 appris', await left());
+    await p.click('#backBtn'); check('back home, counted', await screen(p) === 'home' && await left() === '2/99', await left());
     check('nothing cut', sound(await layout(p)), await layout(p));
     await p.clock.setSystemTime(new Date(2026, 11, 31, 9)); await p.reload(); await p.waitForSelector('#goNames'); await p.evaluate(() => document.querySelector('#splash')?.click());
-    check('kept', await until(async () => await left() === '2 sur 99 appris')); await p.click('#goNames'); check('days later: the next one, nothing late', await now() === 'Al-A‘lâ', await now());
+    check('kept', await until(async () => await left() === '2/99')); await p.click('#goNames'); check('days later: the next one, nothing late', await now() === 'Al-A‘lâ', await now());
     const card = i => p.locator('.lib-name').nth(i), tap = async i => { await card(i).locator('summary').click(); await card(i).locator('.name-mark').click(); };
     await tap(4); check('one already known, from the list', (await stored(p, 'prefs')).names.known.length === 3 && await now() === 'Al-A‘lâ' && (await card(4).locator('.name-mark').innerText()).startsWith('✓'));
     await tap(0); check('forgotten: it comes back', await until(async () => await now() === 'Allâh') && await p.locator('.lib-name.known').count() === 2, await now());

@@ -70,7 +70,7 @@ function paintKnown() {
     if (mark) mark.textContent = t(on ? 'nameForgot' : 'nameLearnt');
   }
   const n = prefs.names.known.length, ring = $('goNames').querySelector('circle:last-of-type');
-  $('goNamesN').textContent = t('namesKnown')(n);
+  $('goNamesN').textContent = `${n}/${NAMES.length}`;
   ring.setAttribute('stroke-dasharray', `${n} 99`); ring.style.display = n ? '' : 'none';
 }
 const today = () => new Date().toDateString();
