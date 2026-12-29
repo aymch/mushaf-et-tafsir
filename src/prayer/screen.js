@@ -378,22 +378,31 @@ function stopCompass() {
   if (!compassActive) return;
   compassActive = false;
   hasAbsolute = false;
+  heading = null;
   wasAligned = false;
   window.removeEventListener('deviceorientationabsolute', onAbsOrientation);
   window.removeEventListener('deviceorientation', onRelOrientation);
 }
 
+// Android gives the compass without asking. The iPhone asks, at a tap: only the first time by our button,
+// then (prefs.compass) at the tap that opens the Qibla.
+const mustAsk = () => typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
 function startCompass(btn) {
   const attach = () => {
-    if (compassActive) return;
+    if (compassActive || !btn.isConnected || document.body.dataset.screen !== 'prayer') return; // left in the meantime
     compassActive = true;
     hasAbsolute = false;
     window.addEventListener('deviceorientationabsolute', onAbsOrientation);
     window.addEventListener('deviceorientation', onRelOrientation);
-    if (btn) btn.textContent = t('prCompassOn');
+    btn.hidden = true;
+    setTimeout(() => { // a phone without a compass: the angle only
+      const box = document.querySelector('#qiblaNone');
+      if (box && compassActive && heading === null) box.hidden = false;
+    }, 3000);
   };
-  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+  if (mustAsk()) {
     DeviceOrientationEvent.requestPermission().then(res => {
+      if (prefs.compass !== (res === 'granted')) { prefs.compass = res === 'granted'; save(); }
       if (res === 'granted') attach();
     }).catch(() => {});
   } else {
@@ -481,13 +490,15 @@ function renderQibla(host) {
   headingAngle.id = 'qiblaHeading';
   stats.append(targetAngle, headingAngle);
 
-  const btn = el('button', 'primary', compassActive ? t('prCompassOn') : t('prCompassBtn'));
-  btn.type = 'button';
+  const btn = el('button', 'primary', t('prCompassBtn')), none = el('p', 'hint', t('prCompassNone'));
+  btn.type = 'button'; btn.hidden = compassActive;
+  none.id = 'qiblaNone'; none.hidden = true;
   btn.onclick = () => startCompass(btn);
 
-  wrap.append(compass, alignedBadge, stats, el('p', 'hint', t('prQiblaHint')), btn, makeGpsButton('wide'));
+  wrap.append(compass, alignedBadge, stats, none, el('p', 'hint', t('prQiblaHint')), btn, makeGpsButton('wide'));
   host.replaceChildren(wrap);
   updateCompassDom(qiblaDeg);
+  if (!mustAsk() || prefs.compass) startCompass(btn);
 }
 
 function renderMosques(host, force = false) {
@@ -569,6 +580,7 @@ function renderPrayer() {
     return b;
   }));
 
+  if (activeTab !== 'qibla') stopCompass();
   if (!activeCoords()) renderAsk(host);
   else if (activeTab === 'times') renderTimes(host);
   else if (activeTab === 'qibla') renderQibla(host);

@@ -924,9 +924,26 @@ html[dir=rtl] .hs-fall{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.3) 
 .time-row input{width:auto}
 
 /* home: the three things of every day, under the goals */
-#homeGo{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;flex:0 0 auto}
+#homeGo{display:grid;grid-template-columns:1.1fr .84fr 1.3fr;gap:8px;flex:0 0 auto}
 #homeGo button{min-height:44px;min-width:0;padding:3px 6px;gap:6px;border-radius:14px;background:var(--surface);box-shadow:var(--lift);font-size:13px;font-weight:600;line-height:1.15;text-align:start}
 #homeGo .ico{width:20px;height:20px;color:var(--gilt)}
+#homeGo small{display:block;margin-top:1px;font-size:11.5px;font-weight:500;color:var(--muted)}
+#homeGo .ring{transform:rotate(-90deg)}
+#homeGo .ring circle{stroke-width:3.4;stroke-linecap:butt}
+#homeGo .ring circle:first-child{opacity:.25}
+#nameNow{margin:0 0 14px;padding:14px}
+.name-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0}
+.name-head b{color:var(--green)}.name-head small{color:var(--muted)}
+#nameNow progress{height:6px}
+.name-line{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+.name-line .lib-names b,.name-line .lib-names small{display:block}
+.name-line .lib-names small{color:var(--muted);line-height:1.4}
+.name-line .lib-ar{font:34px/1.7 var(--arab);color:var(--green)}
+#nameNow>button{width:100%;min-height:46px}
+.name-done{margin:0 0 8px;font-weight:600;color:var(--green)}
+.name-mark{margin-top:10px;min-height:44px}
+.lib-name.known .lib-num{background:var(--green);color:transparent;position:relative}
+.lib-name.known .lib-num::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:var(--surface);font-size:16px}
 @media (max-height:740px){#homeGo button{min-height:38px}#home{padding-bottom:8px}#home .home-wrap{--gap:9px}.daily{padding:8px}.daily-tiles button{padding-block:7px;gap:2px}}
 
 /* tasbih */

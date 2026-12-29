@@ -17,6 +17,6 @@ export function wireMore() {
   wireProphets(); wireOmra(); wireDua(); wireMood(); wireLearn(); wireHadiths(); wireNames(); wireGuides(); wireTasbih();
   setMoment(moment);
   $('hubMore').onclick = () => showScreen('more');
-  $('goTasbih').onclick = () => showScreen('tasbih'); $('goMood').onclick = () => showScreen('mood'); // on the home screen, as goAdhkar (dua/screen.js)
+  $('goTasbih').onclick = () => showScreen('tasbih'); $('goNames').onclick = () => showScreen('names'); // on the home screen, as goAdhkar (dua/screen.js)
   document.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => showScreen(b.dataset.more); });
 }

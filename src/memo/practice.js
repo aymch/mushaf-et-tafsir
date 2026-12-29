@@ -266,11 +266,16 @@ export function wireMemo() {
   });
   document.addEventListener('memochange', () => { if (practice && hifz.items[practice.id]) paintKnown(); });
   document.addEventListener('acquired', () => { if (practice) toast(t('passageKnown')); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMemo(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMemo(); else if (isListening()) stopVoice(); });
   refreshMemo();
-  $('memoListen').onclick = () => {
+  $('memoListen').onclick = async () => {
     const r = hifz.items[practice.id];
     if (!r) return;
+    // the microphone would hear the reciter, and the phone is silent while it listens
+    if (isWhisperRecording()) stopWhisperRecording();
+    if (isListening()) await stopVoice();
+    syncVoiceButtons();
+    if (!practice) return;
     const all = byPage(r) ? partVerses(r, page) : span(r); // page by page: the one on the screen
     toggleParts(surahsOf(all[0], all.at(-1)));
   };
@@ -415,6 +420,7 @@ export function wireMemo() {
         });
         return;
       }
+      if (!isListening()) stop(); // the reciter
       startVoice({
         onState: on => {
           vb.setAttribute('aria-pressed', String(on));

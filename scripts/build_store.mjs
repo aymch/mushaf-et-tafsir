@@ -1,5 +1,6 @@
 // Images for the Google Play page: icon, banner, and screenshots of the real app in the three languages.
 // Run: npm run build && node scripts/build_store.mjs → store/. Texts of the page: docs/FICHE_STORE.md.
+import { NAMES } from '../src/library/names.js';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
@@ -33,7 +34,7 @@ for (const lang of ['fr', 'en', 'ar']) {
   const context = await browser.newContext({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true, timezoneId: zones[lang], reducedMotion: 'reduce' }), p = await context.newPage();
   await p.clock.install({ time: new Date('2027-01-12T09:20:00Z') });
   await p.addInitScript(x => { if (!localStorage.length) localStorage.setItem('CapacitorStorage.mushaf-prefs-v1', JSON.stringify(x)); },
-    { weather: true, tips: ['tafsir', 'free', 'memo'], lang, rev: 2, page: 293, theme: 'light', readCtx: 'tafsir', prayerCity: cities[lang], prayerMethod: methods[lang], tr: lang === 'en' ? 'en1' : 'fr1', tf: { fr: 'mukhtasar-fr', en: 'mukhtasar-en', ar: 'saadi' }[lang] });
+    { weather: true, tips: ['tafsir', 'free', 'memo'], lang, rev: 2, page: 293, theme: 'light', readCtx: 'tafsir', prayerCity: cities[lang], prayerMethod: methods[lang], names: { known: NAMES.slice(0, 12).map(n => n.ph), on: '' }, tr: lang === 'en' ? 'en1' : 'fr1', tf: { fr: 'mukhtasar-fr', en: 'mukhtasar-en', ar: 'saadi' }[lang] });
   // an example of weather, the same for every picture
   await p.route('https://api.met.no/**', r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ properties: { timeseries: Array.from({ length: 24 }, (_, i) => ({
     time: new Date(Date.parse('2027-01-12T09:00:00Z') + i * 36e5).toISOString(), data: { instant: { details: { wind_speed: 2, air_temperature: lang === 'ar' ? 24 : 11 } }, next_1_hours: { summary: { symbol_code: 'partlycloudy_day' } } },

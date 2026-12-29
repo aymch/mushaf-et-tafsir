@@ -373,6 +373,7 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
 // names of Allah: each one is found in the verse shown with it (when the data has been built)
 {
   assert.equal(NAMES.length, 99);
+  assert.equal(new Set(NAMES.map(n => n.ph)).size, 99); // the names learnt are kept by it
   assert.ok(NAMES.every((n, i) => Boolean(n.verse) === (i < FROM_QURAN || n.ph === 'Ar-Rabb')));
   assert.deepEqual(Object.keys(EXPLAINED), NAMES.filter(n => n.verse).map(n => n.ph));
   const dir = new URL('../public/data/p/', import.meta.url), words = {};

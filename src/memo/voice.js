@@ -1,11 +1,15 @@
 // Arabic voice recognition (ar-SA) to track Hifdh recitation silently in the background.
 // Never opens Google's popup dialog on Android (uses popup: false with persistent listeners,
 // onEndOfSpeech -> onResults synchronization, and an isListening() watchdog so pauses never kill the mic).
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import { normalizeAr, skeletonAr, wordSimilarity, wordsMatch } from './align.js';
 
 export { normalizeAr, skeletonAr, wordSimilarity, wordsMatch };
+
+// Android plays a beep each time the recognition starts, that is after every pause: no sound while it listens (HushPlugin.java)
+const Hush = registerPlugin('Hush');
+const hush = on => (Capacitor.getPlatform() === 'android' ? withTimeout(Hush.set({ on }), 500) : null);
 
 let wantListening = false;
 let sessionGen = 0;
@@ -179,6 +183,7 @@ async function beginNativeSession(gen) {
   }, 950);
 
   emitState(true);
+  await hush(true);
   await launchNativeStart(gen);
 }
 
@@ -278,7 +283,8 @@ export async function stopVoice() {
   emitState(false);
 
   if (wasNative) {
-    await withTimeout(SpeechRecognition.stop(), 800);
+    await withTimeout(SpeechRecognition.stop(), 800); // long enough for its last beep
+    if (!wantListening) await hush(false);
     await clearNativeListeners();
   } else if (prevWeb) {
     try { prevWeb.onend = null; prevWeb.onerror = null; prevWeb.stop(); } catch {}

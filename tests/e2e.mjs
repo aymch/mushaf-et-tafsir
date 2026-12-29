@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { NAMES } from '../src/library/names.js';
 import { CITIES } from '../src/prayer/cities.js';
 import { MUEZZINS } from '../src/prayer/voices.js';
 import { colourFont } from './colourfont.mjs';
@@ -89,6 +90,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
     Playback: { update() {}, stop() {}, addListener() {} }, App: { addListener() {}, exitApp() {} },
     Place: { find: () => typeof phone.granted.place === 'object' ? phone.granted.place : { refused: phone.granted.place || 'DENIED' }, settings() {} },
     Adhan: { set: o => { phone.adhans = o.list; return { exact: phone.granted.exact === 'granted' }; } },
+    Hush: { set() {} }, SpeechRecognition: { addListener() {}, removeAllListeners() {}, available: () => ({ available: true }), checkPermissions: () => ({ speechRecognition: 'granted' }), start() {}, stop() {}, isListening: () => ({ listening: false }) },
     StatusBar: { setOverlaysWebView() {} }, SystemBars: { hide() {}, show() {}, setStyle() {} },
     Filesystem: { getUri: () => ({ uri: 'file:///data/recitations' }), readdir: o => ({ files: o.path === 'recitations' ? (phone.granted.kept || []).map(name => ({ name, type: 'directory', size: 0 })) : Object.keys(phone.files).filter(f => f.startsWith(o.path + '/')).map(f => ({ name: f.split('/')[1], type: 'file', size: phone.files[f] })) }), rmdir() {}, addListener() {}, mkdir() {},
       stat: o => o.path in phone.files ? { size: phone.files[o.path] } : { refused: 'NONE' }, deleteFile: o => { delete phone.files[o.path]; }, rename: o => { phone.files[o.to] = phone.files[o.from]; delete phone.files[o.from]; },
@@ -571,7 +573,7 @@ const tests = {
     check('box unticked: stops at the end', await until(async () => audio.some(u => u.endsWith('/6225.mp3')) && await p.locator('#mini').isHidden()) && !audio.some(u => u.endsWith('/6226.mp3')), audio);
     await context.close();
   },
-  async 'adhkar, tasbih and mood from the home screen'() {
+  async 'adhkar, tasbih and names from the home screen'() {
     const { page: p, context } = await open({ prayerCity: 'paris', weather: false }, { w: 360, hour: 8, day: 28 });
     const label = () => text(p, '#goAdhkar'), at = async (h, m = 0) => { await p.clock.setSystemTime(new Date(2026, 11, 28, h, m)); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(150); return label(); };
     const said = [await at(8), await at(15), await at(18), await at(22), await at(8)];
@@ -594,8 +596,55 @@ const tests = {
     await p.selectOption('#tsWhat', 'istighfar'); check('other words: from zero, with their source', await text(p, '#tsCount') === '0' && (await text(p, '#tsText')).includes('6307'), await text(p, '#tsText'));
     await p.click('#tsTap'); await p.click('#tsReset'); check('back to zero', await text(p, '#tsCount') === '0');
     await p.click('#backBtn'); check('opened from the library: back to it', await screen(p) === 'more');
-    await p.click('#tabs [data-screen=home]'); await p.click('#goMood'); await p.click('[data-mood=lost]'); await p.click('#backBtn'); await p.click('#backBtn');
-    check('feelings: back home in two steps', await screen(p) === 'home'); await context.close();
+    await context.close();
+  },
+  async 'the names of Allah, one after the other'() {
+    const { page: p, context } = await open({ prayerCity: 'paris', weather: false }, { w: 360, hour: 10, day: 28 });
+    const now = () => text(p, '#nameNow .lib-names b'), left = () => text(p, '#goNamesN'), learn = () => p.click('#nameNow .primary');
+    check('none yet', await left() === '99 à apprendre', await left());
+    await p.click('#goNames'); check('the first one, with its explanation', await now() === 'Allâh' && await until(async () => await num(p, '#nameNow .lib-tafsir') === 1 && await num(p, '#nameNow .lib-body .ar') === 1), await text(p, '#nameNow'));
+    check('the button without scrolling', await p.$eval('#nameNow .primary', b => b.getBoundingClientRect().bottom < innerHeight - 90)); await shot(p, 'name-to-learn');
+    await learn(); check('learnt: the next one tomorrow', (await text(p, '#nameNow')).includes('demain') && await now() === 'Allâh' && (await text(p, '#nameNow .name-head')).includes('1 sur 99'), await text(p, '#nameNow'));
+    check('ticked in the list', await p.locator('.lib-name.known').count() === 1); await shot(p, 'name-learnt');
+    await p.click('.name-more'); check('or now', await now() === 'Al-Ahad'); await learn(); check('one more at a time', (await text(p, '#nameNow')).includes('demain') && await now() === 'Al-Ahad');
+    await p.click('#backBtn'); check('back home, counted', await screen(p) === 'home' && await left() === '2 sur 99 appris', await left());
+    check('nothing cut', sound(await layout(p)), await layout(p));
+    await p.clock.setSystemTime(new Date(2026, 11, 31, 9)); await p.reload(); await p.waitForSelector('#goNames'); await p.evaluate(() => document.querySelector('#splash')?.click());
+    check('kept', await until(async () => await left() === '2 sur 99 appris')); await p.click('#goNames'); check('days later: the next one, nothing late', await now() === 'Al-A‘lâ', await now());
+    const card = i => p.locator('.lib-name').nth(i), tap = async i => { await card(i).locator('summary').click(); await card(i).locator('.name-mark').click(); };
+    await tap(4); check('one already known, from the list', (await stored(p, 'prefs')).names.known.length === 3 && await now() === 'Al-A‘lâ' && (await card(4).locator('.name-mark').innerText()).startsWith('✓'));
+    await tap(0); check('forgotten: it comes back', await until(async () => await now() === 'Allâh') && await p.locator('.lib-name.known').count() === 2, await now());
+    await context.close();
+    const all = NAMES.map(n => n.ph), { page: q, context: last } = await open({ prayerCity: 'paris', lang: 'ar', names: { known: all.slice(1), on: '' } }, { w: 360 });
+    await q.click('#goNames'); await q.click('#nameNow .primary'); check('all of them', (await text(q, '#nameNow')).includes('التسعة والتسعين') && !await num(q, '#nameNow > button'), await text(q, '#nameNow'));
+    check('Arabic: nothing cut', sound(await layout(q)), await layout(q)); await last.close();
+  },
+  async 'the compass starts by itself'() {
+    const turn = q => q.evaluate(() => window.dispatchEvent(new window.DeviceOrientationEvent('deviceorientationabsolute', { alpha: 90 })));
+    const { page: p, context } = await open({ prayerCity: 'paris' }, { android: { display: 'denied' } });
+    for (const time of ['first', 'second']) {
+      await p.click('#homeQibla'); await turn(p);
+      check(`${time} time: no button, the heading`, (await text(p, '#qiblaHeading')).includes('270') && !await p.locator('#qiblaBox .primary').isVisible(), await text(p, '#qiblaBox'));
+      await p.locator('#prayerTabs button').first().click(); await turn(p); await p.locator('#prayerTabs button').nth(1).click(); await turn(p);
+      check('and from the tabs', (await text(p, '#qiblaHeading')).includes('270')); await home(p);
+    }
+    await p.click('#homeQibla'); check('a phone without a compass says so', await until(() => p.locator('#qiblaNone').isVisible())); await context.close();
+    const { page: i, context: iphone } = await open({ prayerCity: 'paris' });
+    await i.evaluate(() => { window.askedFor = 0; window.DeviceOrientationEvent.requestPermission = async () => { window.askedFor++; return 'granted'; }; });
+    await i.click('#homeQibla'); check('iPhone: the button, once', await i.locator('#qiblaBox .primary').isVisible() && await i.evaluate(() => window.askedFor) === 0);
+    await i.click('#qiblaBox .primary'); check('allowed', await until(async () => !await i.locator('#qiblaBox .primary').isVisible()));
+    await home(i); await i.click('#homeQibla'); check('then without it', await until(async () => !await i.locator('#qiblaBox .primary').isVisible()) && await i.evaluate(() => window.askedFor) === 2); await iphone.close();
+  },
+  async 'reciting without the beeps of the phone'() {
+    const { page: p, context } = await open({ page: 604 }, { android: { display: 'denied' } });
+    const said = () => p.evaluate(() => phone.calls.filter(([a, m]) => a === 'Hush' || a === 'SpeechRecognition' && m === 'start').map(([a, , o]) => a === 'Hush' ? (o.on ? 'off' : 'on') : 'listen'));
+    await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mU', 'page'); await p.click('#addForm .primary');
+    await p.locator('#goalList .open').last().click(); await p.waitForSelector('#memoBar:not([hidden])');
+    await p.click('#memoVoice'); check('silent before the first start, and through the next ones', await until(async () => (await said()).filter(x => x === 'listen').length >= 2) && (await said())[0] === 'off' && !(await said()).includes('on'), await said());
+    await p.click('#memoVoice'); check('stopped: the sound is back', await until(async () => (await said()).at(-1) === 'on') && await p.getAttribute('#memoVoice', 'aria-pressed') === 'false', await said());
+    await p.click('#memoVoice'); await until(async () => (await said()).at(-1) === 'listen'); await p.click('#memoListen');
+    check('listening to the reciter: the microphone stops, the sound comes back', await until(async () => (await said()).at(-1) === 'on') && await until(() => p.evaluate(() => phone.calls.some(([a, m]) => a === 'Playback' && m === 'update'))), await said());
+    await context.close();
   },
   async 'reading left unfinished in the evening'() {
     const evenings = q => q.evaluate(() => Object.values(phone.pending).filter(n => n.id >= 2000).map(n => ({ ...n, at: new Date(n.schedule.at) })).map(n => ({ ...n, when: `${n.at.getDate()} ${n.at.getHours()}:${n.at.getMinutes()}` })));
