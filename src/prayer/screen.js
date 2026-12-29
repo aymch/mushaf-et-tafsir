@@ -202,7 +202,7 @@ const PRAYER_NAMES = {
   isha: { fr: '‘Isha', en: '‘Isha', ar: 'العشاء' },
 };
 
-// for the home screen: the prayers of the day, the next one and the minutes left;
+// for the home screen: the prayers of the day, the next one and its time;
 // without a place, only a rough moment of the day, to choose the invocation
 export function dayPrayers() {
   const now = new Date();
@@ -212,7 +212,8 @@ export function dayPrayers() {
   }
   const { loc, list, next } = computeSchedule(now), name = key => PRAYER_NAMES[key][currentLang()] || PRAYER_NAMES[key].fr;
   return {
-    key: next.key, entered: list.filter(x => x.time <= now).at(-1), place: loc.label, name: name(next.key), minutes: Math.ceil((next.time - now) / 60000),
+    key: next.key, entered: list.filter(x => x.time <= now).at(-1), place: loc.label, name: name(next.key), at: next.time,
+    sun: Object.fromEntries(list.filter(x => ['fajr', 'sunrise', 'maghrib'].includes(x.key)).map(x => [x.key, x.time])),
     list: list.filter(x => x.key !== 'sunrise').map(x => ({ name: name(x.key), time: fmtTime(x.time), next: x.key === next.key })),
   };
 }

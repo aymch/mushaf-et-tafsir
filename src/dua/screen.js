@@ -5,7 +5,8 @@ import { showScreen } from '../listen/screen.js';
 import { verses } from '../library/verse.js';
 import { DUA_THEMES } from './data.js';
 import { threeDays, whiteDays } from '../home/date.js';
-import { fitCard, verseCards } from '../home/screen.js';
+import { setWeather } from '../home/hero.js';
+import { verseCard } from '../home/screen.js';
 import { lookUp, skyNow } from '../home/weather.js';
 import { activeCoords } from '../prayer/screen.js';
 import { prefs, save } from '../state.js';
@@ -79,23 +80,21 @@ function renderTheme() {
 const HADITHS = { ar: () => import('../library/data/moment.ar.json'), fr: () => import('../library/data/moment.fr.json'), en: () => import('../library/data/moment.en.json') };
 const arabicText = text => { const p = el('p', 'dua-ar', text); p.dir = 'rtl'; p.lang = 'ar'; return p; };
 const said = text => { const p = el('p', 'tr', text); p.lang = currentLang(); return p; };
-// a hadith comes in two versions, for small screens: with the Arabic, or the translation alone
-async function hadithCards(id, white) {
+async function hadithCard(id, white) {
   const code = currentLang(), [ar, own] = (await Promise.all([HADITHS.ar(), HADITHS[code]()])).map((m, i) => m.default.find(h => h.id === id) || OWN[id][i ? code : 'ar']);
   // its source, HadeethEnc.com, is named in the settings, with the other sources
-  const card = (...nodes) => ({ ref: '', nodes: [...nodes, ...(white ? [el('b', 'days', t('whiteDates')(threeDays(new Date(white), code)))] : []), el('small', 'by', own.by)] });
-  return code === 'ar' ? [card(arabicText(ar.title))] : [card(arabicText(ar.title), said(own.title)), card(said(own.title))];
+  return { ref: '', nodes: [arabicText(ar.title), ...(code === 'ar' ? [] : [said(own.title)]), ...(white ? [el('b', 'days', t('whiteDates')(threeDays(new Date(white), code)))] : []), el('small', 'by', own.by)] };
 }
-// on a screen too small for both, the translation alone, as for verses and hadiths: a tap opens the Arabic and the phonetics
-function duaCards([theme, n]) {
+// a tap opens the invocation, with its phonetics
+function homeDua([theme, n]) {
   const code = currentLang(), item = DUA_THEMES.find(x => x.id === theme).items[n];
   const [book] = (item.src[code] || item.src.fr).split(' · '); // the others, and the translator, are named on the screen it opens
-  const ar = arabicText(item.ar), card = (...nodes) => ({ ref: `${book} ›`, nodes, open: () => openTheme(theme) });
-  return code === 'ar' ? [card(ar)] : [card(ar, said(item[code] || item.fr)), card(said(item[code] || item.fr))];
+  return { ref: `${book} ›`, nodes: [arabicText(item.ar), ...(code === 'ar' ? [] : [said(item[code] || item.fr)])], open: () => openTheme(theme) };
 }
-// beside the date: the sky and the temperature. A tap leads to the setting, where the source of the weather is named.
+// at the top of the home screen: the sky, and the temperature beside the town. A tap leads to the setting, where the source of the weather is named.
 function paintSky(sky) {
-  const b = $('homeSky'), was = b.hidden;
+  const b = $('homeSky');
+  setWeather(sky?.drawing || '');
   b.hidden = !sky;
   if (sky) {
     const temp = el('b', '', `${new Intl.NumberFormat(currentLang(), { useGrouping: false }).format(sky.temp)}°`);
@@ -103,7 +102,6 @@ function paintSky(sky) {
     b.replaceChildren(icon(sky.drawing), temp);
     b.setAttribute('aria-label', `${t('skyNames')[sky.drawing]}, ${temp.textContent}`);
   }
-  if (b.hidden !== was) fitCard(); // the date may take one more line
 }
 /** For the home screen: what suits the moment and the weather, drawn when it is shown. */
 export function moment(next, friday, entered, now = new Date()) {
@@ -113,8 +111,7 @@ export function moment(next, friday, entered, now = new Date()) {
   paintSky(sky);
   return {
     key: JSON.stringify(m), friday: m.friday,
-    draw: async () => (m.dua ? duaCards(m.dua) : m.hadith ? await hadithCards(m.hadith, m.white) : await verseCards(m.verse.split(':').map(Number)))
-      .map(c => ({ ...c, title: t(m.title), icon: m.icon, special: m.special })),
+    draw: async () => ({ ...(m.dua ? homeDua(m.dua) : m.hadith ? await hadithCard(m.hadith, m.white) : await verseCard(m.verse.split(':').map(Number))), title: t(m.title), icon: m.icon, special: m.special }),
   };
 }
 

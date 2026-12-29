@@ -14,6 +14,7 @@ import { readNow } from '../today/screen.js';
 import { reading, surahs, today, unitName } from '../today/store.js';
 import { KAHF, readSurah, surahsLine } from '../today/surahs.js';
 import { civilDate, hijriDate } from './date.js';
+import { paintHero, wireHero } from './hero.js';
 import { FRIDAY_HADITH } from './friday.js';
 import { prefs } from '../state.js';
 import { arabicBlock } from '../ui/elements.js';
@@ -61,16 +62,16 @@ function paintDaily() {
   $('dailyMemoBar').max = total || 1; $('dailyMemoBar').value = total - left;
   $('dailyMemoLeft').textContent = list.length ? leftText(list, true) : t('dailyChoose');
   const pr = dayPrayers();
+  paintHero(pr);
+  $('prayerPlace').textContent = pr.place || '';
   $('prayerDay').hidden = !pr.place; $('homeCity').hidden = Boolean(pr.place);
   if (!pr.place) {
-    $('prayerPlace').replaceChildren(icon('mosque'), t('prTimesTitle'));
+    $('prayerHead').replaceChildren(icon('mosque'), t('prTimesTitle'));
     const why = isLocating() ? 'prLocating' : { OFF: 'prGpsOffShort', DENIED: 'prGpsDeniedShort', TIMEOUT: 'prGpsLost' }[placeTrouble()];
     $('prayerNext').textContent = why ? t(why) : ''; $('cityFind').disabled = isLocating();
     return;
   }
-  const h = Math.floor(pr.minutes / 60), m = pr.minutes % 60;
-  $('prayerPlace').replaceChildren(icon('mosque'), pr.place);
-  $('prayerNext').textContent = `${pr.name} ${t('inTime')(h, m)}`;
+  $('prayerHead').replaceChildren(); $('prayerNext').textContent = '';
   $('prayerDay').replaceChildren(...pr.list.map(x => {
     const cell = el('span', x.next ? 'next' : '');
     cell.append(el('small', '', x.name), el('b', '', x.time));
@@ -81,64 +82,57 @@ function paintDaily() {
 // The card of the moment, another one every hour: an invocation, a hadith or a verse in the full edition, a verse otherwise.
 let moment = null; // given by src/more.js, absent from the "coran" edition
 export const setMoment = f => { moment = f; };
-let cards = [], shown = null, painted = '';
+let shown = null, painted = '';
 
-// Always there and always whole. `cards` are the versions of one text, the fullest first (the Arabic with its translation), each in
-// smaller and smaller type: the first one that keeps the home screen on one screen; failing that the last, and the screen scrolls.
+// Always there and always whole, the Arabic with its translation: in smaller and smaller type until the home screen stays on one
+// screen; on a very small one, it scrolls.
 export function fitCard() {
-  const home = $('home'), box = $('homeVerse'), over = () => home.scrollHeight > home.clientHeight + 1;
-  box.hidden = !cards.length;
-  if (home.hidden || !cards.length) return;
-  for (const c of cards) {
-    if (c !== shown) {
-      $('verseTitle').replaceChildren(icon(c.icon || 'book'), c.title); $('verseRef').textContent = c.ref; $('verseBody').replaceChildren(...c.nodes);
-      box.classList.toggle('special', Boolean(c.special)); $('verseOpen').disabled = !c.open;
-      shown = c;
-    }
-    for (const size of [0, 1, 2]) { box.classList.toggle('tight', size > 0); box.classList.toggle('tiny', size > 1); if (!over()) return; }
+  const home = $('home'), box = $('homeVerse');
+  box.hidden = !shown;
+  if (home.hidden || !shown) return;
+  for (const size of [0, 1, 2]) {
+    box.classList.toggle('tight', size > 0); box.classList.toggle('tiny', size > 1);
+    if (home.scrollHeight <= home.clientHeight + 1) return;
   }
 }
-/** The verse with its translation, then the translation alone, for a screen too small for both. */
-export async function verseCards([s, a], title = 'verseNow') {
+function putCard(c) {
+  shown = c;
+  $('verseTitle').replaceChildren(icon(c.icon || 'book'), c.title); $('verseRef').textContent = c.ref; $('verseBody').replaceChildren(...c.nodes);
+  $('homeVerse').classList.toggle('special', Boolean(c.special)); $('verseOpen').disabled = !c.open;
+  fitCard();
+}
+/** The verse with its translation. */
+export async function verseCard([s, a], title = 'verseNow') {
   const ar = document.documentElement.lang === 'ar', p = core.vp[s - 1][a - 1], info = core.tr.find(x => x.id === prefs.tr);
   const [d, tr, notes] = await Promise.all([getPage(p), ar ? null : getTr(), !ar && info.notes ? getTrNotes(info.id) : null]);
-  const v = pageVerses(d).find(x => x.k === `${s}:${a}`);
-  const meaning = () => translation(tr[verseIndex(s, a)], info, notes?.[v.k] || null);
-  return (ar ? [[arabicBlock(v, p)]] : [[arabicBlock(v, p), meaning()], [meaning()]]).map(nodes => ({
-    title: t(title), ref: `${surahName(s)} ${v.k}`, nodes,
-  }));
+  const v = pageVerses(d).find(x => x.k === `${s}:${a}`), nodes = [arabicBlock(v, p)];
+  if (!ar) nodes.push(translation(tr[verseIndex(s, a)], info, notes?.[v.k] || null));
+  return { title: t(title), ref: `${surahName(s)} ${v.k}`, nodes };
 }
 // On Friday, until Maghrib and until it is read: the hadith about surah Al-Kahf. The usual card then comes back.
-// Two versions, for small screens: with the Arabic, or the translation alone.
-function fridayCards(next) {
+function fridayCard(next) {
   if (!isFriday(today()) || next === 'isha' || (next === 'fajr' && new Date().getHours() >= 12) || surahs().some(g => g.s === KAHF && !g.a && g.done)) return null;
-  const card = (...parts) => {
-    const box = el('div', 'friday');
-    box.append(...parts, el('small', '', t('fridaySource')));
-    return { special: true, title: t('fridayTitle'), ref: `${surahName(KAHF)} ›`, nodes: [box], open: () => readSurah(KAHF) };
-  };
-  const ar = el('p', 'dua-ar', FRIDAY_HADITH); ar.dir = 'rtl'; ar.lang = 'ar';
-  if (currentLang() === 'ar') return [card(ar)];
-  return [card(ar, el('p', 'dua-tr', t('fridayText'))), card(el('p', 'dua-tr', t('fridayText')))];
+  const box = el('div', 'friday'), ar = el('p', 'dua-ar', FRIDAY_HADITH); ar.dir = 'rtl'; ar.lang = 'ar';
+  box.append(ar, ...(currentLang() === 'ar' ? [] : [el('p', 'dua-tr', t('fridayText'))]), el('small', '', t('fridaySource')));
+  return { special: true, title: t('fridayTitle'), ref: `${surahName(KAHF)} ›`, nodes: [box], open: () => readSurah(KAHF) };
 }
 /** The card of the moment, once drawn. */
 export let cardReady = null;
 function paintCard() {
   if (!core || document.body.dataset.screen !== 'home') return;
-  const { key: next, entered } = dayPrayers(), now = new Date(), verse = verseNow(next, now), title = verseTitle(verse, next, now), kahf = fridayCards(next), m = moment?.(next, Boolean(kahf), entered), friday = !m || m.friday ? kahf : null;
+  const { key: next, entered } = dayPrayers(), now = new Date(), verse = verseNow(next, now), title = verseTitle(verse, next, now), kahf = fridayCard(next), m = moment?.(next, Boolean(kahf), entered), friday = !m || m.friday ? kahf : null;
   const key = [friday ? 'friday' : m ? m.key : verse + title, prefs.tr, prefs.lang].join();
   if (key === painted) return;
   painted = key;
-  cardReady = drawCard(key, () => friday || (m ? m.draw() : verseCards(verse.split(':').map(Number), title)));
+  cardReady = drawCard(key, () => friday || (m ? m.draw() : verseCard(verse.split(':').map(Number), title)));
 }
 async function drawCard(key, draw) {
   try {
-    const list = await draw();
+    const card = await draw();
     if (key !== painted) return;
-    cards = list;
-    fitCard();
+    putCard(card);
     document.fonts.ready.then(fitCard); // the text may still grow when its font arrives
-  } catch (e) { console.warn(e); painted = ''; cards = []; $('homeVerse').hidden = true; }
+  } catch (e) { console.warn(e); painted = ''; shown = null; $('homeVerse').hidden = true; }
 }
 function openReader(p = prefs.page) {
   showScreen('read');
@@ -147,10 +141,11 @@ function openReader(p = prefs.page) {
 }
 
 export function wireHome() {
+  wireHero(() => { paintDaily(); paintCard(); });
   $('dailyOpen').onclick = $('dailyMemo').onclick = () => showScreen('today');
   $('dailyRead').onclick = () => (reading().set ? readNow() : showScreen('today'));
   $('dailySurah').onclick = () => { surahsLine()?.open(); };
-  for (const [id, tab] of [['homePrayer', 'times'], ['homeQibla', 'qibla'], ['homeMosques', 'mosques']]) $(id).onclick = () => { setPrayerTab(tab); showScreen('prayer'); };
+  for (const [id, tab] of [['homePrayer', 'times'], ['homeNext', 'times'], ['homeQibla', 'qibla'], ['homeMosques', 'mosques']]) $(id).onclick = () => { setPrayerTab(tab); showScreen('prayer'); };
   $('cityPick').onclick = pickCity; $('cityFind').onclick = searchAgain; // in the place of the times, until a town is known
   // the phone is asked where it is on the home screen, where the prayer times are
   document.addEventListener('screen', () => { if (document.body.dataset.screen === 'home') findPlace(); });

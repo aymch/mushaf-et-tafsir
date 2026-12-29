@@ -13,6 +13,7 @@ import { FIRST, LAST, colourFont } from './colourfont.mjs';
 import { civilDate, hijriDate, threeDays, whiteDays } from '../src/home/date.js';
 import { SKY_VERSES, TIMED, VERSES, slot } from '../src/home/verses.js';
 import { hoursOf, skyAt } from '../src/home/weather.js';
+import { countdown, coverOf, partOfDay } from '../src/home/sky.js';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { FROM_QURAN, NAMES } from '../src/library/names.js';
 import { EXPLAINED } from '../src/library/explained.js';
@@ -510,6 +511,16 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   const alike = findTowns('Saint-Denis', all).filter((x, i, l) => l.some((y, k) => k !== i && y.cc === x.cc && y.name === x.name));
   assert.ok(alike.length > 1 && alike.every(x => x.region), 'towns of the same name are told apart');
   assert.ok(all.every(isTown) && !isTown({}) && !isTown({ cc: 'BE', name: 'x', lat: 91, lng: 0 }) && !isTown({ cc: 'BE', name: '', lat: 1, lng: 0 }));
+}
+
+// the sky of the home screen
+{
+  const at = (h, m = 0) => new Date(2026, 11, 29, h, m), day = { fajr: at(6, 48), sunrise: at(8, 44), maghrib: at(17, 3) };
+  const parts = [[3], [6, 47], [6, 48], [9, 3], [9, 4], [16, 22], [16, 23], [17, 32], [17, 33]].map(x => partOfDay(at(...x), day));
+  assert.deepEqual(parts, ['night', 'night', 'dawn', 'dawn', 'day', 'day', 'dusk', 'dusk', 'night']);
+  assert.deepEqual([2, 7, 12, 19, 21].map(h => partOfDay(at(h))), ['night', 'dawn', 'day', 'dusk', 'night'], 'without a place, by the clock');
+  assert.deepEqual(['sun', 'moon', '', 'cloudmoon', 'cloud', 'fog', 'rain', 'snow', 'storm'].map(coverOf), ['clear', 'clear', 'clear', 'some', 'cloud', 'fog', 'rain', 'snow', 'storm']);
+  assert.deepEqual([3909000, 309000, 1, 0, -5].map(countdown), ['1:05:09', '05:09', '00:01', '00:00', '00:00']);
 }
 
 console.log('logic: ok');

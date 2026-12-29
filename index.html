@@ -104,21 +104,26 @@
 
 <section id="home" class="gutter screen" hidden aria-label="Accueil">
   <div class="wrap home-wrap">
-    <div class="home-top">
-      <div>
-        <h1 data-i18n="homeTitle">As-salamu ‘alaykum</h1>
-        <div class="home-day">
+    <div id="homeHero">
+      <div id="homeArt" aria-hidden="true"></div>
+      <div class="home-top">
+        <div>
+          <h1 data-i18n="homeTitle">As-salamu ‘alaykum</h1>
           <p id="homeDate"></p>
-          <!-- plus -->
-          <button type="button" id="homeSky" aria-haspopup="dialog" hidden></button>
-          <!-- /plus -->
         </div>
+        <button type="button" id="homeSet" class="round" aria-haspopup="dialog" data-i18n-aria="settings" aria-label="Réglages"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></button>
       </div>
-      <button type="button" id="homeSet" class="round" aria-haspopup="dialog" data-i18n-aria="settings" aria-label="Réglages"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></button>
+      <button type="button" id="homeNext" hidden><small id="nextName"></small><b id="nextIn" role="timer"></b></button>
+      <div class="hero-place">
+        <span id="prayerPlace"></span>
+        <!-- plus -->
+        <button type="button" id="homeSky" aria-haspopup="dialog" hidden></button>
+        <!-- /plus -->
+      </div>
     </div>
     <div id="homePrayers">
       <button type="button" id="homePrayer">
-        <span class="hp-head"><small id="prayerPlace"></small><b id="prayerNext"></b></span>
+        <span class="hp-head"><small id="prayerHead"></small><b id="prayerNext"></b></span>
         <span class="hp-day" id="prayerDay"></span>
       </button>
       <div id="homeCity" hidden>

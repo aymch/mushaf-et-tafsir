@@ -89,7 +89,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
     Playback: { update() {}, stop() {}, addListener() {} }, App: { addListener() {}, exitApp() {} },
     Place: { find: () => typeof phone.granted.place === 'object' ? phone.granted.place : { refused: phone.granted.place || 'DENIED' }, settings() {} },
     Adhan: { set: o => { phone.adhans = o.list; return { exact: phone.granted.exact === 'granted' }; } },
-    StatusBar: { setOverlaysWebView() {} }, SystemBars: { hide() {}, show() {} },
+    StatusBar: { setOverlaysWebView() {} }, SystemBars: { hide() {}, show() {}, setStyle() {} },
     Filesystem: { getUri: () => ({ uri: 'file:///data/recitations' }), readdir: o => ({ files: o.path === 'recitations' ? (phone.granted.kept || []).map(name => ({ name, type: 'directory', size: 0 })) : Object.keys(phone.files).filter(f => f.startsWith(o.path + '/')).map(f => ({ name: f.split('/')[1], type: 'file', size: phone.files[f] })) }), rmdir() {}, addListener() {}, mkdir() {},
       stat: o => o.path in phone.files ? { size: phone.files[o.path] } : { refused: 'NONE' }, deleteFile: o => { delete phone.files[o.path]; }, rename: o => { phone.files[o.to] = phone.files[o.from]; delete phone.files[o.from]; },
       downloadFile: o => { phone.fetched.push(o.url); if (phone.offline) return { refused: 'OFFLINE' }; phone.files[o.path] = phone.sizes?.[o.url] ?? 1; return { path: o.path }; } },
@@ -288,6 +288,7 @@ const tests = {
     await p.waitForSelector('.pr-row');
     check('times of the chosen city', await num(p, '.pr-row') === 6 && (await text(p, '.pr-loc')).includes('Paris'));
     await home(p);
+    check('the time left before the next prayer, second by second', /^(\d+:)?\d\d:\d\d$/.test(await text(p, '#nextIn')) && (await text(p, '#nextName')).endsWith(' dans') && await (async () => { const was = await text(p, '#nextIn'); return until(async () => await text(p, '#nextIn') !== was); })(), await text(p, '#homeNext'));
     check('home follows', await num(p, '#prayerDay > span') === 5 && (await text(p, '#prayerPlace')).includes('Paris'));
     await p.click('#homeQibla'); check('Qibla in one tap', await tab(p) === 'Qibla' && await p.locator('#qiblaDial').isVisible(), await tab(p));
     await home(p); await p.click('#homeMosques'); check('mosques in one tap', await tab(p) === 'Mosquées' && await num(p, '.pr-mosque-list') === 1, await tab(p));
@@ -363,7 +364,7 @@ const tests = {
     const now = await stored(q, 'prefs'); check('a city of the list', now.prayerCity === 'brussels' && !now.prayerTown.name, now.prayerCity); await wide.close();
   },
   async 'settings of before'() {
-    const place = async prefs => { const { page: p, context } = await open(prefs); await p.waitForFunction(() => document.querySelector('#prayerPlace').textContent); const x = await p.locator('#prayerDay').isVisible(); await context.close(); return x; };
+    const place = async prefs => { const { page: p, context } = await open(prefs); await p.waitForFunction(() => document.querySelector('#homeDate').textContent); const x = await p.locator('#prayerDay').isVisible(); await context.close(); return x; };
     check('Brussels by default is asked again', !await place({ rev: 1, prayerCity: 'brussels' }));
     check('Brussels with reminders is kept', await place({ rev: 1, prayerCity: 'brussels', prayerNotifs: true }));
     check('another city is kept', await place({ rev: 1, prayerCity: 'lille' }));
@@ -395,12 +396,14 @@ const tests = {
     await night.context.close();
     const rain = await card({ prayerCity: 'paris' }, { hour: 14, sky: ['rain', 2, 9] });
     check('in the rain', await until(async () => await rain.title() === 'Quand il pleut') && (await rain.body()).includes('صَيِّبًا نَافِعًا'), await rain.title());
-    check('the sky beside the date', await text(rain.page, '#homeSky') === '9°' && await rain.page.locator('#homeSky use').getAttribute('href') === '#i-rain' && await rain.page.getAttribute('#homeSky', 'aria-label') === 'Pluie, 9°', await text(rain.page, '#homeSky'));
+    check('the sky of the home screen: rain, by day', await rain.page.evaluate(() => { const { part, cover } = document.documentElement.dataset; return `${part} ${cover}`; }) === 'day rain' && await rain.page.locator('.hs-fall').isVisible() && await rain.page.locator('.hs-sun').isHidden());
+    check('the temperature beside the town', await text(rain.page, '#homeSky') === '9°' && await rain.page.locator('#homeSky use').getAttribute('href') === '#i-rain' && await rain.page.getAttribute('#homeSky', 'aria-label') === 'Pluie, 9°', await text(rain.page, '#homeSky'));
     check('the home screen does not name the weather service', !/MET Norway|meteo/i.test(await rain.page.locator('#home').innerText()));
     await rain.page.click('#verseOpen'); check('leads to the invocations of the weather', await text(rain.page, '#topTitle') === 'Pluie, vent & orage' && await num(rain.page, '#duaContent .dua-card') === 5, await text(rain.page, '#topTitle'));
     await home(rain.page); await rain.page.click('#homeSky');
     check('a tap leads to its setting, which names it', await until(() => rain.page.locator('#setDlg a[href="https://www.met.no/en"]').first().isVisible()));
     await rain.page.uncheck('#weatherOn'); await rain.page.keyboard.press('Escape');
+    check('without the weather, a clear sky', await until(() => rain.page.evaluate(() => document.documentElement.dataset.cover === 'clear')));
     check('weather switched off', await until(async () => await rain.title() !== 'Quand il pleut') && (await stored(rain.page, 'prefs')).weather === false && !await rain.page.locator('#homeSky').isVisible(), await rain.title());
     await rain.context.close();
     const off = await card({ prayerCity: 'paris', weather: false }, { hour: 14, sky: ['rain', 2, 9] });

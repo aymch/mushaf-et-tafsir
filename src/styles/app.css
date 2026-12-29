@@ -319,16 +319,10 @@ body.chrome-hidden main[data-mode=page] #study{display:none!important}
 .lang-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 16px;border-radius:14px;border:1px solid var(--rule);background:var(--leaf);min-height:66px}
 .lang-btn b{font-size:18px;font-weight:600;color:var(--green)}
 .lang-btn small{color:var(--muted);font-size:12.5px}
-#home{display:flex;flex-direction:column;padding-block:10px 14px}
-#home .home-wrap{width:100%;flex:1 0 auto;max-height:900px;margin:auto;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(8px,2.2vh,20px);padding:0}
+#home{display:flex;flex-direction:column;padding-block:0 14px}
+#home .home-wrap{width:100%;flex:1 0 auto;margin:auto;display:flex;flex-direction:column;justify-content:flex-start;--gap:clamp(8px,2vh,18px);gap:var(--gap);padding:0}
 .home-top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex:0 0 auto}
 #home .home-top h1{margin:0;font-size:clamp(18px,4.8vw,22px);line-height:1.2}
-.home-day{display:flex;align-items:center;gap:12px;margin-top:2px}
-#homeSky{display:flex;align-items:center;gap:4px;flex:0 0 auto;margin:-12px -8px;padding:10px 8px;border:0;background:none;color:var(--ink);font-size:14px;line-height:1}
-#homeSky[hidden]{display:none}
-#setDlg a{color:var(--green)}
-#homeSky b{font-weight:600}
-#homeSky .ico{width:21px;height:21px;color:var(--green)}
 #homeDate{display:flex;flex-wrap:wrap;gap:0 10px;margin:0;font-size:12.5px;line-height:1.35;color:var(--muted)}
 #homeDate span{white-space:nowrap}
 #homeDate span+span{color:var(--green);font-weight:600}
@@ -353,7 +347,7 @@ html[dir=rtl] #dailyOpen span{transform:scaleX(-1)}
 .hub-grid.more-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(104px,auto)}
 .lib-head{margin:18px 0 8px;font-size:15px;font-weight:600;color:var(--green)}
 .more-grid .wide-card{justify-content:center}
-#homePrayers{background:var(--surface);box-shadow:var(--lift);flex:0 0 auto;border-radius:14px}
+#homePrayers{position:relative;margin-top:calc(-42px - var(--gap));background:var(--surface);box-shadow:var(--lift);flex:0 0 auto;border-radius:14px}
 #homeCity{display:flex;gap:8px;padding:2px 8px 8px}
 #homeCity[hidden]{display:none}
 #homeCity button{min-height:44px;border-radius:12px;background:var(--soft);color:var(--green)}
@@ -364,6 +358,7 @@ html[dir=rtl] #dailyOpen span{transform:scaleX(-1)}
 .hp-go button{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:34px;font-size:13.5px;font-weight:600;color:var(--green)}
 .hp-go button::after{content:"";position:absolute;inset:-3px 0 -8px} /* easier to touch than it looks */
 .hp-go .ico{width:18px;height:18px}
+.hp-head:has(#prayerHead:empty){display:none}
 .hp-head{display:flex;justify-content:space-between;gap:8px;padding:0 6px 7px}
 .hp-head small{font-size:12.5px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hp-head b{font-size:14px;font-weight:600;color:var(--green);white-space:nowrap}
@@ -856,3 +851,69 @@ body.memo-min:has(#memoVoice[aria-pressed=true]) #memoGrip::before{background:#d
   .in-words b{animation:inUp calc(.8s*var(--k)) cubic-bezier(.2,.7,.2,1) calc(1.6s*var(--k)) both}
   .in-words span{animation:inUp calc(.8s*var(--k)) cubic-bezier(.2,.7,.2,1) calc(1.9s*var(--k)) both}
 }
+
+/* the top of the home screen (src/home/hero.js): the sky by the hour (data-part) and the weather (data-cover), up to the top of the phone.
+   --s0 to --s2: the sky from top to horizon, dark enough behind the white text; --land: the mosque and the ground */
+:root{--s0:#0d5566;--s1:#1c7584;--s2:#bfe0d2;--land:#0a4d41;--cloud:#fff;--veil:.85}
+:root[data-part=dawn]{--s0:#12354a;--s1:#335f70;--s2:#ecbb8e;--land:#0c3336;--cloud:#f3d3b8;--veil:.6}
+:root[data-part=dusk]{--s0:#123845;--s1:#75524f;--s2:#eda95f;--land:#0a332e;--cloud:#f0b98c;--veil:.6}
+:root[data-part=night]{--s0:#031417;--s1:#07302e;--s2:#176653;--land:#03211b;--cloud:#8fb0aa;--veil:.4}
+:root:is([data-cover=cloud],[data-cover=fog],[data-cover=rain],[data-cover=snow]){--s0:#33565f;--s1:#4f727a;--s2:#c5d4d0;--land:#123f39;--cloud:#e4ecea;--veil:.6}
+:root[data-part=dawn]:is([data-cover=cloud],[data-cover=fog],[data-cover=rain],[data-cover=snow]){--s0:#22404c;--s1:#46606a;--s2:#c4ab9d;--land:#10353a}
+:root[data-part=dusk]:is([data-cover=cloud],[data-cover=fog],[data-cover=rain],[data-cover=snow]){--s0:#263c47;--s1:#5a5a63;--s2:#cda07e;--land:#0e302e}
+:root[data-part=night]:is([data-cover=cloud],[data-cover=fog],[data-cover=rain],[data-cover=snow]){--s0:#0a191d;--s1:#1a3034;--s2:#3c5855;--land:#071f1c;--cloud:#8aa3a2;--veil:.4}
+:root[data-cover=storm]{--s0:#16282f;--s1:#2f474f;--s2:#7f9696;--land:#0a2826;--cloud:#93a7aa;--veil:.6}
+:root[data-part=night][data-cover=storm]{--s0:#070f13;--s1:#152529;--s2:#334a4a;--land:#051715;--veil:.4}
+:root:has(body[data-screen=home]){background:linear-gradient(var(--s0) 50%,var(--desk) 50%)} /* behind the clock of the phone */
+#homeHero{position:relative;flex:0 0 auto;margin:0 calc(-1*max(16px,env(safe-area-inset-right,0px))) 0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px 16px 58px;overflow:hidden;border-radius:0 0 26px 26px;background:linear-gradient(var(--s0),var(--s1) 58%,var(--s2) 84%);color:#fff}
+@media (min-width:700px){#homeHero{margin:10px 0 0;border-radius:22px}}
+#homeHero>:not(#homeArt){position:relative}
+#homeHero h1,#homeHero #homeDate{color:#fff;text-shadow:0 1px 5px rgba(0,20,24,.35)}
+#homeHero #homeDate span+span,#homeHero #homeSky{color:#fbe7ae}
+#homeHero #homeSet{color:#fff;--gold:#fbe7ae}
+#homeNext{display:block;margin-top:10px;padding:0;border:0;background:none;color:#fff;text-align:start;text-shadow:0 1px 6px rgba(0,20,24,.45)}
+#homeNext[hidden]{display:none}
+#homeHero:has(#homeNext[hidden]){padding-bottom:98px}
+#homeNext small{display:block;font-size:14px;line-height:1.3}
+#homeNext b{display:block;min-width:4.6em;font-size:34px;line-height:1.15;font-weight:600;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+html[dir=rtl] #homeNext b{direction:ltr;text-align:right}
+.hero-place{display:flex;align-items:center;gap:14px;min-height:24px;font-size:13px;text-shadow:0 1px 5px rgba(0,20,24,.4)}
+#prayerPlace{min-width:0;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#homeSky{display:flex;align-items:center;gap:5px;flex:0 0 auto;margin:-10px -8px;padding:10px 8px;border:0;background:none;font-size:17px;line-height:1}
+#homeSky[hidden]{display:none}
+#homeSky b{font-weight:600}
+#homeSky .ico{width:23px;height:23px;--gold:currentColor}
+#homeArt,#homeArt>*{position:absolute;pointer-events:none}
+#homeArt{inset:0;z-index:0}
+.hs-stars{inset:0;display:none}
+.hs-stars i{position:absolute;border-radius:50%;background:#fcf0c8;opacity:.8}
+:root:is([data-part=night],[data-part=dawn]):is([data-cover=clear],[data-cover=some]) .hs-stars{display:block}
+[data-part=dawn] .hs-stars{opacity:.45}
+.hs-sun,.hs-moon,.hs-cloud,.hs-fog,.hs-fall,.hs-bolt{display:none}
+:root:is([data-cover=clear],[data-cover=some]) .hs-sun{display:block;inset-inline-start:67%;top:16%;width:34px;height:34px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 0 9px rgba(255,233,168,.18),0 0 34px 14px rgba(255,233,168,.35)}
+:root:is([data-part=dawn],[data-part=dusk]) .hs-sun{inset-inline-start:52%;top:auto;bottom:38px;width:42px;height:42px;background:#ffd58a}
+:root[data-part=night] .hs-sun{display:none}
+:root[data-part=night]:is([data-cover=clear],[data-cover=some]) .hs-moon{display:block;inset-inline-start:65%;top:13%;width:34px;height:34px;fill:#fbeec2;filter:drop-shadow(0 0 9px rgba(251,238,194,.55))}
+.hs-cloud{fill:var(--cloud);opacity:var(--veil)}
+.c1{inset-inline-start:56%;top:25%;width:78px}.c2{inset-inline-start:86%;top:32%;width:60px}.c3{inset-inline-start:36%;top:-6%;width:120px}.c4{inset-inline-start:46%;top:43%;width:62px}
+:root:not([data-cover=clear]) .hs-cloud:is(.c1,.c2){display:block}
+:root:not([data-cover=clear],[data-cover=some]) .hs-cloud{display:block}
+.hs-cloud.c3{opacity:calc(var(--veil)*.45)}.hs-cloud.c4{opacity:calc(var(--veil)*.7)}
+[data-cover=fog] .hs-fog{display:block;inset:38% 0 20px;background:linear-gradient(transparent,rgba(225,234,232,.55) 45%,rgba(225,234,232,.2) 70%,rgba(225,234,232,.5));z-index:1}
+:root[data-part=night] .hs-fog{opacity:.35}
+#homeArt .in-sky{inset-inline-end:-34px;bottom:28px;width:210px;height:158px;overflow:visible}
+#homeArt :is(.in-far,.in-near,.in-lit,.in-gold){animation:none}
+#homeArt :is(.in-far,.in-near){fill:var(--land)}
+#homeArt .in-far{opacity:.45}
+:root[data-part=day] #homeArt .in-lit{opacity:.4}
+/* lighter where the text is */
+.hs-fall{-webkit-mask:linear-gradient(90deg,rgba(0,0,0,.3) 45%,#000 62%);mask:linear-gradient(90deg,rgba(0,0,0,.3) 45%,#000 62%)}
+html[dir=rtl] .hs-fall{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.3) 45%,#000 62%);mask-image:linear-gradient(270deg,rgba(0,0,0,.3) 45%,#000 62%)}
+.hs-land{inset:auto 0 0;height:36px;background:var(--land)}
+:root:is([data-cover=rain],[data-cover=storm],[data-cover=snow]) .hs-fall{display:block;inset:-64px 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='64' stroke='%23fff' stroke-opacity='.5' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M12 6l-3 13M34 24l-3 13M50 44l-3 13M20 46l-2 9'/%3E%3C/svg%3E")}
+:root[data-cover=snow] .hs-fall{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='64' fill='%23fff' fill-opacity='.8'%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3Ccircle cx='36' cy='26' r='1.6'/%3E%3Ccircle cx='22' cy='48' r='1.4'/%3E%3Ccircle cx='50' cy='54' r='2'/%3E%3C/svg%3E")}
+[data-cover=storm] .hs-bolt{display:block;inset-inline-start:61%;top:40%;width:16px;fill:#ffe9a8}
+@keyframes hsFall{to{transform:translateY(64px)}}
+@keyframes hsDrift{to{transform:translateX(16px)}}
+@media (prefers-reduced-motion:no-preference){.hs-fall{animation:hsFall .8s linear infinite}[data-cover=snow] .hs-fall{animation-duration:5s}.hs-cloud{animation:hsDrift 14s ease-in-out infinite alternate}.hs-cloud:is(.c2,.c4){animation-duration:20s;animation-direction:alternate-reverse}}
+@media (max-height:700px){#homeHero{padding:6px 16px 48px}#homeNext{margin-top:2px}#homeNext b{font-size:26px;line-height:1.1}#homeArt .in-sky{bottom:22px;width:176px;height:132px}.hs-land{height:28px}}
