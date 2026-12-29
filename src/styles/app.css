@@ -53,10 +53,10 @@ header{display:flex;gap:8px;align-items:center;padding-block:6px}
 main{flex:1;min-height:0;display:flex;gap:20px;justify-content:center;padding-block:12px;position:relative}
 #leafWrap,#study{min-height:0;overflow:hidden auto;overscroll-behavior:contain}
 #leafWrap{flex:1 1 50%;display:flex;flex-direction:column;align-items:center}
-#study{flex:1 1 50%;max-width:760px}
+#study{flex:1 1 50%;max-width:760px;display:flex;flex-direction:column;scroll-padding-bottom:58px}
 main[data-mode=page]{flex-direction:column;align-items:center;gap:8px}
 main[data-mode=page] #study{flex:0 0 auto;width:100%;max-width:760px;overflow:visible}
-main[data-mode=page] #study .opts{padding-bottom:0;justify-content:center}
+main[data-mode=page] #study .opts{padding-block:0}
 main[data-mode=page] #cards{display:none}
 main[data-mode=verses] #leafWrap{display:none}
 main[data-mode=verses] #study{flex:1 1 100%;max-width:760px}
@@ -107,7 +107,9 @@ main[data-ctx=read] .g.hv{background:transparent}
 
 html[lang=ar] #trSelField,html[lang=ar] .opts label:has(#showPh),html[lang=ar] .opts label:has(#showTr){display:none}
 /* study column */
-.opts{position:sticky;top:0;z-index:2;background:var(--desk);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-bottom:10px}
+/* the choices stay at the bottom, under the page as under the list of the verses: they never move away from the thumb */
+.opts{order:2;position:sticky;bottom:0;z-index:2;background:var(--desk);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;padding-block:8px}
+#cards{flex:1 0 auto}
 .opts select{flex:1 1 220px;min-width:0}
 @media (max-width:899px){.opts select{flex-basis:100%}}
 .chk{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:38px}
@@ -616,7 +618,6 @@ button.option{background:var(--surface);border-color:var(--rule);display:block;w
 .pr-adhan .seg button{flex:1;min-height:40px}
 .pr-adhan .pr-label{font-size:13px}
 .pr-exact .hint{margin-bottom:8px}
-.pr-tuned{color:var(--green);font-weight:600;font-size:14px;margin:8px 0}
 .pr-qibla-box{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;transition:border-color .2s,box-shadow .2s}
 .pr-qibla-box.aligned{border-color:#15803d;box-shadow:0 0 0 2px rgba(21,128,61,.35)}
 .pr-compass-v2{position:relative;width:272px;height:272px;margin:4px auto}
@@ -917,3 +918,30 @@ html[dir=rtl] .hs-fall{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.3) 
 @keyframes hsDrift{to{transform:translateX(16px)}}
 @media (prefers-reduced-motion:no-preference){.hs-fall{animation:hsFall .8s linear infinite}[data-cover=snow] .hs-fall{animation-duration:5s}.hs-cloud{animation:hsDrift 14s ease-in-out infinite alternate}.hs-cloud:is(.c2,.c4){animation-duration:20s;animation-direction:alternate-reverse}}
 @media (max-height:700px){#homeHero{padding:6px 16px 48px}#homeNext{margin-top:2px}#homeNext b{font-size:26px;line-height:1.1}#homeArt .in-sky{bottom:22px;width:176px;height:132px}.hs-land{height:28px}}
+
+/* the reminder of the evening: its time at the end of the line, like the switches */
+.time-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.time-row input{width:auto}
+
+/* home: the three things of every day, under the goals */
+#homeGo{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;flex:0 0 auto}
+#homeGo button{min-height:44px;min-width:0;padding:3px 6px;gap:6px;border-radius:14px;background:var(--surface);box-shadow:var(--lift);font-size:13px;font-weight:600;line-height:1.15;text-align:start}
+#homeGo .ico{width:20px;height:20px;color:var(--gilt)}
+@media (max-height:740px){#homeGo button{min-height:38px}#home{padding-bottom:8px}#home .home-wrap{--gap:9px}.daily{padding:8px}.daily-tiles button{padding-block:7px;gap:2px}}
+
+/* tasbih */
+#tasbih .wrap{display:flex;flex-direction:column;gap:12px}
+#tasbih .field{margin:0}
+#tsText{text-align:center;min-height:108px}
+#tsText .dua-ar{text-align:center;font-size:27px;line-height:1.8;margin:0}
+#tsText .dua-tr{margin:0 0 4px}
+#tsTap{position:relative;align-self:center;width:min(270px,72vw,35vh);aspect-ratio:1;padding:0;border-radius:50%;background:radial-gradient(circle,#0c5c48 0 58%,transparent 58.5%);color:#fff;touch-action:manipulation}
+#tsTap svg{position:absolute;inset:0;width:100%;height:100%}
+#tsTap circle{fill:color-mix(in srgb,var(--gold) 26%,var(--surface));transition:fill .15s}
+#tsTap circle.on{fill:var(--gold)}
+#tsTap span{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
+#tsTap b{font-size:56px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+#tsTap small{font-size:13px;color:#d5e6dd;min-height:18px}
+#tsTap.done b,#tsTap.done small{color:#f5dfa0}
+.ts-row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.ts-row .seg button{min-width:58px;min-height:40px}

@@ -9,12 +9,13 @@ import { label, verseOf } from '../memo/passage.js';
 import { newDay, newReading, newSurah, surahDay, surahKey, upgrade } from './logic.js';
 
 const KEY = 'mushaf-journey-v1';
-export const emptyJourney = () => ({ reading: null, surahs: [], notes: {}, reminder: { on: false, time: '08:00' }, evening: { on: true, time: '21:00' } });
+export const emptyJourney = () => ({ reading: null, surahs: [], notes: {}, evening: { on: true, time: '21:00' } });
 export const journey = emptyJourney();
 // Older versions also saved `days`, `path` and `khatma`: they are left as they are.
 export async function loadJourney() {
   Object.assign(journey, emptyJourney(), await read(KEY, {}));
   if (journey.reading) journey.reading = upgrade(journey.reading);
+  delete journey.reminder; // the one of the morning, taken out of the app
 }
 export const saveJourney = () => write(KEY, journey);
 

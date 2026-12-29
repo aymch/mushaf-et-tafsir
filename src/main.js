@@ -7,7 +7,6 @@ import '@fontsource/source-serif-4/600.css';
 import '@fontsource/amiri/400.css';
 import '@fontsource/amiri/700.css';
 import './styles/app.css';
-import { makeBackup, restoreBackup } from './backup.js';
 import { loadJourney } from './today/store.js';
 import { openNote } from './today/journal.js';
 import { openReminder, wireToday } from './today/screen.js';
@@ -174,22 +173,6 @@ function wire() {
   addEventListener('hashchange', () => { const m = location.hash.match(/^#page-(\d+)$/); if (m && +m[1] !== page) { stopPractice(null); show(+m[1]); } });
 }
 
-function wireBackup() {
-  const text = $('backupText'), msg = $('backupMsg'), load = $('backupLoad');
-  $('backupMake').onclick = () => { text.value = makeBackup(); text.select(); msg.textContent = 'Copiez ce texte et gardez-le en lieu sûr.'; };
-  $('backupCopy').onclick = () => {
-    if (!text.value) $('backupMake').onclick();
-    navigator.clipboard.writeText(text.value).then(() => { msg.textContent = 'Copié.'; }, () => { text.select(); msg.textContent = 'Sélectionné : utilisez « Copier » de votre appareil.'; });
-  };
-  text.oninput = () => { delete load.dataset.sure; load.textContent = 'Restaurer ce texte'; };
-  load.onclick = async () => {
-    if (!load.dataset.sure) { load.dataset.sure = '1'; load.textContent = 'Confirmer : remplacer mes données'; return; }
-    text.oninput();
-    try { await restoreBackup(text.value); location.reload(); }
-    catch (e) { console.warn(e); msg.textContent = 'Ce texte n’est pas une sauvegarde valide. Rien n’a été modifié.'; }
-  };
-}
-
 // The opening screen leaves once the first screen is whole, fonts and card included, and never waits long for them.
 async function lift(reminded) {
   const splash = $('splash'), first = document.body.dataset.screen === 'lang';
@@ -225,7 +208,6 @@ async function boot() {
     wirePrayer();
     if (import.meta.env.MODE !== 'coran') (await import('./more.js')).wireMore();
     wireHome();
-    wireBackup();
     wireNative();
     syncStudyMode();
     redraw();

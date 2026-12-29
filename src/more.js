@@ -6,6 +6,7 @@ import { setMoment } from './home/screen.js';
 import { wireGuides } from './library/guides.js';
 import { wireHadiths } from './library/hadiths.js';
 import { wireNames } from './library/namescreen.js';
+import { wireTasbih } from './library/tasbih.js';
 import { showScreen } from './listen/screen.js';
 import { wireMood } from './mood/screen.js';
 import { wireOmra } from './omra/screen.js';
@@ -13,8 +14,9 @@ import { wireLearn } from './prayer/learn.js';
 import { wireProphets } from './prophets/screen.js';
 
 export function wireMore() {
-  wireProphets(); wireOmra(); wireDua(); wireMood(); wireLearn(); wireHadiths(); wireNames(); wireGuides();
+  wireProphets(); wireOmra(); wireDua(); wireMood(); wireLearn(); wireHadiths(); wireNames(); wireGuides(); wireTasbih();
   setMoment(moment);
   $('hubMore').onclick = () => showScreen('more');
+  $('goTasbih').onclick = () => showScreen('tasbih'); $('goMood').onclick = () => showScreen('mood'); // on the home screen, as goAdhkar (dua/screen.js)
   document.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => showScreen(b.dataset.more); });
 }

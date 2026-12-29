@@ -1,7 +1,7 @@
 # Al-Khalil
 
 Coran page par page (mushaf de Médine), phonétique, traductions, tafsirs, mémorisation et écoute.
-Parcours quotidien, quiz, khatma, journal personnel, recherche dans la traduction et sauvegarde, sans compte
+Parcours quotidien, quiz, khatma, journal personnel, recherche dans la traduction, sans compte
 ni publicité.
 Application web (JavaScript sans framework, Vite) emballée pour Android et iOS avec Capacitor.
 

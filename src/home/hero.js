@@ -10,12 +10,14 @@ const cloud = n => `<svg class="hs-cloud c${n}" viewBox="0 0 100 48"><path d="M2
 
 let next = null, over = () => {}, drawing = ''; // the next prayer { name, at }; what to do once it has come; the weather
 
+function paintLeft(left) {
+  const text = countdown(left);
+  if ($('nextIn').textContent !== text) $('nextIn').textContent = text;
+}
 function tick() {
   if (!next || document.hidden || document.body.dataset.screen !== 'home') return;
   const left = next.at - Date.now();
-  if (left <= 0) { next = null; over(); return; }
-  const text = countdown(left);
-  if ($('nextIn').textContent !== text) $('nextIn').textContent = text;
+  if (left > 0) paintLeft(left); else { next = null; over(); }
 }
 /** pr: the prayers of the day (dayPrayers), without `place` when it is not known. */
 export function paintHero(pr) {
@@ -25,7 +27,7 @@ export function paintHero(pr) {
   $('homeNext').hidden = !next;
   if (!next) return;
   $('nextName').textContent = t('nextIn')(pr.name);
-  tick();
+  paintLeft(Math.max(0, next.at - Date.now())); // never through tick: `over` paints again
 }
 /** The weather, once known ('' if it is not): called by the full edition. */
 export function setWeather(name) {

@@ -11,7 +11,7 @@ import { locate, openPlaceSettings, townNear } from './place.js';
 import { findTowns, loadTowns } from './towns.js';
 import { choose } from '../ui/picker.js';
 import { findMosques, formatDist } from './mosques.js';
-import { PRAYERS, matchMosque, timesOf } from './method.js';
+import { PRAYERS, timesOf } from './method.js';
 import { planReminders } from './plan.js';
 import { canAdhan, fileOf, keepVoices, setAdhans } from './adhan.js';
 import { makeAdhanBox, stopSample } from './adhanbox.js';
@@ -58,8 +58,6 @@ function computeSchedule(now = new Date()) {
   const loc = activeCoords();
   const coords = new Coordinates(loc.lat, loc.lng);
   const today = timesOf(loc.lat, loc.lng, now, prefs);
-  const tomDate = new Date(now); tomDate.setDate(tomDate.getDate() + 1);
-  const tomorrow = timesOf(loc.lat, loc.lng, tomDate, prefs);
 
   const list = [
     { key: 'fajr', time: today.fajr },
@@ -70,7 +68,12 @@ function computeSchedule(now = new Date()) {
     { key: 'isha', time: today.isha },
   ];
   let next = list.find(x => x.key !== 'sunrise' && x.time > now);
-  if (!next) next = { key: 'fajr', time: tomorrow.fajr };
+  // the days are those of the phone: in a town far to the east, tomorrow's Fajr may be over before midnight here
+  for (let d = 1; !next; d++) {
+    const date = new Date(now); date.setDate(date.getDate() + d);
+    const day = timesOf(loc.lat, loc.lng, date, prefs), key = PRAYERS.find(k => day[k] > now);
+    if (key) next = { key, time: day[key] };
+  }
   return { loc, coords, list, next, qiblaDeg: Qibla(coords), dist: distanceKm(loc.lat, loc.lng) };
 }
 
@@ -267,42 +270,6 @@ function renderAsk(host) {
   host.replaceChildren(box);
 }
 
-// The times of the user's mosque, copied by hand once: the calculation is then set on them.
-function makeMosque(loc, list) {
-  const code = currentLang(), box = el('details', 'box pr-mosque'), form = el('form', 'newp');
-  const set = Object.entries(prefs.prayerAdjust).map(([k, m]) => `${PRAYER_NAMES[k][code]} ${m > 0 ? '+' : '−'}${Math.abs(m)} ${code === 'ar' ? 'د' : 'min'}`);
-  const tuned = set.length > 0 || prefs.prayerMethod === 'Custom';
-  box.append(el('summary', '', t('prTune')), el('p', 'hint', t('prTuneText')));
-  if (tuned) box.append(el('p', 'pr-tuned', [t('prTuned'), ...set].join(' · ')));
-  const fields = PRAYERS.map(k => {
-    const label = el('label', '', PRAYER_NAMES[k][code]), input = el('input'), at = list.find(x => x.key === k).time;
-    input.type = 'time'; input.required = true; input.name = k;
-    input.value = [at.getHours(), at.getMinutes()].map(n => String(n).padStart(2, '0')).join(':');
-    label.append(input); form.append(label);
-    return input;
-  });
-  const apply = el('button', 'primary wide', t('prTuneApply'));
-  form.append(apply);
-  const done = message => { save(); schedulePrayerNotifs(); renderPrayer(); document.dispatchEvent(new Event('place')); toast(message); };
-  form.onsubmit = e => {
-    e.preventDefault();
-    const found = matchMosque(loc.lat, loc.lng, new Date(), Object.fromEntries(fields.map(f => [f.name, f.value])), prefs);
-    if (found.wrong) { toast(t('prTuneWrong')(PRAYER_NAMES[found.wrong][code])); return; }
-    Object.assign(prefs, found, { prayerMethodCustom: true });
-    done(t('prTuneDone'));
-  };
-  if (tuned) {
-    const reset = el('button', 'wide', t('prTuneReset')); reset.type = 'button';
-    reset.onclick = () => {
-      Object.assign(prefs, { prayerAdjust: {}, prayerAngles: [], prayerMethodCustom: false, prayerMethod: methodNear(loc.lat, loc.lng, loc.cc) });
-      done(t('prTuneOff'));
-    };
-    form.append(reset);
-  }
-  box.append(form, el('p', 'hint', t('prTuneSeason')));
-  return box;
-}
-
 function renderTimes(host) {
   const code = currentLang();
   const { loc, list, next } = computeSchedule(new Date());
@@ -335,9 +302,8 @@ function renderTimes(host) {
   const mLabel = el('label', 'wide', t('prMethod'));
   const mSel = el('select');
   METHODS.forEach(m => { const o = el('option', '', m[code] || m.fr); o.value = m.id; mSel.append(o); });
-  if (prefs.prayerMethod === 'Custom') mSel.append(Object.assign(el('option', '', t('prMyMosque')(...prefs.prayerAngles)), { value: 'Custom' }));
   mSel.value = prefs.prayerMethod || 'BEL';
-  mSel.onchange = () => { prefs.prayerMethod = mSel.value; prefs.prayerMethodCustom = true; prefs.prayerAngles = []; prefs.prayerAdjust = {}; save(); schedulePrayerNotifs(); renderPrayer(); };
+  mSel.onchange = () => { prefs.prayerMethod = mSel.value; prefs.prayerMethodCustom = true; save(); schedulePrayerNotifs(); renderPrayer(); };
   mLabel.append(mSel);
 
   const madLabel = el('label', 'wide', t('prAsr'));
@@ -347,14 +313,14 @@ function renderTimes(host) {
     Object.assign(el('option', '', t('prAsrHanafi')), { value: 'hanafi' })
   );
   madSel.value = prefs.prayerMadhab || 'shafi';
-  madSel.onchange = () => { prefs.prayerMadhab = madSel.value; delete prefs.prayerAdjust.asr; save(); schedulePrayerNotifs(); renderPrayer(); };
+  madSel.onchange = () => { prefs.prayerMadhab = madSel.value; save(); schedulePrayerNotifs(); renderPrayer(); };
   madLabel.append(madSel);
 
   form.append(cityLabel, gpsBtn, mLabel, madLabel);
   controls.append(form);
 
   const adhan = makeAdhanBox({ schedule: schedulePrayerNotifs, tryOut: () => { schedulePrayerNotifs(false, true); toast(t('adTryDone')); } });
-  host.replaceChildren(hero, makeGpsButton('wide pr-gps-top'), grid, adhan, makeMosque(loc, list), controls);
+  host.replaceChildren(hero, makeGpsButton('wide pr-gps-top'), grid, adhan, controls);
 
   clearInterval(tickTimer);
   tickTimer = setInterval(() => {

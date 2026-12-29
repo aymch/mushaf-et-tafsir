@@ -74,7 +74,7 @@ Vidéo demandée (30 secondes suffisent, filmée sur le téléphone, sur YouTube
 4. Quand la version est publiée, copier le lien d'inscription et l'envoyer.
 
 **12 personnes au moins, inscrites 14 jours d'affilée.** En inviter 15 à 20. Le compte repart de zéro pour qui se désinscrit.
-Chacun ouvre le lien avec le même compte Google que son Play Store. Un APK de test déjà installé doit être retiré avant (exporter d'abord sa sauvegarde dans les réglages).
+Chacun ouvre le lien avec le même compte Google que son Play Store. Un APK de test déjà installé doit être retiré avant (ses réglages et sa mémorisation repartent alors de zéro).
 
 ### Message aux testeurs
 

@@ -54,10 +54,11 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - Thème : `prefs.theme` (`auto`, `light`, `dark`) ; `src/ui/theme.js` pose toujours `data-theme` sur `html`. Dans le CSS, `:root[data-theme="dark"]` seulement, jamais `prefers-color-scheme`.
 - Séance de mémorisation : la barre se pousse vers le bas (`src/memo/bar.js`, classe `memo-min`) et la page prend tout l’écran ; elle revient en tirant vers le haut ou en touchant la poignée.
 - Pas d’émoji comme icône : dessins `#i-…` en tête de `index.html` (ceux de la bibliothèque dans le bloc `plus`), `icon()` dans `dom.js`. Boutons sans cadre, fond `--soft`.
+- `src/library/tasbih.js` : compteur (`prefs.tasbih`, gardé), huit formules avec leur source ; 33, 100 ou libre. Le dessin est un rond de 33 perles.
 - `src/omra/` : la Omra pas à pas, d’après le seul guide cité en tête de `data.js` (ne rien ajouter qui n’y soit pas) ; tours comptés dans `prefs.omraTawaf` et `prefs.omraSai`.
 - `src/purify/` : ablutions (`wudu`) et grandes ablutions (`ghusl`) ; chaque étape cite son hadith, rien sans source. `src/library/steps.js` affiche les étapes, aussi pour la Omra.
 - `src/library/sources.js` : aussi les pages qui appuient les avis d’écoles (`views` d’une carte, lien sous le texte) ; lire la page avant de l’ajouter.
-- Phonétique ou traduction cochée : versets en liste sur toute la largeur (`study.js`), choix (`.opts`) toujours visibles en haut quand on descend, numéro dans son cadre (ouvre le tafsir), écoute dessous, deux teintes alternées.
+- Phonétique ou traduction cochée : versets en liste sur toute la largeur (`study.js`), choix (`.opts`) toujours en bas, au même endroit que sous la page (demande de l’auteur : ils ne doivent jamais remonter), numéro dans son cadre (ouvre le tafsir), écoute dessous, deux teintes alternées.
 - Page du mushaf (`fit` dans `leaf.js`) : sa taille ne dépend que de l’écran (jamais du réglage « taille de l’arabe » ni du zoom de texte d’Android) ; sur téléphone les lignes s’étalent sur la hauteur, et le plein écran masque les barres du téléphone (`native.js`, SystemBars).
   Sur téléphone, sans cadre ni marge ; lettres un peu épaissies (`--heavy`, contour de la même couleur : le texte et la police ne changent pas), celles du tajwid aussi. `SPACE` (`leaf.js`) et `.06em` (`app.css`) vont ensemble.
   Plein écran : si Tafsir est coché, toucher un verset ouvre le tafsir sans quitter le plein écran ; le haut ou le bas de l’écran (44 px) ramène les menus. Sinon, tout toucher ramène les menus.
@@ -69,12 +70,13 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   3,6 s la toute première fois, avant le choix de la langue ; 1,5 s ensuite. Un toucher la passe ; pas de scène courte si un rappel a ouvert l’app ou si le téléphone demande moins d’animations.
 - Haut de l’accueil (`src/home/hero.js`, règles dans `sky.js`) : ciel du moment derrière la mosquée de l’ouverture (`SKYLINE`), d’après les horaires de prière (`html[data-part]` : nuit, aube, jour, couchant) et la météo (`html[data-cover]`), couleurs à la fin de `app.css` ; temps restant avant la prochaine prière, à la seconde. Haut du ciel toujours sombre : texte et horloge du téléphone en blanc (`paintBars` dans `theme.js`). Sans météo ou dans l’édition « coran » : ciel dégagé ; sans ville : d’après l’heure du téléphone.
 - `src/home/` : choix de la langue et accueil (prières du jour, carte du moment, programme du jour).
-  Carte du moment, une autre chaque heure (`src/dua/moment.js`, règles sans interface) : dou‘a du réveil à la première ouverture du jour (4 h à midi, pendant une heure), dou‘a du coucher dès 21 h, puis la météo
-  (pluie, après la pluie, orage, vent, forte chaleur : deux heures sur trois tant que ça dure), enfin dou‘a (du matin jusqu’à Dhuhr, du soir après Maghrib seulement), hadith et verset à tour de rôle. Édition « coran » : un verset par heure, sans météo.
-  À l’heure d’une prière (jusqu’au lever du soleil pour Fajr, 45 minutes pour les autres), avant tout sauf la dou‘a du réveil : hadith sur Fajr et ‘Isha, sur le Maghrib, verset 2:238 à Dhuhr et ‘Asr (`SALAT` dans `moment.js`, textes absents de HadeethEnc dans `salat.js`).
+  Carte du moment, pour méditer, une autre chaque heure (`src/dua/moment.js`, règles sans interface) : la météo
+  (pluie, après la pluie, orage, vent, forte chaleur : deux heures sur trois tant que ça dure), puis hadith et versets à tour de rôle. Édition « coran » : un verset par heure, sans météo.
+  Bouton des adhkar (`#goAdhkar`, `adhkarNow` dans `moment.js`), à réciter : matin (de Fajr à Dhuhr, dou‘a du réveil en premier), après la prière (jusqu’à Maghrib), soir, coucher (de 21 h à Fajr). Ces invocations ne sont jamais dans la carte : pas de doublon (demande de l’auteur). À côté, Tasbih et Humeur (`#homeGo`) : pages de la bibliothèque, le retour ramène à l’accueil si elles en viennent (`shortcut` dans `src/listen/screen.js`).
+  À l’heure d’une prière (jusqu’au lever du soleil pour Fajr, 45 minutes pour les autres), avant tout : hadith sur Fajr et ‘Isha, sur le Maghrib, verset 2:238 à Dhuhr et ‘Asr (`SALAT` dans `moment.js`, textes absents de HadeethEnc dans `salat.js`).
   Jours mis en avant (carte dorée, `special`) avant la météo, qui garde une heure sur trois : le vendredi (Al-Kahf) et les jours blancs, du 11 au 14 du mois lunaire (`whiteDays` dans `date.js`), jamais en ramadan ni en dhou al-hijja (le 13 n’y est pas jeûné).
   Titre « du moment » seulement si le texte parle de ce moment (`TIMED` dans `verses.js` et `moment.js`), sinon « à méditer ».
-  Toujours là, jamais masquée, sans cadre (sauf les jours mis en avant), toujours l’arabe avec la traduction (demande de l’auteur). `fitCard` réduit la police (12 px au moins) pour que l’accueil tienne sans défiler dès 360 × 720 ; plus petit, l’accueil défile. Retirer un texte trop long plutôt que le laisser déborder. Seules une invocation et Al-Kahf le vendredi s’ouvrent d’un toucher ; un verset ou un hadith, non, et jamais un site (HadeethEnc.com reste cité dans Réglages → Sources). N’y mettre que des textes courts.
+  Toujours là, jamais masquée, sans cadre (sauf les jours mis en avant), toujours l’arabe avec la traduction (demande de l’auteur). `fitCard` réduit la police (12 px au moins) pour que l’accueil tienne sans défiler dès 360 × 720 ; plus petit, l’accueil défile. Retirer un texte trop long plutôt que le laisser déborder. Seules une invocation de la météo et Al-Kahf le vendredi s’ouvrent d’un toucher ; un verset ou un hadith, non, et jamais un site (HadeethEnc.com reste cité dans Réglages → Sources). N’y mettre que des textes courts.
   Météo : `src/home/weather.js` (MET Norway, position arrondie à 0,1°, réglage `prefs.weather` ; l’app s’y présente et respecte l’heure `Expires`, voir `docs/DROITS.md`). Température à côté de la ville (`#homeSky`, posé par `src/dua/screen.js`) ; la source n’est pas nommée à l’accueil : un toucher mène au réglage, où est son lien. Hadiths : `src/library/data/moment.*.json`, produits par `build_library.mjs`.
   Date dans les deux calendriers (`date.js`, Umm al-Qura, calculée : peut différer d’un jour de l’observation de la lune).
   Le vendredi jusqu’à Maghrib, tant qu’Al-Kahf n’est pas lue : hadith sur cette sourate (`friday.js`).
@@ -85,14 +87,14 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Ville absente de la liste : on l’écrit, elle est cherchée sur l’appareil parmi 100 000 (`towns.js`, `lookUp` dans `ui/picker.js`) et gardée dans `prefs.prayerTown`.
   France : 16° pour Fajr et ‘Isha, choix de l’auteur de l’app (les 12° de l’UOIF restent dans la liste). La méthode par défaut est celle du pays, puis de la ville la plus proche (`methodNear`).
   Belgique : 18° / 17°, d’après les calendriers publiés à Bruxelles (comparés le 25 décembre 2026, voir `method.js`).
-  Méthodes et « Caler sur ma mosquée » : `method.js` (sans interface). L’utilisateur recopie les horaires du jour ; on en déduit la méthode (ou les angles) et des minutes de marge (`prefs.prayerAngles`, `prefs.prayerAdjust`). L’API de Mawaqit est privée : ne pas l’utiliser sans leur accord écrit.
+  Méthodes : `method.js` (sans interface). « Caler sur ma mosquée » a été retiré à la demande de l’auteur (`rev` 5 dans `state.js` : retour au calcul du pays). L’API de Mawaqit est privée : ne pas l’utiliser sans leur accord écrit.
   Aucune ville par défaut : tant que `prefs.prayerCity` est vide et sans GPS, l’app demande le lieu et n’affiche aucun horaire.
   Rappels : une notification datée par prière (`plan.js`), sur 30 jours (12 sur iOS, limité à 64), renouvelées à chaque ouverture.
   Adhan (Android seulement, `adhan.js`, `adhanbox.js`) : désactivé, court (les premiers takbirs) ou complet (`prefs.adhan`), six muezzins au plus (`prefs.muezzin`) ; activé, les 30 jours sont confiés au téléphone (`AdhanPlan.java`, une alarme exacte à la fois, `AdhanService.java` joue le fichier sur le volume des alarmes) à la place des notifications. Silencieux, « Ne pas déranger », appel, fichier absent ou alarmes exactes refusées : la notification seule.
   `voices.js` : liste vérifiée par mesure et par transcription (taille exacte du fichier, `short` = fin des premiers takbirs, `fajr` = enregistrement qui contient « la prière est meilleure que le sommeil ») ; un muezzin sans adhan du Fajr emprunte celui d’un autre, dit à l’écran ; jamais un adhan du Fajr pour les autres prières. Fichiers pris chez Assabile et TvQuran, jamais dans l’app ni dans le dépôt : **accords pas encore reçus**, voir `docs/DROITS.md`.
 - `src/today/` : « Mon programme du jour » (`screen.js`, le « quotidien » dans ce fichier) avec deux blocs : lecture du jour et versets à mémoriser.
   Une seule question pour la lecture (`readForm`, « Lire par ») : pages, hizb ou juz’ (la lecture du jour, une seule ; `u`, `n`, `q` en quarts de hizb), sourate ou versets (en plus).
-  Rappel du soir (`setEvenings` dans `reminder.js`, `journey.evening`, 21 h, réglable) : activé d’office dès qu’une lecture du jour est choisie, l’autorisation est demandée à ce moment-là ; notifications datées, 14 soirs d’avance (3 sur iOS), celle du soir retirée dès que la lecture est finie.
+  Rappel du soir (`setEvenings` dans `reminder.js`, `journey.evening`, 21 h, réglable) : activé d’office dès qu’une lecture du jour est choisie, l’autorisation est demandée à ce moment-là ; notifications datées, 14 soirs d’avance (3 sur iOS), celle du soir retirée dès que la lecture est finie. C’est le seul rappel de lecture : celui du matin (8 h) a été retiré.
   Un hizb non terminé reste celui du lendemain. La lecture se choisit d’abord : sans `set`, ce n’est qu’une suggestion, ni comptée ni suivie.
   Règles sans interface (`logic.js`, testé par `tests/logic.mjs`), la position suit la page où le lecteur s'arrête, sans minuteur
   (`track.js`), suivi (`store.js`), notes écrites depuis le tafsir (`journal.js`), rappel local (`reminder.js`, dans
@@ -102,8 +104,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   « Lecture libre » (onglet Coran, recherche) ne compte jamais et garde sa propre page (`prefs.page`) ; seule la lecture ouverte depuis le quotidien compte.
   `#readMode`, sous l’en-tête du lecteur, dit laquelle est ouverte ; sauter ailleurs dans le mushaf fait passer en lecture libre, avec un bouton pour reprendre.
 - `src/quiz/` : tirage des questions (`questions.js`) et affichage (`view.js`).
-- `src/backup.js` : export et import des données personnelles. Toute nouvelle donnée enregistrée doit y être
-  ajoutée, avec sa validation.
+- Pas d’export des données dans l’app (retiré à la demande de l’auteur) : seule la sauvegarde d’Android ou d’iOS les garde, si le téléphone l’a activée.
 - Clés de stockage : `mushaf-prefs-v1`, `mushaf-hifz-v1`, `mushaf-journey-v1`. Changer leur format demande
   une reprise des anciennes données.
 
@@ -143,7 +144,7 @@ Vérifier aussi à l'oreille la basmala au début des sourates, selon le récita
 ## Feuille de route
 
 1. `npm run check:audio`, écoute réelle sur un téléphone Android et un iPhone.
-   Essayer aussi le rappel quotidien (autorisation, heure, après redémarrage du téléphone) : il n'a jamais
+   Essayer aussi le rappel du soir (autorisation, heure, après redémarrage du téléphone) : il n'a jamais
    tourné sur un appareil.
 2. Choisir `appId`, générer `android/` et `ios/`, les versionner. Icône et écran de démarrage (`@capacitor/assets`).
 3. Audio en arrière-plan : Android fait (service au premier plan), à essayer sur un vrai téléphone ; iOS (`UIBackgroundModes` = `audio`,

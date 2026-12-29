@@ -16,7 +16,7 @@ import { KAHF, readSurah, renderSurahs } from './surahs.js';
 import { toast } from '../ui/elements.js';
 import { practice } from '../memo/practice.js';
 import { openPlaceSettings } from '../prayer/place.js';
-import { askEvenings, canRemind, isReadingReminder, refused, setEvenings, setReminder } from './reminder.js';
+import { askEvenings, canRemind, isReadingReminder, refused, setEvenings } from './reminder.js';
 
 // What to read: one question, the same way as for the memorisation. By pages, hizb or juz’, it is the daily reading, which
 // goes on from day to day; surahs or verses come beside it. Asked first, then behind "Modifier" and "+ Ajouter une lecture".
@@ -113,11 +113,9 @@ export function renderToday() {
   renderMemo();
 }
 function renderReminder() {
-  $('remindOn').checked = journey.reminder.on; $('remindAt').value = journey.reminder.time;
   $('eveOn').checked = journey.evening.on; $('eveAt').value = journey.evening.time;
-  $('eveMsg').textContent = refused ? t('remindPermErr') : '';
-  for (const id of ['remindOn', 'remindAt', 'eveOn', 'eveAt']) $(id).disabled = !canRemind();
-  if (!canRemind()) $('remindMsg').textContent = t('remindNativeOnly');
+  $('eveMsg').textContent = !canRemind() ? t('remindNativeOnly') : refused ? t('remindPermErr') : '';
+  for (const id of ['eveOn', 'eveAt']) $(id).disabled = !canRemind();
 }
 
 export function readNow() { const p = reading().at; showScreen('read'); syncStudyMode(); follow('daily'); show(p); }
@@ -156,18 +154,6 @@ export const openReminder = id => { if (isReadingReminder(id) && !practice && do
 
 export function wireToday() {
   wireNote(); wireReading(); wireTracking();
-  const remind = async () => {
-    journey.reminder = { on: $('remindOn').checked, time: $('remindAt').value || '08:00' };
-    $('remindMsg').textContent = '';
-    try {
-      if (journey.reminder.on && !(await setReminder(true, journey.reminder.time))) {
-        journey.reminder.on = false;
-        $('remindMsg').textContent = t('remindPermErr');
-      } else if (!journey.reminder.on) await setReminder(false);
-    } catch (e) { console.warn(e); journey.reminder.on = false; $('remindMsg').textContent = t('remindFailErr'); }
-    saveJourney(); renderReminder();
-  };
-  $('remindOn').onchange = $('remindAt').onchange = remind;
   $('eveOn').onchange = $('eveAt').onchange = () => {
     journey.evening = { on: $('eveOn').checked, time: $('eveAt').value || '21:00' };
     saveJourney(); setEvenings({ ask: journey.evening.on, again: true });

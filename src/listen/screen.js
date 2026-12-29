@@ -17,14 +17,16 @@ import { player, onPlayer, reciter, playRange, toggle, canSkip, skip, stop, relo
 const key = () => player.status === 'idle' ? '' : `${player.s}:${player.a}`;
 const reading = () => document.body.dataset.screen === 'read' && !document.querySelector('dialog[open]');
 
-const LIBRARY = ['wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'mood', 'names', 'nawawi', 'prophets'];
+const LIBRARY = ['wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'tasbih', 'mood', 'names', 'nawawi', 'prophets'];
+let shortcut = ''; // the screen of the library opened from the home screen: back leads there again
 let readFrom = 'home'; // the reader goes back to the screen it was opened from
+const above = name => (name === 'home' || name === 'lang' ? null : name === 'read' ? readFrom : name === 'duas' ? 'dua' : name === 'moods' ? 'mood' : LIBRARY.includes(name) ? 'more' : 'home');
 /** Where the back arrow, or the back button of the phone, leads; null: out of the app. */
-export const up = (name = document.body.dataset.screen) => (name === 'home' || name === 'lang' ? null : name === 'read' ? readFrom : name === 'duas' ? 'dua' : name === 'moods' ? 'mood' : LIBRARY.includes(name) ? 'more' : 'home');
+export const up = (name = document.body.dataset.screen) => (name === shortcut ? 'home' : above(name));
 /** The section a screen belongs to, lit in the bar: the last one before the home screen. */
-const section = name => { const p = up(name); return !p || p === 'home' ? name : section(p); };
+const section = name => { const p = above(name); return !p || p === 'home' ? name : section(p); };
 const TABS = { listen: 'hubListen', more: 'hubMore' };
-const depth = name => { const p = up(name); return p ? depth(p) + 1 : 0; };
+const depth = name => { const p = above(name); return p ? depth(p) + 1 : 0; };
 function paintTopbar() {
   const name = document.body.dataset.screen, back = up(name) || 'home';
   $('topTitle').textContent = $(name)?.querySelector('h1')?.textContent || '';
@@ -36,11 +38,13 @@ function paintTopbar() {
 export function showScreen(name) {
   const was = document.body.dataset.screen, before = was ? depth(was) : 0;
   if (name === 'read' && was && was !== 'read' && was !== 'lang') readFrom = was;
+  if (was === 'home' && name !== 'home' && section(name) === 'more' && name !== 'more') shortcut = name;
+  else if (name === 'home' || name === 'more') shortcut = '';
   document.body.dataset.move = !was || was === name ? '' : depth(name) < before ? 'back' : 'in';
   document.body.dataset.screen = name;
   $('langScreen').hidden = name !== 'lang';
   // the "coran" edition does not have them all
-  for (const id of ['home', 'listen', 'today', 'prayer', 'more', 'wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'duas', 'mood', 'moods', 'names', 'nawawi', 'prophets']) if ($(id)) $(id).hidden = name !== id;
+  for (const id of ['home', 'listen', 'today', 'prayer', 'more', 'wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'duas', 'tasbih', 'mood', 'moods', 'names', 'nawawi', 'prophets']) if ($(id)) $(id).hidden = name !== id;
   if (name !== 'read') { stopPractice(null); closeTafsir(); }
   if (name === 'listen' && player.status === 'idle') defaultRange();
   if (document.body.dataset.move === 'in' && $(name)) $(name).scrollTop = 0; // back: where it was left

@@ -10,7 +10,7 @@ import { verseCard } from '../home/screen.js';
 import { lookUp, skyNow } from '../home/weather.js';
 import { activeCoords } from '../prayer/screen.js';
 import { prefs, save } from '../state.js';
-import { momentItem, wakingUp } from './moment.js';
+import { adhkarNow, momentItem } from './moment.js';
 import { OWN } from './salat.js';
 
 // counts the repetitions; nothing is saved
@@ -24,8 +24,9 @@ function repeat(max) {
 export function duaCard(item) {
   const code = currentLang(), isAr = code === 'ar', card = el('article', 'dua-card'), foot = el('div', 'dua-foot');
   foot.append(el('small', 'dua-src', item.src[code] || item.src.fr));
+  if (item.note) card.append(el('p', 'hint', item.note[code] || item.note.fr));
   if (item.verses) {
-    const box = el('div'); card.append(box, foot);
+    const box = el('div'); card.append(box, ...(item.count ? [repeat(item.count)] : []), foot);
     Promise.all(item.verses.map(v => verses(...v))).then(all => box.append(...all.flat())).catch(e => { console.warn(e); box.replaceChildren(el('p', 'hint', t('loadFailed'))); });
     return card;
   }
@@ -103,11 +104,16 @@ function paintSky(sky) {
     b.setAttribute('aria-label', `${t('skyNames')[sky.drawing]}, ${temp.textContent}`);
   }
 }
+// the button under the daily goals: the adhkar of the moment, whole and with their counters
+function paintAdhkar(theme) {
+  $('goAdhkar').replaceChildren(icon({ after: 'hands' }[theme] || DRAWINGS[theme]), el('span', '', t('adhkarNow')[theme]));
+  $('goAdhkar').onclick = () => openTheme(theme);
+}
 /** For the home screen: what suits the moment and the weather, drawn when it is shown. */
 export function moment(next, friday, entered, now = new Date()) {
-  if (wakingUp(now, prefs.woke)) { prefs.woke = +now; save(); }
+  paintAdhkar(adhkarNow(next, now));
   if (prefs.weather) lookUp(activeCoords());
-  const sky = prefs.weather ? skyNow(now) : null, m = momentItem({ next, now, woke: prefs.woke, sky, friday, white: whiteDays(now), entered });
+  const sky = prefs.weather ? skyNow(now) : null, m = momentItem({ next, now, sky, friday, white: whiteDays(now), entered });
   paintSky(sky);
   return {
     key: JSON.stringify(m), friday: m.friday,

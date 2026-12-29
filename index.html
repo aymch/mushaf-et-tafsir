@@ -147,6 +147,13 @@
       </div>
       <button type="button" id="dailySurah" hidden><b id="dailySurahName"></b><span id="dailySurahLeft"></span></button>
     </section>
+    <!-- plus -->
+    <div id="homeGo">
+      <button type="button" id="goAdhkar"></button>
+      <button type="button" id="goTasbih"><svg class="ico" aria-hidden="true"><use href="#i-beads"/></svg><span data-i18n="tasbihTitle">Tasbih</span></button>
+      <button type="button" id="goMood"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg><span data-i18n="goMood">Humeur</span></button>
+    </div>
+    <!-- /plus -->
   </div>
 </section>
 
@@ -323,7 +330,8 @@
     <h2 class="lib-head" data-i18n="libInvoke">Invoquer</h2>
     <div class="hub-grid more-grid">
       <button type="button" data-more="dua" class="hub-card"><span class="hub-ico" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-hands"/></svg></span><b data-i18n="hubDua">Dou‘a & Invocations</b></button>
-      <button type="button" data-more="mood" class="hub-card"><span class="hub-ico" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></span><b data-i18n="hubMood">Comment je me sens ?</b></button>
+      <button type="button" data-more="tasbih" class="hub-card"><span class="hub-ico" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-beads"/></svg></span><b data-i18n="tasbihTitle">Tasbih</b></button>
+      <button type="button" data-more="mood" class="hub-card wide-card"><span class="hub-ico" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></span><b data-i18n="hubMood">Comment je me sens ?</b></button>
     </div>
     <h2 class="lib-head" data-i18n="libDiscover">Découvrir</h2>
     <div class="hub-grid more-grid">
@@ -435,6 +443,19 @@
     <h1 data-i18n="duaTitle">Dou‘a & Invocations</h1>
     <p class="hint" data-i18n="duaSub">Invocations authentiques du quotidien, classées par thème.</p>
     <div id="duaThemes" class="dua-grid"></div>
+  </div>
+</section>
+
+<section id="tasbih" class="gutter screen" hidden aria-label="Tasbih">
+  <div class="wrap">
+    <h1 data-i18n="tasbihTitle">Tasbih</h1>
+    <label class="field"><span data-i18n="tasbihWhat">Dhikr</span><select id="tsWhat"></select></label>
+    <div id="tsText" aria-live="polite"></div>
+    <button type="button" id="tsTap"><svg viewBox="0 0 240 240" aria-hidden="true"></svg><span><b id="tsCount" dir="ltr">0</b><small id="tsOf"></small></span></button>
+    <div class="ts-row">
+      <div class="seg" id="tsGoal" role="group" data-i18n-aria="tasbihGoal" aria-label="Objectif"></div>
+      <button type="button" id="tsReset" data-i18n="omraReset">Remettre à zéro</button>
+    </div>
   </div>
 </section>
 
@@ -609,23 +630,10 @@
     <label class="chk"><input type="checkbox" id="weatherOn"> <span data-i18n="weatherOn">Accueil selon la météo</span></label>
     <p class="hint"><span data-i18n="weatherHint">Température, dou‘a de la pluie, du vent… Votre position, arrondie à 10 km environ, est envoyée au service météo.</span> <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer" data-i18n="skyBy">Météo : MET Norway</a></p>
     <!-- /plus -->
-    <h3 data-i18n="todayReminder">Rappel quotidien</h3>
-    <div class="row">
-      <label class="chk"><input type="checkbox" id="remindOn"> <span data-i18n="todayRemindAt">Me le rappeler à</span></label>
-      <input type="time" id="remindAt" aria-label="Heure du rappel">
-    </div>
-    <p id="remindMsg" class="hint"></p>
-    <div class="row">
-      <label class="chk"><input type="checkbox" id="eveOn"> <span data-i18n="eveOn">Si je n’ai pas fini, à</span></label>
-      <input type="time" id="eveAt" data-i18n-aria="eveOn" aria-label="Si je n’ai pas fini, à">
-    </div>
+    <h3 data-i18n="todayReminder">Rappel du soir</h3>
+    <label class="chk"><input type="checkbox" id="eveOn"> <span data-i18n="eveOn">Me prévenir si je n’ai pas fini ma lecture du jour</span></label>
+    <label class="time-row"><span data-i18n="eveTime">Heure du rappel</span><input type="time" id="eveAt"></label>
     <p id="eveMsg" class="hint"></p>
-    <h3 data-i18n="backupTitle">Sauvegarde de mes données</h3>
-    <p data-i18n="backupDesc">Réglages, mémorisation, notes et suivi, sous forme de texte à garder ou à coller sur un autre appareil.</p>
-    <div class="row wrap-row"><button type="button" id="backupMake" data-i18n="backupMake">Préparer la sauvegarde</button><button type="button" id="backupCopy" data-i18n="backupCopy">Copier</button></div>
-    <label class="field"><textarea id="backupText" rows="3"></textarea></label>
-    <button type="button" id="backupLoad" data-i18n="backupLoad">Restaurer ce texte</button>
-    <p id="backupMsg" aria-live="polite"></p>
     <p><a href="https://aymch.github.io/mushaf-et-tafsir/privacy.html" target="_blank" rel="noopener noreferrer" id="privacyLink" data-i18n="privacyLink">Politique de confidentialité</a></p>
     <h3 data-i18n="phGuideTitle">Lire la phonétique</h3>
     <ul>

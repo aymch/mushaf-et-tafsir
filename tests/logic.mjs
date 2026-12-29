@@ -1,10 +1,11 @@
 // Date, progress, and Quranic recitation alignment rules, without a browser.
 import { CalculationParameters, Coordinates, PrayerTimes } from 'adhan';
-import { PRAYERS, matchMosque, timesOf } from '../src/prayer/method.js';
+import { PRAYERS, timesOf } from '../src/prayer/method.js';
 import { methodNear } from '../src/prayer/cities.js';
 import { planReminders } from '../src/prayer/plan.js';
 import { DUA_THEMES } from '../src/dua/data.js';
-import { momentItem, wakingUp } from '../src/dua/moment.js';
+import { adhkarNow, momentItem } from '../src/dua/moment.js';
+import { TASBIH } from '../src/library/tasbih.js';
 import { OWN } from '../src/dua/salat.js';
 import { isTown } from '../src/prayer/cities.js';
 import { findTowns, readTowns } from '../src/prayer/towns.js';
@@ -297,15 +298,14 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   const at = (h, day = 24, m = 0) => new Date(2026, 11, day, h, m), next = h => (h < 6 || h >= 19 ? 'fajr' : h < 9 ? 'sunrise' : h < 13 ? 'dhuhr' : h < 15 ? 'asr' : h < 17 ? 'maghrib' : 'isha');
   const shown = (h, x = {}) => momentItem({ next: next(h), now: at(h, x.day), ...x }), sky = (kind, since = 0, more = {}) => ({ sky: { kind, since, ...more } });
   assert.equal(new Set(VERSES).size, VERSES.length);
-  // waking up: the first opening of the day, for an hour
-  assert.ok(wakingUp(at(7), +at(22, 23)) && wakingUp(at(4), 0) && wakingUp(at(7), +at(3)), 'first opening');
-  assert.ok(!wakingUp(at(9), +at(7)) && !wakingUp(at(14), 0) && !wakingUp(at(2), 0), 'already woken, the afternoon, the night');
-  assert.deepEqual(shown(7, { woke: +at(7) }).dua, ['sleep', 1]);
-  assert.deepEqual(momentItem({ next: 'sunrise', now: at(7, 24, 59), woke: +at(7, 24, 10), ...sky('rain') }).dua, ['sleep', 1], 'even in the rain');
-  assert.notDeepEqual(shown(8, { woke: +at(7) }).dua, ['sleep', 1]);
+  // the adhkar are in the button, the card has none of them
+  assert.deepEqual([3, 5, 7, 12, 14, 16, 18, 20, 21, 23, 0].map(h => adhkarNow(next(h), at(h))), ['sleep', 'sleep', 'morning', 'morning', 'after', 'after', 'evening', 'evening', 'sleep', 'sleep', 'sleep']);
+  assert.ok(['morning', 'after', 'evening', 'sleep'].every(id => DUA_THEMES.find(x => x.id === id).items.length >= 6));
+  for (const x of DUA_THEMES.flatMap(y => y.items)) assert.ok(x.src.fr && x.src.ar && (x.verses || (x.ar && x.ph && x.fr && x.en)) && (!x.note || (x.note.fr && x.note.en && x.note.ar)), JSON.stringify(x));
+  assert.ok(new Set(TASBIH.map(x => x.id)).size === 8 && TASBIH.every(x => x.ar && x.ph && x.fr && x.en && x.src.fr && x.src.ar));
   // going to bed: from 21 h, even in the rain
-  for (const x of [{}, sky('rain')]) assert.deepEqual([21, 22, 23].map(h => shown(h, x).title), ['duaSleep', 'duaSleep', 'beforeSleep']);
-  assert.deepEqual(shown(21).dua, ['sleep', 0]);
+  for (const x of [{}, sky('rain')]) assert.deepEqual([21, 22, 23].map(h => Boolean(shown(h, x).verse)), [true, false, true]);
+  assert.equal(shown(22).title, 'beforeSleep');
   assert.equal(slot('maghrib', at(21)), 'sleep', 'in summer, before Maghrib');
   assert.deepEqual([slot('maghrib', at(16)), slot('maghrib', at(20)), slot('isha', at(17)), slot('fajr', at(19))], ['noon', 'noon', 'evening', 'evening'], 'the evening starts at Maghrib'); assert.equal(slot('isha', at(0)), 'night');
   // another card every hour, and not the same one at the same hour the next day
@@ -314,9 +314,8 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   for (let h = 6; h < 21; h++) assert.notEqual(day[h], key(shown(h, { day: 25 })), `${h} h`);
   for (let d = 1; d < 29; d++) for (let h = 0; h < 24; h++) {
     const x = shown(h, { day: d });
-    if (h >= 13 && h < 17) assert.ok(!x.dua, `no invocation of the evening before Maghrib: ${h} h`);
-    if (h >= 15 && h < 17) assert.notEqual(key(x), key(shown(h - 2, { day: d })), 'not the same verse two hours later');
-    if (x.dua) { const items = DUA_THEMES.find(y => y.id === x.dua[0]).items; assert.ok(items[x.dua[1]].ar); if (h >= 6 && h < 21) assert.equal(x.dua[0], h < 13 ? 'morning' : 'evening'); }
+    assert.ok(!x.dua, `no invocation but those of the weather: ${h} h`);
+    if (h >= 9 && h < 21 && x.verse) assert.notEqual(key(x), key(shown(h - 2, { day: d })), 'not the same verse two hours later');
   }
   // "of the moment" is only said of a text that speaks of it
   const month = [...Array(31)].flatMap((_, d) => [...Array(24)].map((_, h) => [h, shown(h, { day: d + 1 })]));
@@ -331,17 +330,17 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.deepEqual(['after', 'storm'].map(k => shown(14, sky(k)).dua[1]), [2, 3]);
   assert.equal(shown(14, sky('wind')).verse, '25:48');
   assert.ok(Object.values(SKY_VERSES).concat(Object.values(TIMED)).flat().every(k => /^\d+:\d+$/.test(k)));
-  // Friday and the white days: every hour of the day but waking up and the night, one hour out of three left to the rain
+  // Friday and the white days: every hour of the day but the night, one hour out of three left to the rain
   const white = new Date(2026, 11, 22), days = [7, 10, 14, 16, 19, 20];
   assert.ok(days.every(h => shown(h, { friday: true }).friday && shown(h, { white }).hadith === 10108));
   assert.equal(new Set([10, 11].map(h => Boolean(shown(h, { friday: true, white }).friday))).size, 2, 'both the same day: in turn');
   assert.deepEqual([0, 1, 2, 3].map(n => Boolean(shown(14, { friday: true, ...sky('rain', n) }).friday)), [false, true, true, false]);
-  assert.ok(!shown(21, { friday: true, white }).special && !shown(8, { woke: +at(8), friday: true }).special);
-  // when a prayer comes: before the weather and the days that stand out, never before waking up
+  assert.ok(!shown(21, { friday: true, white }).special);
+  // when a prayer comes: before the weather and the days that stand out
   const called = (key, h, minutes, x = {}) => shown(h, { entered: { key, time: new Date(+at(h, x.day) - minutes * 60e3) }, ...x });
   assert.deepEqual([called('maghrib', 17, 5).hadith, called('isha', 19, 44).hadith, called('dhuhr', 13, 0).verse, called('asr', 15, 20).verse], ['maghrib', 3366, '2:238', '2:238']);
   assert.deepEqual([24, 25].map(day => called('fajr', 8, 80, { day }).hadith).sort(), [3366, 5435], 'Fajr: until sunrise, in turn');
-  assert.ok(called('maghrib', 17, 5, { friday: true, ...sky('rain') }).hadith === 'maghrib' && called('fajr', 7, 5, { woke: +at(7) }).dua[1] === 1);
+  assert.ok(called('maghrib', 17, 5, { friday: true, ...sky('rain') }).hadith === 'maghrib');
   for (const [key, h] of [['dhuhr', 14], ['asr', 16], ['maghrib', 18], ['isha', 20], ['sunrise', 9]]) assert.deepEqual(called(key, h, 46), shown(h), `${key}: over after three quarters of an hour`);
   assert.ok(['ar', 'fr', 'en'].every(l => OWN.maghrib[l].title && OWN.maghrib[l].by));
   // the texts of every hadith named are in the app, in the three languages
@@ -392,29 +391,6 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
       }
     });
   }
-}
-
-// the times set on those of a mosque: the method found, and the margins kept
-{
-  const [lat, lng] = [50.85, 4.35], winter = new Date(2026, 11, 25, 12), spring = new Date(2027, 2, 10, 12), hm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  const start = { prayerMethod: 'A15', prayerMadhab: 'shafi', prayerAngles: [], prayerAdjust: {} };
-  const board = (s, date) => { const x = timesOf(lat, lng, date, s); return Object.fromEntries(PRAYERS.map(k => [k, hm(x[k])])); };
-  const near = (a, b, most = 3) => PRAYERS.every(k => { const [x, y] = [a[k], b[k]].map(z => z.split(':').reduce((h, m) => h * 60 + +m, 0)); return Math.abs(x - y) <= most; });
-  assert.deepEqual(matchMosque(lat, lng, winter, board(start, winter), start), start, 'nothing changes when the times agree');
-  for (const mosque of [
-    { ...start, prayerAdjust: { dhuhr: 5, maghrib: 3 } }, { ...start, prayerMethod: 'UOIF', prayerAdjust: { maghrib: 4 } }, { ...start, prayerMethod: 'MWL', prayerMadhab: 'hanafi' },
-    { ...start, prayerMethod: 'Turkey' }, { ...start, prayerMethod: 'Custom', prayerAngles: [13.5, 13.5], prayerAdjust: { asr: 2 } },
-    { ...start, prayerMethod: 'Custom', prayerAngles: [18, 13.5] }, // that day, like Umm al-Qura by chance
-  ]) {
-    const found = matchMosque(lat, lng, winter, board(mosque, winter), start), name = JSON.stringify([mosque, found]);
-    assert.deepEqual(board(found, winter), board(mosque, winter), `same times that day: ${name}`);
-    assert.ok(near(board(found, spring), board(mosque, spring)), `still right in spring: ${name}`);
-    assert.equal(found.prayerMadhab, mosque.prayerMadhab, name);
-    for (let d = 1; d <= 30; d++) { const date = new Date(2026, 11, 25 + d, 12); assert.ok(near(board(found, date), board(mosque, date), 1), `right ${d} days later: ${name}`); }
-  }
-  assert.deepEqual(matchMosque(lat, lng, winter, { ...board(start, winter), dhuhr: '13:45' }, start), { wrong: 'dhuhr' }, 'the iqama is not taken for the adhan');
-  const june = new Date(2027, 5, 21, 12), late = { ...start, prayerAdjust: { isha: 12 } };
-  assert.deepEqual(board(matchMosque(lat, lng, june, board(late, june), start), june), board(late, june), '‘Isha around midnight, in June');
 }
 
 // mosques: several sources, each mosque once
