@@ -18,6 +18,7 @@ import { paintHero, wireHero } from './hero.js';
 import { FRIDAY_HADITH } from './friday.js';
 import { prefs } from '../state.js';
 import { arabicBlock } from '../ui/elements.js';
+import { tafsirOf, think } from './think.js';
 import { verseNow, verseTitle } from './verses.js';
 
 function syncReadCheckboxes() {
@@ -101,13 +102,17 @@ function putCard(c) {
   $('homeVerse').classList.toggle('special', Boolean(c.special)); $('verseOpen').disabled = !c.open;
   fitCard();
 }
-/** The verse with its translation. */
-export async function verseCard([s, a], title = 'verseNow') {
+async function verseNodes(s, a) {
   const ar = document.documentElement.lang === 'ar', p = core.vp[s - 1][a - 1], info = core.tr.find(x => x.id === prefs.tr);
   const [d, tr, notes] = await Promise.all([getPage(p), ar ? null : getTr(), !ar && info.notes ? getTrNotes(info.id) : null]);
   const v = pageVerses(d).find(x => x.k === `${s}:${a}`), nodes = [arabicBlock(v, p)];
   if (!ar) nodes.push(translation(tr[verseIndex(s, a)], info, notes?.[v.k] || null));
-  return { title: t(title), ref: `${surahName(s)} ${v.k}`, nodes };
+  return nodes;
+}
+/** The verse with its translation; a tap opens its tafsir. */
+export async function verseCard([s, a], title = 'verseNow') {
+  const ref = `${surahName(s)} ${s}:${a}`;
+  return { title: t(title), ref: `${ref} · ${t('tafsir')} ›`, nodes: await verseNodes(s, a), open: () => think(ref, async () => (await Promise.all([verseNodes(s, a), tafsirOf(s, a)])).flat()) };
 }
 // On Friday, until Maghrib and until it is read: the hadith about surah Al-Kahf. The usual card then comes back.
 function fridayCard(next) {
@@ -157,7 +162,7 @@ export function wireHome() {
   setInterval(() => { paintDaily(); paintCard(); }, 30000);
   addEventListener('resize', fitCard);
   document.fonts.addEventListener('loadingdone', fitCard); // a font that arrives late changes the heights
-  $('homeVerse').onclick = e => { if (!e.target.closest('.note, a')) shown?.open?.(); }; // only what has its page in the app: an invocation, Al-Kahf on Friday
+  $('homeVerse').onclick = e => { if (!e.target.closest('.note, a')) shown?.open?.(); }; // its tafsir or explanation, the invocations, or Al-Kahf on Friday: always in the app
   document.querySelectorAll('[data-pick-lang]').forEach(b => {
     b.onclick = () => chooseLang(b.dataset.pickLang);
   });

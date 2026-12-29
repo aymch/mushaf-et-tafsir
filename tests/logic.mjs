@@ -349,6 +349,9 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.deepEqual([...named].sort(), texts[0].map(h => h.id).sort());
   texts.forEach((list, i) => { for (const { id } of texts[0]) { const h = list.find(x => x.id === id) || OWN[id]?.[['ar', 'fr', 'en'][i]]; assert.ok(h?.title && h.by, `${id}`); } });
 
+  // each opens on its explanation; only those the source has not published are without
+  for (const [i, list] of texts.entries()) assert.ok(list.every(h => h.text && h.about && Array.isArray(h.hints)) && list.length === (i === 1 ? 20 : 21));
+
   // reading the weather: 12 hours before and after
   const T = 500000, hours = [...Array(25)].map(() => ['cloudy', 2, 8]), data = { from: T - 12, hours }, look = (h = 0) => skyAt(data, (T + h) * 36e5);
   assert.deepEqual(look(), { kind: '', since: 0, heavy: false, sun: false, stars: false, drawing: 'cloud', temp: 8 });

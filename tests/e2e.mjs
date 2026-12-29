@@ -424,8 +424,10 @@ const tests = {
     await off.page.waitForTimeout(500); check('nothing asked once off', !off.weather.length, off.weather); await off.context.close();
     const white = await card({ prayerCity: 'paris' }, { hour: 10, day: 21 });
     check('white days', await white.title() === 'Jours blancs' && (await white.body()).includes('jeûne le treize') && (await white.body()).includes('Mardi 22 – jeudi 24 décembre') && await white.page.locator('#homeVerse.special').isVisible(), await white.body());
-    check('a hadith: no site named, nothing to open', !await text(white.page, '#verseRef') && await white.page.locator('#verseOpen').isDisabled());
-    await white.page.click('#verseBody'); check('a tap stays on the home screen', await screen(white.page) === 'home' && white.context.pages().length === 1);
+    check('a hadith: no site named', await text(white.page, '#verseRef') === 'Explication ›', await text(white.page, '#verseRef'));
+    await white.page.click('#verseBody'); const sheet = () => text(white.page, '#thinkBody');
+    check('a tap: the whole hadith, its explanation, its source, on the home screen', await until(async () => (await sheet()).includes('HadeethEnc.com · 10108')) && (await sheet()).includes('Explication') && !await num(white.page, '#thinkBody a') && await screen(white.page) === 'home' && white.context.pages().length === 1, await sheet());
+    await shot(white.page, 'think-hadith'); await white.page.click('#thinkDlg [data-close]'); check('closed: the card', await until(async () => !await white.page.locator('#thinkDlg').isVisible()) && await white.title() === 'Jours blancs', await white.title());
     await white.page.click('#homeSet'); check('its source is in the settings', await white.page.locator('#setDlg a[href^="https://hadeethenc.com"]').count() === 1);
     await white.context.close();
     const isha = await card({ prayerCity: 'paris', weather: false }, { hour: 19 }), called = async (h, m) => { await isha.page.clock.setSystemTime(new Date(2026, 11, 24, h, m)); await isha.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await isha.page.waitForTimeout(250); return `${await isha.title()} ${await isha.body()}`; };
@@ -618,6 +620,21 @@ const tests = {
     const all = NAMES.map(n => n.ph), { page: q, context: last } = await open({ prayerCity: 'paris', lang: 'ar', names: { known: all.slice(1), on: '' } }, { w: 360 });
     await q.click('#goNames'); await q.click('#nameNow .primary'); check('all of them', (await text(q, '#nameNow')).includes('التسعة والتسعين') && !await num(q, '#nameNow > button'), await text(q, '#nameNow'));
     check('Arabic: nothing cut', sound(await layout(q)), await layout(q)); await last.close();
+  },
+  async 'a verse to reflect on, with its tafsir'() {
+    for (const [lang, tf, by] of [['fr', 'mukhtasar-fr', 'Tafsir Center'], ['ar', 'saadi', 'تيسير الكريم الرحمن'], ['fr', 'kathir', 'Tafsir Center']]) {
+      // the last one: a long tafsir of the app, without a connection
+      const { page: p, context, tafsirs } = await open({ lang, tf, prayerCity: 'paris', weather: false, rev: 5 }, { w: 360, hour: 13, day: 28, ...(tf === 'kathir' && { android: { display: 'denied' } }) }); tafsirs.off = true;
+      const ref = () => text(p, '#verseRef'), body = () => text(p, '#thinkBody');
+      check(`${lang} ${tf}: the card says it`, await until(async () => /(Tafsir|التفسير) ›$/.test(await ref()) && (await ref()).includes('2:238')), await ref()); await shot(p, `think-card-${lang}`);
+      const nothing = await p.locator('#verseOpen').evaluate(b => b.offsetHeight <= 30); check('on one line', nothing);
+      await p.click('#verseBody'); await p.waitForSelector('#thinkBody .lib-tafsir p');
+      check('the verse and the tafsir', await num(p, '#thinkBody .ar') === 1 && (await body()).includes(by) && (await text(p, '#thinkBody .lib-tafsir')).length > 100 && await screen(p) === 'home', await body());
+      check('nothing cut', sound(await layout(p)), await layout(p)); await shot(p, `think-${lang}-${tf}`);
+      await p.click('#thinkBody .primary'); check('then the mushaf, at this verse', await until(async () => await screen(p) === 'read' && await p.locator('#tafsir').isVisible() && await num(p, '#tfVerse .ar') === 1) && (await text(p, '#tfTitle')).includes('238'), await text(p, '#tfTitle'));
+      await p.click('#tfClose'); await p.click('#homeBtn'); check('and back home', await screen(p) === 'home');
+      await context.close();
+    }
   },
   async 'the compass starts by itself'() {
     const turn = q => q.evaluate(() => window.dispatchEvent(new window.DeviceOrientationEvent('deviceorientationabsolute', { alpha: 90 })));

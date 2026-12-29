@@ -375,6 +375,7 @@ html[dir=rtl] .hp-day b{font-size:12.5px}
 #homeVerse{flex:0 0 auto;display:flex;flex-direction:column;padding:0 10px 4px;border-radius:14px;cursor:pointer}
 #verseOpen{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 10px;width:100%;min-height:28px;padding:0;background:transparent;border:0;text-align:start}
 #verseOpen:disabled{opacity:1}
+#thinkBody{margin:0;border:0}#thinkBody p:not(.hint),#thinkBody li{color:inherit;font-size:15px}#thinkBody .lib-tafsir[dir=rtl] p,#thinkBody[dir=rtl] .lib-text{font-size:18px}#thinkBody .dua-ar{font-size:23px;color:var(--ink)}#thinkBody>.primary{width:100%;min-height:46px;margin-top:8px}#thinkBody>.dua-tr,#thinkBody>.tr{white-space:pre-line}
 #verseOpen small{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap}
 #verseOpen small .ico{width:20px;height:20px;color:var(--gilt)}
 #verseBody .by{display:block;margin-top:4px;font-size:11.5px;line-height:1.35;text-align:center;color:var(--muted)}

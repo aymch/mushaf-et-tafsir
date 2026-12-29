@@ -7,6 +7,7 @@ import { DUA_THEMES } from './data.js';
 import { threeDays, whiteDays } from '../home/date.js';
 import { setWeather } from '../home/hero.js';
 import { verseCard } from '../home/screen.js';
+import { think } from '../home/think.js';
 import { lookUp, skyNow } from '../home/weather.js';
 import { activeCoords } from '../prayer/screen.js';
 import { prefs, save } from '../state.js';
@@ -81,10 +82,13 @@ function renderTheme() {
 const HADITHS = { ar: () => import('../library/data/moment.ar.json'), fr: () => import('../library/data/moment.fr.json'), en: () => import('../library/data/moment.en.json') };
 const arabicText = text => { const p = el('p', 'dua-ar', text); p.dir = 'rtl'; p.lang = 'ar'; return p; };
 const said = text => { const p = el('p', 'tr', text); p.lang = currentLang(); return p; };
+const list = items => { const ul = el('ul', 'fq-list'); ul.append(...items.map(x => el('li', '', x))); return ul; };
 async function hadithCard(id, white) {
   const code = currentLang(), [ar, own] = (await Promise.all([HADITHS.ar(), HADITHS[code]()])).map((m, i) => m.default.find(h => h.id === id) || OWN[id][i ? code : 'ar']);
-  // its source, HadeethEnc.com, is named in the settings, with the other sources
-  return { ref: '', nodes: [arabicText(ar.title), ...(code === 'ar' ? [] : [said(own.title)]), ...(white ? [el('b', 'days', t('whiteDates')(threeDays(new Date(white), code)))] : []), el('small', 'by', own.by)] };
+  // a tap opens the whole hadith and its explanation, where the source has published one in this language
+  const whole = () => [arabicText(ar.text), ...(code === 'ar' ? [] : [said(own.text)]), el('p', 'hint', [own.by, own.grade].filter(Boolean).join(' · ')), el('h3', '', t('hadithAbout')), el('p', 'lib-text', own.about),
+    ...(own.hints.length ? [el('h3', '', t('hadithHints')), list(own.hints)] : []), el('p', 'hint', `HadeethEnc.com · ${id}`)];
+  return { ...(own.about ? { ref: `${t('hadithAbout')} ›`, open: () => think(t('hadithThink'), whole) } : { ref: '' }), nodes: [arabicText(ar.title), ...(code === 'ar' ? [] : [said(own.title)]), ...(white ? [el('b', 'days', t('whiteDates')(threeDays(new Date(white), code)))] : []), el('small', 'by', own.by)] };
 }
 // a tap opens the invocation, with its phonetics
 function homeDua([theme, n]) {
