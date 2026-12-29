@@ -51,6 +51,8 @@ export function surahsOf(first, last) {
 
 export const idOf = r => (r.u === 'page' ? `page-${r.p}-${r.q}` : r.u ? `${r.u}-${r.i}` : `${r.s}-${r.a}-${r.b}`);
 const ref = r => { const x = `${r.s}:${r.a}${r.b > r.a ? '–' + r.b : ''}`; return currentLang() === 'ar' ? `\u2066${x}\u2069` : x; }; // from left to right, inside Arabic too
+/** The same in two short lines, for a narrow place: the surah, then its verses. */
+export const twoLines = r => (r.u ? [label(r), ''] : [surahName(r.s), t('versesOf')(r.a, r.b)]);
 export const label = r => (r.u === 'page' ? t('readRange')(r.p, r.q) : r.u ? `${t(r.u + 'Word')} ${r.i}` : `${surahName(r.s)} ${ref(r)}`);
 
 const int = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;

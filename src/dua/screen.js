@@ -86,7 +86,7 @@ async function hadithCards(id, white) {
   const card = (...nodes) => ({ ref: '', nodes: [...nodes, ...(white ? [el('b', 'days', t('whiteDates')(threeDays(new Date(white), code)))] : []), el('small', 'by', own.by)] });
   return code === 'ar' ? [card(arabicText(ar.title))] : [card(arabicText(ar.title), said(own.title)), card(said(own.title))];
 }
-// an invocation too long for the card keeps its translation, as verses and hadiths do: a tap opens the Arabic and the phonetics
+// on a screen too small for both, the translation alone, as for verses and hadiths: a tap opens the Arabic and the phonetics
 function duaCards([theme, n]) {
   const code = currentLang(), item = DUA_THEMES.find(x => x.id === theme).items[n];
   const [book] = (item.src[code] || item.src.fr).split(' · '); // the others, and the translator, are named on the screen it opens

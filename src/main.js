@@ -50,7 +50,6 @@ function wire() {
   $('prev').onclick = () => turn(-1);
   $('slider').oninput = () => slideTo();
   $('slider').onchange = e => { $('navDlg').close(); show(+e.target.value); };
-  document.querySelectorAll('#tabs [data-go]').forEach(b => { b.onclick = () => $(b.dataset.go).click(); }); // the same as from the home screen
 
   const groups = (select, list, label, text) => {
     const g = new Map();

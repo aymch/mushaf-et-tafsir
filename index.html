@@ -135,30 +135,13 @@
       <div id="verseBody"></div>
     </section>
     <section class="daily" aria-labelledby="dailyOpen">
-      <button type="button" id="dailyOpen"><b data-i18n="todayTitle">Mon quotidien coranique</b><span aria-hidden="true">›</span></button>
+      <button type="button" id="dailyOpen"><b data-i18n="todayTitle">Mon programme du jour</b><span aria-hidden="true">›</span></button>
       <div class="daily-tiles">
-        <button type="button" id="dailyRead"><small data-i18n="readTitle">Lecture du jour</small><b id="dailyPage"></b><progress id="dailyReadBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyReadLeft"></span></button>
-        <button type="button" id="dailyMemo"><small data-i18n="hubMemo">Mémorisation</small><b id="dailyPassage"></b><progress id="dailyMemoBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyMemoLeft"></span></button>
+        <button type="button" id="dailyRead"><small data-i18n="toRead">À lire</small><b id="dailyPage"></b><em id="dailyPlace"></em><progress id="dailyReadBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyReadLeft"></span></button>
+        <button type="button" id="dailyMemo"><small data-i18n="toLearn">À mémoriser</small><b id="dailyPassage"></b><em id="dailyVerses"></em><progress id="dailyMemoBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyMemoLeft"></span></button>
       </div>
       <button type="button" id="dailySurah" hidden><b id="dailySurahName"></b><span id="dailySurahLeft"></span></button>
     </section>
-    <div class="hub-grid">
-      <button type="button" id="hubRead" class="hub-card primary-card">
-        <span class="hub-ico" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>
-        <b data-i18n="hubRead">Lecture libre</b>
-      </button>
-      <button type="button" id="hubMemo" class="hub-card">
-        <span class="hub-ico" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg></span>
-        <b data-i18n="hubMemo">Mémorisation</b>
-      </button>
-      <button type="button" id="hubListen" class="hub-card">
-        <span class="hub-ico" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-headphones"/></svg></span>
-        <b data-i18n="hubListen">Écouter</b>
-      </button>
-    </div>
-    <!-- plus -->
-    <button type="button" id="hubMore"><span class="lib-text"><b data-i18n="moreBtn">Bibliothèque</b><small data-i18n="moreList">Ablutions, prière, Omra, dou‘a, noms d’Allah, hadiths, prophètes</small></span><i aria-hidden="true">›</i><span id="hubShelf" aria-hidden="true"></span></button>
-    <!-- /plus -->
   </div>
 </section>
 
@@ -193,9 +176,9 @@
   </section>
 </main>
 
-<section id="today" class="gutter screen" hidden aria-label="Mon quotidien coranique">
+<section id="today" class="gutter screen" hidden aria-label="Mon programme du jour">
   <div class="wrap">
-    <h1 data-i18n="todayTitle">Mon quotidien coranique</h1>
+    <h1 data-i18n="todayTitle">Mon programme du jour</h1>
     <article class="box main-box" id="readBox">
       <h2 data-i18n="readTitle">Lecture du jour</h2>
       <form id="readForm" hidden novalidate>
@@ -223,7 +206,7 @@
         <progress id="readBar" max="1" value="0" aria-labelledby="readState"></progress>
         <p id="readState" class="hint"></p>
         <button type="button" id="readGo" class="primary"></button>
-        <p class="hint" data-i18n="readOnly">Seule cette lecture compte. La « Lecture libre » de l’accueil n’y change rien.</p>
+        <p class="hint" data-i18n="readOnly">Seule cette lecture compte. Lire librement, depuis l’onglet « Coran », n’y change rien.</p>
         <button type="button" id="eveAsk" class="add" hidden></button>
         <div class="row wrap-row"><button type="button" id="readEdit" data-i18n="readEdit">Modifier ma lecture</button><button type="button" id="readMark" class="quiet" data-i18n="readMark">Je les ai lues ailleurs</button><button type="button" id="readStop" class="quiet" data-i18n="btnRemove">Retirer</button></div>
       </div>
@@ -515,12 +498,12 @@
   <button type="button" id="next" class="round" data-i18n-aria="nextPage" aria-label="Suivante"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button>
   <nav id="tabs" data-i18n-aria="tabsLabel" aria-label="Rubriques">
     <button type="button" data-screen="home"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="tabHome">Accueil</span></button>
-    <button type="button" data-go="hubRead"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n="hubRead">Lecture libre</span></button>
+    <button type="button" id="hubRead"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n="tabRead">Coran</span></button>
+    <button type="button" id="hubMemo"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg><span data-i18n="tabMemo">Hifz</span></button>
+    <button type="button" id="hubListen"><svg class="ico" aria-hidden="true"><use href="#i-headphones"/></svg><span data-i18n="hubListen">Écouter</span></button>
     <!-- plus -->
-    <button type="button" data-go="hubMore"><svg class="ico" aria-hidden="true"><use href="#i-shelf"/></svg><span data-i18n="moreBtn">Bibliothèque</span></button>
+    <button type="button" id="hubMore"><svg class="ico" aria-hidden="true"><use href="#i-shelf"/></svg><span data-i18n="moreBtn">Bibliothèque</span></button>
     <!-- /plus -->
-    <button type="button" data-go="hubMemo"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg><span data-i18n="hubMemo">Mémorisation</span></button>
-    <button type="button" data-go="hubListen"><svg class="ico" aria-hidden="true"><use href="#i-headphones"/></svg><span data-i18n="hubListen">Écouter</span></button>
   </nav>
   <button type="button" id="prev" class="round" data-i18n-aria="prevPage" aria-label="Précédente"><svg class="ico flip" aria-hidden="true"><use href="#i-back"/></svg></button>
 </footer>

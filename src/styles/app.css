@@ -6,8 +6,8 @@ img{max-width:100%}
 
 /* Layout: a reading desk — bar, then the leaf (right) beside the study column (left), pager below. */
 :root{
-  --desk:#e4ebe6; --row:#fff; --surface:#f6f8f5; --leaf:#fdfaef; --ink:#15211b; --muted:#566760;
-  --amber:#b45309; --on-amber:#ffffff; --green:#0d6650; --on-green:#ffffff; --gold:#a8842f; --rule:#cdd8d1; --mark:rgba(190,150,50,.26); --hover:rgba(13,102,80,.09); --lift:0 1px 2px rgba(4,38,30,.07),0 3px 10px rgba(4,38,30,.06); --soft:color-mix(in srgb,var(--green) 18%,var(--surface));
+  --desk:#f4f3ea; --row:#fff; --surface:#fffefa; --leaf:#fdfaef; --ink:#15211b; --muted:#566760;
+  --amber:#b45309; --on-amber:#ffffff; --green:#0d6650; --on-green:#ffffff; --gold:#a8842f; --rule:#d9dacb; --mark:rgba(190,150,50,.26); --hover:rgba(13,102,80,.09); --lift:0 1px 2px rgba(4,38,30,.07),0 3px 10px rgba(4,38,30,.06); --soft:color-mix(in srgb,var(--green) 13%,var(--surface)); --gilt:#80621a;
   --ui:'Figtree','Amiri',system-ui,sans-serif; --read:'Source Serif 4','Amiri',Georgia,serif; --arab:'Amiri','Noto Naskh Arabic',serif;
   --mk:#8a5a2b; --tj-ghunnah:#09b000; --tj-qalqalah:#2fadff; --tj-heavy:#3f48e6; --tj-madd-2:#ce9e00; --tj-madd-stop:#ff7b00; --tj-madd-long:#f40000; --tj-madd-must:#b50000; --tj-silent:#a5a5a5;
   --heavy:.016em; --ar-size:30px; --txt-size:17px; --tf-scale:1;
@@ -15,7 +15,7 @@ img{max-width:100%}
 /* set by src/ui/theme.js, from the setting or from the phone */
 :root[data-theme="dark"]{
   --desk:#0b110e; --row:#0e1512; --surface:#121a16; --leaf:#161f1a; --ink:#e9e4d2; --muted:#92a69b;
-  --amber:#fb923c; --on-amber:#1c0f02; --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark; --mk:#d3ae63; --tj-ghunnah:#26b55d; --tj-qalqalah:#00deff; --tj-heavy:#3c84d5; --tj-madd-2:#ffc1e0; --tj-madd-stop:#ff8e3b; --tj-madd-long:#ff5e8e; --tj-madd-must:#e30000; --tj-silent:#999999; --lift:inset 0 0 0 1px rgba(255,255,255,.07),0 2px 8px rgba(0,0,0,.35);}
+  --amber:#fb923c; --on-amber:#1c0f02; --green:#58c7a0; --on-green:#06150f; --gold:#c7a455; --gilt:#d3ae63; --rule:#28362f; --mark:rgba(199,164,85,.28); --hover:rgba(88,199,160,.12); color-scheme:dark; --mk:#d3ae63; --tj-ghunnah:#26b55d; --tj-qalqalah:#00deff; --tj-heavy:#3c84d5; --tj-madd-2:#ffc1e0; --tj-madd-stop:#ff8e3b; --tj-madd-long:#ff5e8e; --tj-madd-must:#e30000; --tj-silent:#999999; --lift:inset 0 0 0 1px rgba(255,255,255,.07),0 2px 8px rgba(0,0,0,.35);}
 html,body{height:100%}
 *{box-sizing:border-box}
 body{background:var(--desk);color:var(--ink);font:15px/1.4 var(--ui);display:flex;flex-direction:column;overflow:hidden}
@@ -152,12 +152,14 @@ footer{flex:0 0 auto;display:flex;gap:2px;align-items:center;justify-content:cen
 html[dir=rtl] #tabs{direction:rtl}
 footer .round{width:38px}
 #tabs button{flex:1 1 auto;min-width:0;min-height:46px;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:999px;background:transparent}
+#tabs [aria-current]{background:var(--soft)}
+#tabs [aria-current] span{color:var(--green);font-weight:600}
 #tabs .ico{width:23px;height:23px;color:var(--green)}
 #tabs span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:1.25;letter-spacing:-.01em;color:var(--muted)}
-/* where one already is, no way there */
-body[data-screen=read] #tabs [data-go=hubRead],body[data-screen=more] #tabs [data-go=hubMore],body[data-screen=listen] #tabs [data-go=hubListen]{display:none}
+/* in the reader, the arrows take its place */
+body[data-screen=read] #hubRead{display:none}
 @media (max-width:350px){#tabs span{font-size:9.8px;letter-spacing:-.025em}#navDlg .seg button{font-size:13px;padding:0 3px}}
-body:not([data-screen=read]) footer>.round,body:is([data-screen=home],[data-screen=lang]) footer{display:none}
+body:not([data-screen=read]) footer>.round,body[data-screen=lang] footer{display:none}
 .slide{display:flex;flex-direction:column;gap:2px;margin:8px 0 10px}
 .slide output{font-size:14px;font-weight:600;text-align:center;color:var(--green)}
 .slide input{width:100%;min-height:36px;margin:0;accent-color:var(--green);direction:rtl}
@@ -318,8 +320,8 @@ body.chrome-hidden main[data-mode=page] #study{display:none!important}
 .lang-btn b{font-size:18px;font-weight:600;color:var(--green)}
 .lang-btn small{color:var(--muted);font-size:12.5px}
 #home{display:flex;flex-direction:column;padding-block:10px 14px}
-#home .home-wrap{width:100%;flex:1 0 auto;max-height:900px;margin:auto;display:flex;flex-direction:column;justify-content:space-between;padding:0}
-.home-top{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px;flex:0 0 auto}
+#home .home-wrap{width:100%;flex:1 0 auto;max-height:900px;margin:auto;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(8px,2.2vh,20px);padding:0}
+.home-top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex:0 0 auto}
 #home .home-top h1{margin:0;font-size:clamp(18px,4.8vw,22px);line-height:1.2}
 .home-day{display:flex;align-items:center;gap:12px;margin-top:2px}
 #homeSky{display:flex;align-items:center;gap:4px;flex:0 0 auto;margin:-12px -8px;padding:10px 8px;border:0;background:none;color:var(--ink);font-size:14px;line-height:1}
@@ -330,34 +332,28 @@ body.chrome-hidden main[data-mode=page] #study{display:none!important}
 #homeDate{display:flex;flex-wrap:wrap;gap:0 10px;margin:0;font-size:12.5px;line-height:1.35;color:var(--muted)}
 #homeDate span{white-space:nowrap}
 #homeDate span+span{color:var(--green);font-weight:600}
-.daily{flex:0 0 auto;margin-bottom:9px;padding:10px;border-radius:16px;background:var(--green);color:var(--on-green);box-shadow:0 6px 18px rgba(4,38,30,.18)}
+.daily{flex:0 0 auto;padding:10px;border-radius:18px;background:linear-gradient(155deg,#0c5c48,#083c2f);color:#fff;box-shadow:0 6px 18px rgba(4,38,30,.18)}
 #dailyOpen{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:36px;padding:0 6px 6px;background:transparent;border:0;color:inherit;text-align:start}
 #dailyOpen b{font-size:18px;font-weight:600}
 #dailyOpen span{font-size:22px;line-height:1}
 html[dir=rtl] #dailyOpen span{transform:scaleX(-1)}
 .daily-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.daily-tiles button{background:var(--surface);color:var(--ink);display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;min-width:0;padding:8px 10px;border-radius:12px;border:0;text-align:start}
-.daily-tiles small{font-size:12px;color:var(--muted)}
-.daily-tiles b{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.daily-tiles span{font-size:12.5px;color:var(--green);font-weight:600}
-.daily-tiles progress{margin:2px 0}
+.daily-tiles button{background:rgba(255,255,255,.1);color:#fff;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;min-width:0;padding:clamp(8px,1.9vh,16px) 10px;border-radius:12px;border:0;text-align:start}
+.daily-tiles small{font-size:12px;color:#d5e6dd}
+.daily-tiles em{font-style:normal;font-size:13px;line-height:1.3;color:#e6f0ea}
+.daily-tiles em:empty{display:none}
+.daily-tiles b{font-size:17px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
+.daily-tiles span{font-size:12px;color:#f5dfa0;font-weight:600}
+.daily-tiles progress{-webkit-appearance:none;appearance:none;height:5px;margin:auto 0 1px;border:0;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.22)}
+.daily-tiles progress::-webkit-progress-bar{background:rgba(255,255,255,.22)}
+.daily-tiles progress::-webkit-progress-value{background:#e6c56c}
+.daily-tiles progress::-moz-progress-bar{background:#e6c56c}
 .hub-card.two{grid-column:span 2}
 .hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;flex:0 0 auto;grid-auto-rows:clamp(80px,12.5vh,110px)}
-#home .hub-grid{flex:1 0 auto;max-height:130px;grid-auto-rows:minmax(80px,1fr)}
-#home .daily{flex:1 0 auto;max-height:165px;display:flex;flex-direction:column}
-#home .daily-tiles{flex:1}
 .hub-grid.more-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(104px,auto)}
 .lib-head{margin:18px 0 8px;font-size:15px;font-weight:600;color:var(--green)}
 .more-grid .wide-card{justify-content:center}
-#hubMore{background:linear-gradient(var(--leaf),color-mix(in srgb,var(--gold) 24%,var(--leaf)));box-shadow:var(--lift);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;flex:0 0 auto;width:100%;margin-top:9px;padding:9px 0 0;border:0;border-radius:16px;overflow:hidden;text-align:start}
-#hubMore .lib-text{flex:1;min-width:0;padding-inline-start:14px}
-#hubMore i{margin-inline-end:14px}
-#hubShelf{flex:0 0 100%;height:clamp(38px,9.4vh,84px);background:repeat-x 50% 100%/auto 100%;clip-path:inset(1px 0 0)} /* the bottom of the drawing, repeated, may show as a line at the top */
-#hubMore b{display:block;font-size:15px;font-weight:600}
-#hubMore small{display:block;font-size:12.5px;line-height:1.3;color:var(--muted)}
-#hubMore i{font-style:normal;font-size:22px;line-height:1;color:var(--green)}
-html[dir=rtl] #hubMore i{transform:scaleX(-1)}
-#homePrayers{background:var(--surface);box-shadow:var(--lift);flex:0 0 auto;margin-bottom:9px;border-radius:14px}
+#homePrayers{background:var(--surface);box-shadow:var(--lift);flex:0 0 auto;border-radius:14px}
 #homeCity{display:flex;gap:8px;padding:2px 8px 8px}
 #homeCity[hidden]{display:none}
 #homeCity button{min-height:44px;border-radius:12px;background:var(--soft);color:var(--green)}
@@ -376,20 +372,21 @@ html[dir=rtl] #hubMore i{transform:scaleX(-1)}
 .hp-day small{font-size:12px;color:var(--muted)}
 .hp-day b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 html[dir=rtl] .hp-day b{font-size:12.5px}
-.hp-day .next{background:var(--mark)}
+.hp-day .next{background:var(--mark);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 55%,transparent)}
 .hp-day .next small{color:var(--ink)}
-#homeVerse{flex:0 0 auto;display:flex;flex-direction:column;margin-bottom:9px;padding:3px 14px 8px;border:1px solid var(--gold);border-radius:14px;background:var(--leaf);cursor:pointer}
-#verseOpen{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:28px;padding:0;background:transparent;border:0;text-align:start}
+/* without a frame, but on the days that stand out */
+#homeVerse{flex:0 0 auto;display:flex;flex-direction:column;padding:0 10px 4px;border-radius:14px;cursor:pointer}
+#verseOpen{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 10px;width:100%;min-height:28px;padding:0;background:transparent;border:0;text-align:start}
 #verseOpen:disabled{opacity:1}
 #verseOpen small{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap}
-#verseOpen small .ico{width:20px;height:20px;color:var(--green)}
+#verseOpen small .ico{width:20px;height:20px;color:var(--gilt)}
 #verseBody .by{display:block;margin-top:4px;font-size:11.5px;line-height:1.35;text-align:center;color:var(--muted)}
 /* Friday and the white days stand out */
-#homeVerse.special{background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 30%,var(--leaf)),var(--leaf) 75%);box-shadow:0 0 0 1px var(--gold),var(--lift)}
+#homeVerse.special{padding:3px 14px 8px;background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 30%,var(--leaf)),var(--leaf) 75%);box-shadow:0 0 0 1px var(--gold),var(--lift)}
 #homeVerse.special #verseTitle{color:var(--ink);font-weight:600}
 #verseBody .days{margin-top:3px;font-size:13px;line-height:1.35;font-weight:600;text-align:center;color:var(--green)}
 #verseBody .by{margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#verseOpen b{font-size:13px;line-height:1.25;font-weight:600;text-align:end;color:var(--green)}
+#verseOpen b{font-size:13px;line-height:1.25;font-weight:600;color:var(--gilt)}
 #verseBody{flex:1;display:flex;flex-direction:column;justify-content:center}
 #verseBody .ar{font-size:24px;line-height:1.7;margin:0;justify-content:center}
 #verseBody .tr{margin:2px 0 0;font-size:14px;line-height:1.4;text-align:center}
@@ -402,9 +399,7 @@ html[dir=rtl] .hp-day b{font-size:12.5px}
 #homeVerse.tiny .ar{font-size:19px;line-height:1.5}
 #homeVerse.tiny .tr{font-size:12px;line-height:1.28}
 #homeVerse.tiny .by{margin-top:1px;font-size:10.5px;line-height:1.25}
-@media (max-height:740px){#home:has(#homeVerse.tight) #hubShelf{height:42px}#home:has(#homeVerse.tight) .hub-grid{grid-auto-rows:minmax(72px,1fr)}}
-@media (max-height:740px){#home:has(#homeVerse.tight):has(#dailySurah:not([hidden])) #hubShelf{height:32px}}
-@media (max-height:700px){.hp-go button{min-height:30px}#hubMore small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#home:has(:is(#homeVerse,#homeVerse.tight)) #hubShelf{height:32px}#home:has(:is(#homeVerse,#homeVerse.tight)) .hub-grid{grid-auto-rows:minmax(68px,1fr)}}
+@media (max-height:600px){.hp-go button{min-height:30px}}
 .lib-num{flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--mark);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 #nawawi .fq-card summary,#names .fq-card summary{gap:12px;justify-content:flex-start}
 #nawawi .fq-card summary b{flex:1;min-width:0;font-size:15px;line-height:1.4;font-weight:600}
@@ -505,10 +500,9 @@ input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px
 #readForm .newp button{margin:0}
 #surahPick{width:100%;min-height:42px}
 .goal.surah .row select{flex:1 1 130px;min-width:0}
-#dailySurah{background:var(--surface);width:100%;display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 12px;min-height:40px;border:0;border-radius:12px;color:var(--ink);text-align:start}
+#dailySurah{background:rgba(255,255,255,.1);width:100%;display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 12px;min-height:40px;border:0;border-radius:12px;color:#fff;text-align:start}
 #dailySurah b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#dailySurah span{white-space:nowrap;font-size:12.5px;color:var(--green);font-weight:600}
-#home .daily:has(#dailySurah:not([hidden])){max-height:215px}
+#dailySurah span{white-space:nowrap;font-size:12.5px;color:#f5dfa0;font-weight:600}
 .goal.late{border-inline-start-color:#dc2626}
 .goal.late small{color:#b91c1c}
 .goal{cursor:pointer}
@@ -746,8 +740,8 @@ button,summary,label,nav,header,footer,.home-top,.hub-ico,.lib-head,.leaf-head,.
 @media (pointer:coarse){.leaf{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}} /* a long press marks the verse; its glyphs mean nothing once pasted */
 button:not(:disabled):active,.opts .chk:active{scale:.97}
 /* wide cards in a list that scrolls: a tint, and not at once, so that nothing jumps when the finger only scrolls */
-:is(#homePrayer,#hubMore,.wide-card,.p-node,.item,.option,.pick,.goal .open,.lang-btn,.main-box>button):not(:disabled):active{scale:none;filter:brightness(.95);transition:filter .1s .06s}
-:root[data-theme="dark"] :is(#homePrayer,#hubMore,.wide-card,.p-node,.item,.option,.pick,.goal .open,.lang-btn,.main-box>button):not(:disabled):active{filter:brightness(1.25)}
+:is(#homePrayer,.wide-card,.p-node,.item,.option,.pick,.goal .open,.lang-btn,.main-box>button):not(:disabled):active{scale:none;filter:brightness(.95);transition:filter .1s .06s}
+:root[data-theme="dark"] :is(#homePrayer,.wide-card,.p-node,.item,.option,.pick,.goal .open,.lang-btn,.main-box>button):not(:disabled):active{filter:brightness(1.25)}
 button.round:not(:disabled):active{scale:.9;background:var(--soft)}
 @media (hover:hover){
   button:hover{border-color:var(--green)}

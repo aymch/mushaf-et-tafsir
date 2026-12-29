@@ -107,6 +107,7 @@ const num = (p, s) => p.locator(s).count();
 const screen = p => p.evaluate(() => document.body.dataset.screen);
 const tab = p => p.locator('#prayerTabs [aria-pressed=true]').innerText();
 const tabs = p => p.$$eval('#tabs button', l => l.filter(b => b.offsetWidth).map(b => b.textContent).join(', '));
+const lit = p => p.locator('#tabs [aria-current]').allTextContents().then(l => l.join());
 const home = async p => { for (let i = 0; i < 3 && await screen(p) !== 'home'; i++) await p.click('#backBtn:visible, #homeBtn:visible'); };
 // a finger that slides, as the phone reports it
 const drag = async (p, [x, y], [x2, y2]) => {
@@ -165,8 +166,9 @@ const tests = {
   async 'moving about'() {
     const { page: p, context } = await open({ prayerCity: 'paris' });
     const back = () => p.click('#backBtn:visible, #homeBtn:visible'), title = () => text(p, '#topTitle');
+    check('home: the same bar, home lit, no section twice', await tabs(p) === 'Accueil, Coran, Hifz, Écouter, Bibliothèque' && await lit(p) === 'Accueil' && !await num(p, '#home .hub-card'), [await tabs(p), await lit(p)]);
     await p.click('#hubMore'); check('title in the bar', await title() === 'Bibliothèque', await title());
-    check('the bar: every section but this one', await tabs(p) === 'Accueil, Lecture libre, Mémorisation, Écouter', await tabs(p));
+    check('the bar: every section, this one lit', await tabs(p) === 'Accueil, Coran, Hifz, Écouter, Bibliothèque' && await lit(p) === 'Bibliothèque', [await tabs(p), await lit(p)]);
     await p.click('[data-more=mood]'); check('section', (await title()).startsWith('Comment je me sens') && await p.evaluate(() => document.body.dataset.move) === 'in', await title());
     check('eight feelings, each with its drawing', await p.locator('#moodTiles use').evaluateAll(l => l.length === 8 && new Set(l.map(u => u.getAttribute('href'))).size === 8 && l.every(u => document.querySelector(u.getAttribute('href')))));
     await p.click('[data-mood=lost]'); check('a feeling', await title() === 'Perdu / En doute', await title());
@@ -175,21 +177,21 @@ const tests = {
     await back(); check('back where it came from', await screen(p) === 'moods' && await p.evaluate(() => document.body.dataset.move) === 'back');
     await back(); check('back to the feelings', await screen(p) === 'mood');
     await back(); check('then the library', await screen(p) === 'more');
-    await p.click('[data-more=wudu]'); check('in a section, the library too', (await tabs(p)).includes('Bibliothèque'), await tabs(p));
-    await p.click('#tabs [data-go=hubRead]'); await p.waitForSelector('.leaf .g'); check('to the reader, where reading is not offered', await screen(p) === 'read' && await tabs(p) === 'Accueil, Bibliothèque, Mémorisation, Écouter', await tabs(p));
-    await p.click('#tabs [data-go=hubMemo]'); check('memorisation', await p.locator('#memoDlg').isVisible()); await p.click('#memoDlg [data-close]');
-    await p.click('#tabs [data-go=hubListen]'); check('listening', await screen(p) === 'listen' && !(await tabs(p)).includes('Écouter'), await tabs(p));
-    await p.click('#tabs [data-go=hubMore]'); check('library', await screen(p) === 'more');
+    await p.click('[data-more=wudu]'); check('in a section, the library stays lit', await lit(p) === 'Bibliothèque', await lit(p));
+    await p.click('#hubRead'); await p.waitForSelector('.leaf .g'); check('to the reader, where reading is not offered', await screen(p) === 'read' && await tabs(p) === 'Accueil, Hifz, Écouter, Bibliothèque', await tabs(p));
+    await p.click('#hubMemo'); check('memorisation', await p.locator('#memoDlg').isVisible()); await p.click('#memoDlg [data-close]');
+    await p.click('#hubListen'); check('listening', await screen(p) === 'listen' && await lit(p) === 'Écouter', await lit(p));
+    await p.click('#hubMore'); check('library', await screen(p) === 'more');
     await p.click('[data-more=dua]'); check('ten themes, each with its drawing', await p.locator('#duaThemes use').evaluateAll(l => l.length === 10 && l.every(u => document.querySelector(u.getAttribute('href')))));
     await p.click('[data-dua=travel]'); check('a theme', await title() === 'Voyage' && await num(p, '#duaContent .dua-card') > 0, await title());
     await back(); check('back to the themes', await screen(p) === 'dua');
-    await p.click('#tabs [data-screen=home]'); check('home in one touch, without the bar', await screen(p) === 'home' && await p.locator('#tabs').isHidden());
+    await p.click('#tabs [data-screen=home]'); check('home in one touch', await screen(p) === 'home' && await lit(p) === 'Accueil', await lit(p));
     await p.click('#homeSet'); check('settings from home, with the language', await p.locator('#appLangSel').isVisible());
     await p.selectOption('#appLangSel', 'ar'); await p.click('#setDlg [data-close]');
     await p.click('#hubMore'); check('title in the language of the app', await title() === 'المكتبة', await title());
     const drawn = await p.evaluate(() => [...document.querySelectorAll('use')].filter(u => !document.querySelector(u.getAttribute('href'))).map(u => u.getAttribute('href')));
     check('every drawing exists', !drawn.length, drawn);
-    check('no emoji left in the cards', !await p.evaluate(() => /\p{Extended_Pictographic}/u.test([...document.querySelectorAll('.hub-card, #homePrayers, #hubMore, header, #topbar')].map(x => x.textContent).join(''))));
+    check('no emoji left in the cards', !await p.evaluate(() => /\p{Extended_Pictographic}/u.test([...document.querySelectorAll('.hub-card, #homePrayers, #tabs, header, #topbar')].map(x => x.textContent).join(''))));
     await context.close();
   },
   async 'sheets, switches and lists'() {
@@ -422,11 +424,11 @@ const tests = {
     for (const [d, h, m] of [27, 28, 32, 51].flatMap(d => Array.from({ length: 24 }, (_, h) => [d, h, h % 2 ? 5 : 30]))) {
       const at = new Date(2026, 11, d, h, m);
       await day.page.clock.setSystemTime(at); await day.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await day.page.waitForTimeout(60);
-      seen.add(await day.title()); if (!await num(day.page, '#verseBody :is(.tr, .dua-tr)')) alone.push(`${h} h ${await day.title()}`);
-      const share = await day.page.evaluate(() => document.querySelector('#homeVerse').offsetHeight / Math.max(document.querySelector('#home').clientHeight * .16, 112));
-      if (share > 1) big.push(`${h} h ${await day.title()} ${share.toFixed(3)}`);
+      seen.add(await day.title()); if (!await num(day.page, '#verseBody :is(.tr, .dua-tr)') || !await num(day.page, '#verseBody :is(.ar, .dua-ar)')) alone.push(`${h} h ${await day.title()}`);
+      const over = await day.page.evaluate(() => { const x = document.querySelector('#home'); return x.scrollHeight - x.clientHeight; });
+      if (over > 1) big.push(`${h} h ${await day.title()} ${over}`);
     }
-    check('in French, never the Arabic alone', !alone.length && seen.has('Dou‘a du soir') && seen.has('Dou‘a du matin'), alone.length ? alone : [...seen]); check('and never more than 16 % of the screen', !big.length, big); await day.context.close();
+    check('in French, always the Arabic with its translation', !alone.length && seen.has('Dou‘a du soir') && seen.has('Dou‘a du matin'), alone.length ? alone : [...seen]); check('and the home screen never scrolls', !big.length, big); await day.context.close();
     for (const [tf, now] of [['kathir-en', 'mukhtasar-en'], ['maarif-en', 'mukhtasar-en'], ['tabari', 'tabari']]) {
       const { page: p, context } = await open({ tf }); check(`tafsir ${tf}: ${now}`, await p.locator('#tfSel').inputValue() === now, await p.locator('#tfSel').inputValue()); await context.close();
     }
@@ -944,7 +946,7 @@ const tests = {
     const mode = () => text(p, '#readMode'), goto = async n => { await p.evaluate(x => { location.hash = '#page-' + x; }, n); await foot(n); };
     await p.click('#hubRead'); await foot(200); check('no daily reading: nothing to say', await p.locator('#readMode').isHidden()); await home(p);
     await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');
-    check('it is said what counts', (await text(p, '#readPlan')).includes('Lecture libre'));
+    check('it is said what counts', (await text(p, '#readPlan')).includes('onglet « Coran »'));
     await home(p); await p.click('#hubRead'); await foot(200);
     check('read freely: said, with the way to the daily reading', (await mode()).includes('Lecture libre') && (await mode()).includes('Lecture du jour ›') && await p.locator('#modeBar').isHidden(), await mode());
     await goto(57); await p.click('#next'); await foot(58); await p.click('#next'); await foot(59);
@@ -1001,7 +1003,7 @@ for (const [tag, lang, prefs, options] of [
   const { page: p, context, outside } = await open({ lang, ...prefs }, options);
   const look = async name => { await p.waitForTimeout(150); const l = await layout(p); check(`${tag} ${name}`, sound(l), l); await shot(p, `${tag}-${name}`.replaceAll(' ', '-')); };
   await look('home');
-  if (options.h === 740 || !options.h) check(`${tag} the card is small`, await p.$eval('#homeVerse', x => x.offsetHeight <= innerHeight / 4.5), await p.$eval('#homeVerse', x => x.offsetHeight));
+  if (options.h === 740 || !options.h) check(`${tag} the card with its Arabic`, await num(p, '#verseBody :is(.ar, .dua-ar)') === 1);
   check(`${tag} card of the moment always there`, await p.locator('#verseBody').isVisible() && await num(p, '#verseBody > *') > 0);
   if (options.h !== 568 && options.h !== 640) check(`${tag} home without scrolling`, await p.evaluate(() => { const h = document.querySelector('#home'); return h.scrollHeight <= h.clientHeight + 1; }));
   for (const [name, button] of [['today', '#dailyOpen'], ['prayer', '#homePrayer'], ['listen', '#hubListen'], ['read', '#hubRead']]) {

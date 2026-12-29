@@ -6,7 +6,7 @@ import { showScreen } from '../listen/screen.js';
 import { chrome, drawn, redraw, show, syncStudyMode } from '../reader/pages.js';
 import { translation } from '../reader/study.js';
 import { leftText, openMemo, refreshMemo, todo, versesLeft } from '../memo/dashboard.js';
-import { label, size } from '../memo/passage.js';
+import { size, twoLines } from '../memo/passage.js';
 import { hifz } from '../memo/store.js';
 import { dayPrayers, findPlace, isLocating, pickCity, placeTrouble, searchAgain, setPrayerTab } from '../prayer/screen.js';
 import { isFriday, portion } from '../today/logic.js';
@@ -46,6 +46,7 @@ function paintDaily() {
   if ($('homeDate').textContent !== days.join('')) $('homeDate').replaceChildren(...days.map(d => el('span', '', d)));
   const r = reading(), p = portion(r), list = todo();
   $('dailyPage').textContent = !r.set ? t('resumeStart') : r.u ? unitName(r, true) : `${t('pageWord')} ${r.at}`;
+  $('dailyPlace').textContent = r.set ? surahName(core.first[r.at - 1][0]) : '';
   $('dailyReadBar').hidden = !r.set;
   $('dailyReadBar').max = p.pages.length; $('dailyReadBar').value = p.count;
   $('dailyReadLeft').textContent = !r.set ? t('readChoose') : p.done ? t('readDone') : t('readLeftShort')(p.pages.length - p.count);
@@ -53,7 +54,9 @@ function paintDaily() {
   $('dailySurah').hidden = !surah;
   if (surah) { $('dailySurahName').textContent = surah.name; $('dailySurahLeft').textContent = surah.state; }
   const left = list.reduce((n, [, x]) => n + versesLeft(x), 0), total = list.reduce((n, [, x]) => n + size(x), 0);
-  $('dailyPassage').textContent = list.length ? label(list[0][1]) : Object.keys(hifz.items).length ? t('resumeUpToDate') : t('resumeStart');
+  const [passage, verses] = list.length ? twoLines(list[0][1]) : [];
+  $('dailyVerses').textContent = verses || '';
+  $('dailyPassage').textContent = passage || (Object.keys(hifz.items).length ? t('resumeUpToDate') : t('resumeStart'));
   $('dailyMemoBar').hidden = !list.length;
   $('dailyMemoBar').max = total || 1; $('dailyMemoBar').value = total - left;
   $('dailyMemoLeft').textContent = list.length ? leftText(list, true) : t('dailyChoose');
@@ -80,10 +83,10 @@ let moment = null; // given by src/more.js, absent from the "coran" edition
 export const setMoment = f => { moment = f; };
 let cards = [], shown = null, painted = '';
 
-// Always there, always whole, and small. `cards` are the versions of one text, the fullest first: the first one that keeps
-// the home screen on one screen and stays under 16 % of it (112 px on a small one); failing that the last, in smaller and smaller type, and the screen scrolls.
+// Always there and always whole. `cards` are the versions of one text, the fullest first (the Arabic with its translation), each in
+// smaller and smaller type: the first one that keeps the home screen on one screen; failing that the last, and the screen scrolls.
 export function fitCard() {
-  const home = $('home'), box = $('homeVerse'), over = () => home.scrollHeight > home.clientHeight + 1 || box.offsetHeight > Math.max(home.clientHeight * .16, 112);
+  const home = $('home'), box = $('homeVerse'), over = () => home.scrollHeight > home.clientHeight + 1;
   box.hidden = !cards.length;
   if (home.hidden || !cards.length) return;
   for (const c of cards) {
@@ -92,10 +95,10 @@ export function fitCard() {
       box.classList.toggle('special', Boolean(c.special)); $('verseOpen').disabled = !c.open;
       shown = c;
     }
-    for (const size of c === cards.at(-1) ? [0, 1, 2] : [0, 1]) { box.classList.toggle('tight', size > 0); box.classList.toggle('tiny', size > 1); if (!over()) return; }
+    for (const size of [0, 1, 2]) { box.classList.toggle('tight', size > 0); box.classList.toggle('tiny', size > 1); if (!over()) return; }
   }
 }
-/** The verse with its translation, then the translation alone when both would take too much room. */
+/** The verse with its translation, then the translation alone, for a screen too small for both. */
 export async function verseCards([s, a], title = 'verseNow') {
   const ar = document.documentElement.lang === 'ar', p = core.vp[s - 1][a - 1], info = core.tr.find(x => x.id === prefs.tr);
   const [d, tr, notes] = await Promise.all([getPage(p), ar ? null : getTr(), !ar && info.notes ? getTrNotes(info.id) : null]);
