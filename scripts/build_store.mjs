@@ -33,17 +33,23 @@ for (const lang of ['fr', 'en', 'ar']) {
   const context = await browser.newContext({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true, timezoneId: zones[lang], reducedMotion: 'reduce' }), p = await context.newPage();
   await p.clock.install({ time: new Date('2027-01-12T09:20:00Z') });
   await p.addInitScript(x => { if (!localStorage.length) localStorage.setItem('CapacitorStorage.mushaf-prefs-v1', JSON.stringify(x)); },
-    { weather: false, tips: ['tafsir', 'free', 'memo'], lang, rev: 2, page: 293, theme: 'light', readCtx: 'tafsir', prayerCity: cities[lang], prayerMethod: methods[lang], tr: lang === 'en' ? 'en1' : 'fr1', tf: { fr: 'mukhtasar-fr', en: 'mukhtasar-en', ar: 'saadi' }[lang] });
+    { weather: true, tips: ['tafsir', 'free', 'memo'], lang, rev: 2, page: 293, theme: 'light', readCtx: 'tafsir', prayerCity: cities[lang], prayerMethod: methods[lang], tr: lang === 'en' ? 'en1' : 'fr1', tf: { fr: 'mukhtasar-fr', en: 'mukhtasar-en', ar: 'saadi' }[lang] });
+  // an example of weather, the same for every picture
+  await p.route('https://api.met.no/**', r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ properties: { timeseries: Array.from({ length: 24 }, (_, i) => ({
+    time: new Date(Date.parse('2027-01-12T09:00:00Z') + i * 36e5).toISOString(), data: { instant: { details: { wind_speed: 2, air_temperature: lang === 'ar' ? 24 : 11 } }, next_1_hours: { summary: { symbol_code: 'partlycloudy_day' } } },
+  })) } }) }));
   await p.goto(url); await p.waitForSelector('#splash', { state: 'detached' });
   mkdirSync(`store/${lang}`, { recursive: true });
   const shot = async name => { await p.waitForTimeout(700); await p.evaluate(() => { document.querySelector('#toast').hidden = true; document.activeElement?.blur(); }); await p.screenshot({ path: `store/${lang}/${name}.png` }); };
   const home = async () => { for (let i = 0; i < 4 && await p.evaluate(() => document.body.dataset.screen) !== 'home'; i++) await p.locator('#backBtn:visible, #homeBtn:visible').first().click(); };
+  await p.click('#dailyOpen'); await p.fill('#readFrom', '293'); await p.fill('#readGoal', '5'); await p.click('#readSave');
+  await p.click('#today [data-add]'); await p.selectOption('#mS', '67'); await p.fill('#mA', '1'); await p.fill('#mB', '11'); await p.click('#addForm .primary'); await home();
   await shot('1-accueil');
   await p.click('#hubRead'); await p.waitForSelector('.leaf .g'); await p.click('#fsBtn'); await shot('2-lecture');
   await p.locator('.leaf .ln .g').nth(40).tap(); await shot('3-tafsir');
   await p.click('#tfClose'); await p.touchscreen.tap(216, 14); await p.waitForTimeout(300); await home();
   await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mS', '112'); await p.fill('#mA', '1'); await p.fill('#mB', '4'); await p.click('#addForm .primary');
-  await p.locator('#goalList .open').first().click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.locator('#memoBar .seg button').nth(1).click(); await shot('4-memorisation');
+  await p.locator('#goalList .open').last().click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.locator('#memoBar .seg button').nth(1).click(); await shot('4-memorisation');
   await p.click('#memoMenu'); await home();
   await p.click('#hubListen'); await shot('5-ecoute'); await home();
   await p.click('#homePrayer'); await shot('6-priere'); await home();
