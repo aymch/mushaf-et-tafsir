@@ -991,12 +991,7 @@ html[dir=rtl] .hs-fall{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.3) 
 .streak .ico{color:#f5dfa0}
 .streak[data-done=true]{--leaf:#fff6dc}
 .streak[data-done=true] .ico{color:#f0b34f}
-#goStreak{position:relative;display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;min-height:30px;padding:0 10px 0 7px;border-radius:999px;background:rgba(255,255,255,.12);color:#f5dfa0}
-#goStreak::after{content:"";position:absolute;inset:-7px 0}
-#goStreak .ico{width:20px;height:20px}
-#goStreak b{font-size:15px;font-weight:700}
 #todayStreak{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:60px;padding:8px 16px;border-radius:12px;background:linear-gradient(155deg,#0c5c48,#083c2f);color:#fff;text-align:start}
-#todayStreak .ico{width:30px;height:30px}
 #todayStreak span{flex:1;display:flex;flex-direction:column}
 #todayStreak b{font-weight:600}
 #todayStreak small{font-size:13px;color:#d5e6dd}

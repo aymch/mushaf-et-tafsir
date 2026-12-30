@@ -19,8 +19,8 @@ const reading = () => document.body.dataset.screen === 'read' && !document.query
 
 const LIBRARY = ['wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'tasbih', 'mood', 'names', 'nawawi', 'prophets'];
 let shortcut = ''; // the screen of the library opened from the home screen: back leads there again
-let readFrom = 'home', pathFrom = 'home'; // the reader and "Mon bilan" go back to the screen they were opened from
-const above = name => (name === 'home' || name === 'lang' ? null : name === 'read' ? readFrom : name === 'parcours' ? pathFrom : name === 'duas' ? 'dua' : name === 'moods' ? 'mood' : LIBRARY.includes(name) ? 'more' : 'home');
+let readFrom = 'home'; // the reader goes back to the screen it was opened from
+const above = name => (name === 'home' || name === 'lang' ? null : name === 'read' ? readFrom : name === 'parcours' ? 'today' : name === 'duas' ? 'dua' : name === 'moods' ? 'mood' : LIBRARY.includes(name) ? 'more' : 'home');
 /** Where the back arrow, or the back button of the phone, leads; null: out of the app. */
 export const up = (name = document.body.dataset.screen) => (name === shortcut ? 'home' : above(name));
 /** The section a screen belongs to, lit in the bar: the last one before the home screen. */
@@ -38,7 +38,6 @@ function paintTopbar() {
 export function showScreen(name) {
   const was = document.body.dataset.screen, before = was ? depth(was) : 0;
   if (name === 'read' && was && was !== 'read' && was !== 'lang') readFrom = was;
-  if (name === 'parcours') pathFrom = was === 'today' ? was : 'home';
   if (was === 'home' && name !== 'home' && section(name) === 'more' && name !== 'more') shortcut = name;
   else if (name === 'home' || name === 'more') shortcut = '';
   document.body.dataset.move = !was || was === name ? '' : depth(name) < before ? 'back' : 'in';

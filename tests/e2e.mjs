@@ -1098,10 +1098,11 @@ const tests = {
   },
   async 'days in a row and summaries'() {
     const { page: p, context } = await open({}, { hour: 10, day: 30 }), day = async () => (await stored(p, 'log'))?.days['2026-12-30'];
-    check('book closed at first', await text(p, '#goStreakN') === '0' && await p.getAttribute('#goStreak', 'data-done') === 'false');
-    await p.click('#goStreak');
+    const book = () => p.evaluate(() => [document.querySelector('#pcN').textContent, document.querySelector('#pcStreak use').getAttribute('href')].join(' ')), summary = async () => { await p.click('#dailyOpen'); await p.click('#todayStreak'); };
+    check('no book in the programme', !await p.locator('.daily .streak').isVisible() && !await num(p, '.daily-head svg')); await summary();
+    check('book closed at first', await book() === '0 #i-shut', await book());
     check('nothing yet, said kindly', (await text(p, '#pcSay')).includes('s’ouvre') && (await text(p, '#pcCharts')).includes('apparaîtront ici') && await p.locator('#pcPause').isHidden(), await text(p, '#parcours'));
-    await p.click('#backBtn'); check('back to the home screen', await screen(p) === 'home');
+    await p.click('#backBtn'); check('back to the programme', await screen(p) === 'today'); await home(p);
     // the daily reading: pages turned, back and forth
     await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');
     await p.click('#readGo'); await p.waitForFunction(() => document.querySelector('.leaf-foot').textContent === '57');
@@ -1110,7 +1111,7 @@ const tests = {
     check('two pages, each once', (await day())?.p === 2, await day());
     await home(p);
     await shot(p, 'streak-home');
-    check('book open', await text(p, '#goStreakN') === '1' && await p.getAttribute('#goStreak', 'data-done') === 'true');
+    await summary(); check('book open, with the number', await book() === '1 #i-open', await book()); await home(p);
     // free reading counts for nothing
     await p.click('#hubRead'); await p.click('#next'); await p.waitForTimeout(200); await home(p);
     check('free reading not counted', (await day()).p === 2, await day());
@@ -1150,8 +1151,8 @@ const tests = {
     for (let i = 1; i < 200; i++) if (i !== 4 && i !== 60 && i !== 61) days[new Date(Date.UTC(2026, 11, 30 - i)).toISOString().slice(0, 10)] = { p: 1 + i * 7 % 6, ...(i % 3 ? { v: 1 + i % 5 } : {}) };
     await p.evaluate(([k, x]) => localStorage.setItem(k, JSON.stringify(x)), [K + 'log-v1', { days, pause: '' }]);
     await p.reload(); await p.waitForSelector('.leaf', { state: 'attached' });
-    check('kept, still to do today', await until(async () => await text(p, '#goStreakN') === '58') && await p.getAttribute('#goStreak', 'data-done') === 'false', await text(p, '#goStreakN'));
-    await p.click('#goStreak');
+    await p.click('#dailyOpen'); await p.click('#todayStreak');
+    check('kept, still to do today', await until(async () => await text(p, '#pcN') === '58') && await p.getAttribute('#pcStreak', 'data-done') === 'false', await text(p, '#pcN'));
     check('longest', (await text(p, '#pcBest')).includes('138'), await text(p, '#pcBest'));
     await shot(p, 'parcours-week');
     await p.click('#pcPause');
@@ -1196,7 +1197,8 @@ for (const [tag, lang, prefs, options] of [
   if (options.h === 740 || !options.h) check(`${tag} the card with its Arabic`, await num(p, '#verseBody :is(.ar, .dua-ar)') === 1);
   check(`${tag} card of the moment always there`, await p.locator('#verseBody').isVisible() && await num(p, '#verseBody > *') > 0);
   if (options.h !== 568 && options.h !== 640) check(`${tag} home without scrolling`, await p.evaluate(() => { const h = document.querySelector('#home'); return h.scrollHeight <= h.clientHeight + 1; }));
-  for (const [name, button] of [['today', '#dailyOpen'], ['parcours', '#goStreak'], ['prayer', '#homePrayer'], ['listen', '#hubListen'], ['read', '#hubRead']]) {
+  for (const [name, button] of [['today', '#dailyOpen'], ['parcours', '#todayStreak'], ['prayer', '#homePrayer'], ['listen', '#hubListen'], ['read', '#hubRead']]) {
+    if (name === 'parcours') await p.click('#dailyOpen');
     await p.click(button); check(`${tag} opens ${name}`, await screen(p) === name); await look(name); await home(p);
   }
   await p.click('#hubMore'); await look('library');

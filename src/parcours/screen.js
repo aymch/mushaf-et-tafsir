@@ -13,9 +13,8 @@ const upper = s => s[0].toUpperCase() + s.slice(1);
 
 function paintStreak() {
   const { count, best, done } = streakNow(), paused = Boolean(log.pause);
-  for (const id of ['goStreak', 'todayStreak', 'pcStreak']) { $(id).dataset.done = done; $(id).querySelector('use').setAttribute('href', done ? '#i-open' : '#i-shut'); }
-  $('goStreakN').textContent = count;
-  $('goStreak').setAttribute('aria-label', `${t('pcTitle')} : ${count} ${t('pcDaysWord')(count)}`);
+  $('pcStreak').dataset.done = done;
+  $('pcStreak').querySelector('use').setAttribute('href', done ? '#i-open' : '#i-shut');
   $('todayStreakN').textContent = paused ? t('pcPausedShort') : `${count} ${t('pcDaysWord')(count)}`;
   $('pcN').textContent = count;
   $('pcWord').textContent = t('pcDaysWord')(count);
@@ -75,12 +74,12 @@ function paint() {
   if (document.body.dataset.screen === 'parcours') paintSummary();
 }
 export function wireParcours() {
-  $('goStreak').onclick = $('todayStreak').onclick = () => showScreen('parcours');
+  $('todayStreak').onclick = () => showScreen('parcours');
   $('pcUnit').replaceChildren(...UNITS.map(u => { const b = el('button', '', t(`pc_${u}`)); b.type = 'button'; b.dataset.unit = u; b.dataset.i18n = `pc_${u}`; b.onclick = () => { unit = u; offset = 0; paintSummary(); }; return b; }));
   $('pcPrev').onclick = () => { offset--; paintSummary(); };
   $('pcNext').onclick = () => { offset++; paintSummary(); };
   $('pcPause').onclick = () => (log.pause ? goOn() : pause());
-  document.addEventListener('screen', e => { if (e.detail === 'parcours') offset = 0; if (['home', 'today', 'parcours'].includes(e.detail)) paint(); });
+  document.addEventListener('screen', e => { if (e.detail === 'parcours') offset = 0; if (['today', 'parcours'].includes(e.detail)) paint(); });
   for (const name of ['log', 'langchange']) document.addEventListener(name, paint);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paint(); }); // another day
 }
