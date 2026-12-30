@@ -20,7 +20,7 @@ import { clearCache, core, loadCore, surah } from './data.js';
 import { $, buzz, el } from './dom.js';
 import { playRange } from './listen/player.js';
 import { wireListen } from './listen/screen.js';
-import { hideLast, inspectPracticedWord, passageWords, practice, reveal, stopPractice, togglePracticedWord, turnPractice, wireMemo } from './memo/practice.js';
+import { hideLast, practice, reveal, stopPractice, touchPracticed, turnPractice, wireMemo } from './memo/practice.js';
 import { loadHifz } from './memo/store.js';
 import { fit } from './reader/leaf.js';
 import { wireNav } from './reader/nav.js';
@@ -116,11 +116,9 @@ function wire() {
     if (listen) { const [s, a] = listen.dataset.listen.split(':').map(Number); return playRange(s, a, surah(s)[3], true); }
     const asked = e.target.closest('[data-tafsir]');
     if (asked) return openTafsir(...asked.dataset.tafsir.split(':').map(Number));
-    if (practice) { // tap an orange word to see what was heard; otherwise uncover/cover
-      const t = e.target.closest('[data-v]');
-      if (!t || String(getSelection())) return;
-      const w = passageWords().find(x => x.n === t);
-      if (w && !inspectPracticedWord(w)) togglePracticedWord(w);
+    if (practice) { // a word of the passage, or the number of a verse
+      const t = e.target.closest('.ln [data-v]');
+      if (t && !String(getSelection())) touchPracticed(t, e.clientX);
       return;
     }
     if (String(getSelection())) return;
@@ -158,7 +156,7 @@ function wire() {
     else if (e.key === 'Escape' && !$('tafsir').hidden) closeTafsir();
     else if (e.key === 'Escape' && document.body.classList.contains('chrome-hidden')) toggleChrome();
     else if (e.key === 'Backspace' && practice) { e.preventDefault(); hideLast(); }
-    else if (e.key === ' ' && practice && !e.target.closest('button')) { e.preventDefault(); reveal(false); }
+    else if (e.key === ' ' && practice && !e.target.closest('button')) { e.preventDefault(); reveal(); }
   });
   wireMemo();
   wireTips();

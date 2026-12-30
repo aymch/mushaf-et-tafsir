@@ -1,15 +1,14 @@
 // Practice on the mushaf page: words of the passage are masked then uncovered.
 import { getPage, verseIndex, wordCut } from '../data.js';
 import { $, el } from '../dom.js';
-import { tally } from '../parcours/log.js';
 import { t } from '../i18n.js';
 import { stop, toggleParts } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
 import { showBar, wireBar } from './bar.js';
-import { markButtons, nextPage, refreshMemo, verseChips, wireAdd } from './dashboard.js';
+import { doneText, nextPage, openKnow, refreshMemo, wireAdd, wireKnow } from './dashboard.js';
 import { closeEar, dropEar, follow, isListening, openEar, warmEar } from './ear/ear.js';
 import { byPage, label, pagesOf, partVerses, span, surahsOf } from './passage.js';
-import { hifz, store } from './store.js';
+import { hifz } from './store.js';
 import { current } from '../reader/leaf.js';
 import { page, setMode, setPage, show, surahsOn } from '../reader/pages.js';
 import { closeTafsir } from '../reader/tafsir.js';
@@ -55,16 +54,13 @@ function begin(r, id, level, first) {
     over: {},
     vStatus: {},
     vHeard: {},
-    reps: 0,
     from: document.body.dataset.screen,
   };
   document.body.classList.add('practising');
   $('memoBar').hidden = false;
   showScreen('read');
   stage.dataset.mode = 'memo';
-  $('memoVerses').replaceChildren();
-  $('memoMarks').replaceChildren(...(free ? [] : [markButtons()]));
-  $('memoMarks').parentElement.hidden = $('memoRep').hidden = $('memoTitle').parentElement.hidden = free; $('memoPick').hidden = !free;
+  $('memoKnow').hidden = $('memoTitle').parentElement.hidden = free; $('memoPick').hidden = !free;
   show(first);
   if (prefs.recites) setTimeout(() => { if (practice) warmEar(); }, 600); // once the page is there
 }
@@ -99,7 +95,7 @@ export function isHidden(w) {
   if (practice.level === 2) return !w.first;
   return practice.level === 3;
 }
-export function inspectPracticedWord(w) {
+function inspectPracticedWord(w) {
   if (practice.vStatus[w.id] !== 'mis') return false;
   const heard = practice.vHeard[w.id], expected = `${t('memoExpectedLabel')} « ${w.ar} »`;
   showBar();
@@ -107,9 +103,19 @@ export function inspectPracticedWord(w) {
   return true;
 }
 
-export function togglePracticedWord(w) {
-  if (!practice || !w) return;
-  practice.over[w.id] = !isHidden(w);
+// back to what the choice hides, or all of them if it hides none; they are going to be said again
+function cover(words) {
+  for (const w of words) for (const kept of [practice.over, practice.vStatus, practice.vHeard]) delete kept[w.id];
+  if (!words.some(isHidden)) words.forEach(w => { practice.over[w.id] = true; });
+  if (isListening()) followFrom(words[0].i);
+}
+const uncover = words => words.forEach(w => { practice.over[w.id] = false; });
+/** A touch on the page, x from the left: on a word, uncovers or covers it; on the number of a verse, the whole verse. */
+export function touchPracticed(n, x) {
+  const words = passageWords(), box = n.querySelector('.wd')?.getBoundingClientRect(), w = words.find(k => k.n === n);
+  const touched = !box || x < box.left - 1 ? words.filter(k => k.v === n.dataset.v) : w ? [w] : [];
+  if (!touched.length || (touched[0] === w && inspectPracticedWord(w))) return;
+  if (touched.some(isHidden)) uncover(touched); else cover(touched);
   paintMask();
 }
 
@@ -132,20 +138,18 @@ export function paintMask() {
   const left = words.filter(isHidden).length, idx = practice.pages.indexOf(current.n);
   if (practice.free) {
     const surahs = surahsOn(current.n), at = `${t('pageWord').toLowerCase()} ${current.n}`;
-    $('memoSurahs').textContent = surahs; $('memoPage').textContent = ` · ${at}`;
-    $('memoFree').textContent = `${t('revise')} · ${t('memoMasked')(left)}`;
+    $('memoSurahs').textContent = surahs;
+    $('memoFree').textContent = `${t('pageWord')} ${current.n} · ${t('revise')}`;
     $('memoPick').setAttribute('aria-label', `${surahs}, ${at}. ${t('revisePick')}`);
   } else $('memoTitle').textContent = label(r);
-  $('memoSub').textContent = practice.free ? '' : `${t('pageWord')} ${current.n}${practice.pages.length > 1 ? ` (${idx + 1}/${practice.pages.length})` : ''} · ${t('memoMasked')(left)} · ${t('memoReps')(practice.reps)}`;
+  $('memoSub').textContent = practice.free ? '' : `${t('pageWord')} ${current.n}${practice.pages.length > 1 ? ` · ${idx + 1}/${practice.pages.length}` : ` · ${doneText(r)}`}`;
   $('memoNextPage').hidden = $('memoPrevPage').hidden = practice.pages.length < 2;
   $('memoNextPage').disabled = idx >= practice.pages.length - 1;
   $('memoPrevPage').disabled = idx <= 0;
-  $('memoWord').textContent = !left && idx < practice.pages.length - 1 ? t('memoNextPage') : t('actNextWord');
-  $('memoWord').disabled = !left && idx >= practice.pages.length - 1;
-  $('memoVerse').disabled = !left;
+  const again = !left && practice.level > 0; // everything is uncovered: the same button covers it all again
+  $('memoWord').lastElementChild.textContent = t(again ? 'actAgain' : 'actNextWord');
+  $('memoWord').disabled = !left && !again;
   document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.level === practice.level));
-  $('memoBack').disabled = !lastShown(words);
-  paintKnown();
   if (!isListening() && !keepHint) $('memoHint').hidden = true;
 }
 // What the session has to say, under the choice of the level. While the microphone is open: the meaning of the colours.
@@ -161,35 +165,27 @@ export function turnPractice(d) {
   const next = practice.pages[practice.pages.indexOf(page) + d];
   if (next) show(next);
 }
-export function reveal(wholeVerse) {
+let last = 0; // when the last word of the page was uncovered: a touch too many just after must not cover them all
+export function reveal() {
   if (!practice || !current) return;
-  const hidden = passageWords().filter(isHidden);
-  if (!hidden.length) return wholeVerse ? null : turnPractice(1);
-  const chosen = wholeVerse ? hidden.filter(w => w.v === hidden[0].v) : [hidden[0]];
-  chosen.forEach(w => { practice.over[w.id] = false; });
+  const [next, ...others] = passageWords().filter(isHidden);
+  if (!next) return Date.now() - last > 700 && practice.level > 0 ? coverAll() : null;
+  uncover([next]);
+  if (!others.length) last = Date.now();
   paintMask();
-  chosen[chosen.length - 1].n.scrollIntoView({ block: 'nearest' });
+  next.n.scrollIntoView({ block: 'nearest' });
 }
-// the verses or pages of the passage, to mark the ones that are known
-function paintKnown() {
-  if (practice.free) return;
-  const chips = verseChips(practice.id), old = $('memoVerses').firstChild, left = old?.scrollLeft || 0;
-  $('memoVerses').replaceChildren(chips);
-  if (byPage(hifz.items[practice.id])) chips.querySelector(`[data-page="${page}"]`)?.setAttribute('aria-current', 'page');
-  if (old) chips.scrollLeft = left;
-  else (chips.querySelector('[aria-current]') || chips.querySelector('button:not([data-state=ok])'))?.scrollIntoView({ block: 'nearest', inline: 'center' });
+function coverAll() {
+  resetVoiceProgress();
+  practice.seed++; // other words, when only some are hidden
+  paintMask();
 }
 // covers again the last word uncovered on this page
-const lastShown = words => words.findLast(w => practice.over[w.id] === false);
 export function hideLast() {
   if (!practice || !current) return;
-  const words = passageWords(), w = lastShown(words);
+  const w = passageWords().findLast(x => practice.over[x.id] === false);
   if (!w) return;
-  delete practice.over[w.id];
-  if (!isHidden(w)) practice.over[w.id] = true;
-  delete practice.vStatus[w.id];
-  delete practice.vHeard[w.id];
-  if (isListening()) followFrom(w.i); // it is going to be said again
+  cover([w]);
   paintMask();
   w.n.scrollIntoView({ block: 'nearest' });
 }
@@ -275,33 +271,21 @@ async function recite() {
 }
 export function wireMemo() {
   wireAdd();
+  wireKnow();
   wireBar();
   $('reviseGo').onclick = startFree;
   $('memoPick').onclick = () => $('navBtn').click(); // the index: page, surah, juz’
   document.addEventListener('langchange', () => { refreshMemo(); syncVoiceButton(); if (practice) paintMask(); });
-  if ($('memoMenu')) $('memoMenu').onclick = () => { if (practice) stopPractice(); else showScreen('home'); };
+  $('memoMenu').onclick = () => stopPractice();
   $('memoNextPage').onclick = () => turnPractice(1);
   $('memoPrevPage').onclick = () => turnPractice(-1);
-  $('memoWord').onclick = () => reveal(false);
-  $('memoVerse').onclick = () => reveal(true);
-  $('memoAgain').onclick = () => { resetVoiceProgress(); practice.seed++; paintMask(); };
-  $('memoBack').onclick = hideLast;
-  $('memoRep').onclick = () => {
-    const r = hifz.items[practice.id];
-    if (!r) return stopPractice();
-    practice.reps++;
-    resetVoiceProgress();
-    practice.seed++;
-    store(practice.id, { ...r, reps: (r.reps || 0) + 1 });
-    tally({ h: 1 });
-    paintMask();
-  };
+  $('memoWord').onclick = reveal;
+  $('memoKnow').onclick = () => { closeEar(); openKnow(practice.id); };
   document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => {
     practice.level = +b.dataset.level;
-    resetVoiceProgress();
-    paintMask();
+    coverAll();
   });
-  document.addEventListener('memochange', () => { if (practice && hifz.items[practice.id]) paintKnown(); });
+  document.addEventListener('memochange', () => { if (practice && !practice.free) paintMask(); });
   document.addEventListener('acquired', () => { if (practice) toast(t('passageKnown')); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMemo(); else if (isListening()) closeEar(); else dropEar(); });
   $('memoVoice').onclick = recite;

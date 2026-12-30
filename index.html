@@ -28,6 +28,7 @@
   <symbol id="i-mosque" viewBox="0 0 24 24"><path d="M3.5 20.5h17M5 20.5v-7c0-3.3 3.5-3.5 7-7 3.5 3.5 7 3.7 7 7v7"/><path style="stroke:var(--gold)" d="M12 3.2v3.3M9.8 20.5v-3a2.2 2.2 0 0 1 4.4 0v3"/></symbol>
   <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path style="stroke:var(--gold)" d="m15.8 8.2-2.3 5.3-5.3 2.3 2.3-5.300Z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m6.500 12.500 3.700 3.700 7.300-8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path style="stroke:var(--gold)" d="M12 8v8M8 12h8"/></symbol>
   <symbol id="i-shut" viewBox="0 0 24 24"><path d="M17.500 3.200H5.200v17.600h12.300a2 2 0 0 0 2-2V5.200a2 2 0 0 0-2-2ZM19.500 18.300a1.800 1.800 0 0 0-1.800-1.600H5.200"/><path style="stroke:var(--gold)" d="m11.800 6.700 2.500 3.200-2.500 3.200-2.500-3.200Z"/></symbol>
   <symbol id="i-open" viewBox="0 0 24 24"><path style="fill:var(--leaf,none)" d="M12 9.800C9.700 8.300 6.600 7.900 3 8.500V20c3.400-.6 6.600-.2 9 1.300 2.400-1.500 5.600-1.900 9-1.300V8.500c-3.600-.6-6.700-.2-9 1.300Z"/><path d="M12 9.800v11.500M12 2.600v2.600M6.400 3.700l1.100 2.200M17.600 3.700l-1.100 2.200"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" stroke-width="2.6" stroke-dasharray="3.22" stroke-dashoffset="1.61" stroke-linecap="butt"/><circle cx="12" cy="12" r="6.3"/><circle style="stroke:var(--gold)" cx="12" cy="12" r="2.3"/></symbol>
@@ -532,26 +533,25 @@
     <h2><span id="memoTitle"></span><small id="memoSub"></small></h2>
     <button id="memoNextPage" class="narrow" aria-label="Page suivante du passage">‹</button>
     <!-- free revision: where one is, between the arrows; a touch opens the index, as the title of the reader -->
-    <button type="button" id="memoPick" aria-haspopup="dialog" hidden><span><b><span id="memoSurahs"></span><span id="memoPage"></span></b><small id="memoFree"></small></span><i aria-hidden="true">▾</i></button>
+    <button type="button" id="memoPick" aria-haspopup="dialog" hidden><span><b id="memoSurahs"></b><small id="memoFree"></small></span><i aria-hidden="true">▾</i></button>
     <button id="memoPrevPage" class="narrow" aria-label="Page précédente du passage">›</button>
-    <button id="memoListen" class="narrow" data-i18n="listen">Écouter</button>
-    <button id="memoMenu" class="narrow" data-i18n="menuBtn">Menu</button>
+    <button type="button" id="memoMenu" class="round" data-i18n-aria="memoEnd" aria-label="Terminer la séance"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
-  <div class="seg" role="group" aria-label="Niveau de masquage">
-    <button data-level="0" data-i18n="lvlVisible">Visible</button>
-    <button data-level="1" data-i18n="lvlGaps">À trous</button>
-    <button data-level="2" data-i18n="lvlFirst">1ᵉʳ mot</button>
-    <button data-level="3" data-i18n="lvlHidden">Caché</button>
+  <div id="memoHide" role="group" aria-labelledby="memoHideName">
+    <span id="memoHideName" data-i18n="memoHide">Masquer les mots</span>
+    <div class="seg">
+      <button data-level="0" data-i18n="lvlNone">Rien</button>
+      <button data-level="1" data-i18n="lvlSome">Un peu</button>
+      <button data-level="2" data-i18n="lvlMost">Beaucoup</button>
+      <button data-level="3" data-i18n="lvlAll">Tout</button>
+    </div>
   </div>
   <p id="memoHint" hidden></p>
-  <div class="mrow known"><div id="memoMarks"></div><div id="memoVerses"></div></div>
-  <div class="mrow acts">
-    <button id="memoVoice" type="button" aria-pressed="false" data-i18n="memoVoiceBtn">Réciter</button>
-    <button id="memoBack" data-i18n="actPrevWord">Recacher le mot</button>
-    <button id="memoWord" data-i18n="actNextWord">Mot suivant</button>
-    <button id="memoVerse" data-i18n="actWholeVerse">Verset entier</button>
-    <button id="memoAgain" data-i18n="actRehide">Tout recacher</button>
-    <button id="memoRep" data-i18n="actAddRep">+1 répétition</button>
+  <div id="memoActs">
+    <button type="button" id="memoListen"><svg class="ico" aria-hidden="true"><use href="#i-headphones"/></svg><span data-i18n="listen">Écouter</span></button>
+    <button type="button" id="memoWord"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg><span></span></button>
+    <button type="button" id="memoVoice" aria-pressed="false" data-i18n="memoVoiceBtn">Réciter</button>
+    <button type="button" id="memoKnow" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="knowBtn">J’ai appris</span></button>
   </div>
 </section>
 
@@ -573,13 +573,12 @@
 <dialog id="memoDlg" aria-label="Mémorisation">
   <div class="dhead"><div class="row"><h2 data-i18n="memoTitle">Mémorisation</h2><button type="button" class="round" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
   <div class="dbody">
-    <button type="button" id="reviseGo"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg><span><b data-i18n="revise">Révision libre</b><small data-i18n="reviseText">N’importe quelle page, sans choisir de passage</small></span><i aria-hidden="true">›</i></button>
     <div id="memoSome">
       <h3 data-i18n="memoDueTitle">À réviser aujourd’hui</h3>
       <div id="memoDue"></div>
     </div>
-    <p id="memoEmpty" data-i18n="memoNoneTracked">Aucun verset choisi pour le moment.</p>
-    <button type="button" class="add" data-add data-i18n="goalAdd">+ Ajouter un passage à mémoriser</button>
+    <button type="button" class="way" data-add><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span><b data-i18n="learnNew">Apprendre un passage</b><small data-i18n="learnNewText">Des versets, une page, un hizb ou un juz’, pour une date</small></span><i aria-hidden="true">›</i></button>
+    <button type="button" class="way" id="reviseGo"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg><span><b data-i18n="revise">Révision libre</b><small data-i18n="reviseText">N’importe quelle page, sans choisir de passage</small></span><i aria-hidden="true">›</i></button>
     <details id="memoMore">
       <summary data-i18n="memoLaterTitle">Mes passages acquis</summary>
       <div class="stats">
@@ -598,6 +597,18 @@
         <li data-i18n="memoVoiceTip">Appuyez sur « Réciter » pour commencer.</li>
       </ul>
     </details>
+  </div>
+</dialog>
+
+<!-- the verses or the pages of a passage, to say which ones are known -->
+<dialog id="knowDlg" aria-labelledby="knowTitle">
+  <div class="dhead"><div class="row"><h2 id="knowTitle" data-i18n="knowTitle">Qu’avez-vous appris ?</h2><button type="button" class="round" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+  <div class="dbody">
+    <p><b id="knowWhat"></b> <span id="knowCount" class="hint" aria-live="polite"></span></p>
+    <p class="hint" id="knowHow"></p>
+    <div id="knowChips" class="chips"></div>
+    <p class="know-key"><i data-state="ok"></i><span data-i18n="markOk">Acquis</span><i data-state="hes"></i><span data-i18n="markHes">Hésitant</span></p>
+    <button type="button" id="knowAll" class="primary" data-i18n="allKnown">Tout est acquis</button>
   </div>
 </dialog>
 

@@ -173,7 +173,7 @@ function render() {
   const idle = player.status === 'idle', busy = ['loading', 'playing', 'gap'].includes(player.status);
   $('mini').hidden = idle;
   const memo = practice && player.status !== 'idle';
-  $('memoListen').textContent = memo && busy ? t('listenPauseLabel') : t('listen');
+  $('memoListen').lastElementChild.textContent = memo && busy ? t('listenPauseLabel') : t('listen');
   drawNow();
   if (idle) { seen = ''; paintPlaying(); return; }
   const r = reciter();

@@ -25,7 +25,7 @@ const records = () => Object.entries(hifz.items).filter(([, r]) => valid(r));
 
 function laterRow(id, r) {
   const row = el('div', 'pass'), text = el('span');
-  text.append(el('b', '', label(r)), el('small', '', `${status(r)} · ${t('memoPlannedPrefix')} ${niceDay(r.due)} · ${t('memoReps')(r.reps || 0)}`));
+  text.append(el('b', '', label(r)), el('small', '', `${status(r)} · ${t('memoPlannedPrefix')} ${niceDay(r.due)}`));
   const go = el('button', '', t('btnPractice')), test = el('button', '', t('btnTest')), del = el('button', '', t('btnRemove'));
   test.onclick = () => openQuiz(r);
   go.onclick = () => startPractice(id);
@@ -87,41 +87,51 @@ export function acquire(id) {
   work(id, next, 1);
   document.dispatchEvent(new CustomEvent('acquired', { detail: { id, previous: r, next } }));
 }
-// The mark given to the verses or pages that are tapped: 'ok' (known, green) or 'hes' (hesitant, orange)
-let mark = 'ok';
-export function markButtons() {
-  const box = el('div', 'marks');
-  box.setAttribute('role', 'group');
-  box.append(...['ok', 'hes'].map(m => {
-    const b = el('button', '', t(m === 'ok' ? 'markOk' : 'markHes')); b.type = 'button'; b.dataset.mark = m;
-    b.setAttribute('aria-pressed', m === mark);
-    b.onclick = () => { mark = m; document.querySelectorAll('[data-mark]').forEach(n => n.setAttribute('aria-pressed', n.dataset.mark === mark)); };
-    return b;
-  }));
-  return box;
-}
+/* "J’ai appris" (#knowDlg): the verses or the pages of a passage. A touch: known (green); another: hesitant (orange); a third: neither. */
+let asked = null; // the passage shown there
+const NEXT = { '': 'ok', ok: 'hes', hes: '' };
+const stateOf = (r, a) => (learned(r).includes(a) ? 'ok' : r.hes?.includes(a) ? 'hes' : '');
 function markPart(id, a) {
-  const r = hifz.items[id], sets = { ok: new Set(learned(r)), hes: new Set(r.hes) };
-  const had = sets[mark].has(a);
-  sets.ok.delete(a); sets.hes.delete(a);
-  if (!had) sets[mark].add(a); // the same mark twice: back to white
-  if (sets.ok.size === parts(r).length) return acquire(id);
+  const r = hifz.items[id], next = NEXT[stateOf(r, a)];
   // a verse taken back from an acquired passage: the passage has to be learned again
   const base = acquired(r) ? before.get(id) || { ...r, lvl: 0, due: day() } : r;
-  const list = set => [...set].sort((x, y) => x - y);
-  work(id, { ...base, ok: list(sets.ok), hes: list(sets.hes) }, had ? 0 : 1);
+  const list = (known, kind) => [...known.filter(x => x !== a), ...(next === kind ? [a] : [])].sort((x, y) => x - y);
+  work(id, { ...base, ok: list(learned(r), 'ok'), hes: list(r.hes || [], 'hes') }, next === 'ok' ? 1 : 0);
 }
-export function verseChips(id) {
-  const r = hifz.items[id], known = new Set(learned(r)), unsure = new Set(r.hes), box = el('div', 'chips');
-  box.append(...parts(r).map(a => {
-    const name = partName(r, a), b = el('button', '', name), state = known.has(a) ? 'ok' : unsure.has(a) ? 'hes' : ''; b.type = 'button';
+/** « 3 versets acquis sur 16 · 1 hésitant » */
+export function doneText(r) {
+  const pages = byPage(r), total = parts(r).length, unsure = r.hes?.length || 0;
+  return t(pages ? 'pagesDone' : 'versesDone')(total - partsLeft(r), total) + (unsure ? ` · ${t(pages ? 'pagesUnsure' : 'versesUnsure')(unsure)}` : '');
+}
+function paintKnow() {
+  const id = asked, r = hifz.items[id];
+  if (!r) return $('knowDlg').close();
+  $('knowWhat').textContent = label(r); $('knowCount').textContent = doneText(r);
+  $('knowHow').textContent = t(byPage(r) ? 'knowPages' : 'knowVerses');
+  $('knowAll').hidden = acquired(r);
+  $('knowChips').replaceChildren(...parts(r).map(a => {
+    const name = partName(r, a), b = el('button', '', name), state = stateOf(r, a); b.type = 'button';
     b.dataset.state = state;
     b.setAttribute('aria-label', `${byPage(r) ? `${t('pageWord')} ${name}` : t('verseSingle')(name)} : ${t(state === 'ok' ? 'markOk' : state ? 'markHes' : 'markNone')}`);
-    b.dataset.page = partPage(r, a);
     b.onclick = () => markPart(id, a);
     return b;
   }));
-  return box;
+}
+export function openKnow(id) {
+  asked = id;
+  paintKnow();
+  $('knowDlg').showModal();
+  $('knowDlg').querySelector('.dbody').scrollTop = 0;
+}
+export function wireKnow() {
+  $('knowAll').onclick = () => { acquire(asked); $('knowDlg').close(); };
+  // all of it known, one by one: acquired once the window is closed, for the last one may still be changed
+  $('knowDlg').addEventListener('close', () => {
+    const id = asked, r = hifz.items[id];
+    asked = null;
+    if (r && !acquired(r) && !partsLeft(r)) acquire(id);
+  });
+  document.addEventListener('memochange', () => { if (asked) paintKnow(); });
 }
 export function deadline(r) {
   if (!r.by) return t('memoDueTodayLabel');
@@ -129,23 +139,17 @@ export function deadline(r) {
   return `${t('memoFor')} ${niceDay(r.by)}${n > 1 ? ` · ${t('memoDaysLeft')(n)}` : n < 0 ? ` · ${t('memoLate')(-n)}` : ''}`;
 }
 // a passage to work on, the same in the daily screen and in the memorisation window
-const scrolled = new Map(); // a long list of verses stays where it was when it is drawn again
 export function goalRow(id, r) {
-  const row = el('div', 'goal' + (r.by && r.by < day() ? ' late' : '')), acts = el('div', 'row');
-  const total = parts(r).length, left = partsLeft(r), unsure = r.hes?.length || 0, pages = byPage(r);
-  const open = el('button', 'open'), text = el('span'); open.type = 'button';
-  text.append(el('b', '', label(r)), el('small', '', `${t(pages ? 'pagesDone' : 'versesDone')(total - left, total)}${unsure ? ` · ${t(pages ? 'pagesUnsure' : 'versesUnsure')(unsure)}` : ''} · ${deadline(r)}${pages && r.by >= day() ? ` · ${rhythm(left, r.by)}` : ''}`));
-  open.append(text, el('i', '', '›'));
+  const row = el('div', 'goal' + (r.by && r.by < day() ? ' late' : '')), acts = el('div', 'row'), text = el('div'), bar = el('progress');
+  const button = (kind, name, act) => { const b = el('button', kind, name); b.type = 'button'; b.onclick = act; return b; };
+  const left = partsLeft(r);
+  text.append(el('b', '', label(r)), el('small', '', `${doneText(r)} · ${deadline(r)}${byPage(r) && r.by >= day() ? ` · ${rhythm(left, r.by)}` : ''}`));
+  bar.max = parts(r).length; bar.value = bar.max - left; bar.setAttribute('aria-hidden', 'true');
   // the whole frame opens the passage, except around the buttons
-  row.onclick = e => { if (e.target.closest('.open') || !e.target.closest('button, .chips, .marks, .row')) startPractice(id); };
-  const chips = verseChips(id);
-  chips.onscroll = () => scrolled.set(id, chips.scrollTop);
-  if (scrolled.get(id)) requestAnimationFrame(() => { chips.scrollTop = scrolled.get(id); });
-  const ok = el('button', 'quiet', t('allKnown')), del = el('button', 'quiet', t('btnRemove'));
-  ok.onclick = () => acquire(id);
-  del.onclick = () => { if (del.dataset.sure) return store(id, null); del.dataset.sure = '1'; del.textContent = t('btnConfirm'); };
-  acts.append(ok, del);
-  row.append(open, markButtons(), chips, acts);
+  row.onclick = e => { if (!e.target.closest('.row')) startPractice(id); };
+  const del = button('quiet', t('btnRemove'), () => { if (del.dataset.sure) return store(id, null); del.dataset.sure = '1'; del.textContent = t('btnConfirm'); });
+  acts.append(button('primary go', t(r.n || r.ok?.length || r.hes?.length ? 'goOn' : 'goStart'), () => startPractice(id)), button('know', t('knowBtn'), () => openKnow(id)), del);
+  row.append(text, bar, acts);
   return row;
 }
 export function refreshMemo() {
@@ -156,7 +160,7 @@ export function refreshMemo() {
   const known = knownVerses();
   $('stDone').textContent = known.size; $('stAll').textContent = all.length;
   $('stBar').value = known.size;
-  $('memoSome').hidden = $('memoMore').hidden = !all.length; $('memoEmpty').hidden = !!all.length;
+  $('memoSome').hidden = $('memoMore').hidden = !all.length;
   $('memoDue').replaceChildren(...(due.length ? due.map(([id, r]) => goalRow(id, r)) : [el('p', '', t('memoNothingDue'))]));
   $('memoLater').replaceChildren(...(later.length ? later.map(([id, r]) => laterRow(id, r)) : [el('p', '', t('memoLaterEmpty'))]));
   document.dispatchEvent(new Event('memochange'));
@@ -232,7 +236,7 @@ export function wireAdd() {
     if (!exists(r)) { $('addMsg').textContent = r.u ? t('memoInvalidPages') : t('memoInvalidRange')(surah(r.s)[3]); return; }
     if (!by || by < day()) { $('addMsg').textContent = t('goalDateErr'); return; }
     const id = idOf(r);
-    store(id, { ...r, lvl: 0, last: '', n: 0, reps: 0, ...hifz.items[id], due: day(), by });
+    store(id, { ...r, lvl: 0, last: '', n: 0, ...hifz.items[id], due: day(), by });
     $('addDlg').close();
   };
 }

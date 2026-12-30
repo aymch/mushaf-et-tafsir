@@ -251,30 +251,28 @@ body.practising header,body.practising footer,body.practising #readMode{display:
 .mrow{display:flex;gap:6px;align-items:center;min-width:0}
 .mrow button{flex:1;min-width:0;padding:0 6px;line-height:1.2}
 .mrow button.narrow{flex:0 0 auto;padding:0 12px}
-.mrow.acts{flex-wrap:wrap;gap:6px}
-.mrow.acts button{flex:1 1 calc(50% - 6px);min-width:0;min-height:36px;padding:4px 8px;font-size:13px;white-space:normal}
-.mrow.acts #memoVerse,.mrow.acts #memoAgain,.mrow.acts #memoRep{flex-basis:calc(33.33% - 6px)}
-.mrow.acts #memoVoice{flex-basis:100%;min-height:42px;font-size:14.5px;font-weight:600}
+#memoHide{display:flex;align-items:center;gap:10px}
+#memoHideName{flex:0 0 auto;font-size:13px;color:var(--muted)}
+#memoHide .seg{flex:1;min-width:0}
+@media (max-width:480px){#memoHide{flex-direction:column;align-items:stretch;gap:4px}#memoHideName{text-align:center;line-height:1.2}}
+body:has(#memoVoice[aria-pressed=true]) #memoHide{display:none} /* while reciting: only what the colours mean */
+#memoActs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}
+#memoActs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:5px 2px;border-radius:14px;font-size:12.5px;font-weight:600;line-height:1.15;white-space:normal}
+#memoActs button[hidden]{display:none}
+#memoActs .ico{color:var(--green)}
+#memoActs #memoVoice{background:var(--green);border-color:var(--green);color:var(--on-green)}
 .mrow h2{margin:0;font-size:15px;flex:1;min-width:0}
-@media (max-width:420px){#memoBar>.mrow:has(#memoNextPage:not([hidden])){flex-wrap:wrap}#memoBar>.mrow:has(#memoNextPage:not([hidden])) h2{flex-basis:100%}}
 /* free revision: the place between the two arrows, as in the mushaf (the next page on the left, in every language) */
 #memoHead:has(#memoPick:not([hidden])){direction:ltr}
 #memoPick{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px}
 #memoPick[hidden]{display:none}
 #memoPick>span{min-width:0}
-#memoPick b{display:flex;justify-content:center;font-size:16px;font-weight:600}
-#memoSurahs{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#memoPage{flex:none;white-space:pre}
+#memoPick b{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #memoPick small{display:block;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 #memoPick i{font-style:normal;color:var(--green)}
-#memoPick:not([hidden])~#memoPrevPage,#memoNextPage:has(+#memoPick:not([hidden])){min-width:44px}
+#memoHead #memoPick{flex:1 1 0}
+#memoNextPage,#memoPrevPage{min-width:42px}
 html[dir=rtl] #memoPick{direction:rtl}
-@media (max-width:560px){
-  #memoHead:has(#memoPick:not([hidden])){flex-wrap:wrap;row-gap:5px}
-  #memoHead #memoPick{flex:1 1 calc(100% - 100px)}
-  #memoPick:not([hidden])~:is(#memoListen,#memoMenu){flex:1 1 40%;min-height:36px}
-  html[dir=rtl] #memoPick:not([hidden])~#memoMenu{order:1}html[dir=rtl] #memoPick:not([hidden])~#memoListen{order:2}
-}
 .mrow h2 small{display:block;font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 #memoBar .seg button{flex:1;min-width:0;padding:0 4px;font-size:13px}
 button.primary{background:var(--green);border-color:var(--green);color:var(--on-green)}
@@ -524,32 +522,28 @@ input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px
 .goal.late{border-inline-start-color:#dc2626}
 .goal.late small{color:#b91c1c}
 .goal{cursor:pointer}
-.goal .open{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:transparent;text-align:start}
-.goal .open span{flex:1;min-width:0}
-.goal .open i{font-style:normal;font-size:24px;line-height:1;color:var(--green)}
+.goal progress{margin:0;height:6px}
+.goal .row .go,.goal .row .know{flex:1 1 auto}
 .goal b{display:block;font-size:18px}
 .goal small{color:var(--muted);font-size:13px}
 .goal .row{flex-wrap:wrap}
-.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:138px;overflow:auto}
-.chips button[aria-current]{outline:2px solid var(--gold);outline-offset:1px}
-#memoVerses .chips{padding:3px}
-.chips button{flex:0 0 auto;min-width:40px;min-height:38px;padding:0 8px;border-radius:999px;font-variant-numeric:tabular-nums}
-.chips button[data-state=ok],.marks button[data-mark=ok][aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on-green)}
-.chips button[data-state=hes],.marks button[data-mark=hes][aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:var(--on-amber)}
-.marks{display:flex;gap:6px}
-.marks button{flex:1;font-weight:600}
-.marks button[data-mark=ok]{border-color:var(--green);color:var(--green)}
-.marks button[data-mark=hes]{border-color:var(--amber);color:var(--amber)}
-#memoMarks .marks button{min-height:34px;padding:0 9px;font-size:13px}
-#memoVerses{flex:1;min-width:0}
-#memoVerses .chips{flex-wrap:nowrap}
-#memoVerses .chips button{min-height:34px}
-#reviseGo{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin-bottom:14px;padding:8px 14px;border-radius:14px;text-align:start}
-#reviseGo .ico{color:var(--green)}#reviseGo span{flex:1;min-width:0}#reviseGo b,#reviseGo small{display:block}#reviseGo b{font-size:15px}#reviseGo small{font-size:12.5px;color:var(--muted)}#reviseGo i{font-style:normal;color:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{flex:0 0 auto;min-width:44px;min-height:44px;padding:0 8px;border-radius:999px;font-variant-numeric:tabular-nums}
+.chips button[data-state=ok]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.chips button[data-state=hes]{background:var(--amber);border-color:var(--amber);color:var(--on-amber)}
+#knowDlg .know-key{display:flex;align-items:center;gap:6px;margin:16px 0;font-size:13px;color:var(--muted)}
+.know-key i{width:14px;height:14px;border-radius:50%;background:var(--green)}
+.know-key i[data-state=hes]{margin-inline-start:12px;background:var(--amber)}
+#knowDlg #knowHow{margin-bottom:14px}#knowWhat{color:var(--ink)}
+#knowAll{width:100%;min-height:48px}
+.way{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-bottom:10px;padding:8px 14px;border-radius:14px;text-align:start}
+.way .ico{color:var(--green)}.way span{flex:1;min-width:0}.way b,.way small{display:block}.way b{font-size:15px}.way small{font-size:12.5px;color:var(--muted)}.way i{font-style:normal;color:var(--green)}
+#memoSome{margin-bottom:16px}
 button.add{width:100%;min-height:44px;margin-top:4px;border:1px dashed var(--green);color:var(--green);font-weight:600}
 .dbody details{margin-top:14px}
 .dbody summary,.box summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:34px;line-height:34px}
 .goal button.quiet{margin-top:0}
+.goal:not(.surah) button.quiet{background:none;border-color:transparent;color:var(--muted);font-size:13.5px}
 input[type=date]{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:8px;min-height:38px;padding:0 8px;width:100%;min-width:0}
 :root[data-theme="dark"] .goal.late small{color:#fca5a5}
 button.quiet{margin-top:12px}
@@ -595,7 +589,6 @@ button.option{background:var(--surface);border-color:var(--rule);display:block;w
 .dua-count{width:100%;min-height:52px;margin-top:10px;font-size:19px;font-weight:700;color:var(--green);border-color:var(--green);font-variant-numeric:tabular-nums;touch-action:manipulation}
 .dua-count.done{background:var(--green);color:var(--on-green)}
 .dua-copy{min-height:32px;padding:0 12px;font-size:12.5px}
-#memoVoice[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on-green)}
 #memoVoice[aria-pressed=true]{animation:pPulse 1.4s ease-in-out infinite}
 @keyframes pPulse{0%,100%{box-shadow:0 0 0 0 rgba(13,102,80,.45)}50%{box-shadow:0 0 0 6px rgba(13,102,80,0)}}
 
@@ -758,8 +751,8 @@ button,summary,label,nav,header,footer,.home-top,.hub-ico,.lib-head,.leaf-head,.
 @media (pointer:coarse){.leaf{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}} /* a long press marks the verse; its glyphs mean nothing once pasted */
 button:not(:disabled):active,.opts .chk:active{scale:.97}
 /* wide cards in a list that scrolls: a tint, and not at once, so that nothing jumps when the finger only scrolls */
-:is(#homePrayer,.wide-card,.p-node,.item,.option,.pick,.goal .open,.lang-btn,.main-box>button):not(:disabled):active{scale:none;filter:brightness(.95);transition:filter .1s .06s}
-:root[data-theme="dark"] :is(#homePrayer,.wide-card,.p-node,.item,.option,.pick,.goal .open,.lang-btn,.main-box>button):not(:disabled):active{filter:brightness(1.25)}
+:is(#homePrayer,.wide-card,.p-node,.item,.option,.pick,.lang-btn,.main-box>button):not(:disabled):active{scale:none;filter:brightness(.95);transition:filter .1s .06s}
+:root[data-theme="dark"] :is(#homePrayer,.wide-card,.p-node,.item,.option,.pick,.lang-btn,.main-box>button):not(:disabled):active{filter:brightness(1.25)}
 button.round:not(:disabled):active{scale:.9;background:var(--soft)}
 @media (hover:hover){
   button:hover{border-color:var(--green)}
@@ -770,9 +763,8 @@ button.round:not(:disabled):active{scale:.9;background:var(--soft)}
   button.round:hover{background:var(--soft)}
 }
 /* the microphone, then a square to stop */
-#memoVoice{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-#memoVoice::before{content:"";width:16px;height:16px;flex:0 0 auto;background:currentColor;-webkit-mask:var(--mic) center/contain no-repeat;mask:var(--mic) center/contain no-repeat;--mic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3' fill='%23000'/%3E%3Cpath d='M5.5 11.5a6.500 6.500 0 0 0 13 0M12 18v3'/%3E%3C/svg%3E")}
-#memoVoice[aria-pressed=true]::before{-webkit-mask:none;mask:none;width:11px;height:11px;border-radius:2px}
+#memoVoice::before{content:"";width:24px;height:24px;flex:0 0 auto;background:currentColor;-webkit-mask:var(--mic) center/contain no-repeat;mask:var(--mic) center/contain no-repeat;--mic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3' fill='%23000'/%3E%3Cpath d='M5.5 11.5a6.500 6.500 0 0 0 13 0M12 18v3'/%3E%3C/svg%3E")}
+#memoVoice[aria-pressed=true]::before{-webkit-mask:none;mask:none;width:14px;height:14px;margin:5px;border-radius:3px}
 
 /* from one screen to another: deeper from the side, back the other way */
 body{--from:28px}
@@ -848,19 +840,27 @@ body.memo-min:has(#memoVoice[aria-pressed=true]) #memoGrip::before{background:#d
 #splash.intro{--k:1;overflow:hidden}
 #splash.short{--k:.5}
 #splash.intro.gone{transition-duration:calc(.5s*var(--k))}
-#splash.intro>svg:not(.in-sky){position:relative;z-index:1;translate:0 -9vh}
-.in-stars,.in-glow,.in-sky,.in-words{position:absolute}
+#splash.intro>svg:not(.in-sky){position:relative;z-index:1;translate:0 -2vh;scale:1.14}
+.in-stars,.in-glow,.in-sky,.in-ray,.in-bsm{position:absolute}
 .in-stars{inset:0;background:linear-gradient(#04261e,#0a4a3a 62%,#137059)}
 .in-stars i{position:absolute;border-radius:50%;background:#fcf0c8;opacity:.7}
-.in-glow{left:50%;top:50%;width:520px;height:520px;margin:calc(-260px - 9vh) 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(240,215,142,.3),rgba(240,215,142,.08) 45%,transparent 68%)}
+.in-glow{left:50%;top:50%;width:520px;height:520px;margin:calc(-330px - 2vh) 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(240,215,142,.3),rgba(240,215,142,.08) 45%,transparent 68%)}
 #splash .in-sky{inset:auto 0 0;width:100%;height:34vh;overflow:visible}
 .in-far{fill:#0a4a3a}.in-near{fill:#052c22}.in-lit{fill:#f0d78e}.in-gold{fill:none;stroke:#e2c275;stroke-width:2;stroke-linecap:round}
-.in-words{z-index:1;top:calc(50% + 116px - 9vh);left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;color:#fcf6e6;font-size:16px}
-.in-words b{font:700 34px/1.5 var(--arab);color:#f0d78e}
+/* the basmala above the Quran, and the light between them; 98px: from the middle of the drawing to the top of its arch, once enlarged */
+.in-bsm{z-index:1;left:0;right:0;bottom:calc(50% + 2vh + 98px + clamp(12px,3vh,30px));display:grid;justify-items:center}
+#splash .in-bsm svg{grid-area:1/1;width:min(84vw,380px);height:auto;overflow:visible;-webkit-mask:linear-gradient(to left,#000 45%,transparent 55%) 100% 0/250% 100% no-repeat;mask:linear-gradient(to left,#000 45%,transparent 55%) 100% 0/250% 100% no-repeat}
+.in-ink{fill:#f0d78e}
+#splash .in-pen{fill:#fffbea;opacity:0}
+.in-ray{left:50%;bottom:calc(50% + 2vh + 16px);width:460px;height:230px;margin-inline-start:-230px;background:conic-gradient(from -52deg at 50% 100%,transparent,rgba(240,215,142,.3) 30deg,rgba(240,215,142,.42) 52deg,rgba(240,215,142,.3) 74deg,transparent 104deg);-webkit-mask:radial-gradient(circle at 50% 100%,#000 30%,transparent 72%);mask:radial-gradient(circle at 50% 100%,#000 30%,transparent 72%)}
+@media (max-height:520px){#splash.intro>svg:not(.in-sky){translate:0 8vh;scale:.72}.in-bsm{bottom:auto;top:5vh}#splash .in-bsm svg{width:250px}.in-ray{display:none}}
 @keyframes inShow{from{opacity:0}}
 @keyframes inUp{from{opacity:0;transform:translateY(16px)}}
 @keyframes inRise{from{transform:translateY(105%)}}
-@keyframes inLogo{from{translate:0 0}}
+@keyframes inLogo{from{translate:0 0;scale:1}}
+@keyframes inWrite{from{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes inPen{0%{-webkit-mask-position:0 0;mask-position:0 0;opacity:1}60%{-webkit-mask-position:100% 0;mask-position:100% 0;opacity:1}100%{opacity:0}}
+@keyframes inRay{from{opacity:0;scale:1 .2}}
 @keyframes inGlow{from{opacity:0;scale:.35}60%{opacity:1;scale:1.08}}
 @keyframes inStar{0%{opacity:0}40%{opacity:.95}70%{opacity:.35}100%{opacity:.8}}
 @media (prefers-reduced-motion:no-preference){
@@ -871,8 +871,9 @@ body.memo-min:has(#memoVoice[aria-pressed=true]) #memoGrip::before{background:#d
   .in-far{animation:inRise calc(1.7s*var(--k)) cubic-bezier(.2,.7,.2,1) calc(.2s*var(--k)) both}
   .in-near{animation:inRise calc(1.6s*var(--k)) cubic-bezier(.2,.7,.2,1) calc(.5s*var(--k)) both}
   .in-lit{animation:inShow calc(.8s*var(--k)) ease-out calc(1.7s*var(--k)) both}
-  .in-words b{animation:inUp calc(.8s*var(--k)) cubic-bezier(.2,.7,.2,1) calc(1.6s*var(--k)) both}
-  .in-words span{animation:inUp calc(.8s*var(--k)) cubic-bezier(.2,.7,.2,1) calc(1.9s*var(--k)) both}
+  .in-ray{transform-origin:50% 100%;animation:inRay calc(1.3s*var(--k)) ease-out calc(.7s*var(--k)) both}
+  .in-ink{animation:inWrite calc(1.4s*var(--k)) ease-in-out calc(.9s*var(--k)) both}
+  .in-pen{animation:inPen calc(2.33s*var(--k)) ease-in-out calc(.9s*var(--k)) both}
 }
 
 /* the top of the home screen (src/home/hero.js): the sky by the hour (data-part) and the weather (data-cover), up to the top of the phone.

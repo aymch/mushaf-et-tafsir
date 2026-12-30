@@ -243,7 +243,7 @@ const tests = {
   async 'memorisation on the whole screen'() {
     const { page: p, context } = await open({ page: 604 }, { w: 360, h: 780, android: { display: 'granted', exact: 'granted' } });
     await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mS', '112'); await p.fill('#mA', '1'); await p.fill('#mB', '4'); await p.click('#addForm .primary');
-    await p.locator('#goalList .open').first().click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.waitForTimeout(400);
+    await p.locator('#goalList .go').first().click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.waitForTimeout(400);
     const bar = () => p.$eval('#memoBar', x => Math.round(x.getBoundingClientRect().height)), leaf = () => p.$eval('.leaf', x => x.getBoundingClientRect().height / innerHeight);
     const high = await bar(), small = await leaf(), y = 780 - high;
     await p.click('[data-level="3"]');
@@ -262,27 +262,36 @@ const tests = {
     const { page: p, context } = await open({ page: 50 }, { w: 360, h: 740 });
     const sub = async () => (await text(p, '#memoPick')).replace(/\s+/g, ' '), start = async () => { await p.click('#hubMemo'); await p.click('#reviseGo'); await p.waitForSelector('#memoBar:not([hidden])'); };
     await p.click('#hubMemo'); await p.waitForTimeout(400); await shot(p, 'revise-panel'); check('the panel: nothing cut', sound(await layout(p)), await layout(p)); await p.click('#reviseGo');
-    check('straight to the page, words hidden', await until(async () => await num(p, '.g.hid') > 20) && /^Al.* · page 50 Révision libre · \d+ mots masqués ▾$/.test(await sub()) && !await p.locator('#memoTitle').isVisible(), await sub());
-    check('no verse to mark, nothing to count', !await p.locator('#memoMarks').isVisible() && !await p.locator('#memoRep').isVisible()); await p.waitForTimeout(400); await shot(p, 'revise');
+    check('straight to the page, words hidden', await until(async () => await num(p, '.g.hid') > 20) && /^Al.* Page 50 · Révision libre ▾$/.test(await sub()) && !await p.locator('#memoTitle').isVisible(), await sub());
+    check('nothing to mark, three things to do', !await p.locator('#memoKnow').isVisible() && await num(p, '#memoActs button:not([hidden])') === 3); await p.waitForTimeout(400); await shot(p, 'revise');
     check('nothing cut', sound(await layout(p)), await layout(p));
     const hidden = await num(p, '.g.hid'); await p.click('#memoWord'); check('a word at a time', await num(p, '.g.hid') === hidden - 1);
-    await p.click('#memoNextPage'); check('the next page', await until(async () => (await sub()).includes('page 51 ')) && await until(async () => await num(p, '.g.hid') > 20), await sub());
-    await p.click('#memoPick'); await p.fill('#go', '18:1'); await p.press('#go', 'Enter'); check('any other from the index, both surahs named', await until(async () => (await sub()).startsWith('Al-Isra · Al-Kahf · page 293 ')) && await until(async () => await num(p, '.g.hid') > 20), await sub());
+    // the number of a verse: all of it, then covered again
+    const verse = v => p.evaluate(k => { const all = [...document.querySelectorAll(`.ln .g[data-v="${k}"]`)], r = all.at(-1).getBoundingClientRect(); return { x: r.left + 8, y: r.top + r.height / 2, hid: all.filter(n => n.classList.contains('hid')).length }; }, v);
+    const key = await p.evaluate(() => [...document.querySelectorAll('.ln .g.hid')].at(-1).dataset.v), at = await verse(key); await p.mouse.click(at.x, at.y);
+    check('the number of a verse uncovers it whole, and nothing else', at.hid > 1 && !(await verse(key)).hid && await num(p, '.g.hid') === hidden - 1 - at.hid, [key, at, await verse(key)]);
+    await p.mouse.click(at.x, at.y); check('and covers it again', (await verse(key)).hid === at.hid, await verse(key));
+    await p.evaluate(() => { while (document.querySelector('.g.hid')) document.querySelector('#memoWord').click(); document.querySelector('#memoWord').click(); });
+    check('one touch too many after the last word covers nothing', !await num(p, '.g.hid') && (await text(p, '#memoWord')).trim() === 'Recacher', await text(p, '#memoWord'));
+    await p.waitForTimeout(800); await p.click('#memoWord'); check('then the same button covers the page again', await num(p, '.g.hid') === hidden && (await text(p, '#memoWord')).trim() === 'Mot suivant', await num(p, '.g.hid'));
+    await p.click('#memoNextPage'); check('the next page', await until(async () => (await sub()).includes('Page 51 ')) && await until(async () => await num(p, '.g.hid') > 20), await sub());
+    await p.click('#memoPick'); await p.fill('#go', '18:1'); await p.press('#go', 'Enter'); check('any other from the index, both surahs named', await until(async () => (await sub()).startsWith('Al-Isra · Al-Kahf Page 293 ')) && await until(async () => await num(p, '.g.hid') > 20), await sub());
     await p.click('#memoMenu'); check('left: home, nothing followed, the reader where it was', await screen(p) === 'home' && !Object.keys((await stored(p, 'hifz'))?.items || {}).length && (await stored(p, 'prefs')).page === 50, (await stored(p, 'prefs')).page);
-    await start(); check('taken up where it was left', await until(async () => (await sub()).includes('page 293 ')), await sub()); await p.click('#memoMenu');
-    await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mU', 'page'); await p.click('#addForm .primary'); await p.locator('#goalList .open').first().click();
-    check('a passage keeps its marks', await until(() => p.locator('#memoMarks').isVisible()) && await p.locator('#memoRep').isVisible() && await p.locator('#memoTitle').isVisible() && !await p.locator('#memoPick').isVisible()); await context.close();
+    await start(); check('taken up where it was left', await until(async () => (await sub()).includes('Page 293 ')), await sub()); await p.click('#memoMenu');
+    await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mU', 'page'); await p.click('#addForm .primary'); await p.locator('#goalList .go').first().click();
+    check('a passage can be marked', await until(() => p.locator('#memoKnow').isVisible()) && await p.locator('#memoTitle').isVisible() && !await p.locator('#memoPick').isVisible()); await context.close();
   },
   async 'the first opening, once'() {
     const { page: p, context } = await open(null, { permissions: [] });
     await p.waitForSelector('#splash.intro'); const start = Date.now();
-    check('starts from the drawing of the phone', await num(p, '#splash > svg:not(.in-sky)') === 1 && await p.locator('.in-words').isVisible());
+    check('starts from the drawing of the phone', await num(p, '#splash > svg:not(.in-sky)') === 1);
+    check('with the basmala of the mushaf, whole on the screen, above the Quran', await p.evaluate(() => { const b = document.querySelector('.in-ink').getBoundingClientRect(), q = document.querySelector('#splash > svg:not(.in-sky) g').getBoundingClientRect(); return b.left >= 8 && b.right <= innerWidth - 8 && b.top > 20 && b.bottom < q.top; }));
     await p.waitForSelector('#splash', { state: 'detached' }); const ms = Date.now() - start;
     check('lasts 3 to 5 seconds', ms > 3000 && ms < 5000, ms);
     check('then the language', await screen(p) === 'lang' && await p.locator('[data-pick-lang=fr]').isVisible());
     await p.click('[data-pick-lang=fr]'); await p.reload();
     await p.waitForSelector('#splash.intro'); const again = Date.now();
-    check('then short, without the greeting', await num(p, '#splash.short .in-sky') === 1 && !await num(p, '.in-words'));
+    check('then short, with the basmala too', await num(p, '#splash.short .in-sky') === 1 && await num(p, '.in-bsm') === 1);
     await p.waitForSelector('#splash', { state: 'detached' }); const brief = Date.now() - again;
     check('2 seconds, up to the home screen', brief > 1200 && brief < 3000 && await screen(p) === 'home', brief);
     await context.close();
@@ -506,7 +515,7 @@ const tests = {
     await shot(p, 'tip-free');
     await p.click('#tipGo'); check('its button opens the daily reading', await until(async () => await text(p, '.leaf-foot') === '57') && !await tip.isVisible());
     await home(p); await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mU', 'page'); await p.click('#addForm .primary');
-    await p.locator('#goalList .goal .open').first().click(); check('first session', await says('masquez des mots') && await clear() && await p.locator('#tipGo').isHidden());
+    await p.locator('#goalList .goal .go').first().click(); check('first session', await says('masquez des mots') && await clear() && await p.locator('#tipGo').isHidden());
     await shot(p, 'tip-memo');
     await p.click('#tipOk'); check('closed', !await tip.isVisible() && (await stored(p, 'prefs')).tips.join() === 'tafsir,free,memo', (await stored(p, 'prefs')).tips);
     await context.close();
@@ -692,7 +701,7 @@ const tests = {
     check('no fault that was not one', !(await kinds())['v-mis'], await kinds());
     await p.click('#memoVoice'); await until(async () => await p.getAttribute('#memoVoice', 'aria-pressed') === 'true'); await p.click('#memoListen');
     check('listening to the reciter closes the microphone', await until(async () => await p.getAttribute('#memoVoice', 'aria-pressed') === 'false') && await until(() => p.evaluate(() => phone.calls.some(([a, m]) => a === 'Playback' && m === 'update'))));
-    await p.click('#memoAgain'); check('all covered again', (await kinds()).hid.length === covered && !(await kinds())['v-err'], await kinds());
+    await p.click('[data-level="3"]'); check('all covered again', (await kinds()).hid.length === covered && !(await kinds())['v-err'], await kinds());
     check('nothing is sent anywhere', !outside.length, outside); await context.close();
     const { page: q, context: refused } = await open({ page: 603 }, { permissions: [] });
     await q.click('#hubMemo'); await q.click('#reviseGo'); await q.click('#memoVoice');
@@ -965,16 +974,17 @@ const tests = {
   async 'memorising by page, hizb or juz'() {
     const { page: p, context, audio } = await open({ page: 604 });
     const add = async (unit, fill) => { await p.click('#today [data-add]'); await p.selectOption('#mU', unit); await fill?.(); };
-    const goal = i => p.locator('#goalList .goal').nth(i), open_ = i => goal(i).locator('.open').innerText();
+    const goal = i => p.locator('#goalList .goal').nth(i), open_ = i => goal(i).innerText(), known = '#knowChips button', shut = async () => { await p.click('#knowDlg [data-close]'); await until(() => p.locator('#knowDlg').isHidden()); };
     await p.click('#dailyOpen');
     await add('page'); check('only the fields of the choice', await p.locator('#mP').isVisible() && !await p.locator('#mA').isVisible() && !await p.locator('#mI').isVisible() && await p.inputValue('#mP') === '604' && !await p.locator('#mSum').isVisible());
     await p.click('#addForm .primary');
-    check('one page: its verses', (await open_(0)).startsWith('Page 604') && await goal(0).locator('.chips button').count() === 15 && await text(p, '#goalLeft') === 'Il vous reste 15 versets à acquérir', await open_(0));
-    await goal(0).locator('.chips button').nth(4).click();
+    await goal(0).locator('.know').click();
+    check('one page: its verses', (await open_(0)).startsWith('Page 604') && await num(p, known) === 15 && await text(p, '#goalLeft') === 'Il vous reste 15 versets à acquérir', await open_(0));
+    await p.locator(known).nth(4).click();
     check('the verse of the right surah', (await stored(p, 'hifz')).items['page-604-604'].ok.join() === '6226', (await stored(p, 'hifz')).items);
-    await goal(0).locator('.open').click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.waitForTimeout(300);
-    check('three surahs in the session', !await num(p, '.ln .g.dim') && await num(p, '#memoVerses button') === 15);
-    await p.click('[data-level="3"]'); await p.click('#memoVerse');
+    await shut(); await goal(0).locator('.go').click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.waitForTimeout(300);
+    check('three surahs in the session', !await num(p, '.ln .g.dim') && (await text(p, '#memoSub')).includes('1 verset acquis sur 15'), await text(p, '#memoSub'));
+    await p.click('[data-level="3"]'); const last = await p.evaluate(() => { const r = [...document.querySelectorAll('.ln .g[data-v="112:1"]')].at(-1).getBoundingClientRect(); return [r.left + 8, r.top + r.height / 2]; }); await p.mouse.click(...last);
     check('a whole verse, not its namesakes', await p.evaluate(() => { const shown = new Set([...document.querySelectorAll('.ln .g:not(.hid)')].filter(n => n.querySelector('.wd')).map(n => n.dataset.v)); return [...shown].join(); }) === '112:1');
     await p.click('#memoListen'); check('the page is recited from one surah to the next', await until(() => [112, 113, 114].every(n => audio.some(u => u.endsWith(`/${n}.mp3`)))), audio);
     await p.click('#memoMenu');
@@ -984,15 +994,16 @@ const tests = {
     await p.click('#addForm .primary');
     await add('hizb', () => p.selectOption('#mI', '1')); check('the choice is kept, and the hizb said in pages', (await text(p, '#mSum')).startsWith('Pages 1 à '), await text(p, '#mSum')); await p.click('#addForm .primary');
     const juz = p.locator('#goalList .goal', { hasText: 'Juz’ 30' }), items = async () => (await stored(p, 'hifz')).items;
-    check('a juz’: page by page', await juz.locator('.chips button').count() === 23 && (await juz.innerText()).includes('0 page acquise sur 23') && (await juz.innerText()).includes('par jour'), await juz.innerText());
-    await juz.locator('.chips button').first().click(); await juz.locator('[data-mark=hes]').click(); await juz.locator('.chips button').nth(1).click();
+    await juz.locator('.know').click();
+    check('a juz’: page by page', await num(p, known) === 23 && (await juz.innerText()).includes('0 page acquise sur 23') && (await juz.innerText()).includes('par jour'), await juz.innerText());
+    for (const i of [0, 1, 1, 2, 2, 2]) await p.locator(known).nth(i).click();
     check('pages known and hesitant', (await items())['juz-30'].ok.join() === '582' && (await items())['juz-30'].hes.join() === '583' && (await juz.innerText()).includes('1 page acquise sur 23 · 1 hésitante'), await juz.innerText());
-    await juz.locator('.open').click(); await p.waitForFunction(() => document.querySelector('.leaf-foot').textContent === '583');
-    check('goes on at the next page', await p.locator('#memoVerses [aria-current]').innerText() === '583' && (await text(p, '#memoSub')).includes('(2/23)'), await text(p, '#memoSub'));
+    await shut(); await juz.locator('.go').click(); await p.waitForFunction(() => document.querySelector('.leaf-foot').textContent === '583');
+    check('goes on at the next page', await text(p, '#memoSub') === 'Page 583 · 2/23', await text(p, '#memoSub'));
     const l = await layout(p); check('fits', sound(l), l);
     await p.click('#memoMenu'); await home(p);
     check('home: verses and pages together are counted in verses', (await text(p, '#dailyMemoLeft')).includes('versets'), await text(p, '#dailyMemo'));
-    await p.click('#dailyOpen'); await juz.locator('.quiet').first().click();
+    await p.click('#dailyOpen'); await juz.locator('.know').click(); await p.click('#knowAll'); await until(() => p.locator('#knowDlg').isHidden());
     check('acquired: reviewed later', (await items())['juz-30'].lvl === 1 && (await text(p, '#goalMsg')).includes('Juz’ 30'), await text(p, '#goalMsg'));
     await home(p); await p.click('#hubMemo'); check('its 564 verses are counted', await p.locator('#stDone').textContent() === '564', await p.locator('#stDone').textContent());
     await p.click('#memoMore summary'); await p.locator('#memoLater .pass button').first().click();
@@ -1098,11 +1109,15 @@ const tests = {
     check('a whole surah', (await day()).p === 17, await day());
     // verses: known, taken back, known again
     await p.click('#today [data-add]'); await p.selectOption('#mS', '112'); await p.fill('#mA', '1'); await p.fill('#mB', '4'); await p.click('#addForm .primary');
-    const verse = n => p.click(`#goalList .chips button:nth-child(${n})`);
-    await verse(1); await verse(2); await verse(1);
+    const verse = n => p.click(`#knowChips button:nth-child(${n})`), shut = async () => { await p.click('#knowDlg [data-close]'); await until(() => p.locator('#knowDlg').isHidden()); };
+    await p.click('#goalList .know'); await verse(1); await verse(2); await verse(1); // known, then hesitant
     check('a verse taken back', (await day()).v === 1, await day());
-    await verse(1); await verse(3); await verse(4);
-    check('passage known', (await day()).v === 4, await day());
+    await verse(1); await verse(1); await verse(3); await verse(4); await verse(4);
+    check('the last one may still be changed', (await day()).v === 3 && (await text(p, '#knowCount')).includes('1 hésitant') && !(await text(p, '#goalMsg')), [await day(), await text(p, '#knowCount')]);
+    await verse(4); await verse(4); await shut();
+    check('all known, one by one: acquired when the window closes', await until(async () => (await text(p, '#goalMsg')).includes('prochaine révision')) && !await num(p, '#goalList .goal') && (await day()).v === 4, await day());
+    await p.click('#goalMsg button'); await p.click('#goalList .know'); await verse(4); await verse(4); check('taken back', (await day()).v === 3, await day());
+    await p.click('#knowAll'); await until(() => p.locator('#knowDlg').isHidden()); check('passage known', (await day()).v === 4, await day());
     await p.click('#goalMsg button');
     check('undone', (await day()).v === 3, await day());
     await p.locator('#todayStreak').scrollIntoViewIfNeeded(); await shot(p, 'streak-today');
@@ -1144,7 +1159,7 @@ const tests = {
     await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');
     check('reading set', await text(p, '#readLeft') === 'Il vous reste 5 pages à lire aujourd’hui', await text(p, '#readLeft'));
     await p.click('#today [data-add]'); await p.selectOption('#mS', '112'); await p.fill('#mA', '1'); await p.fill('#mB', '4'); await p.click('#addForm .primary');
-    await p.click('#goalList .chips button:first-child');
+    await p.click('#goalList .know'); await p.click('#knowChips button:first-child'); await p.click('#knowDlg [data-close]'); await until(() => p.locator('#knowDlg').isHidden());
     check('verse known', await text(p, '#goalLeft') === 'Il vous reste 3 versets à acquérir', await text(p, '#goalLeft'));
     await p.click('#readGo'); await p.waitForFunction(() => document.querySelector('.leaf-foot').textContent === '57');
     await p.click('#next'); await p.waitForFunction(() => document.querySelector('.leaf-foot').textContent === '58');
@@ -1174,6 +1189,8 @@ for (const [tag, lang, prefs, options] of [
   await p.click('#hubMore'); await look('library');
   check(`${tag} library complete`, await num(p, '[data-more]') === sections.length);
   for (const name of sections) { await p.click(`[data-more=${name}]`); check(`${tag} opens ${name}`, await screen(p) === name); await look(name); await p.click('#backBtn'); }
+  await home(p); await p.click('#hubMemo'); await look('hifz'); await p.click('#memoDlg [data-add]'); await p.selectOption('#mU', 'juz'); await p.click('#addForm .primary'); await look('hifz-passage');
+  await p.click('#memoDue .go'); await p.waitForTimeout(300); await look('session'); await p.click('#memoKnow'); await look('know'); await p.click('#knowDlg [data-close]'); await p.click('#memoMenu');
   check(`${tag} nothing asked outside`, !outside.length, outside);
   await context.close();
 };
