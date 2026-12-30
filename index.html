@@ -302,6 +302,36 @@
   </div>
 </dialog>
 
+<section id="hifz" class="gutter screen" hidden aria-label="Mémorisation">
+  <div class="wrap">
+    <h1 data-i18n="memoTitle">Mémorisation</h1>
+    <div id="memoSome">
+      <h3 data-i18n="memoDueTitle">À réviser aujourd’hui</h3>
+      <div id="memoDue"></div>
+    </div>
+    <button type="button" class="way" data-add><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span><b data-i18n="learnNew">Apprendre un passage</b><small data-i18n="learnNewText">Des versets, une page, un hizb ou un juz’, pour une date</small></span><i aria-hidden="true">›</i></button>
+    <button type="button" class="way" id="reviseGo"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg><span><b data-i18n="revise">Révision libre</b><small data-i18n="reviseText">N’importe quelle page, sans choisir de passage</small></span><i aria-hidden="true">›</i></button>
+    <details id="memoMore">
+      <summary data-i18n="memoLaterTitle">Mes passages acquis</summary>
+      <div class="stats">
+        <div><b id="stDone">0</b><span data-i18n="memoStatDone">versets acquis sur 6236</span></div>
+        <div><b id="stAll">0</b><span data-i18n="memoStatAll">passages suivis</span></div>
+      </div>
+      <progress id="stBar" max="6236" value="0" aria-label="Part du Coran acquise"></progress>
+      <div class="list" id="memoLater"></div>
+      <p data-i18n="memoLocalNote">Suivi enregistré sur cet appareil.</p>
+    </details>
+    <details>
+      <summary data-i18n="memoHowTitle">Comment ça marche</summary>
+      <ul>
+        <li data-i18n="memoHow1">Lisez ou écoutez le passage, masquez de plus en plus de mots, puis récitez. Touchez un mot masqué pour le voir, ou le numéro d’un verset pour le voir en entier.</li>
+        <li data-i18n="memoHow2">Quand vous savez un verset ou une page, dites-le avec « J’ai appris » : vert, acquis ; orange, hésitant. Quand tout est vert, la révision suivante s’espace : 1, 3, 7, 14, 30 puis 60 jours.</li>
+        <li data-i18n="memoVoiceTip">Appuyez sur « Réciter » et récitez : les mots se découvrent avec votre voix, même sans connexion. Un mot changé ou sauté est signalé. Les voyelles et le tajwid ne sont pas vérifiés : pour eux, récitez devant un enseignant.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
 <section id="listen" class="gutter screen" hidden aria-label="Écoute">
   <div class="wrap">
     <h1 data-i18n="listenTitle">Écoute</h1>
@@ -535,7 +565,6 @@
     <!-- free revision: where one is, between the arrows; a touch opens the index, as the title of the reader -->
     <button type="button" id="memoPick" aria-haspopup="dialog" hidden><span><b id="memoSurahs"></b><small id="memoFree"></small></span><i aria-hidden="true">▾</i></button>
     <button id="memoPrevPage" class="narrow" aria-label="Page précédente du passage">›</button>
-    <button type="button" id="memoMenu" class="round" data-i18n-aria="memoEnd" aria-label="Terminer la séance"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
   <div id="memoHide" role="group" aria-labelledby="memoHideName">
     <span id="memoHideName" data-i18n="memoHide">Masquer les mots</span>
@@ -569,36 +598,6 @@
   </nav>
   <button type="button" id="prev" class="round" data-i18n-aria="prevPage" aria-label="Précédente"><svg class="ico flip" aria-hidden="true"><use href="#i-back"/></svg></button>
 </footer>
-
-<dialog id="memoDlg" aria-label="Mémorisation">
-  <div class="dhead"><div class="row"><h2 data-i18n="memoTitle">Mémorisation</h2><button type="button" class="round" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
-  <div class="dbody">
-    <div id="memoSome">
-      <h3 data-i18n="memoDueTitle">À réviser aujourd’hui</h3>
-      <div id="memoDue"></div>
-    </div>
-    <button type="button" class="way" data-add><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span><b data-i18n="learnNew">Apprendre un passage</b><small data-i18n="learnNewText">Des versets, une page, un hizb ou un juz’, pour une date</small></span><i aria-hidden="true">›</i></button>
-    <button type="button" class="way" id="reviseGo"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg><span><b data-i18n="revise">Révision libre</b><small data-i18n="reviseText">N’importe quelle page, sans choisir de passage</small></span><i aria-hidden="true">›</i></button>
-    <details id="memoMore">
-      <summary data-i18n="memoLaterTitle">Mes passages acquis</summary>
-      <div class="stats">
-        <div><b id="stDone">0</b><span data-i18n="memoStatDone">versets acquis sur 6236</span></div>
-        <div><b id="stAll">0</b><span data-i18n="memoStatAll">passages suivis</span></div>
-      </div>
-      <progress id="stBar" max="6236" value="0" aria-label="Part du Coran acquise"></progress>
-      <div class="list" id="memoLater"></div>
-      <p data-i18n="memoLocalNote">Suivi enregistré sur cet appareil.</p>
-    </details>
-    <details>
-      <summary data-i18n="memoHowTitle">Comment ça marche</summary>
-      <ul>
-        <li data-i18n="memoHow1">Lisez le passage en « Visible » et répétez-le, puis masquez de plus en plus de mots. Touchez un mot masqué pour le découvrir.</li>
-        <li data-i18n="memoHow2">Touchez un passage pour l’ouvrir. Choisissez « Acquis » ou « Hésitant », puis touchez les versets ou les pages.</li>
-        <li data-i18n="memoVoiceTip">Appuyez sur « Réciter » pour commencer.</li>
-      </ul>
-    </details>
-  </div>
-</dialog>
 
 <!-- the verses or the pages of a passage, to say which ones are known -->
 <dialog id="knowDlg" aria-labelledby="knowTitle">

@@ -54,7 +54,7 @@ for (const lang of ['fr', 'en', 'ar']) {
   await p.click('#tfClose'); await p.touchscreen.tap(216, 14); await p.waitForTimeout(300); await home();
   await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mS', '112'); await p.fill('#mA', '1'); await p.fill('#mB', '4'); await p.click('#addForm .primary');
   await p.locator('#goalList .go').last().click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.locator('#memoBar .seg button').nth(1).click(); await shot('4-memorisation');
-  await p.click('#memoMenu'); await home();
+  await p.click('#tabs [data-screen=home]');
   await p.click('#hubListen'); await shot('5-ecoute'); await home();
   await p.click('#homePrayer'); await shot('6-priere'); await home();
   await p.click('#hubMore'); await shot('7-bibliotheque');

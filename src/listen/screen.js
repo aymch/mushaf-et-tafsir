@@ -25,13 +25,13 @@ const above = name => (name === 'home' || name === 'lang' ? null : name === 'rea
 export const up = (name = document.body.dataset.screen) => (name === shortcut ? 'home' : above(name));
 /** The section a screen belongs to, lit in the bar: the last one before the home screen. */
 const section = name => { const p = above(name); return !p || p === 'home' ? name : section(p); };
-const TABS = { listen: 'hubListen', more: 'hubMore' };
+const TABS = { hifz: 'hubMemo', listen: 'hubListen', more: 'hubMore' };
 const depth = name => { const p = above(name); return p ? depth(p) + 1 : 0; };
 function paintTopbar() {
   const name = document.body.dataset.screen, back = up(name) || 'home';
   $('topTitle').textContent = $(name)?.querySelector('h1')?.textContent || '';
   $('backBtn').dataset.screen = $('homeBtn').dataset.screen = back;
-  const lit = name === 'read' ? $('hubRead') : $(TABS[section(name)]) || document.querySelector('#tabs [data-screen=home]');
+  const lit = name === 'read' ? $(practice ? 'hubMemo' : 'hubRead') : $(TABS[section(name)]) || document.querySelector('#tabs [data-screen=home]');
   for (const b of $('tabs').children) { if (b === lit) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
 }
 
@@ -45,7 +45,7 @@ export function showScreen(name) {
   document.body.dataset.screen = name;
   $('langScreen').hidden = name !== 'lang';
   // the "coran" edition does not have them all
-  for (const id of ['home', 'listen', 'today', 'parcours', 'prayer', 'more', 'wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'duas', 'tasbih', 'mood', 'moods', 'names', 'nawawi', 'prophets']) if ($(id)) $(id).hidden = name !== id;
+  for (const id of ['home', 'hifz', 'listen', 'today', 'parcours', 'prayer', 'more', 'wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'duas', 'tasbih', 'mood', 'moods', 'names', 'nawawi', 'prophets']) if ($(id)) $(id).hidden = name !== id;
   if (name !== 'read') { stopPractice(null); closeTafsir(); }
   if (name === 'listen' && player.status === 'idle') defaultRange();
   if (document.body.dataset.move === 'in' && $(name)) $(name).scrollTop = 0; // back: where it was left

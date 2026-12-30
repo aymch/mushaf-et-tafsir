@@ -5,7 +5,8 @@ import { applyLang, applyLangDefaults, currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { chrome, drawn, redraw, show, syncStudyMode } from '../reader/pages.js';
 import { translation } from '../reader/study.js';
-import { leftText, openMemo, refreshMemo, todo, versesLeft } from '../memo/dashboard.js';
+import { leftText, refreshMemo, todo, versesLeft } from '../memo/dashboard.js';
+import { stopPractice } from '../memo/practice.js';
 import { size, twoLines } from '../memo/passage.js';
 import { hifz } from '../memo/store.js';
 import { dayPrayers, findPlace, isLocating, pickCity, placeTrouble, searchAgain, setPrayerTab } from '../prayer/screen.js';
@@ -140,6 +141,7 @@ async function drawCard(key, draw) {
   } catch (e) { console.warn(e); painted = ''; shown = null; $('homeVerse').hidden = true; }
 }
 function openReader(p = prefs.page) {
+  stopPractice(null); // from the bar, during a session
   showScreen('read');
   syncStudyMode();
   return show(p, { top: p !== drawn });
@@ -182,9 +184,7 @@ export function wireHome() {
     const [s, a] = (prefs.verseMarks?.at(-1) || '').split(':').map(Number);
     openReader(core.vp[s - 1]?.[a - 1]);
   };
-  $('hubMemo').onclick = () => {
-    openMemo();
-  };
+  $('hubMemo').onclick = () => { refreshMemo(); showScreen('hifz'); };
   $('hubListen').onclick = () => showScreen('listen');
 
   if (prefs.lang) applyLang(prefs.lang);

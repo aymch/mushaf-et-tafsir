@@ -40,7 +40,7 @@ export function startPractice(id) {
 export const startFree = () => begin(WHOLE, null, 2, prefs.revise || prefs.page);
 function begin(r, id, level, first) {
   const free = !id;
-  $('memoDlg').close(); closeTafsir();
+  closeTafsir();
   stop(); // a recitation under way would turn the pages
   document.body.classList.remove('chrome-hidden');
   showBar();
@@ -65,9 +65,9 @@ function begin(r, id, level, first) {
   if (prefs.recites) setTimeout(() => { if (practice) warmEar(); }, 600); // once the page is there
 }
 // goes back to where the session was started
-export function stopPractice(toScreen = practice?.from === 'today' ? 'today' : 'home') {
+export function stopPractice(toScreen = practice?.from === 'today' ? 'today' : 'hifz') {
   if (!practice) return;
-  if (practice.free) setPage(prefs.page); // the reader is still where it was
+  setPage(prefs.page); // the reader is still where it was
   practice = null;
   closeEar();
   showBar();
@@ -276,7 +276,6 @@ export function wireMemo() {
   $('reviseGo').onclick = startFree;
   $('memoPick').onclick = () => $('navBtn').click(); // the index: page, surah, juz’
   document.addEventListener('langchange', () => { refreshMemo(); syncVoiceButton(); if (practice) paintMask(); });
-  $('memoMenu').onclick = () => stopPractice();
   $('memoNextPage').onclick = () => turnPractice(1);
   $('memoPrevPage').onclick = () => turnPractice(-1);
   $('memoWord').onclick = reveal;

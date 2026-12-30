@@ -169,11 +169,6 @@ export function pageRange(s) { // verses of surah s printed on the current page
   const on = core.vp[s - 1].map((p, i) => p === page ? i + 1 : 0).filter(Boolean);
   return on.length ? [on[0], on[on.length - 1]] : null;
 }
-export function openMemo() {
-  refreshMemo();
-  $('memoDlg').showModal();
-  $('memoDlg').querySelector('.dbody').scrollTop = 0;
-}
 
 /* ---------- choosing a passage ---------- */
 let dated = false; // has the user chosen the date?

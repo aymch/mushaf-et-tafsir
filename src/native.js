@@ -74,7 +74,6 @@ export function wireNative() {
     const openDlg = [...document.querySelectorAll('dialog[open]')].at(-1);
     if (openDlg) {
       openDlg.close();
-      if (openDlg.id === 'memoDlg' && !practice) showScreen('home');
       return;
     }
     if (barHidden()) return showBar();

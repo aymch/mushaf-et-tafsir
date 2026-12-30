@@ -159,9 +159,9 @@ footer .round{width:38px}
 #tabs .ico{width:23px;height:23px;color:var(--green)}
 #tabs span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:1.25;letter-spacing:-.01em;color:var(--muted)}
 /* in the reader, the arrows take its place */
-body[data-screen=read] #hubRead{display:none}
+body[data-screen=read]:not(.practising) #hubRead{display:none}
 @media (max-width:350px){#tabs span{font-size:9.8px;letter-spacing:-.025em}#navDlg .seg button{font-size:13px;padding:0 3px}}
-body:not([data-screen=read]) footer>.round,body[data-screen=lang] footer{display:none}
+body:not([data-screen=read]) footer>.round,body.practising footer>.round,body[data-screen=lang] footer,body.memo-min footer{display:none}
 .slide{display:flex;flex-direction:column;gap:2px;margin:8px 0 10px}
 .slide output{font-size:14px;font-weight:600;text-align:center;color:var(--green)}
 .slide input{width:100%;min-height:36px;margin:0;accent-color:var(--green);direction:rtl}
@@ -233,9 +233,9 @@ dialog::backdrop{background:rgba(5,12,9,.55)}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .field input[type=range]{accent-color:var(--green);width:100%}
-.dbody h3{font-size:14px;margin:18px 0 6px}
-.dbody p,.dbody li{font-size:13px;color:var(--muted);margin:0 0 6px}
-.dbody ul{padding-left:18px;margin:0}
+.dbody h3,#hifz h3{font-size:14px;margin:18px 0 6px}
+:is(.dbody,#hifz) :is(p,li){font-size:13px;color:var(--muted);margin:0 0 6px}
+:is(.dbody,#hifz) ul{padding-left:18px;margin:0}
 .msg{margin:auto;max-width:34ch;text-align:center;color:var(--muted);padding:24px}
 
 /* memorisation */
@@ -245,7 +245,8 @@ dialog::backdrop{background:rgba(5,12,9,.55)}
   .views{order:3;flex:1 1 100%}.views .seg{flex:1;min-width:0}.long{display:none}.short{display:inline}
 }
 main[data-mode=memo] #study{display:none}
-body.practising header,body.practising footer,body.practising #readMode{display:none}
+body.practising header,body.practising #readMode{display:none}
+body.practising footer{background:var(--surface);border-top:1px solid var(--rule);padding-block:3px 4px}body.practising #tabs{box-shadow:none}
 #memoBar{border-top:1px solid var(--gold);background:var(--surface);padding-block:8px;display:flex;flex-direction:column;gap:7px;max-width:100%;overflow-x:hidden}
 #memoBar>*{width:100%;max-width:760px;margin-inline:auto;min-width:0}
 .mrow{display:flex;gap:6px;align-items:center;min-width:0}
@@ -273,7 +274,8 @@ body:has(#memoVoice[aria-pressed=true]) #memoHide{display:none} /* while recitin
 #memoHead #memoPick{flex:1 1 0}
 #memoNextPage,#memoPrevPage{min-width:42px}
 html[dir=rtl] #memoPick{direction:rtl}
-.mrow h2 small{display:block;font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#memoHead h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px}
+.mrow h2 small{font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 #memoBar .seg button{flex:1;min-width:0;padding:0 4px;font-size:13px}
 button.primary{background:var(--green);border-color:var(--green);color:var(--on-green)}
 #memoHint{margin:0 auto;max-height:5.2em;overflow:auto;font:14px/1.75 var(--read)}
@@ -538,10 +540,10 @@ input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px
 #knowAll{width:100%;min-height:48px}
 .way{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-bottom:10px;padding:8px 14px;border-radius:14px;text-align:start}
 .way .ico{color:var(--green)}.way span{flex:1;min-width:0}.way b,.way small{display:block}.way b{font-size:15px}.way small{font-size:12.5px;color:var(--muted)}.way i{font-style:normal;color:var(--green)}
-#memoSome{margin-bottom:16px}
+#memoSome{margin-bottom:16px}#hifz #memoSome h3{margin-top:4px}
 button.add{width:100%;min-height:44px;margin-top:4px;border:1px dashed var(--green);color:var(--green);font-weight:600}
-.dbody details{margin-top:14px}
-.dbody summary,.box summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:34px;line-height:34px}
+:is(.dbody,#hifz) details{margin-top:14px}
+:is(.dbody,.box,#hifz) summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:34px;line-height:34px}
 .goal button.quiet{margin-top:0}
 .goal:not(.surah) button.quiet{background:none;border-color:transparent;color:var(--muted);font-size:13.5px}
 input[type=date]{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:8px;min-height:38px;padding:0 8px;width:100%;min-width:0}
