@@ -14,6 +14,7 @@ export const prefs = {
   tips: [], // those already seen (ui/tips.js)
   weather: true, // the card of the home screen follows the weather
   tasbih: { what: 'subhan', goal: 33, n: 0 }, // goal 0: none
+  revise: 0, // the page of the free revision; 0: where one reads
   names: { known: [], on: '' }, // the names of Allah learnt (their transliteration), and the day of the last one
   compass: false, // iPhone: allowed once, asked again without our button
   rev: 5,

@@ -41,7 +41,8 @@ export async function show(p, { top = true } = {}) {
   page = Math.min(604, Math.max(1, Math.round(p) || 1));
   drawn = page;
   // the daily reading keeps its own place (track.js): the page saved is the one read freely
-  if (document.dispatchEvent(new Event('page', { cancelable: true }))) { prefs.page = page; save(); }
+  const free = document.dispatchEvent(new Event('page', { cancelable: true }));
+  if (practice?.free) { prefs.revise = page; save(); } else if (free) { prefs.page = page; save(); }
   try { history.replaceState(null, '', '#page-' + page); } catch {}
   chrome();
   const mine = ++token, way = top && !practice && Math.abs(page - was) === 1 ? page - was : 0;

@@ -254,6 +254,21 @@ const tests = {
     check('leaving puts everything back', await screen(p) === 'today' && !await p.evaluate(() => document.body.classList.contains('memo-min')));
     await context.close();
   },
+  async 'revising freely'() {
+    const { page: p, context } = await open({ page: 50 }, { w: 360, h: 740 });
+    const sub = () => text(p, '#memoSub'), start = async () => { await p.click('#hubMemo'); await p.click('#reviseGo'); await p.waitForSelector('#memoBar:not([hidden])'); };
+    await p.click('#hubMemo'); await p.waitForTimeout(400); await shot(p, 'revise-panel'); check('the panel: nothing cut', sound(await layout(p)), await layout(p)); await p.click('#reviseGo');
+    check('straight to the page, words hidden', await until(async () => await num(p, '.g.hid') > 20) && await text(p, '#memoTitle') === 'Révision libre' && (await sub()).startsWith('Page 50 · Al'), await sub());
+    check('no verse to mark, nothing to count', !await p.locator('#memoMarks').isVisible() && !await p.locator('#memoRep').isVisible()); await p.waitForTimeout(400); await shot(p, 'revise');
+    check('nothing cut', sound(await layout(p)), await layout(p));
+    const hidden = await num(p, '.g.hid'); await p.click('#memoWord'); check('a word at a time', await num(p, '.g.hid') === hidden - 1);
+    await p.click('#memoNextPage'); check('the next page', await until(async () => (await sub()).startsWith('Page 51')) && await until(async () => await num(p, '.g.hid') > 20), await sub());
+    await p.click('#memoPick'); await p.fill('#go', '18:1'); await p.press('#go', 'Enter'); check('any other from the index', await until(async () => (await sub()).startsWith('Page 293')) && await until(async () => await num(p, '.g.hid') > 20), await sub());
+    await p.click('#memoMenu'); check('left: home, nothing followed, the reader where it was', await screen(p) === 'home' && !Object.keys((await stored(p, 'hifz'))?.items || {}).length && (await stored(p, 'prefs')).page === 50, (await stored(p, 'prefs')).page);
+    await start(); check('taken up where it was left', await until(async () => (await sub()).startsWith('Page 293')), await sub()); await p.click('#memoMenu');
+    await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mU', 'page'); await p.click('#addForm .primary'); await p.locator('#goalList .open').first().click();
+    check('a passage keeps its marks', await until(() => p.locator('#memoMarks').isVisible()) && await p.locator('#memoRep').isVisible() && !await p.locator('#memoPick').isVisible()); await context.close();
+  },
   async 'the first opening, once'() {
     const { page: p, context } = await open(null, { permissions: [] });
     await p.waitForSelector('#splash.intro'); const start = Date.now();
@@ -474,9 +489,11 @@ const tests = {
     const tip = p.locator('#tip'), says = async x => { const seen = await until(() => tip.isVisible()); await p.waitForTimeout(300); return seen && (await text(p, '#tipText')).includes(x); }; // the time to come in
     const clear = () => p.evaluate(() => { const r = document.querySelector('#tip').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && ['.opts', 'footer', '#memoBar'].every(q => { const n = document.querySelector(q); return !n?.offsetHeight || r.bottom <= n.getBoundingClientRect().top; }); });
     await p.waitForTimeout(1200); check('none on the home screen', !await tip.isVisible());
-    await p.click('#hubRead'); check('the tafsir, on the first opening', await says('activez le tafsir') && await clear());
+    await p.click('#hubRead'); await p.waitForTimeout(1300); check('none when the page opens', !await tip.isVisible());
+    await p.locator('label:has(#showTafsir)').click(); check('the tafsir, once it is ticked', await says('Touchez un verset') && await clear() && await p.locator('#tipGo').isHidden());
     await shot(p, 'tip-tafsir');
-    await p.click('#tipGo'); check('its button does it', !await tip.isVisible() && await p.locator('#showTafsir').isChecked());
+    await p.locator('label:has(#showTafsir)').click(); check('unticked: gone', !await tip.isVisible());
+    await p.locator('label:has(#showTafsir)').click(); await p.waitForTimeout(400); check('once only', !await tip.isVisible());
     await p.locator('.ln .g').first().click(); check('then a verse opens it', await until(() => p.locator('#tafsir').isVisible())); await p.click('#tfClose');
     await home(p); await p.click('#hubRead'); await p.waitForTimeout(1300); check('not twice, nor another one without a daily reading', !await tip.isVisible());
     await home(p); await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');

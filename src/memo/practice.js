@@ -1,5 +1,5 @@
 // Practice on the mushaf page: words of the passage are masked then uncovered.
-import { verseIndex } from '../data.js';
+import { core, surahName, verseIndex } from '../data.js';
 import { $ } from '../dom.js';
 import { t } from '../i18n.js';
 import { stop, toggleParts } from '../listen/player.js';
@@ -12,12 +12,15 @@ import { hifz, store } from './store.js';
 import { isListening, startVoice, stopVoice } from './voice.js';
 import { isWhisperLoaded, isWhisperRecording, preloadWhisper, runWhisperTurn, stopWhisperRecording } from './whisper.js';
 import { current } from '../reader/leaf.js';
-import { page, setMode, show } from '../reader/pages.js';
+import { page, setMode, setPage, show } from '../reader/pages.js';
 import { closeTafsir } from '../reader/tafsir.js';
 import { prefs } from '../state.js';
 import { leafWrap, stage, toast } from '../ui/elements.js';
 
 export let practice = null;
+// "Révision libre": any page of the mushaf, without a passage chosen beforehand; nothing is counted nor kept but the page (prefs.revise)
+const WHOLE = { u: 'page', p: 1, q: 604 };
+const record = () => (practice.free ? WHOLE : hifz.items[practice.id]);
 let useQuranAi = false;
 
 function makeUtt() {
@@ -85,7 +88,11 @@ function syncVoiceButtons() {
 }
 export function startPractice(id) {
   const r = hifz.items[id];
-  if (!r) return;
+  if (r) begin(r, id, r.lvl >= 3 ? 3 : r.lvl >= 1 ? 2 : 0, nextPage(r));
+}
+export const startFree = () => begin(WHOLE, null, 2, prefs.revise || prefs.page);
+function begin(r, id, level, first) {
+  const free = !id;
   $('memoDlg').close(); closeTafsir();
   stop(); // a recitation under way would turn the pages
   document.body.classList.remove('chrome-hidden');
@@ -93,8 +100,9 @@ export function startPractice(id) {
   const pages = pagesOf(r);
   practice = {
     id,
+    free,
     pages,
-    level: r.lvl >= 3 ? 3 : r.lvl >= 1 ? 2 : 0,
+    level,
     seed: 1,
     over: {},
     vStatus: {},
@@ -109,8 +117,9 @@ export function startPractice(id) {
   showScreen('read');
   stage.dataset.mode = 'memo';
   $('memoVerses').replaceChildren();
-  $('memoMarks').replaceChildren(markButtons());
-  show(nextPage(r));
+  $('memoMarks').replaceChildren(...(free ? [] : [markButtons()]));
+  $('memoMarks').parentElement.hidden = $('memoRep').hidden = free; $('memoPick').hidden = !free;
+  show(first);
 }
 // goes back to where the session was started
 export function stopPractice(toScreen = practice?.from === 'today' ? 'today' : 'home') {
@@ -118,6 +127,7 @@ export function stopPractice(toScreen = practice?.from === 'today' ? 'today' : '
   if (isListening()) stopVoice();
   if (isWhisperRecording()) stopWhisperRecording();
   syncVoiceButtons();
+  if (practice.free) setPage(prefs.page); // the reader is still where it was
   practice = null;
   showBar();
   document.body.classList.remove('practising');
@@ -127,7 +137,7 @@ export function stopPractice(toScreen = practice?.from === 'today' ? 'today' : '
 }
 // the words of the passage on the displayed page, in reading order
 export function passageWords() {
-  const r = hifz.items[practice.id], out = [], seen = new Set(), [from, to] = r ? span(r) : [];
+  const r = record(), out = [], seen = new Set(), [from, to] = r ? span(r) : [];
   leafWrap.querySelectorAll('.ln .g').forEach(n => {
     const v = n.dataset.v, at = verseIndex(...v.split(':').map(Number)), inside = at >= from && at <= to;
     n.classList.toggle('dim', !inside);
@@ -170,7 +180,7 @@ export function togglePracticedWord(w) {
 
 export function paintMask() {
   if (!practice || !current) return;
-  const r = hifz.items[practice.id];
+  const r = record();
   if (!r) return stopPractice(); // removed on another device
   if (!practice.pages.includes(current.n)) return;
   const words = passageWords();
@@ -184,8 +194,8 @@ export function paintMask() {
     w.n.setAttribute('aria-label', h ? t('memoWordHidden') : st === 'mis' ? t('memoWordMis') : st === 'err' ? t('memoWordSkip') : t('memoWordVisible'));
   });
   const left = words.filter(isHidden).length, idx = practice.pages.indexOf(current.n);
-  $('memoTitle').textContent = label(r);
-  $('memoSub').textContent = `${t('pageWord')} ${current.n}${practice.pages.length > 1 ? ` (${idx + 1}/${practice.pages.length})` : ''} · ${t('memoMasked')(left)} · ${t('memoReps')(practice.reps)}`;
+  $('memoTitle').textContent = practice.free ? t('revise') : label(r);
+  $('memoSub').textContent = practice.free ? `${t('pageWord')} ${current.n} · ${surahName(core.first[current.n - 1][0])} · ${t('memoMasked')(left)}` : `${t('pageWord')} ${current.n}${practice.pages.length > 1 ? ` (${idx + 1}/${practice.pages.length})` : ''} · ${t('memoMasked')(left)} · ${t('memoReps')(practice.reps)}`;
   $('memoNextPage').hidden = $('memoPrevPage').hidden = practice.pages.length < 2;
   $('memoNextPage').disabled = idx >= practice.pages.length - 1;
   $('memoPrevPage').disabled = idx <= 0;
@@ -219,6 +229,7 @@ export function reveal(wholeVerse) {
 }
 // the verses or pages of the passage, to mark the ones that are known
 function paintKnown() {
+  if (practice.free) return;
   const chips = verseChips(practice.id), old = $('memoVerses').firstChild, left = old?.scrollLeft || 0;
   $('memoVerses').replaceChildren(chips);
   if (byPage(hifz.items[practice.id])) chips.querySelector(`[data-page="${page}"]`)?.setAttribute('aria-current', 'page');
@@ -242,6 +253,8 @@ export function hideLast() {
 export function wireMemo() {
   wireAdd();
   wireBar();
+  $('reviseGo').onclick = startFree;
+  $('memoPick').onclick = () => $('navBtn').click(); // the index: page, surah, juz’
   document.addEventListener('langchange', () => { refreshMemo(); syncVoiceButtons(); if (practice) paintMask(); });
   if ($('memoMenu')) $('memoMenu').onclick = () => { if (practice) stopPractice(); else showScreen('home'); };
   $('memoNextPage').onclick = () => turnPractice(1);
@@ -269,7 +282,7 @@ export function wireMemo() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMemo(); else if (isListening()) stopVoice(); });
   refreshMemo();
   $('memoListen').onclick = async () => {
-    const r = hifz.items[practice.id];
+    const r = record();
     if (!r) return;
     // the microphone would hear the reciter, and the phone is silent while it listens
     if (isWhisperRecording()) stopWhisperRecording();

@@ -1,9 +1,11 @@
 // Three short tips in the reader, each at the moment it is useful and once for all (prefs.tips): what cannot be guessed.
+// That of the tafsir comes when it is ticked, never when the page opens.
 // No tour at the start. A tip stays until it is closed, acted on, or the screen is left; one at most per visit.
 import { $ } from '../dom.js';
 import { t } from '../i18n.js';
 import { practice } from '../memo/practice.js';
 import { prefs, save } from '../state.js';
+import { stage } from './elements.js';
 
 export const TIPS = ['tafsir', 'free', 'memo'];
 let timer = 0, visit = false, shown = '';
@@ -15,7 +17,6 @@ function wanted() {
   if (practice) return fresh('memo') ? { id: 'memo', text: t('tipMemo') } : null;
   // read freely while a daily reading is waiting: #readMode offers to go to it (track.js)
   if (fresh('free') && !$('readMode').hidden && !$('modeGo').hidden) return { id: 'free', text: t('tipFree'), act: $('modeGo').textContent, go: () => $('modeGo').click() };
-  if (fresh('tafsir') && prefs.readCtx === 'read') return { id: 'tafsir', text: t('tipTafsir'), act: t('tipTafsirGo'), go: () => $('showTafsir').click() };
   return null;
 }
 // just above what is at the bottom of the screen, so that nothing to touch is covered
@@ -26,7 +27,9 @@ function place() {
 function look() {
   if (visit || document.body.dataset.screen !== 'read' || document.body.classList.contains('chrome-hidden')) return;
   const tip = wanted();
-  if (!tip) return;
+  if (tip) say(tip);
+}
+function say(tip) {
   visit = true; shown = tip.id;
   prefs.tips.push(tip.id); save();
   $('tipText').textContent = tip.text;
@@ -40,6 +43,9 @@ export function wireTips() {
   $('tipOk').onclick = hide;
   document.addEventListener('screen', () => { hide(); visit = false; soon(); });
   document.addEventListener('page', soon);
-  $('showTafsir').addEventListener('change', () => { if (shown === 'tafsir') hide(); });
+  $('showTafsir').addEventListener('change', e => {
+    if (!e.target.checked) { if (shown === 'tafsir') hide(); } else if (!prefs.tips.includes('tafsir')) say({ id: 'tafsir', text: t('tipTafsir') });
+  });
+  stage.addEventListener('click', e => { if (shown === 'tafsir' && !e.target.closest('.opts')) hide(); }); // understood
   addEventListener('resize', () => { if (shown) place(); });
 }
