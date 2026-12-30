@@ -272,7 +272,7 @@ body:has(#memoVoice[aria-pressed=true]) #memoHide{display:none} /* while recitin
 #memoHead #memoPick{flex:1 1 0}
 #memoNextPage,#memoPrevPage{min-width:42px}
 html[dir=rtl] #memoPick{direction:rtl}
-#memoBar .seg button{flex:1;min-width:0;padding:0 4px;font-size:13px}
+#memoBar .seg button{flex:1 1 auto;min-width:0;padding:0 4px;font-size:13px}
 button.primary{background:var(--green);border-color:var(--green);color:var(--on-green)}
 #memoHint{margin:0 auto;max-height:5.2em;overflow:auto;font:14px/1.75 var(--read)}
 .mark{padding:1px 4px;white-space:nowrap}

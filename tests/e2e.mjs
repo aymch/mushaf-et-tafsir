@@ -246,7 +246,7 @@ const tests = {
     await p.locator('#goalList .go').first().click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.waitForTimeout(400);
     const bar = () => p.$eval('#memoBar', x => Math.round(x.getBoundingClientRect().height)), leaf = () => p.$eval('.leaf', x => x.getBoundingClientRect().height / innerHeight);
     const high = await bar(), small = await leaf(), y = 780 - high;
-    await p.click('[data-level="3"]');
+    await p.click('[data-level="2"]');
     await drag(p, [60, y + 40], [60, y + 200]); await p.waitForTimeout(300);
     check('pushed down: the page has the screen', await bar() < 40 && await leaf() > .93, [high, await bar(), small, await leaf()]);
     check('nothing cut', await p.$eval('#leafWrap', x => x.scrollHeight <= x.clientHeight + 1 && x.scrollWidth <= x.clientWidth + 1));
@@ -265,10 +265,8 @@ const tests = {
     await p.click('#hubMemo'); await p.waitForTimeout(400); await shot(p, 'revise-panel'); check('the panel: nothing cut', sound(await layout(p)), await layout(p)); await p.click('#reviseGo');
     const buttons = () => p.$$eval('#memoBar button', l => l.filter(b => b.offsetWidth && b.id !== 'memoPick').map(b => `${b.textContent.trim()} ${Math.round(b.getBoundingClientRect().x)}`).join(', ')); let same = '';
     check('straight to the page, every word visible', /^Al.* Page 50 · Révision libre ▾$/.test(await sub()) && !await num(p, '.g.hid'), await sub());
-    await p.click('[data-level="1"]'); const half = await num(p, '.g.hid'), all = await p.evaluate(() => document.querySelectorAll('.ln .g .wd').length), first = await p.evaluate(() => [...document.querySelectorAll('.ln .g')].findIndex(n => n.classList.contains('hid')));
-    check('one word in two', Math.abs(half - all / 2) <= 1, [half, all]);
-    await p.click('[data-level="1"]'); check('then the others', await p.evaluate(() => [...document.querySelectorAll('.ln .g')].findIndex(n => n.classList.contains('hid'))) !== first);
-    await p.click('[data-level="2"]'); same = await buttons(); await p.waitForTimeout(400); await shot(p, 'revise');
+    await p.click('[data-level="2"]'); check('all hidden', await p.evaluate(() => [...document.querySelectorAll('.ln .g .wd')].every(n => n.parentElement.classList.contains('hid'))));
+    await p.click('[data-level="1"]'); check('all but the first word of each verse', await p.evaluate(() => { const seen = new Set(); return [...document.querySelectorAll('.ln .g .wd')].every(({ parentElement: g }) => { const first = !seen.has(g.dataset.v); seen.add(g.dataset.v); return g.classList.contains('hid') !== first; }); })); same = await buttons(); await p.waitForTimeout(400); await shot(p, 'revise');
     check('nothing cut', sound(await layout(p)), await layout(p));
     const hidden = await num(p, '.g.hid'); await p.click('#memoWord'); check('a word at a time', await num(p, '.g.hid') === hidden - 1);
     // the number of a verse: all of it, then covered again
@@ -292,7 +290,7 @@ const tests = {
     await p.click('#hubRead'); check('straight to the mushaf, where it was', await until(async () => await text(p, '.leaf-foot') === '50') && !await p.locator('#memoBar').isVisible() && !await num(p, '.g.hid') && await lit(p) === 'Coran', [await text(p, '.leaf-foot'), await lit(p)]);
     await p.click('#homeBtn'); check('back to Hifz', await screen(p) === 'hifz'); await home(p);
     await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mU', 'page'); await p.click('#addForm .primary'); await p.locator('#goalList .go').first().click();
-    await p.waitForSelector('#memoBar:not([hidden])'); await p.waitForTimeout(300); check('a passage: the same buttons at the same places', await buttons() === same && same.split(',').length === 11, [same, await buttons()]);
+    await p.waitForSelector('#memoBar:not([hidden])'); await p.waitForTimeout(300); check('a passage: the same buttons at the same places', await buttons() === same && same.split(',').length === 10, [same, await buttons()]);
     check('its name and what is known', /^Al.* Page 50 · 0\/\d+ acquis ▾$/.test(await sub()), await sub()); await p.click('#memoPick'); check('its name leads to the other passages', await screen(p) === 'hifz'); await context.close();
   },
   async 'the first opening, once'() {
@@ -700,7 +698,7 @@ const tests = {
   async 'the words uncover as they are recited'() {
     const { page: p, context, outside } = await open({ page: 603 }, { voice: true, android: { display: 'denied' } });
     const kinds = () => p.evaluate(() => { const n = {}; for (const w of document.querySelectorAll('.ln .g')) for (const c of w.classList) if (c === 'hid' || c.startsWith('v-')) (n[c] ||= []).push(w.dataset.v); return n; });
-    await p.click('#hubMemo'); await p.click('#reviseGo'); await p.waitForSelector('#memoBar:not([hidden])'); await p.click('[data-level="3"]');
+    await p.click('#hubMemo'); await p.click('#reviseGo'); await p.waitForSelector('#memoBar:not([hidden])'); await p.click('[data-level="2"]');
     const covered = (await kinds()).hid.length; check('all covered', covered > 60 && !(await kinds())['v-ok']);
     await p.click('#memoVoice');
     check('listening, with what the colours mean', await until(async () => await p.getAttribute('#memoVoice', 'aria-pressed') === 'true' && await num(p, '#memoHint .mark') === 4), await text(p, '#memoHint'));
@@ -715,7 +713,7 @@ const tests = {
     check('no fault that was not one', !(await kinds())['v-mis'], await kinds());
     await p.click('#memoVoice'); await until(async () => await p.getAttribute('#memoVoice', 'aria-pressed') === 'true'); await p.click('#memoListen');
     check('listening to the reciter closes the microphone', await until(async () => await p.getAttribute('#memoVoice', 'aria-pressed') === 'false') && await until(() => p.evaluate(() => phone.calls.some(([a, m]) => a === 'Playback' && m === 'update'))));
-    await p.click('[data-level="3"]'); check('all covered again', (await kinds()).hid.length === covered && !(await kinds())['v-err'], await kinds());
+    await p.click('[data-level="2"]'); check('all covered again', (await kinds()).hid.length === covered && !(await kinds())['v-err'], await kinds());
     check('nothing is sent anywhere', !outside.length, outside); await context.close();
     const { page: q, context: refused } = await open({ page: 603 }, { permissions: [] });
     await q.click('#hubMemo'); await q.click('#reviseGo'); await q.click('#memoVoice');
@@ -998,7 +996,7 @@ const tests = {
     check('the verse of the right surah', (await stored(p, 'hifz')).items['page-604-604'].ok.join() === '6226', (await stored(p, 'hifz')).items);
     await shut(); await goal(0).locator('.go').click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.waitForTimeout(300);
     check('three surahs in the session', !await num(p, '.ln .g.dim') && await text(p, '#memoSub') === 'Page 604 · 1/15 acquis', await text(p, '#memoSub'));
-    await p.click('[data-level="3"]'); const last = await p.evaluate(() => { const r = [...document.querySelectorAll('.ln .g[data-v="112:1"]')].at(-1).getBoundingClientRect(); return [r.left + 8, r.top + r.height / 2]; }); await p.mouse.click(...last);
+    await p.click('[data-level="2"]'); const last = await p.evaluate(() => { const r = [...document.querySelectorAll('.ln .g[data-v="112:1"]')].at(-1).getBoundingClientRect(); return [r.left + 8, r.top + r.height / 2]; }); await p.mouse.click(...last);
     check('a whole verse, not its namesakes', await p.evaluate(() => { const shown = new Set([...document.querySelectorAll('.ln .g:not(.hid)')].filter(n => n.querySelector('.wd')).map(n => n.dataset.v)); return [...shown].join(); }) === '112:1');
     await p.click('#memoListen'); check('the page is recited from one surah to the next', await until(() => [112, 113, 114].every(n => audio.some(u => u.endsWith(`/${n}.mp3`)))), audio);
     await p.keyboard.press('Escape'); check('back to the programme', await screen(p) === 'today');

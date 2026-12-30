@@ -51,7 +51,6 @@ function begin(r, id, first) {
     free,
     pages,
     level: 0,
-    seed: 1,
     over: {},
     vStatus: {},
     vHeard: {},
@@ -91,9 +90,7 @@ export function passageWords() {
 }
 export function isHidden(w) {
   if (w.id in practice.over) return practice.over[w.id];
-  if (practice.level === 1) return (w.i + practice.seed) % 2 === 0; // one word in two, the others the next time
-  if (practice.level === 2) return !w.first;
-  return practice.level === 3;
+  return practice.level === 2 || (practice.level === 1 && !w.first); // 1: all but the first word of each verse
 }
 function inspectPracticedWord(w) {
   if (practice.vStatus[w.id] !== 'mis') return false;
@@ -173,7 +170,6 @@ export function reveal() {
 }
 function coverAll() {
   resetVoiceProgress();
-  practice.seed++;
   paintMask();
 }
 // covers again the last word uncovered on this page
