@@ -2,7 +2,7 @@
 // and by the memorisation (memo/dashboard.js); reading or revising freely counts for nothing, as in the programme.
 import { day } from '../memo/dashboard.js';
 import { read, write } from '../storage.js';
-import { active, flame, rested } from './rules.js';
+import { active, rested, streak } from './rules.js';
 
 const KEY = 'mushaf-log-v1';
 export const log = { days: {}, pause: '' };
@@ -19,6 +19,6 @@ export function tally({ p = 0, v = 0, h = 0 }) {
   log.days[k] = now;
   if (log.pause && active(now)) goOn(); else saved();
 }
-export const flameNow = () => flame(log.days, day(), log.pause);
+export const streakNow = () => streak(log.days, day(), log.pause);
 export function pause() { log.pause = day(); saved(); }
 export function goOn() { log.days = rested(log.days, log.pause, day()); log.pause = ''; saved(); }

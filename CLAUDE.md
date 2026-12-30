@@ -104,9 +104,9 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   ouverte par son bouton, elle seule avance (`follow` dans `track.js`).
   « Lecture libre » (onglet Coran, recherche) ne compte jamais et garde sa propre page (`prefs.page`) ; seule la lecture ouverte depuis le quotidien compte.
   `#readMode`, sous l’en-tête du lecteur, dit laquelle est ouverte ; sauter ailleurs dans le mushaf fait passer en lecture libre, avec un bouton pour reprendre.
-- `src/parcours/` : « Mon bilan », la flamme et le bilan par semaine, mois et année (`rules.js` sans interface, `log.js` : pages et versets de chaque jour, `screen.js`). Ouvert par la flamme de la carte « Mon programme du jour » (`#goFlame`) ou en bas du programme (`#todayFlame`).
+- `src/parcours/` : « Mon bilan », les jours de suite et le bilan par semaine, mois et année (`rules.js` sans interface, `log.js` : pages et versets de chaque jour, `screen.js`). Ouvert par le petit livre de la carte « Mon programme du jour » (`#goStreak`) ou en bas du programme (`#todayStreak`) : fermé tant que rien n’est lu ce jour-là, il s’ouvre ensuite (`i-shut`, `i-open` ; pas de flamme, demande de l’auteur).
   Ne compte que ce que compte le programme (lecture du jour, sourates ajoutées, versets acquis ou travaillés), jamais la lecture ni la révision libres ; ce qui est repris (page en arrière, verset décoché) est retiré.
-  Ton bienveillant, sans reproche, sans classement ni notification : le jour en cours n’éteint jamais la flamme, un jour manqué par semaine non plus (`SPARED`), et elle peut être mise en pause (maladie, voyage, règles).
+  Ton bienveillant, sans reproche, sans classement ni notification : le jour en cours n’interrompt jamais la série, un jour manqué par semaine non plus (`SPARED`), et elle peut être mise en pause (maladie, voyage, règles).
 - Flèches « › » et « ‹ » en texte : le navigateur les retourne tout seul en arabe, ne pas ajouter de `scaleX`.
 - `src/quiz/` : tirage des questions (`questions.js`) et affichage (`view.js`).
 - Pas d’export des données dans l’app (retiré à la demande de l’auteur) : seule la sauvegarde d’Android ou d’iOS les garde, si le téléphone l’a activée.

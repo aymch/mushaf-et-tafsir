@@ -1072,11 +1072,11 @@ const tests = {
     await home(p); await p.evaluate(() => document.dispatchEvent(new Event('langchange'))); check('kept', (await stored(p, 'prefs')).page === 301 && await at() === 62);
     await context.close();
   },
-  async 'flame and summaries'() {
+  async 'days in a row and summaries'() {
     const { page: p, context } = await open({}, { hour: 10, day: 30 }), day = async () => (await stored(p, 'log'))?.days['2026-12-30'];
-    check('flame out at first', await text(p, '#goFlameN') === '0' && await p.getAttribute('#goFlame', 'data-lit') === 'false');
-    await p.click('#goFlame');
-    check('nothing yet, said kindly', (await text(p, '#pcSay')).includes('s’allume') && (await text(p, '#pcCharts')).includes('apparaîtront ici') && await p.locator('#pcPause').isHidden(), await text(p, '#parcours'));
+    check('book closed at first', await text(p, '#goStreakN') === '0' && await p.getAttribute('#goStreak', 'data-done') === 'false');
+    await p.click('#goStreak');
+    check('nothing yet, said kindly', (await text(p, '#pcSay')).includes('s’ouvre') && (await text(p, '#pcCharts')).includes('apparaîtront ici') && await p.locator('#pcPause').isHidden(), await text(p, '#parcours'));
     await p.click('#backBtn'); check('back to the home screen', await screen(p) === 'home');
     // the daily reading: pages turned, back and forth
     await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');
@@ -1085,8 +1085,8 @@ const tests = {
     await turn('#next', 58); await turn('#next', 59); await turn('#prev', 58); await turn('#next', 59);
     check('two pages, each once', (await day())?.p === 2, await day());
     await home(p);
-    await shot(p, 'flame-home');
-    check('flame lit', await text(p, '#goFlameN') === '1' && await p.getAttribute('#goFlame', 'data-lit') === 'true');
+    await shot(p, 'streak-home');
+    check('book open', await text(p, '#goStreakN') === '1' && await p.getAttribute('#goStreak', 'data-done') === 'true');
     // free reading counts for nothing
     await p.click('#hubRead'); await p.click('#next'); await p.waitForTimeout(200); await home(p);
     check('free reading not counted', (await day()).p === 2, await day());
@@ -1105,9 +1105,9 @@ const tests = {
     check('passage known', (await day()).v === 4, await day());
     await p.click('#goalMsg button');
     check('undone', (await day()).v === 3, await day());
-    await p.locator('#todayFlame').scrollIntoViewIfNeeded(); await shot(p, 'flame-today');
-    await p.click('#todayFlame');
-    await p.waitForTimeout(300); await shot(p, 'flame-lit');
+    await p.locator('#todayStreak').scrollIntoViewIfNeeded(); await shot(p, 'streak-today');
+    await p.click('#todayStreak');
+    await p.waitForTimeout(300); await shot(p, 'streak-lit');
     check('its own screen', await screen(p) === 'parcours' && await text(p, '#pcP') === '17' && await text(p, '#pcV') === '3' && await text(p, '#pcOn') === '1', await text(p, '#parcours'));
     check('a chart for each measure', await num(p, '.pc-chart') === 2 && await num(p, '.pc-chart.p .pc-col') === 7);
     await p.click('.pc-chart.p .pc-col:nth-of-type(3)');
@@ -1116,18 +1116,18 @@ const tests = {
     await p.click('#backBtn'); check('back where it was opened', await screen(p) === 'today');
     await context.close();
   },
-  async 'flame paused, months of readings'() {
+  async 'days in a row paused, months of readings'() {
     const { page: p, context } = await open({}, { hour: 10, day: 30 });
     const days = {};
     for (let i = 1; i < 200; i++) if (i !== 4 && i !== 60 && i !== 61) days[new Date(Date.UTC(2026, 11, 30 - i)).toISOString().slice(0, 10)] = { p: 1 + i * 7 % 6, ...(i % 3 ? { v: 1 + i % 5 } : {}) };
     await p.evaluate(([k, x]) => localStorage.setItem(k, JSON.stringify(x)), [K + 'log-v1', { days, pause: '' }]);
     await p.reload(); await p.waitForSelector('.leaf', { state: 'attached' });
-    check('kept, still to do today', await until(async () => await text(p, '#goFlameN') === '58') && await p.getAttribute('#goFlame', 'data-lit') === 'false', await text(p, '#goFlameN'));
-    await p.click('#goFlame');
+    check('kept, still to do today', await until(async () => await text(p, '#goStreakN') === '58') && await p.getAttribute('#goStreak', 'data-done') === 'false', await text(p, '#goStreakN'));
+    await p.click('#goStreak');
     check('longest', (await text(p, '#pcBest')).includes('138'), await text(p, '#pcBest'));
     await shot(p, 'parcours-week');
     await p.click('#pcPause');
-    check('paused', (await stored(p, 'log')).pause === '2026-12-30' && (await text(p, '#pcSay')).startsWith('En pause') && await text(p, '#pcN') === '58', await text(p, '#pcFlame'));
+    check('paused', (await stored(p, 'log')).pause === '2026-12-30' && (await text(p, '#pcSay')).startsWith('En pause') && await text(p, '#pcN') === '58', await text(p, '#pcStreak'));
     await p.click('#pcPause'); check('goes on', (await stored(p, 'log')).pause === '' && await text(p, '#pcPause') === 'Mettre en pause');
     await p.click('[data-unit=month]'); check('days of the month', await num(p, '.pc-chart.p .pc-col') === 31);
     await shot(p, 'parcours-month');
@@ -1168,7 +1168,7 @@ for (const [tag, lang, prefs, options] of [
   if (options.h === 740 || !options.h) check(`${tag} the card with its Arabic`, await num(p, '#verseBody :is(.ar, .dua-ar)') === 1);
   check(`${tag} card of the moment always there`, await p.locator('#verseBody').isVisible() && await num(p, '#verseBody > *') > 0);
   if (options.h !== 568 && options.h !== 640) check(`${tag} home without scrolling`, await p.evaluate(() => { const h = document.querySelector('#home'); return h.scrollHeight <= h.clientHeight + 1; }));
-  for (const [name, button] of [['today', '#dailyOpen'], ['parcours', '#goFlame'], ['prayer', '#homePrayer'], ['listen', '#hubListen'], ['read', '#hubRead']]) {
+  for (const [name, button] of [['today', '#dailyOpen'], ['parcours', '#goStreak'], ['prayer', '#homePrayer'], ['listen', '#hubListen'], ['read', '#hubRead']]) {
     await p.click(button); check(`${tag} opens ${name}`, await screen(p) === name); await look(name); await home(p);
   }
   await p.click('#hubMore'); await look('library');

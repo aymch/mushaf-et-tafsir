@@ -1,9 +1,9 @@
-// "Mon bilan": the flame, and what was read and learned in a week, a month or a year.
+// "Mon bilan": the days in a row (a book, open once today is done), and what was read and learned in a week, a month or a year.
 import { $, el, icon } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { day } from '../memo/dashboard.js';
-import { flameNow, goOn, log, pause } from './log.js';
+import { goOn, log, pause, streakNow } from './log.js';
 import { UNITS, numberOf, period, stateOf, summary } from './rules.js';
 
 let unit = 'week', offset = 0;
@@ -11,15 +11,15 @@ const format = options => new Intl.DateTimeFormat({ fr: 'fr-FR', en: 'en-GB', ar
 const say = (n, options) => format(options).format(new Date(n * 864e5));
 const upper = s => s[0].toUpperCase() + s.slice(1);
 
-function paintFlame() {
-  const { count, best, lit } = flameNow(), paused = Boolean(log.pause);
-  for (const id of ['goFlame', 'todayFlame', 'pcFlame']) { $(id).dataset.lit = lit; $(id).dataset.kept = count > 0; }
-  $('goFlameN').textContent = count;
-  $('goFlame').setAttribute('aria-label', `${t('pcTitle')} : ${count} ${t('pcDaysWord')(count)}`);
-  $('todayFlameN').textContent = paused ? t('pcPausedShort') : `${count} ${t('pcDaysWord')(count)}`;
+function paintStreak() {
+  const { count, best, done } = streakNow(), paused = Boolean(log.pause);
+  for (const id of ['goStreak', 'todayStreak', 'pcStreak']) { $(id).dataset.done = done; $(id).querySelector('use').setAttribute('href', done ? '#i-open' : '#i-shut'); }
+  $('goStreakN').textContent = count;
+  $('goStreak').setAttribute('aria-label', `${t('pcTitle')} : ${count} ${t('pcDaysWord')(count)}`);
+  $('todayStreakN').textContent = paused ? t('pcPausedShort') : `${count} ${t('pcDaysWord')(count)}`;
   $('pcN').textContent = count;
   $('pcWord').textContent = t('pcDaysWord')(count);
-  $('pcSay').textContent = paused ? t('pcPaused') : lit ? t('pcLit') : t('pcOut')(count);
+  $('pcSay').textContent = paused ? t('pcPaused') : done ? t('pcDone') : t('pcOut')(count);
   $('pcBest').textContent = best ? t('pcBest')(best) : '';
   $('pcPause').hidden = !count && !paused;
   $('pcPause').textContent = t(paused ? 'pcResume' : 'pcPause');
@@ -71,11 +71,11 @@ function paintSummary() {
   $('pcNote').textContent = t('pcNote')(say(numberOf(first), { day: 'numeric', month: 'long', year: 'numeric' }));
 }
 function paint() {
-  paintFlame();
+  paintStreak();
   if (document.body.dataset.screen === 'parcours') paintSummary();
 }
 export function wireParcours() {
-  $('goFlame').onclick = $('todayFlame').onclick = () => showScreen('parcours');
+  $('goStreak').onclick = $('todayStreak').onclick = () => showScreen('parcours');
   $('pcUnit').replaceChildren(...UNITS.map(u => { const b = el('button', '', t(`pc_${u}`)); b.type = 'button'; b.dataset.unit = u; b.dataset.i18n = `pc_${u}`; b.onclick = () => { unit = u; offset = 0; paintSummary(); }; return b; }));
   $('pcPrev').onclick = () => { offset--; paintSummary(); };
   $('pcNext').onclick = () => { offset++; paintSummary(); };

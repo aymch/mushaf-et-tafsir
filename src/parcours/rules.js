@@ -1,18 +1,18 @@
-// Pure rules of "Mon bilan": the flame and the summaries (no page, no storage). Tested by tests/logic.mjs.
-// days: { 'YYYY-MM-DD': { p, v, h, x } }: pages read, verses learned, memorisation worked on, day of rest (flame paused).
+// Pure rules of "Mon bilan": the days in a row and the summaries (no page, no storage). Tested by tests/logic.mjs.
+// days: { 'YYYY-MM-DD': { p, v, h, x } }: pages read, verses learned, memorisation worked on, day of rest (paused).
 // p and v can fall below zero when a page or a verse of another day is taken back: they then count for nothing.
 const DAY = 864e5;
 export const numberOf = iso => Math.round(Date.parse(iso + 'T00:00:00Z') / DAY);
 export const isoOf = n => new Date(n * DAY).toISOString().slice(0, 10);
 export const active = d => Boolean(d && (d.p > 0 || d.v > 0 || d.h));
 
-const SPARED = 7; // one missed day in so many does not put the flame out
-/** 'on', 'rest' or '' for a day given by its number. pause: the day the flame was paused, or ''. */
+const SPARED = 7; // one missed day in so many does not break the streak
+/** 'on', 'rest' or '' for a day given by its number. pause: the day it was paused, or ''. */
 export const stateOf = (days, pause) => n => {
   const d = days[isoOf(n)];
   return active(d) ? 'on' : d?.x || (pause && n >= numberOf(pause)) ? 'rest' : '';
 };
-// active days up to `end`, going back until the flame was out
+// active days up to `end`, going back until the streak was broken
 function back(state, end) {
   for (let n = end, count = 0, missed = Infinity; ; n--) {
     const s = state(n);
@@ -23,14 +23,14 @@ function back(state, end) {
     }
   }
 }
-/** The flame: { count, best, lit }. Today never puts it out: there is still time. */
-export function flame(days, today, pause = '') {
-  const now = numberOf(today), state = stateOf(days, pause), lit = state(now) === 'on';
-  const count = back(state, lit || pause ? now : now - 1);
+/** The streak: { count, best, done }, done: today counts. Today never breaks it: there is still time. */
+export function streak(days, today, pause = '') {
+  const now = numberOf(today), state = stateOf(days, pause), done = state(now) === 'on';
+  const count = back(state, done || pause ? now : now - 1);
   const best = Object.keys(days).filter(k => active(days[k])).reduce((max, k) => Math.max(max, back(state, numberOf(k))), count);
-  return { count, best, lit };
+  return { count, best, done };
 }
-/** The flame is lit again: the days without anything since the pause become days of rest. */
+/** The streak goes on: the days without anything since the pause become days of rest. */
 export function rested(days, pause, today) {
   const out = { ...days };
   for (let n = numberOf(pause); n < numberOf(today); n++) { const k = isoOf(n); if (!active(out[k])) out[k] = { ...out[k], x: 1 }; }
