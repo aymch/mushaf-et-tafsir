@@ -71,9 +71,7 @@
 		<string>audio</string>
 	</array>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Used only when you tap the microphone button during Hifdh practice to help uncover masked words.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Used only when you tap the microphone button during Hifdh practice to recognize spoken Arabic words.</string>
+	<string>Used only when you tap “Recite” while memorising: the words uncover as you say them. The sound is analysed on your device, never recorded nor sent.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Used on your device to compute prayer times and Qiblah direction. If you open the Mosques tab, your position is also sent to OpenStreetMap to find nearby mosques.</string>
 </dict>

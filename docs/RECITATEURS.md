@@ -4,7 +4,7 @@ Contrôle du 27 décembre 2026. Pour entrer dans la liste (`src/listen/reciters.
 
 1. **Complet.** Les 114 sourates répondent. Fichiers par sourate : tous ouverts, durée comparée au minutage. Fichiers par verset : premier,
    milieu et dernier verset de chaque sourate (pas les 6236).
-2. **Bon texte.** Dix versets par récitateur, écoutés par le modèle « Voix Coran » de l’app et comparés au texte : score médian de 0,94 à 1.
+2. **Bon texte.** Dix versets par récitateur, écoutés par un modèle de reconnaissance (Whisper, celui de l’app à cette date) et comparés au texte : score médian de 0,94 à 1.
    Fait pour les fichiers par sourate. Lecture : Hafs ‘an ‘Asim, d’après la source.
 3. **Son.** Débit, étendue des aigus, saturation, sur onze sourates.
 4. **Bonne voix.** Le son est comparé avec une copie publiée ailleurs sous le même nom (0 à 1 ; au-delà de 0,95, c’est le même

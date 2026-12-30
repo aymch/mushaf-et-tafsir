@@ -32,7 +32,7 @@ COMPRENDRE
 
 MÉMORISER
 • Par versets, par page, par hizb ou par juz’ : choisissez une échéance, puis masquez les mots pour vous tester
-• Récitez à voix haute : les mots se dévoilent au fil de votre récitation. L’analyse peut se faire entièrement sur votre téléphone, après le téléchargement d’un modèle de 41 Mo
+• Récitez à voix haute : les mots se dévoilent avec votre voix, un mot changé ou sauté est signalé. Tout est analysé sur votre téléphone, même sans connexion
 • Un calendrier de révision et des quiz faits de vrais versets
 Cette aide ne remplace pas un enseignant.
 
@@ -93,7 +93,7 @@ UNDERSTAND
 
 MEMORIZE
 • By verses, page, hizb or juz’: choose a target date, then hide the words to test yourself
-• Recite aloud: the words appear as you recite. The analysis can run entirely on your phone, after downloading a 41 MB model
+• Recite aloud: the words appear with your voice, a changed or skipped word is shown. Everything is analysed on your phone, even offline
 • A revision calendar, and quizzes made of real verses
 This help does not replace a teacher.
 
@@ -153,7 +153,7 @@ Found a mistake, or have an idea? Write to us: every message helps improve the a
 
 الحفظ
 • بالآيات أو الصفحة أو الحزب أو الجزء: اختر موعدًا، ثم أخفِ الكلمات لتختبر حفظك
-• اقرأ بصوتك فتظهر الكلمات مع تلاوتك، ويمكن أن يجري التحليل كله على هاتفك بعد تنزيل نموذج حجمه 41 م.ب
+• اقرأ بصوتك فتظهر الكلمات مع تلاوتك، وتُبيَّن الكلمة المبدَّلة أو الناقصة، والتحليل كله على هاتفك ولو بلا إنترنت
 • جدول للمراجعة، واختبارات من آيات حقيقية
 هذه المساعدة لا تغني عن المعلّم.
 

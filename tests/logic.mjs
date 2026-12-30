@@ -1,4 +1,4 @@
-// Date, progress, and Quranic recitation alignment rules, without a browser.
+// Date, progress, recitation followed in the text, and other rules, without a browser.
 import { CalculationParameters, Coordinates, PrayerTimes } from 'adhan';
 import { PRAYERS, timesOf } from '../src/prayer/method.js';
 import { methodNear } from '../src/prayer/cities.js';
@@ -21,9 +21,9 @@ import { EXPLAINED } from '../src/library/explained.js';
 import { gunzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 import { evenings, finish, isFriday, moveSurah, moveTo, newDay, newReading, newSurah, portion, surahDay, surahDue, upgrade } from '../src/today/logic.js';
-import { alignUtterance, cleanWhisperTokens, normalizeAr, skeletonAr, wordSimilarity, wordsMatch } from '../src/memo/align.js';
-import { makeSegmenter } from '../src/memo/segment.js';
-import { shrinkEncoder } from '../src/memo/shrink.js';
+import { fbank, framesOf } from '../src/memo/ear/fbank.js';
+import { BASMALA, REFUGE, makeFollower } from '../src/memo/ear/follow.js';
+import { SYMBOLS, lettersOf, makeJudge, makeTracker, written } from '../src/memo/ear/track.js';
 import { mergeMosques } from '../src/prayer/merge.js';
 import { ONLINE } from '../src/tafsirs.js';
 import { active, flame, isoOf, period, rested, summary } from '../src/parcours/rules.js';
@@ -111,134 +111,86 @@ import { RECITERS, RENAMED } from '../src/listen/reciters.js';
   assert.equal(upgrade(at60).at, 60);
 }
 
-// ---------- Quranic Uthmani vs Imla'i normalization & matching ----------
-for (const [spoken, uthmani] of [
-  ['مالك', 'مَـٰلِكِ'],
-  ['ميثاق', 'مِيثَـٰقَ'],
-  ['الكتاب', 'ٱلْكِتَـٰبَ'],
-  ['الصلاة', 'ٱلصَّلَوٰةَ'],
-  ['الزكاة', 'ٱلزَّكَوٰةَ'],
-  ['الربا', 'ٱلرِّبَوٰا۟'],
-  ['آمنوا', 'ءَامَنُوا۟'],
-  ['أوتوا', 'أُوتُوا۟'],
-  ['أولئك', 'أُو۟لَـٰٓئِكَ'],
-  ['هذا', 'هَـٰذَا'],
-  ['ذلك', 'ذَٰلِكَ'],
-  ['الرحمن', 'ٱلرَّحْمَـٰنِ'],
-  ['الليل', 'ٱلَّيْلِ'],
-  ['السماوات', 'ٱلسَّمَـٰوَٰتِ'],
-  ['السموات', 'ٱلسَّمَـٰوَٰتِ'],
-  ['إبراهيم', 'إِبْرَٰهِـۧمَ'],
-  ['ننجي', 'نُـۨجِى'],
-  ['شيء', 'شَىْءٍۢ'],
-  ['لآيات', 'لَـَٔايَـٰتٍۢ'],
-  ['على', 'عَلَىٰ'],
-]) {
-  assert.ok(wordsMatch(spoken, uthmani), `Expected "${spoken}" to match Uthmani "${uthmani}" (norm: ${normalizeAr(spoken)} vs ${normalizeAr(uthmani)}, sk: ${skeletonAr(spoken)} vs ${skeletonAr(uthmani)})`);
-}
-
-// Guard against false short-word or case-ending matches
-assert.equal(wordsMatch('لم', 'لِمَا'), false);
-assert.equal(wordsMatch('من', 'مِنَّا'), false);
-assert.equal(wordsMatch('المفلحين', 'ٱلْمُفْلِحُونَ'), false);
-assert.ok(wordSimilarity('المفلحين', 'ٱلْمُفْلِحُونَ') > 0.8);
-
-const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
-
-// Cumulative partials + final event on 3:188 (repeated "بما" must NEVER jump 4 words or trigger lunar orange words)
+// Recitation: the words are followed from what the model would hear, here letters written by hand
 {
-  const v3188 = mkWords([
-    'لَا', 'تَحْسَبَنَّ', 'ٱلَّذِينَ', 'يَفْرَحُونَ', 'بِمَآ', 'أَتَوا۟',
-    'وَّيُحِبُّونَ', 'أَن', 'يُحْمَدُوا۟', 'بِمَا', 'لَمْ', 'يَفْعَلُوا۟',
-  ]);
-  let res;
-  for (const [tokens, isFinal] of [
-    [['لا', 'تحسبن'], false],
-    [['لا', 'تحسبن', 'الذين', 'يفرحون', 'بما'], false],
-    [['لا', 'تحسبن', 'الذين', 'يفرحون', 'بما', 'اتوا'], false],
-    [['لا', 'تحسبن', 'الذين', 'يفرحون', 'بما', 'اتوا'], true],
-  ]) {
-    res = alignUtterance({ words: v3188, startCursor: 0, candidates: [tokens], isFinal });
+  const VERSES = ['قُلْ هُوَ ٱللَّهُ أَحَدٌ', 'ٱللَّهُ ٱلصَّمَدُ', 'لَمْ يَلِدْ وَلَمْ يُولَدْ', 'وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ'];
+  const textOf = (verses, page = 1, opens = false) => verses.flatMap((v, k) => v.split(' ').map((ar, i) => ({ ar, first: !i, opens: opens && !k && !i }))).map((w, i) => ({ ...w, id: `${page}:${i}` }));
+  // 80 ms for each letter, a gap after it, a space after each word; "…" is a pause of half a second
+  const spoken = text => {
+    const out = [], say = (k, n) => { for (let i = 0; i < n; i++) out.push(...new Float32Array(SYMBOLS).fill(-9).fill(0, k, k + 1)); };
+    for (const word of text.split(' ')) { if (word === '…') say(0, 12); else { for (const k of lettersOf(word)) { say(k, 2); say(0, 1); } say(SYMBOLS - 1, 1); } }
+    say(0, 12);
+    return Float32Array.from(out);
+  };
+  const verdicts = text => {
+    const words = textOf(VERSES).map(w => ({ ...w, letters: lettersOf(w.ar) })), rows = spoken(text), n = rows.length / SYMBOLS, out = Array(words.length).fill('-');
+    for (const x of makeJudge().read(makeTracker(words).hear(rows, n), n)) out[x.w] = x.verdict;
+    return out.join(' ');
+  };
+  const right = 'ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok';
+  assert.equal(written(spoken('قل هو الله')), 'قل هو الله');
+  assert.equal(verdicts('قل هو الله احد الله الصمد لم يلد ولم يولد ولم يكن له كفوا احد'), right);
+  assert.equal(verdicts('قل هو الله احد … الله الصمد … … لم يلد ولم يولد ولم يكن له كفوا احد'), right, 'with pauses');
+  assert.equal(verdicts('قل هو الله قل هو الله احد الله الصمد الله الصمد لم يلد ولم يولد ولم يكن له كفوا احد'), right, 'said again');
+  assert.equal(verdicts('قل هو الله احد الله الصمد لم يلد ولم يولد ولم يكن له احد'), 'ok ok ok ok ok ok ok ok ok ok ok ok ok err ok', 'a word left out');
+  assert.equal(verdicts('قل هو الرحمن احد الله الصمد لم يلد ولم يولد ولم يكن له كفوا احد'), 'ok ok mis ok ok ok ok ok ok ok ok ok ok ok ok', 'another word');
+  assert.equal(verdicts('قل هو الله احد لم يلد ولم يولد ولم يكن له كفوا احد'), 'ok ok ok ok err err ok ok ok ok ok ok ok ok ok', 'a verse left out');
+  assert.equal(verdicts('… ولم يكن له كفوا احد'), '- - - - - - - - - - ok ok ok ok ok', 'begun elsewhere: nothing is held against the reader');
+  assert.equal(verdicts('قل هو الله احد'), 'ok ok ok ok - - - - - - - - - - -', 'nothing is said of what was not reached');
+  assert.ok(!/mis|err/.test(verdicts('قل هو الله احد الله الصمد لم يلد ولم يولد امين امين')), 'a word after the end is no mistake');
+
+  // live: sound comes in, the same moments are analysed several times, the page turns
+  const live = (list, text, { turn, at = 0 } = {}) => {
+    const rows = spoken(text), n = rows.length / SYMBOLS, f = makeFollower(), said = {}, all = []; let where;
+    f.follow(list, at);
+    const work = () => { for (let job; (job = f.next());) {
+      const heard = new Float32Array((Math.floor(job.frames / 4) - 1) * SYMBOLS).map((_, i) => (i % SYMBOLS ? -9 : 0)); // silence
+      heard.set(rows.subarray(job.from * SYMBOLS, Math.min(n * SYMBOLS, job.from * SYMBOLS + heard.length)));
+      const r = f.answer(job, heard);
+      for (const x of r.said) { said[x.id] = x.verdict; all.push(x); }
+      if (r.at !== undefined) where = r.at;
+      if (turn && r.at === turn.when) { f.goOn(turn.list); turn = null; }
+    } };
+    for (let r = 0; r < n; r += 5) { f.push(new Float32Array(3200).map((_, i) => 0.1 * Math.sin(i / 9))); work(); }
+    f.finish(); work();
+    return { said, all, at: where };
+  };
+  const one = textOf(VERSES.slice(0, 2)), two = textOf(VERSES.slice(2), 2), whole = 'قل هو الله احد الله الصمد لم يلد ولم يولد ولم يكن له كفوا احد';
+  const read = live([...one, ...two], whole, { turn: { when: '2:0', list: [...one, ...two] } });
+  assert.deepEqual([Object.keys(read.said).length, new Set(read.all.map(x => x.verdict)).size, read.at], [15, 1, null], 'over the turn of the page');
+  for (const when of ['1:4', '1:5', '2:0', '2:1', '2:2', '2:3', '2:4', '2:5', '2:6']) {
+    const { said } = live([...one, ...two], whole, { turn: { when, list: [...one, ...two] } });
+    assert.deepEqual(Object.values(said), Array(15).fill('ok'), `turned at ${when}`);
   }
-  assert.equal(res.cursor, 6);
-  for (let i = 0; i < 6; i++) assert.equal(res.vStatus[`p:${i}`], 'ok');
-  for (let i = 6; i < v3188.length; i++) assert.equal(res.vStatus[`p:${i}`], undefined);
-  assert.deepEqual(res.vHeard, {});
-}
+  const over = live([...one, ...two], 'قل هو الله احد لم يلد ولم يولد ولم يكن له كفوا احد', { turn: { when: '2:1', list: [...one, ...two] } }).said;
+  assert.deepEqual([over['1:4'], over['1:5'], ...two.map(w => over[w.id])], ['err', 'err', ...two.map(() => 'ok')], 'a verse left out just before the turn of the page');
+  // "قل هو" could be the beginning; what follows says that it was not
+  const astray = live(textOf([...VERSES, 'قُلْ هُوَ نَبَؤٌا۟ عَظِيمٌ', 'أَنتُمْ عَنْهُ مُعْرِضُونَ']), 'قل هو نبؤا عظيم انتم عنه معرضون').said;
+  assert.deepEqual(Object.entries(astray).filter(([, x]) => x).map(([id, x]) => id + x), [15, 16, 17, 18, 19, 20, 21].map(i => `1:${i}ok`), 'said right too soon, then taken back');
+  const wrong = live(one, 'قل هو الرحمن احد الله الصمد');
+  assert.deepEqual(wrong.all.filter(x => x.verdict !== 'ok'), [{ id: '1:2', verdict: 'mis', heard: 'الرحمن' }], 'what was heard instead');
+  const opened = textOf(VERSES.slice(0, 2), 1, true);
+  assert.deepEqual(Object.values(live(opened, `${REFUGE} ${BASMALA} قل هو الله احد الله الصمد`).said), Array(6).fill('ok'), 'what is said before a surah');
+  assert.deepEqual(Object.values(live(opened, 'قل هو الله احد الله الصمد').said), Array(6).fill('ok'), 'or not');
+  assert.equal(live(one, 'الله الصمد', { at: 4 }).said['1:4'], 'ok', 'from another word');
+  assert.deepEqual(Object.values(live(textOf(['بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ', 'ٱلْحَمْدُ لِلَّهِ']), `${BASMALA} الحمد لله`).said), Array(6).fill('ok'), 'the first verse of the Quran is that sentence');
 
-// Compound Uthmani split ("يا" + "أيها" -> "يَـٰٓأَيُّهَا") & merge ("ألا" -> "أَن" + "لَّا")
-{
-  const w1 = mkWords(['يَـٰٓأَيُّهَا', 'ٱلَّذِينَ', 'ءَامَنُوا۟']);
-  const r1 = alignUtterance({ words: w1, startCursor: 0, candidates: [['يا', 'أيها', 'الذين', 'آمنوا']], isFinal: true });
-  assert.equal(r1.cursor, 3);
-  assert.deepEqual(Object.values(r1.vStatus), ['ok', 'ok', 'ok']);
+  // a silence is not analysed, however long
+  const f = makeFollower(), feed = (v, tenths) => { for (let i = 0; i < tenths; i++) f.push(new Float32Array(1600).fill(v)); };
+  f.follow(one); feed(0, 50); assert.equal(f.next(), null, 'silence');
+  feed(0.2, 10); const heard = f.next(); assert.ok(heard && !heard.last && heard.frames < 180, 'the silence before is left out');
+  f.answer(heard, new Float32Array(20 * SYMBOLS)); feed(0, 100); const pause = f.next();
+  assert.ok(pause.last && pause.frames < 230, 'a pause closes what was said');
+  f.answer(pause, new Float32Array(30 * SYMBOLS)); feed(0, 100); assert.equal(f.next(), null, 'then nothing more');
 
-  const w2 = mkWords(['أَن', 'لَّا', 'تَعْبُدُوٓا۟']);
-  const r2 = alignUtterance({ words: w2, startCursor: 0, candidates: [['ألا', 'تعبدوا']], isFinal: true });
-  assert.equal(r2.cursor, 3);
-  assert.deepEqual(Object.values(r2.vStatus), ['ok', 'ok', 'ok']);
-}
+  // the sound as the model was trained to read it: numbers checked against its own code
+  const tone = Float32Array.from({ length: 8000 }, (_, i) => 0.3 * Math.sin(i * i / 9000)), bands = fbank(tone);
+  assert.deepEqual([framesOf(8000), bands.length, ...[0, 1000, 2500, 3999].map(i => +bands[i].toFixed(3))], [50, 4000, -2.071, -11.237, -15.942, -3.152]);
 
-// Resumption echo after a breath (backing up 1 word before startCursor)
-{
-  const v3187 = mkWords(['وَإِذْ', 'أَخَذَ', 'ٱللَّهُ', 'مِيثَـٰقَ', 'ٱلَّذِينَ', 'أُوتُوا۟', 'ٱلْكِتَـٰبَ']);
-  const baseStatus = { 'p:0': 'ok', 'p:1': 'ok', 'p:2': 'ok', 'p:3': 'ok' };
-  const r = alignUtterance({
-    words: v3187,
-    startCursor: 4,
-    baseStatus,
-    candidates: [['ميثاق', 'الذين', 'أوتوا', 'الكتاب']],
-    isFinal: true,
-  });
-  assert.equal(r.cursor, 7);
-  for (let i = 0; i < 7; i++) assert.equal(r.vStatus[`p:${i}`], 'ok');
-  assert.deepEqual(r.vHeard, {});
-}
-
-// Genuine mispronunciation -> ORANGE ('mis') with exact heard word; genuine skip -> RED ('err')
-{
-  const v25 = mkWords(['أُو۟لَـٰٓئِكَ', 'عَلَىٰ', 'هُدًۭى', 'مِّن', 'رَّبِّهِمْ', 'وَأُو۟لَـٰٓئِكَ', 'هُمُ', 'ٱلْمُفْلِحُونَ']);
-  const rMis = alignUtterance({
-    words: v25,
-    startCursor: 0,
-    candidates: [['أولئك', 'على', 'هدى', 'من', 'ربهم', 'وأولئك', 'هم', 'المفلحين']],
-    isFinal: true,
-  });
-  assert.equal(rMis.cursor, 8);
-  for (let i = 0; i < 7; i++) assert.equal(rMis.vStatus[`p:${i}`], 'ok');
-  assert.equal(rMis.vStatus['p:7'], 'mis');
-  assert.equal(rMis.vHeard['p:7'], 'المفلحين');
-
-  const v12 = mkWords(['ٱلْحَمْدُ', 'لِلَّهِ', 'رَبِّ', 'ٱلْعَـٰلَمِينَ']);
-  const rSkip = alignUtterance({
-    words: v12,
-    startCursor: 0,
-    candidates: [['الحمد', 'لله', 'العالمين']],
-    isFinal: true,
-  });
-  assert.equal(rSkip.cursor, 4);
-  assert.equal(rSkip.vStatus['p:0'], 'ok');
-  assert.equal(rSkip.vStatus['p:1'], 'ok');
-  assert.equal(rSkip.vStatus['p:2'], 'err');
-  assert.equal(rSkip.vHeard['p:2'], undefined);
-  assert.equal(rSkip.vStatus['p:3'], 'ok');
-}
-
-// Whisper hallucination & unrelated noise rejection
-{
-  assert.deepEqual(cleanWhisperTokens(['صدق', 'الله', 'العظيم']), []);
-  assert.deepEqual(cleanWhisperTokens(['الله', 'الله', 'الله', 'الله']).length, 2);
-  const v3191 = mkWords(['ٱلَّذِينَ', 'يَذْكُرُونَ', 'ٱللَّهَ', 'قِيَـٰمًۭا']);
-  const rHalluc = alignUtterance({
-    words: v3191,
-    startCursor: 0,
-    candidates: [['اشتركوا', 'في', 'القناة']],
-    isFinal: true,
-    source: 'whisper',
-  });
-  assert.equal(rHalluc.cursor, 0);
-  assert.deepEqual(rHalluc.vStatus, {});
-  assert.deepEqual(rHalluc.vHeard, {});
+  // every word of the mushaf has letters the model can hear, and what may be said before a surah is written as in the first verse
+  const pages = readdirSync('public/data/p').flatMap(x => JSON.parse(readFileSync(`public/data/p/${x}`, 'utf8'))), spelled = pages.flatMap(d => d.l.filter(l => l[0] === 't').flatMap(l => l[1])).filter(w => !/^[٠-٩\s]+$/.test(w[3]));
+  assert.ok(spelled.length > 77000 && spelled.every(w => lettersOf(w[3]).length));
+  assert.deepEqual(BASMALA.split(' ').map(lettersOf), spelled.filter(w => w[0] === 1 && w[1] === 1).map(w => lettersOf(w[3])));
 }
 
 // Long tafsirs, read online by the app: known ones, of the size told, never those opened by default nor by the 99 names
@@ -271,61 +223,6 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
     for (let s = 1; s <= 114; s++) assert.ok(UNTIMED[id]?.includes(s) || (times[s]?.length === surahs[s - 1][3] + 1 && times[s].every((t, i) => !i || t > times[s][i - 1])), `${id}: surah ${s}`);
   }
   assert.deepEqual(readdirSync('src/listen/timings').sort(), whole.map(r => `${r.id}.json`).sort(), 'no timings left behind');
-}
-
-// Live transcription: words are offered while the phrase goes on, then closed by a pause
-{
-  const frame = v => new Float32Array(1600).fill(v); // 0.1 s
-  const seg = makeSegmenter(), feed = (v, tenths) => { for (let i = 0; i < tenths; i++) seg.push(frame(v)); };
-  feed(0, 10); assert.equal(seg.next(), null, 'silence is never transcribed');
-  feed(0.2, 2); assert.equal(seg.next(), null, 'too short yet');
-  feed(0.2, 3); const a = seg.next();
-  assert.ok(a && !a.final, 'heard before any pause');
-  assert.equal(seg.next(), null, 'nothing new to hear');
-  feed(0.2, 5); const b = seg.next();
-  assert.ok(b.id === a.id && b.pcm.length > a.pcm.length);
-  feed(0, 4); const c = seg.next();
-  assert.deepEqual([c.id, c.final, c.reuse], [a.id, true, true], 'a pause closes the phrase at once');
-  feed(0.2, 6); feed(0, 4); const d = seg.next();
-  assert.ok(d.id !== a.id && d.final && !d.reuse, 'a phrase never offered before is transcribed');
-  // someone who never pauses: phrases fit in the model's window, and nothing is lost between them
-  const long = makeSegmenter(), jobs = [];
-  for (let i = 0; i < 200; i++) { long.push(frame(0.2)); for (let j; (j = long.next());) jobs.push(j); }
-  assert.ok(jobs.every(j => j.pcm.length <= 7 * 16000) && new Set(jobs.map(j => j.id)).size >= 3);
-  // slow phone: the queue is caught up without dropping sound
-  const slow = makeSegmenter();
-  for (let k = 0; k < 4; k++) { for (let i = 0; i < 10; i++) slow.push(frame(0.2)); for (let i = 0; i < 4; i++) slow.push(frame(0)); }
-  let loud = 0;
-  for (let j; (j = slow.next());) loud += j.pcm.filter(v => v > 0.1).length;
-  assert.equal(loud, 4 * 16000);
-}
-
-// Shortening the speech model: a tiny imitation of its file
-{
-  const vi = v => (v < 128 ? [v] : [(v & 127) | 128, ...vi(v >> 7)]);
-  const msg = (id, body) => [...vi(id * 8 + 2), ...vi(body.length), ...body];
-  const table = new Uint8Array(1500 * 4).map((_, i) => i % 251);
-  const model = (name, rows = 1500) => Uint8Array.from([8, 9, ...msg(7, [
-    ...msg(5, [8, ...vi(rows), 8, 1, 16, 1, ...msg(8, [...Buffer.from(name)]), ...msg(9, [...table])]),
-    ...msg(11, msg(2, msg(1, [8, 1, ...msg(2, [...msg(1, [8, 80]), ...msg(1, [8, ...vi(3000)])])]))),
-  ]), 66, 0]);
-  const other = model('something.else', 1499);
-  assert.equal(shrinkEncoder(other, 400), other, 'other files are left alone');
-  const small = Buffer.from(shrinkEncoder(model('embed_positions.weight'), 400));
-  assert.ok(small.includes(Buffer.from(table.subarray(0, 1600))) && !small.includes(Buffer.from(table.subarray(0, 1604))));
-  assert.ok(small.includes(Buffer.from([8, ...vi(800)])) && !small.includes(Buffer.from([8, ...vi(3000)])));
-  assert.deepEqual([...small.subarray(-2)], [66, 0]);
-}
-
-// Voix Coran mishears: no verdict without solid ground, but real mistakes are still marked
-{
-  const w = mkWords(['خَلَقَ', 'ٱلْمَوْتَ', 'وَٱلْحَيَوٰةَ', 'لِيَبْلُوَكُمْ', 'أَيُّكُمْ']);
-  const third = (text, extra = {}) => alignUtterance({ words: w, candidates: [text.split(' ')], isFinal: true, source: 'whisper', ...extra }).vStatus[w[2].id];
-  assert.equal(third('خلق الموت والحياق ليبلوكم أيكم'), 'near', 'a word that sounds alike is not an error');
-  assert.equal(third('خلق الموت والسماء ليبلوكم أيكم'), 'mis', 'another word is');
-  assert.equal(third('خلق الموت ليبلوكم أيكم'), 'err', 'a skipped word is');
-  assert.equal(third('خلق الموت والسماء ليبلوكم أيكم', { isFinal: false }), 'near', 'not before the end of the phrase');
-  assert.equal(third('خلق الموت والسماء ليبلوكم أيكم', { known: { [w[2].id]: 'ok' } }), 'ok', 'once right, stays right');
 }
 
 // card of the home screen: what is shown at each hour, and by which weather

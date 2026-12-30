@@ -45,10 +45,9 @@ Fiche : textes de `docs/FICHE_STORE.md`, images du dossier `store/`. Catégorie 
 | Donnée | Recueillie | Partagée | Traitement éphémère | Obligatoire | But |
 |---|---|---|---|---|---|
 | Position approximative | Oui | Oui | Non | Non, facultative | Fonctionnement de l'app |
-| Enregistrements vocaux | Oui | Non | Oui | Non, facultative | Fonctionnement de l'app |
 
 - **Position** : envoyée à OpenStreetMap dans l'onglet « Mosquées », et, arrondie à 10 km environ, à MET Norway pour la météo de l'accueil (à l'ouverture, réglage « Accueil selon la météo » pour l'arrêter). Ce second envoi se fait sans geste de l'utilisateur : la collecte et le partage sont à déclarer.
-- **Voix** : à trancher par l'éditeur. « Voix Coran » reste sur le téléphone, mais le micro standard confie le son à la reconnaissance vocale du téléphone, qui peut l'envoyer à Google. L'aide de Google ne traite pas ce cas ; le tableau donne la réponse prudente. L'app elle-même ne garde aucun son.
+- **Voix** : rien à déclarer. « Réciter » analyse le son sur le téléphone, sans l'enregistrer ni l'envoyer ; Google ne demande de déclarer que ce qui quitte l'appareil. Si ce formulaire a déjà été rempli avec « Enregistrements vocaux », retirer cette ligne une fois cette version publiée.
 - Notes, réglages et progression restent sur le téléphone : rien à déclarer.
 
 ### Service au premier plan : lecture multimédia

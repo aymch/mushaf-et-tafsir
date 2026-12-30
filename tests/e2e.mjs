@@ -2,6 +2,7 @@
 // First run on a new machine: npx playwright install chromium. Without it, an installed Google Chrome is used.
 /* global phone, Capacitor -- read inside the page */
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { NAMES } from '../src/library/names.js';
@@ -12,7 +13,11 @@ import { colourFont } from './colourfont.mjs';
 const server = await preview({ preview: { port: 4173, strictPort: true }, logLevel: 'silent' });
 const URL_ = 'http://localhost:4173/', K = 'CapacitorStorage.mushaf-';
 const SHOTS = process.argv[2];
-const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
+const launch = args => chromium.launch({ args }).catch(() => chromium.launch({ channel: 'chrome', args }));
+const browser = await launch();
+// the same, with somebody reciting in front of the microphone: tests/recite.wav, once
+let voiced = null;
+const reciting = () => voiced ||= launch(['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${resolve('tests/recite.wav')}%noloop`]);
 const errors = [], failed = [];
 let count = 0;
 const check = (name, ok, extra = '') => { count++; if (!ok) failed.push(`${name} ${JSON.stringify(extra)}`); };
@@ -30,8 +35,8 @@ const forecast = (sky, date) => ({ properties: { timeseries: Array.from({ length
   return { time: new Date((Math.floor(date / 36e5) + i) * 36e5).toISOString(), data: { instant: { details: { wind_speed, air_temperature } }, next_1_hours: { summary: { symbol_code } } } };
 }) } });
 // prefs: null for a first launch. hour: fixed local time, for what depends on the time of day.
-async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, android, offline, sky, day = 24, scene = false, ...options } = {}) {
-  const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, colorScheme: dark ? 'dark' : 'light', ...options });
+async function open(prefs, { w = 390, h = 844, hour, dark = false, seconds = 0.6, android, offline, sky, day = 24, scene = false, voice = false, ...options } = {}) {
+  const context = await (voice ? await reciting() : browser).newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, colorScheme: dark ? 'dark' : 'light', ...options });
   const audio = [], outside = [], fonts = [], weather = [], tafsirs = [];
   await context.route(u => u.hostname !== 'localhost', route => { // the two servers of the recitations
     const u = route.request().url(), colours = /^https:\/\/verses\.quran\.foundation\/fonts\/quran\/hafs\/v4\/colrv1\/woff\/p(\d+)\.woff$/.exec(u);
@@ -90,7 +95,6 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
     Playback: { update() {}, stop() {}, addListener() {} }, App: { addListener() {}, exitApp() {} },
     Place: { find: () => typeof phone.granted.place === 'object' ? phone.granted.place : { refused: phone.granted.place || 'DENIED' }, settings() {} },
     Adhan: { set: o => { phone.adhans = o.list; return { exact: phone.granted.exact === 'granted' }; } },
-    Hush: { set() {} }, SpeechRecognition: { addListener() {}, removeAllListeners() {}, available: () => ({ available: true }), checkPermissions: () => ({ speechRecognition: 'granted' }), start() {}, stop() {}, isListening: () => ({ listening: false }) },
     StatusBar: { setOverlaysWebView() {} }, SystemBars: { hide() {}, show() {}, setStyle() {} },
     Filesystem: { getUri: () => ({ uri: 'file:///data/recitations' }), readdir: o => ({ files: o.path === 'recitations' ? (phone.granted.kept || []).map(name => ({ name, type: 'directory', size: 0 })) : Object.keys(phone.files).filter(f => f.startsWith(o.path + '/')).map(f => ({ name: f.split('/')[1], type: 'file', size: phone.files[f] })) }), rmdir() {}, addListener() {}, mkdir() {},
       stat: o => o.path in phone.files ? { size: phone.files[o.path] } : { refused: 'NONE' }, deleteFile: o => { delete phone.files[o.path]; }, rename: o => { phone.files[o.to] = phone.files[o.from]; delete phone.files[o.from]; },
@@ -233,7 +237,7 @@ const tests = {
     await p.$eval('#slider', x => { x.value = 305; x.dispatchEvent(new Event('input')); });
     check('the slider says where it leads', await p.$eval('#slideTo', x => x.textContent) === 'Page 305 · Maryam', await p.$eval('#slideTo', x => x.textContent));
     await p.click('#navBtn'); check('it is in the index', await p.locator('#slider').isVisible()); await p.$eval('#slider', x => { x.value = 305; x.dispatchEvent(new Event('change')); });
-    check('and leads there', await until(async () => await text(p, '.leaf-foot') === '305') && await p.locator('#navDlg').isHidden());
+    check('and leads there', await until(async () => await text(p, '.leaf-foot') === '305' && await p.locator('#navDlg').isHidden())); // the sheet takes .26 s to slide away
     await context.close();
   },
   async 'memorisation on the whole screen'() {
@@ -669,16 +673,30 @@ const tests = {
     await i.click('#qiblaBox .primary'); check('allowed', await until(async () => !await i.locator('#qiblaBox .primary').isVisible()));
     await home(i); await i.click('#homeQibla'); check('then without it', await until(async () => !await i.locator('#qiblaBox .primary').isVisible()) && await i.evaluate(() => window.askedFor) === 2); await iphone.close();
   },
-  async 'reciting without the beeps of the phone'() {
-    const { page: p, context } = await open({ page: 604 }, { android: { display: 'denied' } });
-    const said = () => p.evaluate(() => phone.calls.filter(([a, m]) => a === 'Hush' || a === 'SpeechRecognition' && m === 'start').map(([a, , o]) => a === 'Hush' ? (o.on ? 'off' : 'on') : 'listen'));
-    await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mU', 'page'); await p.click('#addForm .primary');
-    await p.locator('#goalList .open').last().click(); await p.waitForSelector('#memoBar:not([hidden])');
-    await p.click('#memoVoice'); check('silent before the first start, and through the next ones', await until(async () => (await said()).filter(x => x === 'listen').length >= 2) && (await said())[0] === 'off' && !(await said()).includes('on'), await said());
-    await p.click('#memoVoice'); check('stopped: the sound is back', await until(async () => (await said()).at(-1) === 'on') && await p.getAttribute('#memoVoice', 'aria-pressed') === 'false', await said());
-    await p.click('#memoVoice'); await until(async () => (await said()).at(-1) === 'listen'); await p.click('#memoListen');
-    check('listening to the reciter: the microphone stops, the sound comes back', await until(async () => (await said()).at(-1) === 'on') && await until(() => p.evaluate(() => phone.calls.some(([a, m]) => a === 'Playback' && m === 'update'))), await said());
-    await context.close();
+  // the real model, and people reciting: 111:4, then 112, without 111:5
+  async 'the words uncover as they are recited'() {
+    const { page: p, context, outside } = await open({ page: 603 }, { voice: true, android: { display: 'denied' } });
+    const kinds = () => p.evaluate(() => { const n = {}; for (const w of document.querySelectorAll('.ln .g')) for (const c of w.classList) if (c === 'hid' || c.startsWith('v-')) (n[c] ||= []).push(w.dataset.v); return n; });
+    await p.click('#hubMemo'); await p.click('#reviseGo'); await p.waitForSelector('#memoBar:not([hidden])'); await p.click('[data-level="3"]');
+    const covered = (await kinds()).hid.length; check('all covered', covered > 60 && !(await kinds())['v-ok']);
+    await p.click('#memoVoice');
+    check('listening, with what the colours mean', await until(async () => await p.getAttribute('#memoVoice', 'aria-pressed') === 'true' && await num(p, '#memoHint .mark') === 4), await text(p, '#memoHint'));
+    // the second word is said in a muffled way: right, or not heard well, never a mistake
+    const first = async () => { const k = await kinds(); return [...(k['v-ok'] || []), ...(k['v-near'] || [])].join(); };
+    check('uncovered while reciting', await until(async () => await first() === '111:4,111:4,111:4', 25000), await kinds()); await shot(p, 'recite-1');
+    check('the page turns with the voice', await until(async () => (await text(p, '#memoSub')).includes('604'), 25000), await text(p, '#memoSub'));
+    check('the whole surah is right, nothing else is uncovered', await until(async () => (await kinds())['v-ok']?.length === 15, 25000) && await p.evaluate(() => [...document.querySelectorAll('.ln .g:not(.hid)')].every(w => w.dataset.v.startsWith('112:') || !w.querySelector('.wd'))), await kinds()); await shot(p, 'recite-2');
+    await p.click('#memoVoice');
+    check('stopped, with the count', await until(async () => /1[78] mots justes/.test(await text(p, '#memoHint'))) && (await text(p, '#memoHint')).includes('5 sautés') && await p.getAttribute('#memoVoice', 'aria-pressed') === 'false', await text(p, '#memoHint')); await shot(p, 'recite-3');
+    await p.click('#memoPrevPage'); check('the verse left out is shown on its page', await until(async () => (await kinds())['v-err']?.join() === Array(5).fill('111:5').join()), await kinds()); await shot(p, 'recite-4');
+    check('no fault that was not one', !(await kinds())['v-mis'], await kinds());
+    await p.click('#memoVoice'); await until(async () => await p.getAttribute('#memoVoice', 'aria-pressed') === 'true'); await p.click('#memoListen');
+    check('listening to the reciter closes the microphone', await until(async () => await p.getAttribute('#memoVoice', 'aria-pressed') === 'false') && await until(() => p.evaluate(() => phone.calls.some(([a, m]) => a === 'Playback' && m === 'update'))));
+    await p.click('#memoAgain'); check('all covered again', (await kinds()).hid.length === covered && !(await kinds())['v-err'], await kinds());
+    check('nothing is sent anywhere', !outside.length, outside); await context.close();
+    const { page: q, context: refused } = await open({ page: 603 }, { permissions: [] });
+    await q.click('#hubMemo'); await q.click('#reviseGo'); await q.click('#memoVoice');
+    check('without the microphone, it says so', await until(async () => (await text(q, '#memoHint')).toLowerCase().includes('micro')) && await q.getAttribute('#memoVoice', 'aria-pressed') === 'false', await text(q, '#memoHint')); await refused.close();
   },
   async 'reading left unfinished in the evening'() {
     const evenings = q => q.evaluate(() => Object.values(phone.pending).filter(n => n.id >= 2000).map(n => ({ ...n, at: new Date(n.schedule.at) })).map(n => ({ ...n, when: `${n.at.getDate()} ${n.at.getHours()}:${n.at.getMinutes()}` })));
@@ -1169,5 +1187,5 @@ await Promise.all([1, 2, 3].map(async () => {
 console.log(`${count - failed.length}/${count} checks passed`);
 for (const f of failed) console.log('FAIL', f);
 if (errors.length) console.log('page errors:', errors.slice(0, 8));
-await browser.close(); await server.close();
+await browser.close(); await (await voiced)?.close(); await server.close();
 process.exit(failed.length || errors.length ? 1 : 0);

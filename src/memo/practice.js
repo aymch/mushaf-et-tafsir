@@ -1,91 +1,38 @@
 // Practice on the mushaf page: words of the passage are masked then uncovered.
-import { core, surahName, verseIndex } from '../data.js';
-import { $ } from '../dom.js';
+import { core, getPage, surahName, verseIndex, wordCut } from '../data.js';
+import { $, el } from '../dom.js';
 import { tally } from '../parcours/log.js';
 import { t } from '../i18n.js';
 import { stop, toggleParts } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
-import { alignUtterance } from './align.js';
 import { showBar, wireBar } from './bar.js';
 import { markButtons, nextPage, refreshMemo, verseChips, wireAdd } from './dashboard.js';
+import { closeEar, dropEar, follow, isListening, openEar, warmEar } from './ear/ear.js';
 import { byPage, label, pagesOf, partVerses, span, surahsOf } from './passage.js';
 import { hifz, store } from './store.js';
-import { isListening, startVoice, stopVoice } from './voice.js';
-import { isWhisperLoaded, isWhisperRecording, preloadWhisper, runWhisperTurn, stopWhisperRecording } from './whisper.js';
 import { current } from '../reader/leaf.js';
 import { page, setMode, setPage, show } from '../reader/pages.js';
 import { closeTafsir } from '../reader/tafsir.js';
-import { prefs } from '../state.js';
+import { prefs, save } from '../state.js';
 import { leafWrap, stage, toast } from '../ui/elements.js';
 
 export let practice = null;
 // "Révision libre": any page of the mushaf, without a passage chosen beforehand; nothing is counted nor kept but the page (prefs.revise)
 const WHOLE = { u: 'page', p: 1, q: 604 };
 const record = () => (practice.free ? WHOLE : hifz.items[practice.id]);
-let useQuranAi = false;
 
-function makeUtt() {
-  return {
-    id: null,
-    startCursor: 0,
-    baseStatus: {},
-    baseHeard: {},
-    baseOver: {},
-    lastLen: 0,
-    skipUtt: null,
-    skipLen: 0,
-  };
-}
-
+// what was recited is forgotten; the microphone, if it is open, listens from the top of the page
 function resetVoiceProgress() {
-  if (!practice) return;
-  const prevId = practice.utt?.id || null;
-  const prevLen = practice.utt?.lastLen || 0;
   practice.over = {};
   practice.vStatus = {};
   practice.vHeard = {};
-  practice.vCursor = 0;
-  practice.utt = { ...makeUtt(), skipUtt: prevId, skipLen: prevLen };
+  keepHint = false;
+  if (isListening()) followFrom(0);
 }
-
-function advanceCursorPastManualReveals(words) {
-  if (!practice || !words?.length) return;
-  let moved = false;
-  while (practice.vCursor < words.length && practice.over[words[practice.vCursor].id] === false) {
-    practice.vCursor++;
-    moved = true;
-  }
-  if (moved) restartVoiceAt(practice.vCursor);
-}
-
-// the voice is compared from this word on, forgetting what was said before
-function restartVoiceAt(cursor) {
-  const prevId = practice.utt?.id || null;
-  const prevLen = practice.utt?.lastLen || 0;
-  practice.vCursor = cursor;
-  practice.utt = {
-    ...makeUtt(),
-    startCursor: cursor,
-    baseStatus: { ...practice.vStatus },
-    baseHeard: { ...practice.vHeard },
-    baseOver: { ...practice.over },
-    skipUtt: prevId,
-    skipLen: prevLen,
-  };
-}
-
-function syncVoiceButtons() {
-  const vb = $('memoVoice');
-  if (vb && !isListening() && !isWhisperRecording()) {
-    vb.setAttribute('aria-pressed', 'false');
-    vb.textContent = t('memoVoiceBtn');
-  }
-  const wb = $('memoWhisper');
-  if (wb) {
-    const ready = isWhisperLoaded();
-    wb.setAttribute('aria-pressed', String(ready && useQuranAi));
-    wb.textContent = ready ? t('memoWhisperBtn') : t('memoWhisperDlBtn');
-  }
+function syncVoiceButton() {
+  const b = $('memoVoice'), on = isListening();
+  b.setAttribute('aria-pressed', String(on));
+  b.textContent = t(on ? 'memoVoiceStop' : 'memoVoiceBtn');
 }
 export function startPractice(id) {
   const r = hifz.items[id];
@@ -108,8 +55,6 @@ function begin(r, id, level, first) {
     over: {},
     vStatus: {},
     vHeard: {},
-    vCursor: 0,
-    utt: makeUtt(),
     reps: 0,
     from: document.body.dataset.screen,
   };
@@ -121,15 +66,14 @@ function begin(r, id, level, first) {
   $('memoMarks').replaceChildren(...(free ? [] : [markButtons()]));
   $('memoMarks').parentElement.hidden = $('memoRep').hidden = free; $('memoPick').hidden = !free;
   show(first);
+  if (prefs.recites) setTimeout(() => { if (practice) warmEar(); }, 600); // once the page is there
 }
 // goes back to where the session was started
 export function stopPractice(toScreen = practice?.from === 'today' ? 'today' : 'home') {
   if (!practice) return;
-  if (isListening()) stopVoice();
-  if (isWhisperRecording()) stopWhisperRecording();
-  syncVoiceButtons();
   if (practice.free) setPage(prefs.page); // the reader is still where it was
   practice = null;
+  closeEar();
   showBar();
   document.body.classList.remove('practising');
   $('memoBar').hidden = true;
@@ -156,26 +100,16 @@ export function isHidden(w) {
   return practice.level === 3;
 }
 export function inspectPracticedWord(w) {
-  if (!practice || !w || practice.vStatus?.[w.id] !== 'mis') return false;
-  const heard = practice.vHeard?.[w.id] || '';
-  const expected = w.n.dataset.ar || '';
-  const hint = $('memoHint');
-  if (!hint) return false;
+  if (practice.vStatus[w.id] !== 'mis') return false;
+  const heard = practice.vHeard[w.id], expected = `${t('memoExpectedLabel')} « ${w.ar} »`;
   showBar();
-  hint.hidden = false;
-  hint.dir = document.documentElement.dir;
-  hint.removeAttribute('lang');
-  hint.textContent = heard
-    ? `🟠 ${t('memoHeardLabel')} « ${heard} » · ${t('memoExpectedLabel')} « ${expected} »`
-    : `🟠 ${t('memoExpectedLabel')} « ${expected} »`;
+  showHint([heard ? `${t('memoHeardLabel')} « ${heard} » · ${expected}` : expected], true);
   return true;
 }
 
 export function togglePracticedWord(w) {
   if (!practice || !w) return;
-  const nextHidden = !isHidden(w);
-  practice.over[w.id] = nextHidden;
-  if (!nextHidden) advanceCursorPastManualReveals(passageWords());
+  practice.over[w.id] = !isHidden(w);
   paintMask();
 }
 
@@ -187,12 +121,13 @@ export function paintMask() {
   const words = passageWords();
   words.forEach(w => {
     const h = isHidden(w);
-    const st = practice.vStatus?.[w.id];
+    const st = practice.vStatus[w.id];
     w.n.classList.toggle('hid', h);
     w.n.classList.toggle('v-ok', !h && st === 'ok');
+    w.n.classList.toggle('v-near', !h && st === 'near');
     w.n.classList.toggle('v-mis', !h && st === 'mis');
     w.n.classList.toggle('v-err', !h && st === 'err');
-    w.n.setAttribute('aria-label', h ? t('memoWordHidden') : st === 'mis' ? t('memoWordMis') : st === 'err' ? t('memoWordSkip') : t('memoWordVisible'));
+    w.n.setAttribute('aria-label', t(h ? 'memoWordHidden' : st === 'mis' ? 'memoWordMis' : st === 'err' ? 'memoWordSkip' : 'memoWordVisible'));
   });
   const left = words.filter(isHidden).length, idx = practice.pages.indexOf(current.n);
   $('memoTitle').textContent = practice.free ? t('revise') : label(r);
@@ -206,25 +141,27 @@ export function paintMask() {
   document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.level === practice.level));
   $('memoBack').disabled = !lastShown(words);
   paintKnown();
-  clearHint();
+  if (!isListening() && !keepHint) $('memoHint').hidden = true;
 }
-// a message about a misread word stays until the next one; the others go away when the microphone is off
-function clearHint() {
-  const box = $('memoHint');
-  if (!isListening() && !isWhisperRecording() && !box.textContent.startsWith('🟠')) box.hidden = true;
+// What the session has to say, under the choice of the level. While the microphone is open: the meaning of the colours.
+let keepHint = false; // it stays once the microphone is closed: what was heard instead of a word, or the end of a recitation
+function showHint(parts, keep = false) {
+  keepHint = keep;
+  $('memoHint').replaceChildren(...parts);
+  $('memoHint').hidden = false;
 }
+const mark = (kind, text) => el('span', 'mark v-' + kind, text); // coloured as the words of the page
+
 export function turnPractice(d) {
   const next = practice.pages[practice.pages.indexOf(page) + d];
   if (next) show(next);
 }
 export function reveal(wholeVerse) {
   if (!practice || !current) return;
-  const allWords = passageWords();
-  const hidden = allWords.filter(isHidden);
+  const hidden = passageWords().filter(isHidden);
   if (!hidden.length) return wholeVerse ? null : turnPractice(1);
   const chosen = wholeVerse ? hidden.filter(w => w.v === hidden[0].v) : [hidden[0]];
   chosen.forEach(w => { practice.over[w.id] = false; });
-  advanceCursorPastManualReveals(allWords);
   paintMask();
   chosen[chosen.length - 1].n.scrollIntoView({ block: 'nearest' });
 }
@@ -247,16 +184,96 @@ export function hideLast() {
   if (!isHidden(w)) practice.over[w.id] = true;
   delete practice.vStatus[w.id];
   delete practice.vHeard[w.id];
-  if (practice.vCursor > w.i) restartVoiceAt(w.i);
+  if (isListening()) followFrom(w.i); // it is going to be said again
   paintMask();
   w.n.scrollIntoView({ block: 'nearest' });
+}
+/* ---------- "Réciter": the words uncover as they are said (ear/) ---------- */
+// the words of the passage on page p, numbered as in passageWords(), without the page being drawn
+async function wordsOn(p) {
+  const [from, to] = span(record()), seen = new Set(), out = [];
+  for (const [kind, words] of (await getPage(p)).l) {
+    if (kind !== 't') continue;
+    for (const [s, a, glyphs, text] of words) {
+      const v = `${s}:${a}`, at = verseIndex(s, a);
+      if (at < from || at > to || !wordCut(glyphs, text)) continue;
+      out.push({ id: `${p}:${out.length}`, ar: text.replace(/[٠-٩\s]+/g, ''), first: !seen.has(v), opens: !seen.has(v) && a === 1 && s !== 1 && s !== 9 }); // opens: the basmala may be said before
+      seen.add(v);
+    }
+  }
+  return out;
+}
+// a recitation goes over the page: the pages around this one are followed too
+async function around(p) {
+  const i = practice.pages.indexOf(p);
+  return (await Promise.all(practice.pages.slice(Math.max(0, i - 1), i + 2).map(wordsOn))).flat();
+}
+const pageOf = id => +id.split(':')[0];
+let turned = 0; // the page the voice has just turned to
+async function followFrom(i, goOn = false) {
+  const p = page, words = await around(p);
+  if (practice && page === p) follow(words, Math.max(0, words.findIndex(w => pageOf(w.id) === p)) + i, goOn);
+}
+let ending = 0;
+function heard({ said, at }) {
+  if (!practice) return;
+  for (const { id, verdict, heard: letters } of said) {
+    if (!verdict) { for (const kept of [practice.vStatus, practice.vHeard, practice.over]) delete kept[id]; continue; } // it was not that one, after all
+    // uncovered by hand, then not said: that is no mistake
+    if (verdict === 'err' && practice.over[id] === false && !practice.vStatus[id]) continue;
+    practice.vStatus[id] = verdict;
+    practice.vHeard[id] = letters;
+    practice.over[id] = false;
+  }
+  const words = current.n === page ? passageWords() : [];
+  if (said.length) {
+    paintMask();
+    words.findLast(w => said.some(x => x.verdict && x.id === w.id))?.n.scrollIntoView({ block: 'nearest' });
+  }
+  clearTimeout(ending);
+  if (!isListening()) return;
+  const done = words.length && practice.vStatus[words.at(-1).id];
+  if (at && pageOf(at) > page) {
+    // three words of the next page: the end of this one was jumped over
+    if (done || Object.keys(practice.vStatus).filter(id => pageOf(id) === pageOf(at)).length >= 3) { turned = pageOf(at); show(turned); }
+  } else if (done && !at) ending = setTimeout(closeEar, 2500); // the end of the passage; the last word is still listened to
+}
+// the end of a recitation: how many words were right, and the others
+function recap() {
+  if (!practice) return;
+  const all = Object.values(practice.vStatus), count = kind => all.filter(x => x === kind).length;
+  const parts = [['ok', 'memoCountOk'], ['near', 'memoCountNear'], ['mis', 'memoCountMis'], ['err', 'memoCountErr']].filter(([kind]) => count(kind)).flatMap(([kind, key]) => [mark(kind, t(key)(count(kind))), ' ']);
+  showHint(parts.length ? parts : [t('memoNothingHeard')], true);
+}
+const FAILURES = { denied: 'memoVoiceDenied', unavailable: 'memoVoiceNA', failed: 'memoVoiceErr' };
+async function recite() {
+  if (isListening()) return closeEar();
+  stop(); // the reciter
+  const p = page, here = await wordsOn(p);
+  // from the first word that is neither recited nor uncovered; a passage recited to its end starts again
+  let from = here.findLastIndex(w => practice.vStatus[w.id]) + 1;
+  while (from < here.length && practice.over[here[from].id] === false) from++;
+  if (from === here.length && p === practice.pages.at(-1)) { resetVoiceProgress(); paintMask(); from = 0; }
+  const words = await around(p);
+  if (!practice || page !== p) return;
+  openEar(words, words.findIndex(w => pageOf(w.id) === p) + from, {
+    state(now) {
+      syncVoiceButton();
+      if (now === 'closed') return clearTimeout(ending);
+      if (!prefs.recites) { prefs.recites = true; save(); }
+      showHint([t(now === 'loading' ? 'memoVoiceWait' : 'memoVoiceGo'), ' ', mark('ok', t('memoOk')), ' ', mark('near', t('memoNear')), ' ', mark('mis', t('memoMis')), ' ', mark('err', t('memoErr'))]);
+    },
+    read: heard,
+    end: recap,
+    error: kind => { if (practice) showHint([t(FAILURES[kind])], true); },
+  });
 }
 export function wireMemo() {
   wireAdd();
   wireBar();
   $('reviseGo').onclick = startFree;
   $('memoPick').onclick = () => $('navBtn').click(); // the index: page, surah, juz’
-  document.addEventListener('langchange', () => { refreshMemo(); syncVoiceButtons(); if (practice) paintMask(); });
+  document.addEventListener('langchange', () => { refreshMemo(); syncVoiceButton(); if (practice) paintMask(); });
   if ($('memoMenu')) $('memoMenu').onclick = () => { if (practice) stopPractice(); else showScreen('home'); };
   $('memoNextPage').onclick = () => turnPractice(1);
   $('memoPrevPage').onclick = () => turnPractice(-1);
@@ -281,207 +298,15 @@ export function wireMemo() {
   });
   document.addEventListener('memochange', () => { if (practice && hifz.items[practice.id]) paintKnown(); });
   document.addEventListener('acquired', () => { if (practice) toast(t('passageKnown')); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMemo(); else if (isListening()) stopVoice(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMemo(); else if (isListening()) closeEar(); else dropEar(); });
+  $('memoVoice').onclick = recite;
+  document.addEventListener('page', () => { if (practice && isListening()) followFrom(0, page === turned); turned = 0; });
   refreshMemo();
-  $('memoListen').onclick = async () => {
+  $('memoListen').onclick = () => {
     const r = record();
     if (!r) return;
-    // the microphone would hear the reciter, and the phone is silent while it listens
-    if (isWhisperRecording()) stopWhisperRecording();
-    if (isListening()) await stopVoice();
-    syncVoiceButtons();
-    if (!practice) return;
+    closeEar(); // the microphone would hear the reciter
     const all = byPage(r) ? partVerses(r, page) : span(r); // page by page: the one on the screen
     toggleParts(surahsOf(all[0], all.at(-1)));
   };
-
-  let lastPage = null;
-  let fallbackUttSeq = 0;
-  const checkFromWords = (primary, isFinal = false, candidates = null, uttId = null, source = 'live', job = null) => {
-    // while the next page loads, results would be compared with the old one and turn the page twice
-    if (!practice || !current || current.n !== page) return false;
-    if (lastPage !== current.n) {
-      lastPage = current.n;
-      practice.vCursor = 0;
-      // the phrase under way began on the previous page: its first words do not belong here
-      practice.utt = { ...makeUtt(), skipUtt: practice.utt?.id || null, skipLen: practice.utt?.lastLen || 0 };
-    }
-    const words = passageWords();
-    if (!words.length) return false;
-    if (!practice.utt) practice.utt = makeUtt();
-
-    const effectiveId = uttId || `${source}:${++fallbackUttSeq}`;
-    let pool = Array.isArray(candidates) && candidates.length ? candidates : [primary || []];
-    const curPrimaryLen = (pool[0] || []).length;
-
-    // Slice off words already spoken before a manual reset/reveal within an ongoing continuous utterance
-    if (practice.utt.skipUtt === effectiveId && practice.utt.skipLen > 0) {
-      const cut = practice.utt.skipLen;
-      pool = pool.map(arr => (Array.isArray(arr) ? arr.slice(cut) : [])).filter(a => a.length > 0);
-      if (!pool.length) return false;
-    }
-
-    if (practice.utt.id !== effectiveId) {
-      practice.utt = {
-        id: effectiveId,
-        startCursor: Math.min(practice.vCursor || 0, words.length),
-        baseStatus: { ...(practice.vStatus || {}) },
-        baseHeard: { ...(practice.vHeard || {}) },
-        baseOver: { ...(practice.over || {}) },
-        afterUnclear: practice.utt.unclear,
-        lastLen: curPrimaryLen,
-        skipUtt: practice.utt.skipUtt === effectiveId ? effectiveId : null,
-        skipLen: practice.utt.skipUtt === effectiveId ? practice.utt.skipLen : 0,
-      };
-    } else {
-      practice.utt.lastLen = curPrimaryLen;
-    }
-
-    if (practice.utt.startCursor >= words.length) {
-      if (isListening()) stopVoice();
-      if (isWhisperRecording()) stopWhisperRecording();
-      syncVoiceButtons();
-      return true;
-    }
-
-    const res = alignUtterance({
-      words,
-      startCursor: practice.utt.startCursor,
-      baseStatus: practice.utt.baseStatus,
-      baseHeard: practice.utt.baseHeard,
-      baseOver: practice.utt.baseOver,
-      candidates: pool,
-      isFinal,
-      source,
-      ...(job && { known: practice.vStatus, judge: job.closed, continued: job.continued || practice.utt.afterUnclear }),
-    });
-
-    practice.utt.unclear = res.unclear;
-    // a longer take of the same phrase may be heard less well: never cover again what was recited
-    if (source === 'whisper' && res.cursor < practice.vCursor) return false;
-
-    const changed =
-      res.cursor !== practice.vCursor ||
-      Object.keys(res.vStatus).length !== Object.keys(practice.vStatus || {}).length ||
-      words.some(w => res.vStatus[w.id] !== practice.vStatus?.[w.id] || res.over[w.id] !== practice.over?.[w.id]);
-
-    practice.vCursor = res.cursor;
-    practice.vStatus = res.vStatus;
-    practice.vHeard = res.vHeard;
-    practice.over = res.over;
-
-    if (changed) {
-      paintMask();
-      if (res.lastIndex >= 0 && words[res.lastIndex]) {
-        words[res.lastIndex].n.scrollIntoView({ block: 'nearest' });
-      }
-    }
-
-    if (res.cursor >= words.length) {
-      // Auto-advance on multi-page memorisation passages, or stop mic cleanly at end of passage
-      const pageIdx = practice.pages.indexOf(current.n);
-      if (pageIdx >= 0 && pageIdx < practice.pages.length - 1) {
-        turnPractice(1);
-      } else {
-        if (isListening()) stopVoice();
-        if (isWhisperRecording()) stopWhisperRecording();
-        syncVoiceButtons();
-      }
-      return true;
-    }
-    return false;
-  };
-
-  const vb = $('memoVoice');
-  const wb = $('memoWhisper');
-  const showHint = (msg, isAr = false) => {
-    const hint = $('memoHint');
-    hint.hidden = false;
-    hint.dir = isAr ? 'rtl' : document.documentElement.dir;
-    if (isAr) hint.lang = 'ar'; else hint.removeAttribute('lang');
-    hint.textContent = msg;
-  };
-
-  if (vb) {
-    vb.onclick = () => {
-      if (!practice) return;
-      if (useQuranAi && isWhisperLoaded()) {
-        runWhisperTurn({
-          onStatus: (status, info) => {
-            if (status === 'recording') {
-              vb.setAttribute('aria-pressed', 'true');
-              vb.textContent = t('memoVoiceStop');
-              showHint(t('memoWhisperRec'));
-            } else if (status === 'loading') {
-              vb.setAttribute('aria-pressed', 'true');
-              vb.textContent = `↓ ${info || 0} %`;
-              showHint(`${t('memoWhisperLoading')} ${info || 0} %`);
-            } else {
-              vb.setAttribute('aria-pressed', 'false');
-              vb.textContent = t('memoVoiceBtn');
-              if (info) showHint(info, true);
-            }
-          },
-          onError: (kind, detail) => {
-            vb.setAttribute('aria-pressed', 'false');
-            vb.textContent = t('memoVoiceBtn');
-            const base = kind === 'denied' ? t('memoVoiceDenied')
-              : kind === 'model' ? t('memoWhisperModelErr')
-                : kind === 'unavailable' ? t('memoVoiceNA')
-                  : t('memoVoiceErr');
-            showHint(detail ? `${base} (${detail})` : base);
-          },
-          onWords: (words, uttId, job) => checkFromWords(words, job.final, [words], uttId, 'whisper', job),
-        });
-        return;
-      }
-      if (!isListening()) stop(); // the reciter
-      startVoice({
-        onState: on => {
-          vb.setAttribute('aria-pressed', String(on));
-          vb.textContent = on ? t('memoVoiceStop') : t('memoVoiceBtn');
-          if (on) showHint(t('memoVoiceLegend'));
-        },
-        onError: (kind, detail) => {
-          const base = kind === 'denied' ? t('memoVoiceDenied') : kind === 'unavailable' ? t('memoVoiceNA') : t('memoVoiceErr');
-          showHint(detail ? `${base} (${detail})` : base);
-        },
-        onWords: (primary, isFinal, candidates, uttId) => checkFromWords(primary, isFinal, candidates, uttId, 'live'),
-      });
-    };
-  }
-
-  if (wb) {
-    syncVoiceButtons();
-    wb.onclick = async () => {
-      if (!practice) return;
-      // Stop any active mic stream before switching voice engines
-      if (isListening()) await stopVoice();
-      if (isWhisperRecording()) stopWhisperRecording();
-      syncVoiceButtons();
-
-      if (isWhisperLoaded()) {
-        useQuranAi = !useQuranAi;
-        syncVoiceButtons();
-        showHint(useQuranAi ? t('memoWhisperReady') : t('memoWhisperOffHint'));
-        return;
-      }
-      wb.disabled = true;
-      wb.textContent = '↓ 0 %';
-      showHint(`${t('memoWhisperLoading')} 0 %`);
-      try {
-        await preloadWhisper(pct => {
-          wb.textContent = `↓ ${pct} %`;
-          showHint(`${t('memoWhisperLoading')} ${pct} %`);
-        });
-        useQuranAi = true;
-        showHint(t('memoWhisperReady'));
-      } catch {
-        showHint(t('memoWhisperModelErr'));
-      } finally {
-        wb.disabled = false;
-        syncVoiceButtons();
-      }
-    };
-  }
 }

@@ -78,13 +78,4 @@
     <!-- the town is enough: never the precise position, which Google Play asks to justify -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
-    <!-- Required on Android 11+ (API 30+) so SpeechRecognizer can discover speech services -->
-    <queries>
-        <intent>
-            <action android:name="android.speech.RecognitionService" />
-        </intent>
-        <intent>
-            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
-        </intent>
-    </queries>
 </manifest>

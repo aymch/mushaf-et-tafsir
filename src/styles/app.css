@@ -254,23 +254,25 @@ body.practising header,body.practising footer,body.practising #readMode{display:
 .mrow.acts{flex-wrap:wrap;gap:6px}
 .mrow.acts button{flex:1 1 calc(50% - 6px);min-width:0;min-height:36px;padding:4px 8px;font-size:13px;white-space:normal}
 .mrow.acts #memoVerse,.mrow.acts #memoAgain,.mrow.acts #memoRep{flex-basis:calc(33.33% - 6px)}
-.mrow.acts #memoVoice,.mrow.acts #memoWhisper{flex:1 1 calc(50% - 4px)}
+.mrow.acts #memoVoice{flex-basis:100%;min-height:42px;font-size:14.5px;font-weight:600}
 .mrow h2{margin:0;font-size:15px;flex:1;min-width:0}
 @media (max-width:420px){#memoBar>.mrow:has(#memoNextPage:not([hidden])){flex-wrap:wrap}#memoBar>.mrow:has(#memoNextPage:not([hidden])) h2{flex-basis:100%}}
 .mrow h2 small{display:block;font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 #memoBar .seg button{flex:1;min-width:0;padding:0 4px;font-size:13px}
 button.primary{background:var(--green);border-color:var(--green);color:var(--on-green)}
-#memoHint{margin:0 auto;max-height:5.2em;overflow:auto;font:15px/1.6 var(--read)}
+#memoHint{margin:0 auto;max-height:5.2em;overflow:auto;font:14px/1.75 var(--read)}
+.mark{padding:1px 4px;white-space:nowrap}
 .g.dim{opacity:.22}
 .g.hid .wd{color:transparent;background:linear-gradient(var(--gold),var(--gold)) center 68%/86% 2px no-repeat}
-.g.v-ok{background:rgba(21,128,61,.16);border-radius:3px;box-shadow:inset 0 -2px 0 #15803d}
-.g.v-mis{color:#c2410c!important;background:rgba(234,88,12,.16);border-radius:3px;box-shadow:inset 0 -2px 0 #ea580c;cursor:pointer}
+.g.v-ok,.mark.v-ok{background:rgba(21,128,61,.16);border-radius:3px;box-shadow:inset 0 -2px 0 #15803d}
+.g.v-near,.mark.v-near{background:radial-gradient(circle,var(--muted) 1px,transparent 1.4px) 0 100%/6px 3px repeat-x} /* heard badly: no mistake */
+.g.v-mis,.mark.v-mis{color:#c2410c!important;background:rgba(234,88,12,.16);border-radius:3px;box-shadow:inset 0 -2px 0 #ea580c;cursor:pointer}
 .g.v-mis .wd{color:#c2410c!important}
-.g.v-err{color:#b91c1c!important;background:rgba(220,38,38,.16);border-radius:3px;box-shadow:inset 0 -2px 0 #dc2626}
+.g.v-err,.mark.v-err{color:#b91c1c!important;background:rgba(220,38,38,.16);border-radius:3px;box-shadow:inset 0 -2px 0 #dc2626}
 .g.v-err .wd{color:#b91c1c!important}
-:root[data-theme="dark"] .g.v-ok{background:rgba(74,222,128,.2);box-shadow:inset 0 -2px 0 #4ade80}
-:root[data-theme="dark"] .g.v-mis,:root[data-theme="dark"] .g.v-mis .wd{color:#fdba74!important;background:rgba(251,146,60,.22);box-shadow:inset 0 -2px 0 #fb923c}
-:root[data-theme="dark"] .g.v-err,:root[data-theme="dark"] .g.v-err .wd{color:#fca5a5!important;background:rgba(248,113,113,.22);box-shadow:inset 0 -2px 0 #f87171}
+:root[data-theme="dark"] .v-ok{background:rgba(74,222,128,.2);box-shadow:inset 0 -2px 0 #4ade80}
+:root[data-theme="dark"] .v-mis,:root[data-theme="dark"] .g.v-mis .wd{color:#fdba74!important;background:rgba(251,146,60,.22);box-shadow:inset 0 -2px 0 #fb923c}
+:root[data-theme="dark"] .v-err,:root[data-theme="dark"] .g.v-err .wd{color:#fca5a5!important;background:rgba(248,113,113,.22);box-shadow:inset 0 -2px 0 #f87171}
 .stats{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
 .stats b{display:block;font-size:22px;font-weight:600}
 .stats span{font-size:12px;color:var(--muted)}
@@ -575,7 +577,7 @@ button.option{background:var(--surface);border-color:var(--rule);display:block;w
 .dua-count{width:100%;min-height:52px;margin-top:10px;font-size:19px;font-weight:700;color:var(--green);border-color:var(--green);font-variant-numeric:tabular-nums;touch-action:manipulation}
 .dua-count.done{background:var(--green);color:var(--on-green)}
 .dua-copy{min-height:32px;padding:0 12px;font-size:12.5px}
-#memoVoice[aria-pressed=true],#memoWhisper[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+#memoVoice[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on-green)}
 #memoVoice[aria-pressed=true]{animation:pPulse 1.4s ease-in-out infinite}
 @keyframes pPulse{0%,100%{box-shadow:0 0 0 0 rgba(13,102,80,.45)}50%{box-shadow:0 0 0 6px rgba(13,102,80,0)}}
 
