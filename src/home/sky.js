@@ -9,8 +9,8 @@ export function partOfDay(now, at = null) {
 }
 /** What covers it, from the drawing of the weather (weather.js): 'clear' too when the weather is not known. */
 export const coverOf = drawing => ({ cloudsun: 'some', cloudmoon: 'some', cloud: 'cloud', fog: 'fog', rain: 'rain', snow: 'snow', storm: 'storm' })[drawing] || 'clear';
-/** The time left, as 1:05:09 or 05:09. */
+/** The time left, always as 01:05:09. */
 export function countdown(ms) {
-  const s = Math.max(0, Math.ceil(ms / 1000)), two = n => String(n).padStart(2, '0'), h = Math.floor(s / 3600);
-  return `${h ? `${h}:` : ''}${two(Math.floor(s % 3600 / 60))}:${two(s % 60)}`;
+  const s = Math.max(0, Math.ceil(ms / 1000)), two = n => String(n).padStart(2, '0');
+  return [s / 3600, s % 3600 / 60, s % 60].map(n => two(Math.floor(n))).join(':');
 }

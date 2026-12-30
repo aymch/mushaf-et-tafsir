@@ -311,7 +311,7 @@ const tests = {
     await p.waitForSelector('.pr-row');
     check('times of the chosen city', await num(p, '.pr-row') === 6 && (await text(p, '.pr-loc')).includes('Paris'));
     await home(p);
-    check('the time left before the next prayer, second by second', /^(\d+:)?\d\d:\d\d$/.test(await text(p, '#nextIn')) && (await text(p, '#nextName')).endsWith(' dans') && await (async () => { const was = await text(p, '#nextIn'); return until(async () => await text(p, '#nextIn') !== was); })(), await text(p, '#homeNext'));
+    check('the time left before the next prayer, second by second', /^\d\d:\d\d:\d\d$/.test(await text(p, '#nextIn')) && (await text(p, '#nextName')).endsWith(' dans') && await (async () => { const was = await text(p, '#nextIn'); return until(async () => await text(p, '#nextIn') !== was); })(), await text(p, '#homeNext'));
     check('home follows', await num(p, '#prayerDay > span') === 5 && (await text(p, '#prayerPlace')).includes('Paris'));
     await p.click('#homeQibla'); check('Qibla in one tap', await tab(p) === 'Qibla' && await p.locator('#qiblaDial').isVisible(), await tab(p));
     await home(p); await p.click('#homeMosques'); check('mosques in one tap', await tab(p) === 'Mosquées' && await num(p, '.pr-mosque-list') === 1, await tab(p));
@@ -416,7 +416,7 @@ const tests = {
     // the clock is that of the phone: at 23 h in Europe, the Fajr of tomorrow is already over in Jakarta
     const { page: p, context } = await open({ prayerGps: { lat: -6.2, lng: 106.8, town: { cc: 'ID', name: 'Jakarta' } }, weather: false }, { hour: 23 });
     await p.waitForSelector('#prayerDay > span');
-    check('the next prayer is still to come', (await text(p, '#nextName')).startsWith('Dhuhr') && /^\d+:\d\d:\d\d$/.test(await text(p, '#nextIn')), await text(p, '#homeNext'));
+    check('the next prayer is still to come', (await text(p, '#nextName')).startsWith('Dhuhr') && /^\d\d:\d\d:\d\d$/.test(await text(p, '#nextIn')), await text(p, '#homeNext'));
     await context.close();
   },
   async 'card of the moment'() {

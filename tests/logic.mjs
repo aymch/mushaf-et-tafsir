@@ -535,7 +535,7 @@ const mkWords = list => list.map((ar, i) => ({ id: `p:${i}`, ar }));
   assert.deepEqual(parts, ['night', 'night', 'dawn', 'dawn', 'day', 'day', 'dusk', 'dusk', 'night']);
   assert.deepEqual([2, 7, 12, 19, 21].map(h => partOfDay(at(h))), ['night', 'dawn', 'day', 'dusk', 'night'], 'without a place, by the clock');
   assert.deepEqual(['sun', 'moon', '', 'cloudmoon', 'cloud', 'fog', 'rain', 'snow', 'storm'].map(coverOf), ['clear', 'clear', 'clear', 'some', 'cloud', 'fog', 'rain', 'snow', 'storm']);
-  assert.deepEqual([3909000, 309000, 1, 0, -5].map(countdown), ['1:05:09', '05:09', '00:01', '00:00', '00:00']);
+  assert.deepEqual([3909000, 309000, 1, 0, -5].map(countdown), ['01:05:09', '00:05:09', '00:00:01', '00:00:00', '00:00:00']);
 }
 
 console.log('logic: ok');
