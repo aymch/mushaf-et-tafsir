@@ -6,7 +6,7 @@ const wrap = p => (p - 1 + PAGES) % PAGES + 1; // the last page is followed by t
 // By hizb or juz’: also u ('hizb' or 'juz'), n quarters of hizb a day, from quarter q (0 to 239); goal and from follow.
 // The page where the reader stopped is still to be read: only those before it count.
 export const newReading = (page, date) => ({ goal: 2, date, from: page, at: page });
-const read = r => wrap(r.at - r.from + 1) - 1;
+export const read = r => wrap(r.at - r.from + 1) - 1;
 /** bounds(q, n): { from, goal } of the n quarters of hizb that begin with quarter q, of the 240. */
 export function newDay(r, date, bounds) {
   if (r.date === date) return r;

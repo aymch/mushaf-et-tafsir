@@ -8,6 +8,8 @@ import '@fontsource/amiri/400.css';
 import '@fontsource/amiri/700.css';
 import './styles/app.css';
 import { loadJourney } from './today/store.js';
+import { loadLog } from './parcours/log.js';
+import { wireParcours } from './parcours/screen.js';
 import { openNote } from './today/journal.js';
 import { openReminder, wireToday } from './today/screen.js';
 import { wirePrayer } from './prayer/screen.js';
@@ -189,7 +191,7 @@ async function boot() {
   let tapped = id => { reminded.id = id; }; // until the screens are ready
   reminded.tap = openedByReminder(id => tapped(id)).then(() => { reminded.now = true; });
   try {
-    await Promise.all([loadPrefs(), loadHifz(), loadJourney()]);
+    await Promise.all([loadPrefs(), loadHifz(), loadJourney(), loadLog()]);
     applyTheme();
     await loadCore();
     if (!core.tr.some(t => t.id === prefs.tr)) prefs.tr = 'fr1';
@@ -205,6 +207,7 @@ async function boot() {
     wireNav();
     wireListen();
     wireToday();
+    wireParcours();
     wirePrayer();
     if (import.meta.env.MODE !== 'coran') (await import('./more.js')).wireMore();
     wireHome();

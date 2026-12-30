@@ -6,6 +6,7 @@ import { core, surah, surahName, verseIndex } from '../data.js';
 import { HIZB_QUARTERS } from '../hizb.js';
 import { t } from '../i18n.js';
 import { label, verseOf } from '../memo/passage.js';
+import { tally } from '../parcours/log.js';
 import { newDay, newReading, newSurah, surahDay, surahKey, upgrade } from './logic.js';
 
 const KEY = 'mushaf-journey-v1';
@@ -70,4 +71,10 @@ export function addSurah(s, every, a, b) {
 }
 // k: see surahKey
 export const removeSurah = k => putSurahs(surahs().filter(g => surahKey(g) !== k));
-export const setSurah = (k, change) => putSurahs(surahs().map(g => (surahKey(g) === k ? { ...g, ...change } : g)));
+const surahPages = g => { const [first, last] = span(g); return g.done ? last - first + 1 : g.at - first; };
+export function setSurah(k, change) {
+  const old = surahs().find(g => surahKey(g) === k), next = { ...old, ...change };
+  if (!old) return;
+  tally({ p: surahPages(next) - surahPages(old) });
+  putSurahs(surahs().map(g => (g === old ? next : g)));
+}

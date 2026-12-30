@@ -329,10 +329,10 @@ body.chrome-hidden main[data-mode=page] #study{display:none!important}
 #homeDate span{white-space:nowrap}
 #homeDate span+span{color:var(--green);font-weight:600}
 .daily{flex:0 0 auto;padding:10px;border-radius:18px;background:linear-gradient(155deg,#0c5c48,#083c2f);color:#fff;box-shadow:0 6px 18px rgba(4,38,30,.18)}
-#dailyOpen{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:36px;padding:0 6px 6px;background:transparent;border:0;color:inherit;text-align:start}
+.daily-head{display:flex;align-items:flex-start;gap:8px}
+#dailyOpen{display:flex;gap:8px;align-items:center;flex:1;min-width:0;min-height:36px;padding:0 6px 6px;background:transparent;border:0;color:inherit;text-align:start}
 #dailyOpen b{font-size:18px;font-weight:600}
 #dailyOpen span{font-size:22px;line-height:1}
-html[dir=rtl] #dailyOpen span{transform:scaleX(-1)}
 .daily-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .daily-tiles button{background:rgba(255,255,255,.1);color:#fff;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;min-width:0;padding:clamp(8px,1.9vh,16px) 10px;border-radius:12px;border:0;text-align:start}
 .daily-tiles small{font-size:12px;color:#d5e6dd}
@@ -507,7 +507,6 @@ input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px
 .goal .open{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:transparent;text-align:start}
 .goal .open span{flex:1;min-width:0}
 .goal .open i{font-style:normal;font-size:24px;line-height:1;color:var(--green)}
-html[dir=rtl] .goal .open i{transform:scaleX(-1)}
 .goal b{display:block;font-size:18px}
 .goal small{color:var(--muted);font-size:13px}
 .goal .row{flex-wrap:wrap}
@@ -967,3 +966,61 @@ html[dir=rtl] .hs-fall{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.3) 
 #tsTap.done b,#tsTap.done small{color:#f5dfa0}
 .ts-row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 .ts-row .seg button{min-width:58px;min-height:40px}
+
+/* "Mon parcours": the flame (lit: today is done; outline: still to do) and the summaries */
+.flame[data-lit=true],#pcFlame[data-lit=true]{--fire:#f0a03c;--ember:#fff1c2}
+#goFlame{position:relative;display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;min-height:30px;padding:0 10px 0 7px;border-radius:999px;background:rgba(255,255,255,.12);color:#f5dfa0}
+#goFlame::after{content:"";position:absolute;inset:-7px 0}
+#goFlame .ico{width:20px;height:20px}
+#goFlame b{font-size:15px;font-weight:700}
+.flame[data-lit=true] .ico path,#pcFlame[data-lit=true] .pc-now .ico{stroke:#f0a03c}
+#goFlame[data-lit=true] .ico{color:#f0a03c}
+#todayFlame{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:60px;padding:8px 16px;border-radius:12px;background:linear-gradient(155deg,#0c5c48,#083c2f);color:#fff;text-align:start}
+#todayFlame .ico{width:30px;height:30px;color:#f5dfa0}
+#todayFlame[data-lit=true] .ico{color:#f0a03c}
+#todayFlame span{flex:1;display:flex;flex-direction:column}
+#todayFlame b{font-weight:600}
+#todayFlame small{font-size:13px;color:#d5e6dd}
+#todayFlame i{font-style:normal;font-size:22px}
+#parcours .wrap{display:flex;flex-direction:column;gap:14px}
+#parcours .wrap>*{margin:0}
+#pcFlame{padding:16px}
+#pcFlame p{margin:0;text-align:center}
+.pc-now{display:flex;align-items:center;justify-content:center;gap:8px}
+.pc-now .ico{width:54px;height:54px;stroke-width:1.2;color:#f5dfa0}
+#pcFlame[data-lit=true] .pc-now .ico{color:#f0a03c}
+.pc-now b{font-size:50px;line-height:1;font-weight:700}
+.pc-now span{font-size:16px;color:#e6f0ea}
+#pcWeek{display:flex;justify-content:space-between;max-width:340px;margin:16px auto 12px;padding:0;list-style:none}
+#pcWeek li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#d5e6dd}
+#pcWeek i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.14)}
+#pcWeek .ico{width:20px;height:20px;stroke-width:2.6;color:#3b2503}
+#pcWeek [data-state=on] i{background:#f0b34f}
+#pcWeek [data-state=rest] i::before{content:"";width:10px;height:2.5px;border-radius:2px;background:#d5e6dd}
+#pcWeek [data-state=next] i{background:rgba(255,255,255,.06)}
+#pcWeek [aria-current] i{box-shadow:0 0 0 2px #f5dfa0}
+#pcWeek [aria-current] span{color:#fff;font-weight:700}
+#pcSay{font-size:14px;color:#f5dfa0;text-wrap:balance}
+.pc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;color:#d5e6dd}
+.pc-foot button{margin-inline-start:auto;min-height:34px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff}
+#pcUnit button{flex:1;min-height:40px}
+.pc-when{display:flex;align-items:center;justify-content:space-between}
+.pc-when button{font-size:22px;line-height:1}
+.pc-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pc-sum div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:2px;padding:10px;border-radius:12px;background:var(--surface);border:1px solid var(--rule)}
+.pc-sum dd{margin:0;font-size:26px;line-height:1.1;font-weight:700}
+.pc-sum dt{font-size:12px;line-height:1.25;color:var(--muted)}
+#pcCharts{display:flex;flex-direction:column;gap:12px}
+#pcCharts .hint{text-align:center;padding:14px 0}
+.pc-chart{margin:0;padding:12px 14px 8px;border-radius:12px;background:var(--surface);border:1px solid var(--rule);--bar:var(--green)}
+.pc-chart.v{--bar:var(--gold)}
+.pc-chart figcaption{display:flex;justify-content:space-between;gap:10px;min-height:22px;font-size:14px}
+.pc-chart b{font-weight:600}
+.pc-chart figcaption span{color:var(--muted);font-variant-numeric:tabular-nums}
+.pc-plot{position:relative;display:flex;margin-top:14px;border-top:1px solid var(--rule);cursor:pointer}
+.pc-max{position:absolute;top:-16px;inset-inline-start:0;font-size:11px;color:var(--muted)}
+.pc-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
+.pc-col>div{display:flex;align-items:flex-end;justify-content:center;width:100%;height:92px;padding:0 1px;border-bottom:1px solid var(--rule)}
+.pc-col i{width:100%;max-width:22px;min-height:3px;border-radius:4px 4px 0 0;background:var(--bar)}
+.pc-col.on>div{background:var(--soft)}
+.pc-col small{height:18px;font-size:11px;line-height:18px;color:var(--muted);white-space:nowrap}

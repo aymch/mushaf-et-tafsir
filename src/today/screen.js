@@ -3,9 +3,10 @@ import { $, el } from '../dom.js';
 import { core, surah } from '../data.js';
 import { t } from '../i18n.js';
 import { prefs } from '../state.js';
-import { fillSurahSelect, fillUnits, goalRow, leftText, niceDay, todo } from '../memo/dashboard.js';
+import { fillSurahSelect, fillUnits, goalRow, leftText, niceDay, todo, work } from '../memo/dashboard.js';
+import { tally } from '../parcours/log.js';
 import { label } from '../memo/passage.js';
-import { hifz, store } from '../memo/store.js';
+import { hifz } from '../memo/store.js';
 import { show, syncStudyMode } from '../reader/pages.js';
 import { showScreen } from '../listen/screen.js';
 import { SIZE, addSurah, bounds, journey, reading, saveJourney, setReading, span, surahLabel, surahs, unitName } from './store.js';
@@ -102,7 +103,7 @@ function renderMemo() {
 function sayAcquired({ detail: { id, previous, next } }) {
   if (document.body.dataset.screen !== 'today') return;
   const undo = el('button', 'quiet', t('goalUndo'));
-  undo.onclick = () => { $('goalMsg').replaceChildren(); store(id, previous); };
+  undo.onclick = () => { $('goalMsg').replaceChildren(); work(id, previous); };
   $('goalMsg').replaceChildren(`✓ ${t('memoNextReview')(label(next), niceDay(next.due))} `, undo);
 }
 
@@ -121,7 +122,7 @@ function renderReminder() {
 export function readNow() { const p = reading().at; showScreen('read'); syncStudyMode(); follow('daily'); show(p); }
 function wireReading() {
   $('readGo').onclick = readNow;
-  $('readMark').onclick = () => setReading(finish(reading()));
+  $('readMark').onclick = () => { const r = reading(), p = portion(r); tally({ p: p.pages.length - p.count }); setReading(finish(r)); };
   $('modeGo').onclick = () => { const k = resumable(); if (k === 'daily') readNow(); else if (k) readSurah(k); };
   const close = () => { editing = false; renderToday(); };
   $('readEdit').onclick = () => { openForm(reading().u || 'page'); renderToday(); };

@@ -1,6 +1,7 @@
 // Practice on the mushaf page: words of the passage are masked then uncovered.
 import { core, surahName, verseIndex } from '../data.js';
 import { $ } from '../dom.js';
+import { tally } from '../parcours/log.js';
 import { t } from '../i18n.js';
 import { stop, toggleParts } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
@@ -270,6 +271,7 @@ export function wireMemo() {
     resetVoiceProgress();
     practice.seed++;
     store(practice.id, { ...r, reps: (r.reps || 0) + 1 });
+    tally({ h: 1 });
     paintMask();
   };
   document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => {

@@ -26,8 +26,43 @@ import { makeSegmenter } from '../src/memo/segment.js';
 import { shrinkEncoder } from '../src/memo/shrink.js';
 import { mergeMosques } from '../src/prayer/merge.js';
 import { ONLINE } from '../src/tafsirs.js';
+import { active, flame, isoOf, period, rested, summary } from '../src/parcours/rules.js';
 import { MUEZZINS, muezzinOf, voiceFor } from '../src/prayer/voices.js';
 import { RECITERS, RENAMED } from '../src/listen/reciters.js';
+
+// "Mon parcours": the flame and the summaries
+{
+  const days = (...list) => Object.fromEntries(list.map(d => [`2026-12-${String(d).padStart(2, '0')}`, { p: 2 }]));
+  const count = (list, today, pause) => flame(days(...list), today, pause).count;
+  assert.deepEqual(flame({}, '2026-12-30'), { count: 0, best: 0, lit: false });
+  assert.deepEqual(flame(days(28, 29, 30), '2026-12-30'), { count: 3, best: 3, lit: true });
+  assert.deepEqual(flame(days(28, 29), '2026-12-30'), { count: 2, best: 2, lit: false }, 'today does not put it out');
+  assert.equal(count([26, 27, 29], '2026-12-30'), 3, 'one missed day is not counted, nor held against the reader');
+  assert.equal(count([26, 27, 28], '2026-12-30'), 3, 'yesterday missed');
+  assert.equal(count([26, 27], '2026-12-30'), 0, 'two missed days in a row put it out');
+  assert.equal(count([20, 21, 22, 23, 25, 27, 28], '2026-12-28'), 3, 'nor two in the same week');
+  assert.equal(count([16, 17, 19, 20, 21, 22, 23, 24, 26], '2026-12-26'), 9, 'a week apart');
+  assert.equal(flame(days(1, 2, 3, 4, 5, 20), '2026-12-20').best, 5);
+  // paused
+  assert.equal(count([10, 11, 12], '2026-12-30', '2026-12-13'), 3, 'kept while paused');
+  assert.equal(count([10, 11, 12], '2026-12-30', '2026-12-12'), 3, 'paused on a day already counted');
+  const on = rested(days(10, 11, 12), '2026-12-13', '2026-12-20');
+  assert.deepEqual([on['2026-12-13'], on['2026-12-19'], on['2026-12-20'], on['2026-12-12']], [{ x: 1 }, { x: 1 }, undefined, { p: 2 }]);
+  assert.equal(flame({ ...on, '2026-12-20': { h: 1 } }, '2026-12-20').count, 4, 'goes on after the pause');
+  // what is taken back
+  assert.ok(!active({ p: -1 }) && !active({ p: 0, v: 0 }) && !active({ x: 1 }) && active({ v: 1 }) && active({ h: 1 }));
+  // summaries
+  assert.deepEqual(period('week', '2026-12-30').map(isoOf), ['2026-12-28', '2027-01-04']);
+  assert.deepEqual(period('week', '2026-12-28', -1).map(isoOf), ['2026-12-21', '2026-12-28']);
+  assert.deepEqual(period('week', '2027-01-03').map(isoOf), ['2026-12-28', '2027-01-04'], 'Sunday ends the week');
+  assert.deepEqual(period('month', '2027-01-31', -2).map(isoOf), ['2026-11-01', '2026-12-01']);
+  assert.deepEqual(period('year', '2026-12-30', 1).map(isoOf), ['2027-01-01', '2028-01-01']);
+  const all = { '2026-02-28': { p: 3 }, '2026-12-01': { p: 2, v: 4 }, '2026-12-29': { p: 5, v: -2 }, '2026-12-30': { h: 1 } };
+  const year = summary(all, 'year', '2026-12-30'), week = summary(all, 'week', '2026-12-30');
+  assert.deepEqual([year.p, year.v, year.on, year.bars.length, year.bars[1].p, year.bars[11].p], [10, 4, 4, 12, 3, 7]);
+  assert.deepEqual([week.p, week.v, week.on, week.bars.map(b => b.p)], [5, 0, 2, [0, 5, 0, 0, 0, 0, 0]]);
+  assert.equal(summary(all, 'month', '2024-02-10').bars.length, 29);
+}
 
 // a surah read in full, beside the daily reading
 {

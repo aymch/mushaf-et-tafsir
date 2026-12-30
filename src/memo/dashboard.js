@@ -7,6 +7,7 @@ import { currentLang, t } from '../i18n.js';
 import { UNITS, byPage, exists, idOf, label, pagesOf, partName, partPage, partVerses, parts, size, span, startOf } from './passage.js';
 import { prefs, save } from '../state.js';
 import { hifz, store, valid } from './store.js';
+import { tally } from '../parcours/log.js';
 import { page } from '../reader/pages.js';
 import { selected } from '../reader/tafsir.js';
 
@@ -64,6 +65,18 @@ function rhythm(pages, by) {
   return pages >= days ? t('memoRhythm')(Math.ceil(pages / days), 1) : t('memoRhythm')(1, Math.floor(days / pages));
 }
 
+/** The verses known, each once whatever the passages, by their rank. */
+function knownVerses() {
+  const known = new Set();
+  records().forEach(([, r]) => (r.lvl >= 1 ? parts(r) : learned(r)).forEach(x => partVerses(r, x).forEach(i => known.add(i))));
+  return known;
+}
+/** Saves the work done on a passage, or takes it back, and counts it for the day (parcours/log.js). h: worked on, not taken back. */
+export function work(id, rec, h = 0) {
+  const n = knownVerses().size;
+  store(id, rec);
+  tally({ v: knownVerses().size - n, h });
+}
 const before = new Map(); // passage -> its state before "Acquis", to undo it
 // "Acquis": the deadline is met, the next review moves further away
 export function acquire(id) {
@@ -71,7 +84,7 @@ export function acquire(id) {
   const next = { ...r, lvl, due: day(STEPS[lvl - 1]), last: day(), n: (r.n || 0) + 1 };
   delete next.by; delete next.ok; delete next.hes;
   before.set(id, r);
-  store(id, next);
+  work(id, next, 1);
   document.dispatchEvent(new CustomEvent('acquired', { detail: { id, previous: r, next } }));
 }
 // The mark given to the verses or pages that are tapped: 'ok' (known, green) or 'hes' (hesitant, orange)
@@ -96,7 +109,7 @@ function markPart(id, a) {
   // a verse taken back from an acquired passage: the passage has to be learned again
   const base = acquired(r) ? before.get(id) || { ...r, lvl: 0, due: day() } : r;
   const list = set => [...set].sort((x, y) => x - y);
-  store(id, { ...base, ok: list(sets.ok), hes: list(sets.hes) });
+  work(id, { ...base, ok: list(sets.ok), hes: list(sets.hes) }, had ? 0 : 1);
 }
 export function verseChips(id) {
   const r = hifz.items[id], known = new Set(learned(r)), unsure = new Set(r.hes), box = el('div', 'chips');
@@ -140,8 +153,7 @@ export function refreshMemo() {
   const all = records(), today = day();
   const due = todo();
   const later = all.filter(([, r]) => !r.by && r.due > today).sort((x, y) => x[1].due.localeCompare(y[1].due) || span(x[1])[0] - span(y[1])[0]);
-  const known = new Set();
-  all.forEach(([, r]) => (r.lvl >= 1 ? parts(r) : learned(r)).forEach(x => partVerses(r, x).forEach(i => known.add(i))));
+  const known = knownVerses();
   $('stDone').textContent = known.size; $('stAll').textContent = all.length;
   $('stBar').value = known.size;
   $('memoSome').hidden = $('memoMore').hidden = !all.length; $('memoEmpty').hidden = !!all.length;

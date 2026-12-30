@@ -6,7 +6,8 @@ import { practice } from '../memo/practice.js';
 import { prefs } from '../state.js';
 import { t } from '../i18n.js';
 import { toast } from '../ui/elements.js';
-import { moveSurah, moveTo, portion, surahKey } from './logic.js';
+import { tally } from '../parcours/log.js';
+import { moveSurah, moveTo, portion, read, surahKey } from './logic.js';
 import { reading, setReading, setSurah, span, surahLabel, surahs, unitName } from './store.js';
 
 let last = 0;
@@ -25,6 +26,7 @@ function advance(from) {
   if (only === 'daily') {
     const before = reading(), after = moveTo(before, page, from);
     if (after === before) return;
+    tally({ p: read(after) - read(before) });
     setReading({ at: after.at });
     if (portion(after).done && !portion(before).done) toast(t('readGoalToast'));
     return;
