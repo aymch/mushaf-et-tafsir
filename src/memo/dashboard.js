@@ -10,6 +10,7 @@ import { hifz, store, valid } from './store.js';
 import { tally } from '../parcours/log.js';
 import { page } from '../reader/pages.js';
 import { selected } from '../reader/tafsir.js';
+import { toast } from '../ui/elements.js';
 
 /* ---------- memorisation: schedule and dashboard ---------- */
 export const STEPS = [1, 3, 7, 14, 30, 60];
@@ -79,8 +80,8 @@ export function work(id, rec, h = 0) {
 }
 const before = new Map(); // passage -> its state before "Acquis", to undo it
 // "Acquis": the deadline is met, the next review moves further away
-export function acquire(id) {
-  const r = hifz.items[id], lvl = Math.min(STEPS.length, r.lvl + 1);
+export function acquire(id, r = hifz.items[id]) {
+  const lvl = Math.min(STEPS.length, r.lvl + 1);
   const next = { ...r, lvl, due: day(STEPS[lvl - 1]), last: day(), n: (r.n || 0) + 1 };
   delete next.by; delete next.ok; delete next.hes;
   before.set(id, r);
@@ -89,10 +90,13 @@ export function acquire(id) {
 }
 /* "J’ai appris" (#knowDlg): the verses or the pages of a passage. A touch: known (green); another: hesitant (orange); a third: neither. */
 let asked = null; // the passage shown there
+let draft = null; // free revision: the page on the screen, followed as a passage as long as something is marked
+let fresh = false; // and it was not followed yet when the window opened
+const shown = () => hifz.items[asked] || draft;
 const NEXT = { '': 'ok', ok: 'hes', hes: '' };
 const stateOf = (r, a) => (learned(r).includes(a) ? 'ok' : r.hes?.includes(a) ? 'hes' : '');
 function markPart(id, a) {
-  const r = hifz.items[id], next = NEXT[stateOf(r, a)];
+  const r = shown(), next = NEXT[stateOf(r, a)];
   // a verse taken back from an acquired passage: the passage has to be learned again
   const base = acquired(r) ? before.get(id) || { ...r, lvl: 0, due: day() } : r;
   const list = (known, kind) => [...known.filter(x => x !== a), ...(next === kind ? [a] : [])].sort((x, y) => x - y);
@@ -103,8 +107,10 @@ export function doneText(r) {
   const pages = byPage(r), total = parts(r).length, unsure = r.hes?.length || 0;
   return t(pages ? 'pagesDone' : 'versesDone')(total - partsLeft(r), total) + (unsure ? ` · ${t(pages ? 'pagesUnsure' : 'versesUnsure')(unsure)}` : '');
 }
+/** « 3/16 acquis » */
+export const doneShort = r => t('knownShort')(parts(r).length - partsLeft(r), parts(r).length, byPage(r));
 function paintKnow() {
-  const id = asked, r = hifz.items[id];
+  const id = asked, r = shown();
   if (!r) return $('knowDlg').close();
   $('knowWhat').textContent = label(r); $('knowCount').textContent = doneText(r);
   $('knowHow').textContent = t(byPage(r) ? 'knowPages' : 'knowVerses');
@@ -117,6 +123,13 @@ function paintKnow() {
     return b;
   }));
 }
+/** The same for page p, without a passage chosen beforehand; what is already known there is green. */
+export function openPage(p) {
+  const r = { u: 'page', p, q: p }, known = knownVerses();
+  draft = { ...r, lvl: 0, last: '', n: 0, due: day(), ok: parts(r).filter(x => partVerses(r, x).every(i => known.has(i))), hes: [] };
+  fresh = !hifz.items[idOf(r)];
+  openKnow(idOf(r));
+}
 export function openKnow(id) {
   asked = id;
   paintKnow();
@@ -124,12 +137,17 @@ export function openKnow(id) {
   $('knowDlg').querySelector('.dbody').scrollTop = 0;
 }
 export function wireKnow() {
-  $('knowAll').onclick = () => { acquire(asked); $('knowDlg').close(); };
+  $('knowAll').onclick = () => { acquire(asked, shown()); $('knowDlg').close(); };
   // all of it known, one by one: acquired once the window is closed, for the last one may still be changed
   $('knowDlg').addEventListener('close', () => {
-    const id = asked, r = hifz.items[id];
-    asked = null;
-    if (r && !acquired(r) && !partsLeft(r)) acquire(id);
+    const id = asked, r = hifz.items[id], start = draft, marks = x => [x.ok, x.hes].map(l => (l || []).join()).join('/');
+    asked = draft = null;
+    if (!r || acquired(r)) return;
+    if (!partsLeft(r)) acquire(id);
+    else if (start && !r.n && !r.by) {
+      if (marks(r) === '/' || (fresh && marks(r) === marks(start))) store(id, null);
+      else if (fresh) toast(t('pageFollowed')(label(r)));
+    }
   });
   document.addEventListener('memochange', () => { if (asked) paintKnow(); });
 }

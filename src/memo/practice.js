@@ -5,7 +5,7 @@ import { t } from '../i18n.js';
 import { stop, toggleParts } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
 import { showBar, wireBar } from './bar.js';
-import { doneText, nextPage, openKnow, refreshMemo, wireAdd, wireKnow } from './dashboard.js';
+import { doneShort, nextPage, openKnow, openPage, refreshMemo, wireAdd, wireKnow } from './dashboard.js';
 import { closeEar, dropEar, follow, isListening, openEar, warmEar } from './ear/ear.js';
 import { byPage, label, pagesOf, partVerses, span, surahsOf } from './passage.js';
 import { hifz } from './store.js';
@@ -35,10 +35,11 @@ function syncVoiceButton() {
 }
 export function startPractice(id) {
   const r = hifz.items[id];
-  if (r) begin(r, id, r.lvl >= 3 ? 3 : r.lvl >= 1 ? 2 : 0, nextPage(r));
+  if (r) begin(r, id, nextPage(r));
 }
-export const startFree = () => begin(WHOLE, null, 2, prefs.revise || prefs.page);
-function begin(r, id, level, first) {
+export const startFree = () => begin(WHOLE, null, prefs.revise || prefs.page);
+// The same session for both: the same buttons at the same place, every word visible to begin with.
+function begin(r, id, first) {
   const free = !id;
   closeTafsir();
   stop(); // a recitation under way would turn the pages
@@ -49,7 +50,7 @@ function begin(r, id, level, first) {
     id,
     free,
     pages,
-    level,
+    level: 0,
     seed: 1,
     over: {},
     vStatus: {},
@@ -60,7 +61,6 @@ function begin(r, id, level, first) {
   $('memoBar').hidden = false;
   showScreen('read');
   stage.dataset.mode = 'memo';
-  $('memoKnow').hidden = $('memoTitle').parentElement.hidden = free; $('memoPick').hidden = !free;
   show(first);
   if (prefs.recites) setTimeout(() => { if (practice) warmEar(); }, 600); // once the page is there
 }
@@ -91,7 +91,7 @@ export function passageWords() {
 }
 export function isHidden(w) {
   if (w.id in practice.over) return practice.over[w.id];
-  if (practice.level === 1) return ((Math.imul(w.i + practice.seed * 31 + current.n, 2654435761) >>> 0) >>> 16) % 100 < 45;
+  if (practice.level === 1) return (w.i + practice.seed) % 2 === 0; // one word in two, the others the next time
   if (practice.level === 2) return !w.first;
   return practice.level === 3;
 }
@@ -136,14 +136,10 @@ export function paintMask() {
     w.n.setAttribute('aria-label', t(h ? 'memoWordHidden' : st === 'mis' ? 'memoWordMis' : st === 'err' ? 'memoWordSkip' : 'memoWordVisible'));
   });
   const left = words.filter(isHidden).length, idx = practice.pages.indexOf(current.n);
-  if (practice.free) {
-    const surahs = surahsOn(current.n), at = `${t('pageWord').toLowerCase()} ${current.n}`;
-    $('memoSurahs').textContent = surahs;
-    $('memoFree').textContent = `${t('pageWord')} ${current.n} · ${t('revise')}`;
-    $('memoPick').setAttribute('aria-label', `${surahs}, ${at}. ${t('revisePick')}`);
-  } else $('memoTitle').textContent = label(r);
-  $('memoSub').textContent = practice.free ? '' : `${t('pageWord')} ${current.n}${practice.pages.length > 1 ? ` · ${idx + 1}/${practice.pages.length}` : ` · ${doneText(r)}`}`;
-  $('memoNextPage').hidden = $('memoPrevPage').hidden = practice.pages.length < 2;
+  const what = practice.free || (r.u === 'page' && r.p === r.q) ? surahsOn(current.n) : label(r), at = `${t('pageWord')} ${current.n}`;
+  $('memoTitle').textContent = what;
+  $('memoSub').textContent = `${at} · ${practice.free ? t('revise') : doneShort(r)}`;
+  $('memoPick').setAttribute('aria-label', `${what}, ${at}. ${t(practice.free ? 'revisePick' : 'passagePick')}`);
   $('memoNextPage').disabled = idx >= practice.pages.length - 1;
   $('memoPrevPage').disabled = idx <= 0;
   const again = !left && practice.level > 0; // everything is uncovered: the same button covers it all again
@@ -177,7 +173,7 @@ export function reveal() {
 }
 function coverAll() {
   resetVoiceProgress();
-  practice.seed++; // other words, when only some are hidden
+  practice.seed++;
   paintMask();
 }
 // covers again the last word uncovered on this page
@@ -274,12 +270,12 @@ export function wireMemo() {
   wireKnow();
   wireBar();
   $('reviseGo').onclick = startFree;
-  $('memoPick').onclick = () => $('navBtn').click(); // the index: page, surah, juz’
+  $('memoPick').onclick = () => { if (practice.free) $('navBtn').click(); else $('hubMemo').click(); }; // the index, or the list of the passages
   document.addEventListener('langchange', () => { refreshMemo(); syncVoiceButton(); if (practice) paintMask(); });
   $('memoNextPage').onclick = () => turnPractice(1);
   $('memoPrevPage').onclick = () => turnPractice(-1);
   $('memoWord').onclick = reveal;
-  $('memoKnow').onclick = () => { closeEar(); openKnow(practice.id); };
+  $('memoKnow').onclick = () => { closeEar(); if (practice.free) openPage(page); else openKnow(practice.id); };
   document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => {
     practice.level = +b.dataset.level;
     coverAll();

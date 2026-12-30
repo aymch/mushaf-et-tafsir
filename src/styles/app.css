@@ -262,11 +262,9 @@ body:has(#memoVoice[aria-pressed=true]) #memoHide{display:none} /* while recitin
 #memoActs button[hidden]{display:none}
 #memoActs .ico{color:var(--green)}
 #memoActs #memoVoice{background:var(--green);border-color:var(--green);color:var(--on-green)}
-.mrow h2{margin:0;font-size:15px;flex:1;min-width:0}
-/* free revision: the place between the two arrows, as in the mushaf (the next page on the left, in every language) */
-#memoHead:has(#memoPick:not([hidden])){direction:ltr}
+/* what is being worked on between the two arrows, as in the mushaf (the next page on the left, in every language) */
+#memoHead{direction:ltr}
 #memoPick{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px}
-#memoPick[hidden]{display:none}
 #memoPick>span{min-width:0}
 #memoPick b{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #memoPick small{display:block;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
@@ -274,8 +272,6 @@ body:has(#memoVoice[aria-pressed=true]) #memoHide{display:none} /* while recitin
 #memoHead #memoPick{flex:1 1 0}
 #memoNextPage,#memoPrevPage{min-width:42px}
 html[dir=rtl] #memoPick{direction:rtl}
-#memoHead h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px}
-.mrow h2 small{font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 #memoBar .seg button{flex:1;min-width:0;padding:0 4px;font-size:13px}
 button.primary{background:var(--green);border-color:var(--green);color:var(--on-green)}
 #memoHint{margin:0 auto;max-height:5.2em;overflow:auto;font:14px/1.75 var(--read)}

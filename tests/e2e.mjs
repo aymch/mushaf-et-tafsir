@@ -263,8 +263,12 @@ const tests = {
     const { page: p, context } = await open({ page: 50 }, { w: 360, h: 740 });
     const sub = async () => (await text(p, '#memoPick')).replace(/\s+/g, ' '), start = async () => { await p.click('#hubMemo'); await p.click('#reviseGo'); await p.waitForSelector('#memoBar:not([hidden])'); };
     await p.click('#hubMemo'); await p.waitForTimeout(400); await shot(p, 'revise-panel'); check('the panel: nothing cut', sound(await layout(p)), await layout(p)); await p.click('#reviseGo');
-    check('straight to the page, words hidden', await until(async () => await num(p, '.g.hid') > 20) && /^Al.* Page 50 · Révision libre ▾$/.test(await sub()) && !await p.locator('#memoTitle').isVisible(), await sub());
-    check('nothing to mark, three things to do', !await p.locator('#memoKnow').isVisible() && await num(p, '#memoActs button:not([hidden])') === 3); await p.waitForTimeout(400); await shot(p, 'revise');
+    const buttons = () => p.$$eval('#memoBar button', l => l.filter(b => b.offsetWidth && b.id !== 'memoPick').map(b => `${b.textContent.trim()} ${Math.round(b.getBoundingClientRect().x)}`).join(', ')); let same = '';
+    check('straight to the page, every word visible', /^Al.* Page 50 · Révision libre ▾$/.test(await sub()) && !await num(p, '.g.hid'), await sub());
+    await p.click('[data-level="1"]'); const half = await num(p, '.g.hid'), all = await p.evaluate(() => document.querySelectorAll('.ln .g .wd').length), first = await p.evaluate(() => [...document.querySelectorAll('.ln .g')].findIndex(n => n.classList.contains('hid')));
+    check('one word in two', Math.abs(half - all / 2) <= 1, [half, all]);
+    await p.click('[data-level="1"]'); check('then the others', await p.evaluate(() => [...document.querySelectorAll('.ln .g')].findIndex(n => n.classList.contains('hid'))) !== first);
+    await p.click('[data-level="2"]'); same = await buttons(); await p.waitForTimeout(400); await shot(p, 'revise');
     check('nothing cut', sound(await layout(p)), await layout(p));
     const hidden = await num(p, '.g.hid'); await p.click('#memoWord'); check('a word at a time', await num(p, '.g.hid') === hidden - 1);
     // the number of a verse: all of it, then covered again
@@ -277,12 +281,19 @@ const tests = {
     await p.waitForTimeout(800); await p.click('#memoWord'); check('then the same button covers the page again', await num(p, '.g.hid') === hidden && (await text(p, '#memoWord')).trim() === 'Mot suivant', await num(p, '.g.hid'));
     await p.click('#memoNextPage'); check('the next page', await until(async () => (await sub()).includes('Page 51 ')) && await until(async () => await num(p, '.g.hid') > 20), await sub());
     await p.click('#memoPick'); await p.fill('#go', '18:1'); await p.press('#go', 'Enter'); check('any other from the index, both surahs named', await until(async () => (await sub()).startsWith('Al-Isra · Al-Kahf Page 293 ')) && await until(async () => await num(p, '.g.hid') > 20), await sub());
+    // a verse known, said without a passage: the page is followed from then on; taken back, it is not
+    const items = async () => (await stored(p, 'hifz'))?.items || {}, shut = async () => { await p.click('#knowDlg [data-close]'); await until(() => p.locator('#knowDlg').isHidden()); }, chip = p.locator('#knowChips button').first();
+    await p.click('#memoKnow'); check('the verses of the page', await text(p, '#knowWhat') === 'Page 293' && await num(p, '#knowChips button') === 11, await text(p, '#knowWhat')); await shut(); check('only looked at: nothing followed', !Object.keys(await items()).length);
+    await p.click('#memoKnow'); await chip.click(); await shut(); check('one verse known: the page is followed', (await items())['page-293-293']?.ok.length === 1 && (await text(p, '#toast')).includes('Page 293'), await items());
+    await p.click('#hubMemo'); check('in the list of the passages', await num(p, '#memoDue .goal') === 1 && (await text(p, '#memoDue')).includes('1 verset acquis sur 11')); await start();
+    await p.click('#memoKnow'); check('still green', await chip.getAttribute('data-state') === 'ok'); await chip.click(); await chip.click(); await shut(); check('taken back: nothing followed any more', !Object.keys(await items()).length, await items());
     await p.click('#tabs [data-screen=home]'); check('left: home, nothing followed, the reader where it was', await screen(p) === 'home' && !await p.locator('#memoBar').isVisible() && !Object.keys((await stored(p, 'hifz'))?.items || {}).length && (await stored(p, 'prefs')).page === 50, (await stored(p, 'prefs')).page);
     await start(); check('taken up where it was left', await until(async () => (await sub()).includes('Page 293 ')), await sub());
     await p.click('#hubRead'); check('straight to the mushaf, where it was', await until(async () => await text(p, '.leaf-foot') === '50') && !await p.locator('#memoBar').isVisible() && !await num(p, '.g.hid') && await lit(p) === 'Coran', [await text(p, '.leaf-foot'), await lit(p)]);
     await p.click('#homeBtn'); check('back to Hifz', await screen(p) === 'hifz'); await home(p);
     await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mU', 'page'); await p.click('#addForm .primary'); await p.locator('#goalList .go').first().click();
-    check('a passage can be marked', await until(() => p.locator('#memoKnow').isVisible()) && await p.locator('#memoTitle').isVisible() && !await p.locator('#memoPick').isVisible()); await context.close();
+    await p.waitForSelector('#memoBar:not([hidden])'); await p.waitForTimeout(300); check('a passage: the same buttons at the same places', await buttons() === same && same.split(',').length === 11, [same, await buttons()]);
+    check('its name and what is known', /^Al.* Page 50 · 0\/\d+ acquis ▾$/.test(await sub()), await sub()); await p.click('#memoPick'); check('its name leads to the other passages', await screen(p) === 'hifz'); await context.close();
   },
   async 'the first opening, once'() {
     const { page: p, context } = await open(null, { permissions: [] });
@@ -986,7 +997,7 @@ const tests = {
     await p.locator(known).nth(4).click();
     check('the verse of the right surah', (await stored(p, 'hifz')).items['page-604-604'].ok.join() === '6226', (await stored(p, 'hifz')).items);
     await shut(); await goal(0).locator('.go').click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.waitForTimeout(300);
-    check('three surahs in the session', !await num(p, '.ln .g.dim') && (await text(p, '#memoSub')).includes('1 verset acquis sur 15'), await text(p, '#memoSub'));
+    check('three surahs in the session', !await num(p, '.ln .g.dim') && await text(p, '#memoSub') === 'Page 604 · 1/15 acquis', await text(p, '#memoSub'));
     await p.click('[data-level="3"]'); const last = await p.evaluate(() => { const r = [...document.querySelectorAll('.ln .g[data-v="112:1"]')].at(-1).getBoundingClientRect(); return [r.left + 8, r.top + r.height / 2]; }); await p.mouse.click(...last);
     check('a whole verse, not its namesakes', await p.evaluate(() => { const shown = new Set([...document.querySelectorAll('.ln .g:not(.hid)')].filter(n => n.querySelector('.wd')).map(n => n.dataset.v)); return [...shown].join(); }) === '112:1');
     await p.click('#memoListen'); check('the page is recited from one surah to the next', await until(() => [112, 113, 114].every(n => audio.some(u => u.endsWith(`/${n}.mp3`)))), audio);
@@ -1002,7 +1013,7 @@ const tests = {
     for (const i of [0, 1, 1, 2, 2, 2]) await p.locator(known).nth(i).click();
     check('pages known and hesitant', (await items())['juz-30'].ok.join() === '582' && (await items())['juz-30'].hes.join() === '583' && (await juz.innerText()).includes('1 page acquise sur 23 · 1 hésitante'), await juz.innerText());
     await shut(); await juz.locator('.go').click(); await p.waitForFunction(() => document.querySelector('.leaf-foot').textContent === '583');
-    check('goes on at the next page', await text(p, '#memoSub') === 'Page 583 · 2/23', await text(p, '#memoSub'));
+    check('goes on at the next page', await text(p, '#memoSub') === 'Page 583 · 1/23 acquises', await text(p, '#memoSub'));
     const l = await layout(p); check('fits', sound(l), l);
     await p.click('#hubMemo'); check('Hifz, from the session', await screen(p) === 'hifz' && await num(p, '#memoDue .goal') === 3);
     await p.click('#hubRead'); check('the mushaf is still where it was read', await until(async () => await text(p, '.leaf-foot') === '604'), await text(p, '.leaf-foot')); await home(p);
