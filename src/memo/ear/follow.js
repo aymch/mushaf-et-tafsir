@@ -47,9 +47,11 @@ export function makeFollower(tuning = TUNING) {
     const those = ids => words.flatMap((w, i) => (ids?.has(w.id) ? [i] : []));
     judge = makeJudge(new Set(those(right)), new Map(those(early).map(i => [i, sure - from]))); origin = from; firm = null;
   }
-  function read(answers, settled, ended) {
+  function read(answers, known, settled, ended) { // known: the number of the first of them
     const reading = tracker.hear(answers, settled, ended), limit = sure - origin;
-    const said = judge.read(reading, limit).filter(x => !words[x.w].free).map(({ w, verdict, a, b }) => ({ id: words[w].id, verdict, ...(verdict === 'mis' && { heard: written(heard(origin + a, origin + b)) }) }));
+    // the letters between two moments, those that can still change included
+    const between = (a, b) => written(heard(origin + a, Math.min(origin + b, known))) + written(answers.subarray(Math.max(0, origin + a - known) * SYMBOLS, Math.max(0, origin + b - known) * SYMBOLS));
+    const said = judge.read(reading, limit, (a, b) => between(a, b).replaceAll(' ', '').length).filter(x => !words[x.w].free).map(({ w, verdict, a, b }) => ({ id: words[w].id, verdict, ...(verdict === 'mis' && { heard: between(a, b) }) }));
     const last = reading.path.findLast(p => p.kind === 'ok' && p.b < limit && judge.firm.has(p.w) && !words[p.w].free);
     if (last) firm = { id: words[last.w].id, end: origin + last.b };
     return { said, at: words.slice(reading.where).find(w => !w.free)?.id ?? null };
@@ -112,7 +114,7 @@ export function makeFollower(tuning = TUNING) {
       const end = from + answers.length / SYMBOLS, known = sure, to = settle(answers, from, last ? end : end - after);
       if (to > sure) keep(answers.subarray((sure - from) * SYMBOLS, (to - from) * SYMBOLS));
       const a = Math.max(known, origin);
-      return tracker && end > a ? read(answers.subarray((a - from) * SYMBOLS), Math.max(0, sure - a), last) : { said: [], at: undefined };
+      return tracker && end > a ? read(answers.subarray((a - from) * SYMBOLS), a, Math.max(0, sure - a), last) : { said: [], at: undefined };
     },
   };
 }

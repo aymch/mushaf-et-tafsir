@@ -12,7 +12,9 @@ export const COSTS = {
   extra: 6, extraFrame: 0.45, // a sound that is not in the text
   skip: 9, back: 7, backWord: 0.5, jump: 16, // backWord: for each word, unless it is to the beginning of a verse
 };
-const REACH = 14; // words one can go back, besides the beginning of a verse
+const REACH = 14; // words one can go back, besides the beginning of a verse; into the basmala, only to its beginning: one of its words is another word
+const RIGHT = 5; // a word this close to what was heard is right
+const right = p => p.kind === 'ok' && -p.sum < RIGHT, wrong = p => p.kind === 'other' || p.kind === 'extra';
 
 /** words: [{ letters, first, free }], first: it begins a verse; free: it is part of what may be said before a surah, or left out as a whole (on its first word, how many there are). */
 export function makeTracker(words, costs = COSTS) {
@@ -25,7 +27,10 @@ export function makeTracker(words, costs = COSTS) {
   const fresh = () => ({ score: new Float64Array(size).fill(-Infinity), past: Array(size).fill(null), from: new Int32Array(size), sum: new Float64Array(size), t: 0 });
   let kept = fresh(); // up to the last sound that will not be analysed again
 
-  function begin(where) { kept = fresh(); kept.score[GAP + where] = 0; }
+  function begin(where) {
+    kept = fresh();
+    for (let g = where; ; g += words[g].free) { kept.score[GAP + g] = 0; if (!(words[g]?.free > 0)) break; } // what may be left out
+  }
   begin(0);
 
   // one moment of sound: e, how likely each letter is
@@ -63,7 +68,7 @@ export function makeTracker(words, costs = COSTS) {
     // without any sound: back, further, or a word left out
     const move = (to, from, cost, event) => { const v = d.score[GAP + from] - cost; if (v > d.score[GAP + to]) { d.score[GAP + to] = v; d.past[GAP + to] = { past: d.past[GAP + from], a: t, b: t, sum: 0, ...event }; } };
     let ahead = 0; for (let g = 1; g <= n; g++) if (d.score[GAP + g] > d.score[GAP + ahead]) ahead = g;
-    for (let g = 0; g < n; g++) if (g < ahead ? ahead - g <= REACH || words[g].first : g > ahead && words[g].first) move(g, ahead, g > ahead ? costs.jump : costs.back + (words[g].first ? 0 : costs.backWord * (ahead - g)), { w: g, kind: g < ahead ? 'back' : 'jump', from: ahead, over: verse[g] - verse[ahead] });
+    for (let g = 0; g < n; g++) if (g < ahead ? words[g].first || (ahead - g <= REACH && !(words[g].free < 0)) : g > ahead && words[g].first) move(g, ahead, g > ahead ? costs.jump : costs.back + (words[g].first ? 0 : costs.backWord * (ahead - g)), { w: g, kind: g < ahead ? 'back' : 'jump', from: ahead, over: verse[g] - verse[ahead] });
     for (let g = 0; g < n; g++) { if (words[g].free > 0) move(g + words[g].free, g, 0, { w: g, kind: 'free' }); move(g + 1, g, costs.skip, { w: g, kind: 'skip' }); }
     return d;
   }
@@ -93,43 +98,71 @@ export function makeTracker(words, costs = COSTS) {
       path.push({ w: where, kind: 'ok', a: s.from[best], b: s.t, sum: s.sum[best], ended });
       where++;
     }
-    return { path, where, t: s.t };
+    // said instead of the text, and not over yet
+    if (best >= OTHER) path.push({ w: where, kind: best >= EXTRA ? 'extra' : 'other', a: s.from[best], b: s.t, sum: s.sum[best], under: true });
+    // the reader has stopped: a silence, or, where it is noisy, no letter for a while
+    const stopped = ended || (best >= GAP && best < OTHER && path.length > 0 && s.t - path.at(-1).b >= STRAY.silent);
+    return { path, where, t: s.t, stopped, stray: astray(s, best, path) };
+  }
+  // Something else than the text since the last right word: { w: the word expected, a, b, long, margin }, or null.
+  function astray(s, best, path) {
+    const parts = path.slice(path.findLastIndex(right) + 1).filter(wrong);
+    if (!parts.length) return null;
+    let w = parts[0].w;
+    while (words[w]?.free) w++;
+    if (w >= n) return null;
+    // margin: how much less likely it is that nothing went wrong, only a word hardly heard, or begun
+    const well = node => { for (let p = s.past[node]; p && !right(p); p = p.past) if (wrong(p) || p.kind === 'skip') return false; return true; };
+    let good = -Infinity;
+    for (let i = 0; i < OTHER; i++) if (s.score[i] > good && well(i)) good = s.score[i];
+    return { w, a: parts[0].a, b: parts.at(-1).b, long: parts.reduce((sum, p) => sum + p.b - p.a, 0), margin: s.score[best] - good };
   }
   return { hear, begin };
 }
 
-export const RIGHT = 5; // a word this close to what was heard is right
+// something else than the text is a mistake after so many moments of 40 ms, when the reader stops, or else goes on with it; if so
+// many letters were heard, and it explains the sound that much better. silent: without any letter, the reader has stopped
+export const STRAY = { stopped: 6, long: 35, letters: 2, margin: 1.5, silent: 15 };
 const VERSES = 2; // leaving out so many verses is a mistake; more, the reader went on elsewhere
 const SETTLE = 3; // moments of 40 ms after a word before it is said right: it may be the beginning of another
 /**
  * What is said of each word as the recitation goes on: 'ok', 'near' (heard badly: nothing is held against the reader),
  * 'mis' (another word), 'err' (left out). A right word is said almost at once, and can still be corrected while the sound
- * around it is analysed again; a fault is said only once the next right word no longer is. Said again
- * rightly, it is right. A word said right that was not, in the end, even reached: '' (it is covered again).
+ * around it is analysed again; a fault is said once the next right word no longer is, or, for the first word that went
+ * wrong, as soon as the reader stops, or goes on for long with something else. Said again rightly, it is right. A word said
+ * to be right, or wrong, that was not, in the end, even reached: '' (it is covered again).
  * firm: right, and never a fault afterwards; not empty at first: the recitation is already under way.
  * good: said right here: word → moment. Every word followed since the beginning is in the path, or it was a mistake to say it.
  */
 export function makeJudge(firm = new Set(), good = new Map()) {
   const said = new Map([...good.keys()].map(w => [w, 'ok'])), underWay = firm.size > 0;
+  let doubt = -1; // the word said to be a mistake before what follows is known
   return {
     firm,
     /** Said right, but not firm yet. */
     early: () => [...good.keys()].filter(w => !firm.has(w)),
-    /** reading: from tracker.hear; sure: moments that will not be analysed again. The verdicts that changed: { w, verdict, a, b }. */
-    read({ path, t }, sure) {
-      const changes = new Map(), seen = new Set(), right = p => p.kind === 'ok' && -p.sum < RIGHT;
+    /** reading: from tracker.hear; sure: moments that will not be analysed again; letters: how many were heard between two moments.
+     *  The verdicts that changed: { w, verdict, a, b }. */
+    read({ path, t, stopped, stray }, sure, letters = () => Infinity) {
+      const changes = new Map(), seen = new Set();
       const put = (p, verdict) => { if (said.get(p.w) !== verdict) { said.set(p.w, verdict); changes.set(p.w, { w: p.w, verdict, a: p.a, b: p.b }); } };
       const open = w => !firm.has(w) && !seen.has(w);
       path.forEach((p, i) => {
         const clear = path.slice(i + 1).find(right)?.a < sure; // the next right word is there to stay
         if (p.kind === 'jump' && p.over <= VERSES && clear && (underWay || path.slice(0, i).some(right))) for (let w = p.from; w < p.w; w++) if (open(w)) put({ w, a: p.a, b: p.b }, 'err');
-        if (!['ok', 'other', 'skip'].includes(p.kind)) return;
+        if (p.under || !['ok', 'other', 'skip'].includes(p.kind)) return;
         if (right(p)) {
           if (p.b < sure) firm.add(p.w);
           if (p.ended || p.b + SETTLE <= t || firm.has(p.w)) { put(p, 'ok'); seen.add(p.w); good.set(p.w, p.b); }
-        } else if (clear && open(p.w)) put(p, { ok: 'near', other: 'mis', skip: 'err' }[p.kind]);
+        } else if (open(p.w) && (clear || (stopped && p.kind === 'ok' && i === path.length - 1))) put(p, { ok: 'near', other: 'mis', skip: 'err' }[p.kind]);
       });
-      const reached = new Set(path.filter(p => ['ok', 'other', 'skip'].includes(p.kind)).map(p => p.w));
+      const reached = new Set(path.filter(p => !p.under && ['ok', 'other', 'skip'].includes(p.kind)).map(p => p.w));
+      if (stray && open(stray.w) && stray.long >= (stopped ? STRAY.stopped : STRAY.long) && stray.margin >= STRAY.margin && letters(stray.a, stray.b) >= STRAY.letters) {
+        doubt = stray.w; put(stray, 'mis');
+      } else if (doubt >= 0 && doubt !== stray?.w && !reached.has(doubt)) { // it was something else, after all
+        if (said.get(doubt) === 'mis') put({ w: doubt }, '');
+        doubt = -1;
+      }
       for (const [w, b] of good) {
         if (b >= sure || reached.has(w)) continue;
         good.delete(w); firm.delete(w);

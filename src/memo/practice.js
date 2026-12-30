@@ -237,7 +237,7 @@ function heard({ said, at }) {
   }
   clearTimeout(ending);
   if (!isListening()) return;
-  const done = words.length && practice.vStatus[words.at(-1).id];
+  const done = words.length && !['mis', undefined].includes(practice.vStatus[words.at(-1).id]); // wrong: it may be said again
   if (at && pageOf(at) > page) {
     // three words of the next page: the end of this one was jumped over
     if (done || Object.keys(practice.vStatus).filter(id => pageOf(id) === pageOf(at)).length >= 3) { turned = pageOf(at); show(turned); }

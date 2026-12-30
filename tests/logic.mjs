@@ -169,6 +169,15 @@ import { RECITERS, RENAMED } from '../src/listen/reciters.js';
   assert.deepEqual(Object.entries(astray).filter(([, x]) => x).map(([id, x]) => id + x), [15, 16, 17, 18, 19, 20, 21].map(i => `1:${i}ok`), 'said right too soon, then taken back');
   const wrong = live(one, 'قل هو الرحمن احد الله الصمد');
   assert.deepEqual(wrong.all.filter(x => x.verdict !== 'ok'), [{ id: '1:2', verdict: 'mis', heard: 'الرحمن' }], 'what was heard instead');
+  // a mistake is shown as soon as the reader stops, without waiting for the next right word; said again rightly, it is right
+  assert.deepEqual(live(one, 'قل هو الرحمن').all.map(x => x.id + x.verdict), ['1:0ok', '1:1ok', '1:2mis'], 'wrong, then nothing');
+  const again = live(one, 'قل هو الرحمن … … … … الله احد الله الصمد');
+  assert.deepEqual([again.all.filter(x => x.id === '1:2').map(x => x.verdict), Object.values(again.said).join()], [['mis', 'ok'], 'ok,ok,ok,ok,ok,ok'], 'wrong, then corrected');
+  assert.deepEqual(live(one, 'قل هو الله … … … … الصمد').said, { '1:0': 'ok', '1:1': 'ok', '1:2': 'ok', '1:3': 'mis' }, 'a word left out, then nothing');
+  const other = live(one, 'قل هو تبت يدا ابي لهب وتب ما اغني عنه ماله وما كسب').all.filter(x => x.verdict !== 'ok');
+  assert.deepEqual(other.map(x => x.id + x.verdict), ['1:2mis'], 'another surah: the first word that went wrong, once');
+  assert.deepEqual(Object.values(live(one, 'قل هو الل … … … … الله احد الله الصمد').said), Array(6).fill('ok'), 'a word begun, a silence, then the whole word: no mistake');
+  assert.ok(!live(one, 'قل هو الل').all.some(x => x.verdict === 'mis'), 'nor if nothing follows');
   const opened = textOf(VERSES.slice(0, 2), 1, true);
   assert.deepEqual(Object.values(live(opened, `${REFUGE} ${BASMALA} قل هو الله احد الله الصمد`).said), Array(6).fill('ok'), 'what is said before a surah');
   assert.deepEqual(Object.values(live(opened, 'قل هو الله احد الله الصمد').said), Array(6).fill('ok'), 'or not');
