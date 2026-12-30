@@ -988,10 +988,10 @@ const tests = {
     const add = async (unit, fill) => { await p.click('#today [data-add]'); await p.selectOption('#mU', unit); await fill?.(); };
     const goal = i => p.locator('#goalList .goal').nth(i), open_ = i => goal(i).innerText(), known = '#knowChips button', shut = async () => { await p.click('#knowDlg [data-close]'); await until(() => p.locator('#knowDlg').isHidden()); };
     await p.click('#dailyOpen');
-    await add('page'); check('only the fields of the choice', await p.locator('#mP').isVisible() && !await p.locator('#mA').isVisible() && !await p.locator('#mI').isVisible() && await p.inputValue('#mP') === '604' && !await p.locator('#mSum').isVisible());
+    await add('page'); check('only the fields of the choice', await p.locator('#mP').isVisible() && !await p.locator('#mA').isVisible() && !await p.locator('#mI').isVisible() && await p.inputValue('#mP') === '604' && await text(p, '#mSum') === '2 versets par jour', await text(p, '#mSum'));
     await p.click('#addForm .primary');
     await goal(0).locator('.know').click();
-    check('one page: its verses', (await open_(0)).startsWith('Page 604') && await num(p, known) === 15 && await text(p, '#goalLeft') === 'Il vous reste 15 versets à acquérir', await open_(0));
+    check('one page: its verses', (await open_(0)).startsWith('Page 604') && await num(p, known) === 15 && (await open_(0)).includes('Aujourd’hui : Al-Ikhlas 112:1–2') && await text(p, '#goalLeft') === 'Il vous reste 2 versets aujourd’hui', await open_(0));
     await p.locator(known).nth(4).click();
     check('the verse of the right surah', (await stored(p, 'hifz')).items['page-604-604'].ok.join() === '6226', (await stored(p, 'hifz')).items);
     await shut(); await goal(0).locator('.go').click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.waitForTimeout(300);
@@ -1007,9 +1007,9 @@ const tests = {
     await add('hizb', () => p.selectOption('#mI', '1')); check('the choice is kept, and the hizb said in pages', (await text(p, '#mSum')).startsWith('Pages 1 à '), await text(p, '#mSum')); await p.click('#addForm .primary');
     const juz = p.locator('#goalList .goal', { hasText: 'Juz’ 30' }), items = async () => (await stored(p, 'hifz')).items;
     await juz.locator('.know').click();
-    check('a juz’: page by page', await num(p, known) === 23 && (await juz.innerText()).includes('0 page acquise sur 23') && (await juz.innerText()).includes('par jour'), await juz.innerText());
+    check('a juz’: page by page', await num(p, known) === 23 && (await juz.innerText()).includes('0 page acquise sur 23') && (await juz.innerText()).includes('Aujourd’hui : page 582\n'), await juz.innerText());
     for (const i of [0, 1, 1, 2, 2, 2]) await p.locator(known).nth(i).click();
-    check('pages known and hesitant', (await items())['juz-30'].ok.join() === '582' && (await items())['juz-30'].hes.join() === '583' && (await juz.innerText()).includes('1 page acquise sur 23 · 1 hésitante'), await juz.innerText());
+    check('pages known and hesitant', (await items())['juz-30'].ok.join() === '582' && (await items())['juz-30'].hes.join() === '583' && (await juz.innerText()).includes('1 page acquise sur 23 · 1 hésitante') && (await juz.innerText()).includes('Demain : page 583'), await juz.innerText());
     await shut(); await juz.locator('.go').click(); await p.waitForFunction(() => document.querySelector('.leaf-foot').textContent === '583');
     check('goes on at the next page', await text(p, '#memoSub') === 'Page 583 · 1/23 acquises', await text(p, '#memoSub'));
     const l = await layout(p); check('fits', sound(l), l);
@@ -1166,6 +1166,47 @@ const tests = {
     await p.locator('#pcCharts').scrollIntoViewIfNeeded(); await shot(p, 'parcours-year');
     await context.close();
   },
+  async 'memorisation, a share each day'() {
+    const { page: p, context } = await open({ prayerCity: 'paris' }, { w: 360, h: 760, hour: 10, day: 30 });
+    const tile = async () => (await p.locator('#dailyMemo').innerText()).split('\n').filter(x => x.trim()).join(' | '), bar = q => p.$eval(q, x => `${x.value}/${x.max}`), goal = i => p.locator('#goalList .goal').nth(i);
+    const mark = async (i, ...verses) => { await goal(i).locator('.know').click(); for (const n of verses) await p.click(`#knowChips button:nth-child(${n})`); await p.click('#knowDlg [data-close]'); await until(() => p.locator('#knowDlg').isHidden()); };
+    const on = async (d, lang) => { await p.clock.setSystemTime(new Date(2026, 11, d, 10, 0)); if (lang) await p.evaluate(([k, l]) => localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), lang: l })), [K + 'prefs-v1', lang]); await p.reload(); await p.waitForSelector('.leaf', { state: 'attached' }); await until(async () => await text(p, '#dailyMemoLeft')); };
+    const add = async (fill, by) => { await p.click('#today [data-add]'); await fill(); await p.fill('#mBy', by); };
+    await p.click('#dailyOpen');
+    await add(async () => { await p.selectOption('#mU', 'verses'); await p.selectOption('#mS', '3'); await p.fill('#mA', '190'); await p.fill('#mB', '200'); }, '2027-01-06');
+    check('the pace is said when the date is chosen', await text(p, '#mSum') === '2 versets par jour', await text(p, '#mSum')); await p.click('#addForm .primary');
+    check('what to learn today', await text(p, '#goalLeft') === 'Il vous reste 2 versets aujourd’hui' && (await goal(0).innerText()).includes('Aujourd’hui : versets 190 et 191') && (await goal(0).innerText()).includes('0 verset acquis sur 11 · objectif le 6 janvier'), await goal(0).innerText());
+    await goal(0).scrollIntoViewIfNeeded(); await shot(p, 'share-today'); await home(p);
+    check('home: the same', await tile() === 'À mémoriser | Ali \'Imran | Versets 190 et 191 | Il vous reste 2 versets' && await bar('#dailyMemoBar') === '0/2', await tile()); await shot(p, 'share-home');
+    await p.click('#dailyOpen'); await mark(0, 1);
+    check('half of it', await text(p, '#goalLeft') === 'Il vous reste 1 verset aujourd’hui' && (await goal(0).innerText()).includes('versets 190 et 191') && await bar('#goalList .goal progress') === '1/2', await goal(0).innerText());
+    await on(30); check('kept when the app is opened again', await tile() === 'À mémoriser | Ali \'Imran | Versets 190 et 191 | Il vous reste 1 verset' && await bar('#dailyMemoBar') === '1/2', await tile());
+    await p.click('#dailyOpen'); await mark(0, 2);
+    check('done, and what comes tomorrow', await text(p, '#goalLeft') === '✓ Fait pour aujourd’hui' && (await goal(0).innerText()).includes('Demain : versets 192 et 193') && (await goal(0).locator('.go').innerText()) === 'Prendre de l’avance' && await goal(0).evaluate(x => x.classList.contains('done') && x.closest('.box').classList.contains('done')), await goal(0).innerText());
+    await goal(0).scrollIntoViewIfNeeded(); await shot(p, 'share-done'); await home(p); check('home: done', (await tile()).endsWith('Versets 190 et 191 | ✓ Fait pour aujourd’hui') && await bar('#dailyMemoBar') === '2/2', await tile()); await shot(p, 'share-home-done');
+    // the day after, then two days missed
+    await on(31); check('the next day, the next verses', (await tile()).endsWith('Versets 192 et 193 | Il vous reste 2 versets'), await tile());
+    await p.click('#dailyOpen'); await mark(0, 3, 4, 5, 6, 7); check('ahead: less tomorrow', (await goal(0).innerText()).includes('Demain : verset 197') && (await goal(0).innerText()).includes('7 versets acquis sur 11'), await goal(0).innerText());
+    await on(31 + 4); check('days missed: what is left is spread again', (await tile()).endsWith('Versets 197 et 198 | Il vous reste 2 versets'), await tile());
+    // after the date: no more at once
+    await on(31 + 9); await p.click('#dailyOpen'); check('date gone by: said, and still a small share', (await goal(0).innerText()).includes('objectif le 6 janvier · 3 jours de retard') && (await goal(0).innerText()).includes('Aujourd’hui : verset 197\n'), await goal(0).innerText());
+    await shot(p, 'share-late'); check('no reading chosen: its frame is not green', !await p.$eval('#readBox', x => x.classList.contains('done')));
+    // two pages in a week: a page every few days; beside the verses, only what is for today is counted
+    await add(async () => { await p.selectOption('#mU', 'page'); await p.fill('#mP', '582'); await p.locator('#mP').blur(); await p.fill('#mQ', '583'); }, '2027-01-16');
+    check('pages: the pace', await text(p, '#mSum') === 'Pages 582 à 583 · 2 pages · 1 page tous les 4 jours', await text(p, '#mSum')); await p.click('#addForm .primary');
+    check('a page under way', (await goal(1).innerText()).includes('En cours : page 582 · 1 page tous les 4 jours') && await text(p, '#goalLeft') === 'Il vous reste 1 verset aujourd’hui', await goal(1).innerText());
+    await mark(0, 8); check('only the page is left', await text(p, '#goalLeft') === '1 page tous les 4 jours', await text(p, '#goalLeft')); await home(p); check('home: the page', await tile() === 'À mémoriser | Pages 582 à 583 | Page 582 | 1 page tous les 4 jours', await tile());
+    await p.click('#dailyOpen'); await mark(1, 1); check('the page after', (await goal(1).innerText()).includes('Ensuite : page 583') && await text(p, '#goalLeft') === '✓ Fait pour aujourd’hui', await goal(1).innerText());
+    // acquired, then to be reviewed the day after
+    await goal(0).locator('.know').click(); await p.click('#knowAll'); await until(() => p.locator('#knowDlg').isHidden()); const kept = Object.values((await stored(p, 'hifz')).items).find(x => x.s === 3);
+    check('acquired: nothing left of the days', kept.lvl === 1 && !('had' in kept) && !('on' in kept) && !('ok' in kept), kept);
+    await on(31 + 10); await p.click('#dailyOpen'); check('its review, whole', (await p.locator('#goalList').innerText()).includes('À revoir aujourd’hui : versets 190 à 200'), await p.locator('#goalList').innerText());
+    // a passage kept by an older version, without the days
+    await p.evaluate(k => localStorage.setItem(k, JSON.stringify({ items: { '3-190-200': { s: 3, a: 190, b: 200, lvl: 0, last: '', n: 0, due: '2027-01-10', by: '2027-01-14', ok: [190, 191, 193], hes: [192] } } })), K + 'hifz-v1');
+    await on(31 + 10); check('saved by an older version', (await tile()).endsWith('Versets 192 et 194 | Il vous reste 2 versets'), await tile());
+    for (const [lang, now] of [['en', 'Verses 192 and 194 | 2 verses left'], ['ar', 'الآيات 192 و194 | الآيات المتبقية: 2']]) { await on(31 + 10, lang); check(`in ${lang}`, (await tile()).endsWith(now), await tile()); await p.click('#dailyOpen'); await goal(0).scrollIntoViewIfNeeded(); const l = await layout(p); check(`${lang}: fits`, sound(l), l); await shot(p, `share-${lang}`); }
+    await context.close();
+  },
   async 'daily reading and memorisation'() {
     const { page: p, context } = await open({});
     await p.click('#dailyOpen');
@@ -1174,13 +1215,13 @@ const tests = {
     check('reading set', await text(p, '#readLeft') === 'Il vous reste 5 pages à lire aujourd’hui', await text(p, '#readLeft'));
     await p.click('#today [data-add]'); await p.selectOption('#mS', '112'); await p.fill('#mA', '1'); await p.fill('#mB', '4'); await p.click('#addForm .primary');
     await p.click('#goalList .know'); await p.click('#knowChips button:first-child'); await p.click('#knowDlg [data-close]'); await until(() => p.locator('#knowDlg').isHidden());
-    check('verse known', await text(p, '#goalLeft') === 'Il vous reste 3 versets à acquérir', await text(p, '#goalLeft'));
+    check('verse known, a verse a day', await text(p, '#goalLeft') === '✓ Fait pour aujourd’hui' && (await text(p, '#goalList')).includes('Demain : verset 2'), await text(p, '#goalList'));
     await p.click('#readGo'); await p.waitForFunction(() => document.querySelector('.leaf-foot').textContent === '57');
     await p.click('#next'); await p.waitForFunction(() => document.querySelector('.leaf-foot').textContent === '58');
     await home(p);
     check('home follows the reading', await text(p, '#dailyPage') === 'Page 58' && await text(p, '#dailyReadLeft') === 'Il vous reste 4 pages', await text(p, '#dailyRead'));
     await p.reload(); await p.waitForSelector('.leaf', { state: 'attached' });
-    check('kept when the app is opened again', await until(async () => await text(p, '#dailyPage') === 'Page 58' && await text(p, '#dailyMemoLeft') === 'Il vous reste 3 versets'), await text(p, '#dailyMemoLeft'));
+    check('kept when the app is opened again', await until(async () => await text(p, '#dailyPage') === 'Page 58' && await text(p, '#dailyMemoLeft') === '✓ Fait pour aujourd’hui'), await text(p, '#dailyMemoLeft'));
     await context.close();
   },
 };

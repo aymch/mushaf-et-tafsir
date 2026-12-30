@@ -4,7 +4,8 @@ import { startPractice } from './practice.js';
 import { openQuiz } from '../quiz/view.js';
 import { hizbInfo } from '../hizb.js';
 import { currentLang, t } from '../i18n.js';
-import { UNITS, byPage, exists, idOf, label, pagesOf, partName, partPage, partVerses, parts, size, span, startOf } from './passage.js';
+import { UNITS, byPage, exists, idOf, label, pagesOf, partName, partPage, partVerses, parts, partsText, shortLabel, span, startOf } from './passage.js';
+import { share } from './share.js';
 import { prefs, save } from '../state.js';
 import { hifz, store, valid } from './store.js';
 import { tally } from '../parcours/log.js';
@@ -51,19 +52,29 @@ export const todo = () => records().filter(([, r]) => r.by || r.due <= day()).so
 const acquired = r => !r.by && r.lvl > 0 && r.due > day();
 export const learned = r => (acquired(r) ? parts(r) : r.ok || []);
 const partsLeft = r => parts(r).length - learned(r).length;
-export const versesLeft = r => size(r) - learned(r).reduce((n, x) => n + partVerses(r, x).length, 0);
 /** The page where the work goes on. */
 export const nextPage = r => { const all = parts(r), done = learned(r); return partPage(r, all.find(x => !done.includes(x)) || all[0]); };
-/** What is left in these passages: in pages if they all go page by page, in verses otherwise. */
-export function leftText(list, short = false) {
-  const pages = list.length > 0 && list.every(([, r]) => byPage(r)), n = list.reduce((sum, [, r]) => sum + (pages ? partsLeft(r) : versesLeft(r)), 0);
-  return n ? t(pages ? (short ? 'readLeftShort' : 'pagesLeft') : short ? 'versesLeftShort' : 'versesLeft')(n) : '';
-}
 const daysTo = by => Math.round((Date.parse(by + 'T12:00:00Z') - Date.parse(day() + 'T12:00:00Z')) / 864e5);
-// so many pages a day, today included, or one page every so many days
-function rhythm(pages, by) {
-  const days = daysTo(by) + 1;
-  return pages >= days ? t('memoRhythm')(Math.ceil(pages / days), 1) : t('memoRhythm')(1, Math.floor(days / pages));
+// so many verses or pages a day, today included, or one page every so many days
+function rhythm(r, by) {
+  const { today, every } = share(parts(r), [], [], daysTo(by) + 1, byPage(r));
+  return t(byPage(r) ? 'memoRhythm' : 'versesRhythm')(today.length, every);
+}
+/* The share of the day (share.js). r.had: the parts known on the morning of the day r.on, kept as soon as something is marked. */
+const knownBefore = r => (r.on === day() && Array.isArray(r.had) ? r.had : learned(r));
+const daysFor = r => (r.by ? daysTo(r.by) + 1 : r.lvl > 0 ? 1 : 0); // a review is for today; a page marked freely has no date
+const shareOf = r => share(parts(r), learned(r), knownBefore(r), daysFor(r), byPage(r));
+const nextShare = r => share(parts(r), learned(r), learned(r), daysFor(r) - 1, byPage(r));
+const versesIn = (r, xs) => xs.reduce((n, x) => n + partVerses(r, x).length, 0);
+/** The memorisation of the day, for these passages: the one to go on with, its share in words, what is left of all of them, and how far (in verses). */
+export function dayWork(list, short = false) {
+  const all = list.map(([, r]) => [r, shareOf(r)]), open = all.filter(([, x]) => x.left.length), now = open.filter(([, x]) => x.every === 1);
+  const sum = (some, kind) => some.reduce((n, [r, x]) => n + versesIn(r, x[kind]), 0), pages = now.every(([r]) => byPage(r));
+  const n = pages ? now.reduce((k, [, x]) => k + x.left.length, 0) : sum(now, 'left'), max = sum(all, 'today'), [r, x] = open[0] || all[0] || [];
+  return {
+    name: r ? shortLabel(r) : '', what: r ? partsText(r, x.today) : '', max, value: max - sum(all, 'left'), done: !open.length,
+    text: !open.length ? t('dayDone') : !n ? t('memoRhythm')(1, Math.min(...open.map(([, o]) => o.every))) : t(pages ? (short ? 'readLeftShort' : 'pagesToday') : short ? 'versesLeftShort' : 'versesToday')(n),
+  };
 }
 
 /** The verses known, each once whatever the passages, by their rank. */
@@ -83,7 +94,7 @@ const before = new Map(); // passage -> its state before "Acquis", to undo it
 export function acquire(id, r = hifz.items[id]) {
   const lvl = Math.min(STEPS.length, r.lvl + 1);
   const next = { ...r, lvl, due: day(STEPS[lvl - 1]), last: day(), n: (r.n || 0) + 1 };
-  delete next.by; delete next.ok; delete next.hes;
+  for (const k of ['by', 'ok', 'hes', 'on', 'had']) delete next[k];
   before.set(id, r);
   work(id, next, 1);
   document.dispatchEvent(new CustomEvent('acquired', { detail: { id, previous: r, next } }));
@@ -100,7 +111,7 @@ function markPart(id, a) {
   // a verse taken back from an acquired passage: the passage has to be learned again
   const base = acquired(r) ? before.get(id) || { ...r, lvl: 0, due: day() } : r;
   const list = (known, kind) => [...known.filter(x => x !== a), ...(next === kind ? [a] : [])].sort((x, y) => x - y);
-  work(id, { ...base, ok: list(learned(r), 'ok'), hes: list(r.hes || [], 'hes') }, next === 'ok' ? 1 : 0);
+  work(id, { ...base, ok: list(learned(r), 'ok'), hes: list(r.hes || [], 'hes'), on: day(), had: knownBefore((acquired(r) && before.get(id)) || r) }, next === 'ok' ? 1 : 0);
 }
 /** « 3 versets acquis sur 16 · 1 hésitant » */
 export function doneText(r) {
@@ -151,23 +162,30 @@ export function wireKnow() {
   });
   document.addEventListener('memochange', () => { if (asked) paintKnow(); });
 }
-export function deadline(r) {
-  if (!r.by) return t('memoDueTodayLabel');
-  const n = daysTo(r.by);
-  return `${t('memoFor')} ${niceDay(r.by)}${n > 1 ? ` · ${t('memoDaysLeft')(n)}` : n < 0 ? ` · ${t('memoLate')(-n)}` : ''}`;
+// what to learn today; once it is done, what comes next
+function shareText(r, x) {
+  const next = x.left.length ? null : nextShare(r);
+  if (next?.today.length) return t(next.every > 1 ? 'shareAfter' : 'shareNext')(partsText(r, next.today));
+  const what = partsText(r, x.today);
+  return x.every > 1 ? t('shareSlow')(what, t('memoRhythm')(1, x.every)) : t(r.by || !r.lvl ? 'shareNow' : 'shareReview')(what);
+}
+function aimText(r) {
+  const late = r.by ? -daysTo(r.by) : 0;
+  return [doneText(r), r.by && `${t('memoFor')} ${niceDay(r.by)}`, late > 0 && t('memoLate')(late)].filter(Boolean).join(' · ');
 }
 // a passage to work on, the same in the daily screen and in the memorisation window
 export function goalRow(id, r) {
   const row = el('div', 'goal' + (r.by && r.by < day() ? ' late' : '')), acts = el('div', 'row'), text = el('div'), bar = el('progress');
   const button = (kind, name, act) => { const b = el('button', kind, name); b.type = 'button'; b.onclick = act; return b; };
-  const left = partsLeft(r);
-  text.append(el('b', '', label(r)), el('small', '', `${doneText(r)} · ${deadline(r)}${byPage(r) && r.by >= day() ? ` · ${rhythm(left, r.by)}` : ''}`));
-  bar.max = parts(r).length; bar.value = bar.max - left; bar.setAttribute('aria-hidden', 'true');
+  const x = shareOf(r), done = !x.left.length;
+  row.classList.toggle('done', done);
+  text.append(el('b', '', shortLabel(r)), el('small', '', shareText(r, x)));
+  bar.max = x.today.length || 1; bar.value = x.today.length - x.left.length; bar.setAttribute('aria-hidden', 'true');
   // the whole frame opens the passage, except around the buttons
   row.onclick = e => { if (!e.target.closest('.row')) startPractice(id); };
   const del = button('quiet', t('btnRemove'), () => { if (del.dataset.sure) return store(id, null); del.dataset.sure = '1'; del.textContent = t('btnConfirm'); });
-  acts.append(button('primary go', t(r.n || r.ok?.length || r.hes?.length ? 'goOn' : 'goStart'), () => startPractice(id)), button('know', t('knowBtn'), () => openKnow(id)), del);
-  row.append(text, bar, acts);
+  acts.append(button('primary go', t(done ? 'goAhead' : r.n || r.ok?.length || r.hes?.length ? 'goOn' : 'goStart'), () => startPractice(id)), button('know', t('knowBtn'), () => openKnow(id)), del);
+  row.append(text, bar, el('small', 'aim', aimText(r)), acts);
   return row;
 }
 export function refreshMemo() {
@@ -213,9 +231,9 @@ function paintAdd() {
   const u = $('mU').value, r = chosen(), pages = u !== 'verses' && exists(r) ? pagesOf(r) : [];
   $('addForm').querySelectorAll('[data-for]').forEach(n => { n.hidden = !n.dataset.for.split(' ').includes(u); });
   if (!dated) $('mBy').value = day(Math.max(7, pages.length - 1)); // a page a day, a week at least
-  const by = $('mBy').value;
-  $('mSum').hidden = pages.length < 2 && u !== 'hizb' && u !== 'juz';
-  $('mSum').textContent = pages.length ? [t('readRange')(pages[0], pages.at(-1)), t('readPages')(pages.length), by >= day() && rhythm(pages.length, by)].filter(Boolean).join(' · ') : '';
+  const by = $('mBy').value, pace = exists(r) && by >= day() && rhythm(r, by);
+  $('mSum').hidden = !exists(r);
+  $('mSum').textContent = [pages.length > 1 && t('readRange')(pages[0], pages.at(-1)), pages.length > 1 && t('readPages')(pages.length), pace].filter(Boolean).join(' · ');
 }
 function openAdd() {
   const picked = selected && core.vp[selected.s - 1][selected.a - 1] === page ? selected : null;
@@ -239,9 +257,9 @@ export function wireAdd() {
     $('addMsg').textContent = '';
     paintAdd();
   };
-  $('mS').onchange = () => { const s = +$('mS').value; fill(s, 1, Math.min(5, surah(s)[3])); };
+  $('mS').onchange = () => { const s = +$('mS').value; fill(s, 1, Math.min(5, surah(s)[3])); paintAdd(); };
   $('mP').onchange = () => { if (+$('mQ').value < +$('mP').value) $('mQ').value = $('mP').value; paintAdd(); };
-  $('mP').oninput = $('mQ').oninput = $('mI').onchange = paintAdd;
+  $('mA').oninput = $('mB').oninput = $('mP').oninput = $('mQ').oninput = $('mI').onchange = paintAdd;
   $('mBy').onchange = () => { dated = Boolean($('mBy').value); paintAdd(); };
   $('addForm').onsubmit = e => {
     e.preventDefault();

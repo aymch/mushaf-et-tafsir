@@ -7,6 +7,7 @@
 import { core, surah, surahName, verseIndex } from '../data.js';
 import { HIZB_QUARTERS } from '../hizb.js';
 import { currentLang, t } from '../i18n.js';
+import { runs } from './share.js';
 
 export const UNITS = ['verses', 'page', 'hizb', 'juz'];
 const COUNT = { hizb: 60, juz: 30 }, VERSES = 6236, PAGES = 604;
@@ -51,8 +52,14 @@ export function surahsOf(first, last) {
 
 export const idOf = r => (r.u === 'page' ? `page-${r.p}-${r.q}` : r.u ? `${r.u}-${r.i}` : `${r.s}-${r.a}-${r.b}`);
 const ref = r => { const x = `${r.s}:${r.a}${r.b > r.a ? '–' + r.b : ''}`; return currentLang() === 'ar' ? `\u2066${x}\u2069` : x; }; // from left to right, inside Arabic too
-/** The same in two short lines, for a narrow place: the surah, then its verses. */
-export const twoLines = r => (r.u ? [label(r), ''] : [surahName(r.s), t('versesOf')(r.a, r.b)]);
+/** Some of its parts, in words: « versets 190 et 191 », « pages 22, 24 et 25 », « Al-Ikhlas 112:4 · Al-Falaq 113:1–2 ». */
+export function partsText(r, xs) {
+  if (r.u && !byPage(r)) return runs(xs).flatMap(([a, b]) => surahsOf(a - 1, b - 1)).map(([s, a, b]) => label({ s, a, b })).join(' · ');
+  const names = runs(xs).flatMap(([a, b]) => (b > a + 1 ? [`${a}${t('toWord')}${b}`] : b > a ? [a, b] : [a])), last = names.pop();
+  return t(r.u ? 'somePages' : 'someVerses')(names.length ? names.join(currentLang() === 'ar' ? '، ' : ', ') + t('andWord') + last : last, xs.length);
+}
+/** The passage without its verses: its surah, or its name. */
+export const shortLabel = r => (r.u ? label(r) : surahName(r.s));
 export const label = r => (r.u === 'page' ? t('readRange')(r.p, r.q) : r.u ? `${t(r.u + 'Word')} ${r.i}` : `${surahName(r.s)} ${ref(r)}`);
 
 const int = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;

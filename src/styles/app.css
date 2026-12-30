@@ -354,6 +354,7 @@ body.chrome-hidden main[data-mode=page] #study{display:none!important}
 .daily-tiles small{font-size:12px;color:#d5e6dd}
 .daily-tiles em{font-style:normal;font-size:13px;line-height:1.3;color:#e6f0ea}
 .daily-tiles em:empty{display:none}
+#dailyVerses::first-letter{text-transform:uppercase}
 .daily-tiles b{font-size:17px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
 .daily-tiles span{font-size:12px;color:#f5dfa0;font-weight:600}
 .daily-tiles progress{-webkit-appearance:none;appearance:none;height:5px;margin:auto 0 1px;border:0;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.22)}
@@ -518,7 +519,8 @@ input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px
 #dailySurah b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #dailySurah span{white-space:nowrap;font-size:12.5px;color:#f5dfa0;font-weight:600}
 .goal.late{border-inline-start-color:#dc2626}
-.goal.late small{color:#b91c1c}
+.goal.late .aim{color:#b91c1c}
+.goal.done{border-inline-start-color:var(--green)}
 .goal{cursor:pointer}
 .goal progress{margin:0;height:6px}
 .goal .row .go,.goal .row .know{flex:1 1 auto}
@@ -543,7 +545,7 @@ button.add{width:100%;min-height:44px;margin-top:4px;border:1px dashed var(--gre
 .goal button.quiet{margin-top:0}
 .goal:not(.surah) button.quiet{background:none;border-color:transparent;color:var(--muted);font-size:13.5px}
 input[type=date]{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:8px;min-height:38px;padding:0 8px;width:100%;min-width:0}
-:root[data-theme="dark"] .goal.late small{color:#fca5a5}
+:root[data-theme="dark"] .goal.late .aim{color:#fca5a5}
 button.quiet{margin-top:12px}
 .wrap-row{flex-wrap:wrap;margin-bottom:10px}
 

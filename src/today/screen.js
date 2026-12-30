@@ -3,7 +3,7 @@ import { $, el } from '../dom.js';
 import { core, surah } from '../data.js';
 import { t } from '../i18n.js';
 import { prefs } from '../state.js';
-import { fillSurahSelect, fillUnits, goalRow, leftText, niceDay, todo, work } from '../memo/dashboard.js';
+import { dayWork, fillSurahSelect, fillUnits, goalRow, niceDay, todo, work } from '../memo/dashboard.js';
 import { tally } from '../parcours/log.js';
 import { label } from '../memo/passage.js';
 import { hifz } from '../memo/store.js';
@@ -85,8 +85,8 @@ function renderReading() {
   if (!any && !editing) openForm('page');
   $('readForm').hidden = !editing; $('readPlan').hidden = editing || !r.set;
   $('surahList').hidden = $('readAdd').hidden = editing; $('readCancel').hidden = !any;
-  $('readBox').classList.toggle('done', r.set && p.done);
-  $('readLeft').textContent = p.done ? t('readDone') : t('readLeft')(p.pages.length - p.count);
+  $('readBox').classList.toggle('done', Boolean(r.set && p.done)); // without a yes or a no, toggle() would change it each time
+  $('readLeft').textContent = p.done ? t('dayDone') : t('readLeft')(p.pages.length - p.count);
   $('readBar').max = p.pages.length; $('readBar').value = p.count;
   $('readState').textContent = [r.u && unitName(r), t('readRange')(p.pages[0], p.to), t('readCount')(p.count, p.pages.length)].filter(Boolean).join(' · ');
   $('readGo').textContent = p.done ? t('readMore')(next) : t('readGo')(next);
@@ -96,8 +96,9 @@ function renderReading() {
 }
 
 function renderMemo() {
-  const list = todo();
-  $('goalLeft').textContent = leftText(list) || (Object.keys(hifz.items).length ? t('memoNothingDue') : t('goalNone'));
+  const list = todo(), memo = dayWork(list);
+  $('goalLeft').closest('.box').classList.toggle('done', list.length > 0 && memo.done);
+  $('goalLeft').textContent = list.length ? memo.text : t(Object.keys(hifz.items).length ? 'memoNothingDue' : 'goalNone');
   $('goalList').replaceChildren(...list.map(([id, r]) => goalRow(id, r)));
 }
 function sayAcquired({ detail: { id, previous, next } }) {

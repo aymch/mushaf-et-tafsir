@@ -101,6 +101,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Règles sans interface (`logic.js`, testé par `tests/logic.mjs`), la position suit la page où le lecteur s'arrête, sans minuteur
   (`track.js`), suivi (`store.js`), notes écrites depuis le tafsir (`journal.js`), rappel local (`reminder.js`, dans
   les réglages). Un passage à mémoriser est un élément de `mushaf-hifz-v1` avec une échéance `by` et ses versets acquis `ok` et hésitants `hes`, retirés quand tout est acquis.
+  L’accueil, le programme et le Hifz montrent d’abord sa part du jour (`src/memo/share.js`, sans interface, testé par `tests/logic.mjs` ; demande de l’auteur : une date lointaine n’a pas sa place en premier dans un programme du jour), la date et le total en petit dessous : ce qui reste, divisé par les jours restants, un verset par jour au moins ; en pages au-delà d’une page, ou « 1 page tous les N jours ». La part ne bouge pas dans la journée (`had` : ce qui était su le matin du jour `on`), un jour manqué se répartit sur les suivants, et une date dépassée laisse encore une semaine (une page par jour), jamais tout d’un coup.
   Une sourate, en entier ou de tel verset à tel verset (`surahs.js`, `journey.surahs`, repérée par `surahKey`) : une fois, chaque vendredi ou chaque jour, sans déplacer la lecture du jour ;
   ouverte par son bouton, elle seule avance (`follow` dans `track.js`).
   « Lecture libre » (onglet Coran, recherche) ne compte jamais et garde sa propre page (`prefs.page`) ; seule la lecture ouverte depuis le quotidien compte.

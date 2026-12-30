@@ -27,8 +27,44 @@ import { SYMBOLS, lettersOf, makeJudge, makeTracker, written } from '../src/memo
 import { mergeMosques } from '../src/prayer/merge.js';
 import { ONLINE } from '../src/tafsirs.js';
 import { active, isoOf, period, rested, streak, summary } from '../src/parcours/rules.js';
+import { runs, share } from '../src/memo/share.js';
 import { MUEZZINS, muezzinOf, voiceFor } from '../src/prayer/voices.js';
 import { RECITERS, RENAMED } from '../src/listen/reciters.js';
+
+// memorisation: the share of the day
+{
+  const seq = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), all = seq(190, 200);
+  const of = (now, had, days, pages, list = all) => { const x = share(list, now, had, days, pages); return [x.today.join(), x.left.join(), x.every]; };
+  assert.deepEqual(of([], [], 8), ['190,191', '190,191', 1], '11 verses in 8 days');
+  assert.deepEqual(of([190], [], 8), ['190,191', '191', 1], 'the share does not move during the day');
+  assert.deepEqual(of([190, 191], [], 8), ['190,191', '', 1], 'done');
+  assert.deepEqual(of([190, 191], [190, 191], 7), ['192,193', '192,193', 1], 'the day after');
+  assert.deepEqual(of([], [], 3), ['190,191,192,193', '190,191,192,193', 1], 'days missed: spread over those left');
+  assert.deepEqual(of([190, 191, 192, 193, 194], [], 8), [seq(190, 194).join(), '', 1], 'further than asked');
+  assert.deepEqual(of(seq(190, 194), seq(190, 194), 7), ['195', '195', 1], 'then less every day');
+  assert.deepEqual(of([195, 199], [], 8), ['195,199', '', 1], 'in another order');
+  assert.deepEqual(of([190], [190, 191], 7), ['191,192', '191,192', 1], 'taken back: to be learned again');
+  assert.deepEqual(of([], [], 1), [all.join(), all.join(), 1], 'the last day: all that is left');
+  assert.deepEqual(of([], [], 0), ['190,191', '190,191', 1], 'date gone by: a week more, not everything at once');
+  assert.deepEqual(of([], [], 30), ['190', '190', 1], 'a verse a day at least');
+  assert.deepEqual(of(all, [190], 5), [seq(191, 200).join(), '', 1], 'all known');
+  assert.deepEqual(of(all, all, 5), ['', '', 1]);
+  // page by page
+  const pages = seq(582, 604);
+  assert.deepEqual(of([], [], 23, true, pages), ['582', '582', 1]);
+  assert.deepEqual(of([], [], 10, true, pages), ['582,583,584', '582,583,584', 1]);
+  assert.deepEqual(of([], [], 8, true, [582, 583, 584]), ['582', '582', 2], 'a page every two days');
+  assert.deepEqual(of([582], [], 8, true, [582, 583, 584]), ['582', '', 2]);
+  assert.deepEqual(of([], [], -3, true, pages), ['582', '582', 1], 'date gone by: a page a day');
+  // from the first day to the last, whatever the length: finished on the day, and never a day with much more than another
+  for (const [n, days] of [[11, 8], [286, 60], [7, 7], [5, 30], [200, 31], [1, 1]]) {
+    const list = seq(1, n), shares = []; let known = [];
+    for (let d = days; d > 0; d--) { const x = share(list, known, known, d); shares.push(x.today.length); known = [...known, ...x.today]; }
+    assert.ok(known.length === n && Math.max(...shares) === Math.ceil(n / days) && shares.every((x, i) => !i || x <= shares[i - 1]), `${n} in ${days} days`);
+  }
+  assert.deepEqual(runs([3, 4, 5, 9, 11, 12]), [[3, 5], [9, 9], [11, 12]]);
+  assert.deepEqual(runs([]), []);
+}
 
 // "Mon bilan": the days in a row and the summaries
 {
