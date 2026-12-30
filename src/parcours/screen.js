@@ -1,4 +1,4 @@
-// "Mon parcours": the flame, and what was read and learned in a week, a month or a year.
+// "Mon bilan": the flame, and what was read and learned in a week, a month or a year.
 import { $, el, icon } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';

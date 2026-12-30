@@ -30,7 +30,7 @@ import { active, flame, isoOf, period, rested, summary } from '../src/parcours/r
 import { MUEZZINS, muezzinOf, voiceFor } from '../src/prayer/voices.js';
 import { RECITERS, RENAMED } from '../src/listen/reciters.js';
 
-// "Mon parcours": the flame and the summaries
+// "Mon bilan": the flame and the summaries
 {
   const days = (...list) => Object.fromEntries(list.map(d => [`2026-12-${String(d).padStart(2, '0')}`, { p: 2 }]));
   const count = (list, today, pause) => flame(days(...list), today, pause).count;

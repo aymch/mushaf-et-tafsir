@@ -43,7 +43,7 @@ Cette aide ne remplace pas un enseignant.
 
 CHAQUE JOUR
 • Votre lecture du jour et votre mémorisation, par page, hizb, juz’ ou versets, à votre rythme, avec un rappel le soir si la lecture n’est pas finie
-• Mon parcours : une flamme pour garder l’habitude, et le bilan de la semaine, du mois et de l’année
+• Mon bilan : une flamme pour garder l’habitude, et vos progrès de la semaine, du mois et de l’année
 • Horaires de prière calculés sur votre téléphone, avec le compte à rebours
 • Adhan à l’heure de la prière, court ou complet, avec le muezzin de votre choix
 • Adhkar du matin, d’après la prière, du soir et du coucher, et tasbih
@@ -104,7 +104,7 @@ LISTEN
 
 EVERY DAY
 • Your daily reading and memorization, by page, hizb, juz’ or verses, at your own pace
-• My journey: a flame to keep the habit, and a summary of the week, the month and the year
+• My progress: a flame to keep the habit, and a summary of the week, the month and the year
 • Prayer times calculated on your phone, with a countdown
 • Adhan at prayer time, short or full, with the muezzin of your choice
 • Adhkar for the morning, after prayer, the evening and bedtime, and a tasbih
@@ -164,7 +164,7 @@ Found a mistake, or have an idea? Write to us: every message helps improve the a
 
 كل يوم
 • وردك اليومي وحفظك، بالصفحة أو الحزب أو الجزء أو الآيات، بالقدر الذي يناسبك
-• مسيرتي: شعلة تعينك على المداومة، وحصيلة الأسبوع والشهر والسنة
+• حصيلتي: شعلة تعينك على المداومة، وما أنجزته في الأسبوع والشهر والسنة
 • مواقيت الصلاة محسوبة على هاتفك، مع العدّ التنازلي
 • الأذان عند دخول وقت الصلاة، قصيرًا أو كاملًا، بصوت المؤذن الذي تختاره
 • أذكار الصباح وبعد الصلاة والمساء والنوم، والمسبحة

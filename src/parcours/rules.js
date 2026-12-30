@@ -1,4 +1,4 @@
-// Pure rules of "Mon parcours": the flame and the summaries (no page, no storage). Tested by tests/logic.mjs.
+// Pure rules of "Mon bilan": the flame and the summaries (no page, no storage). Tested by tests/logic.mjs.
 // days: { 'YYYY-MM-DD': { p, v, h, x } }: pages read, verses learned, memorisation worked on, day of rest (flame paused).
 // p and v can fall below zero when a page or a verse of another day is taken back: they then count for nothing.
 const DAY = 864e5;

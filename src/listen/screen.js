@@ -19,7 +19,7 @@ const reading = () => document.body.dataset.screen === 'read' && !document.query
 
 const LIBRARY = ['wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'tasbih', 'mood', 'names', 'nawawi', 'prophets'];
 let shortcut = ''; // the screen of the library opened from the home screen: back leads there again
-let readFrom = 'home', pathFrom = 'home'; // the reader and "Mon parcours" go back to the screen they were opened from
+let readFrom = 'home', pathFrom = 'home'; // the reader and "Mon bilan" go back to the screen they were opened from
 const above = name => (name === 'home' || name === 'lang' ? null : name === 'read' ? readFrom : name === 'parcours' ? pathFrom : name === 'duas' ? 'dua' : name === 'moods' ? 'mood' : LIBRARY.includes(name) ? 'more' : 'home');
 /** Where the back arrow, or the back button of the phone, leads; null: out of the app. */
 export const up = (name = document.body.dataset.screen) => (name === shortcut ? 'home' : above(name));

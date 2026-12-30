@@ -103,7 +103,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   ouverte par son bouton, elle seule avance (`follow` dans `track.js`).
   « Lecture libre » (onglet Coran, recherche) ne compte jamais et garde sa propre page (`prefs.page`) ; seule la lecture ouverte depuis le quotidien compte.
   `#readMode`, sous l’en-tête du lecteur, dit laquelle est ouverte ; sauter ailleurs dans le mushaf fait passer en lecture libre, avec un bouton pour reprendre.
-- `src/parcours/` : « Mon parcours », la flamme et le bilan par semaine, mois et année (`rules.js` sans interface, `log.js` : pages et versets de chaque jour, `screen.js`). Ouvert par la flamme de la carte « Mon programme du jour » (`#goFlame`) ou en bas du programme (`#todayFlame`).
+- `src/parcours/` : « Mon bilan », la flamme et le bilan par semaine, mois et année (`rules.js` sans interface, `log.js` : pages et versets de chaque jour, `screen.js`). Ouvert par la flamme de la carte « Mon programme du jour » (`#goFlame`) ou en bas du programme (`#todayFlame`).
   Ne compte que ce que compte le programme (lecture du jour, sourates ajoutées, versets acquis ou travaillés), jamais la lecture ni la révision libres ; ce qui est repris (page en arrière, verset décoché) est retiré.
   Ton bienveillant, sans reproche, sans classement ni notification : le jour en cours n’éteint jamais la flamme, un jour manqué par semaine non plus (`SPARED`), et elle peut être mise en pause (maladie, voyage, règles).
 - Flèches « › » et « ‹ » en texte : le navigateur les retourne tout seul en arabe, ne pas ajouter de `scaleX`.
