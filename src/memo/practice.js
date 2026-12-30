@@ -1,5 +1,5 @@
 // Practice on the mushaf page: words of the passage are masked then uncovered.
-import { core, getPage, surahName, verseIndex, wordCut } from '../data.js';
+import { getPage, verseIndex, wordCut } from '../data.js';
 import { $, el } from '../dom.js';
 import { tally } from '../parcours/log.js';
 import { t } from '../i18n.js';
@@ -11,7 +11,7 @@ import { closeEar, dropEar, follow, isListening, openEar, warmEar } from './ear/
 import { byPage, label, pagesOf, partVerses, span, surahsOf } from './passage.js';
 import { hifz, store } from './store.js';
 import { current } from '../reader/leaf.js';
-import { page, setMode, setPage, show } from '../reader/pages.js';
+import { page, setMode, setPage, show, surahsOn } from '../reader/pages.js';
 import { closeTafsir } from '../reader/tafsir.js';
 import { prefs, save } from '../state.js';
 import { leafWrap, stage, toast } from '../ui/elements.js';
@@ -64,7 +64,7 @@ function begin(r, id, level, first) {
   stage.dataset.mode = 'memo';
   $('memoVerses').replaceChildren();
   $('memoMarks').replaceChildren(...(free ? [] : [markButtons()]));
-  $('memoMarks').parentElement.hidden = $('memoRep').hidden = free; $('memoPick').hidden = !free;
+  $('memoMarks').parentElement.hidden = $('memoRep').hidden = $('memoTitle').parentElement.hidden = free; $('memoPick').hidden = !free;
   show(first);
   if (prefs.recites) setTimeout(() => { if (practice) warmEar(); }, 600); // once the page is there
 }
@@ -130,8 +130,13 @@ export function paintMask() {
     w.n.setAttribute('aria-label', t(h ? 'memoWordHidden' : st === 'mis' ? 'memoWordMis' : st === 'err' ? 'memoWordSkip' : 'memoWordVisible'));
   });
   const left = words.filter(isHidden).length, idx = practice.pages.indexOf(current.n);
-  $('memoTitle').textContent = practice.free ? t('revise') : label(r);
-  $('memoSub').textContent = practice.free ? `${t('pageWord')} ${current.n} · ${surahName(core.first[current.n - 1][0])} · ${t('memoMasked')(left)}` : `${t('pageWord')} ${current.n}${practice.pages.length > 1 ? ` (${idx + 1}/${practice.pages.length})` : ''} · ${t('memoMasked')(left)} · ${t('memoReps')(practice.reps)}`;
+  if (practice.free) {
+    const surahs = surahsOn(current.n), at = `${t('pageWord').toLowerCase()} ${current.n}`;
+    $('memoSurahs').textContent = surahs; $('memoPage').textContent = ` · ${at}`;
+    $('memoFree').textContent = `${t('revise')} · ${t('memoMasked')(left)}`;
+    $('memoPick').setAttribute('aria-label', `${surahs}, ${at}. ${t('revisePick')}`);
+  } else $('memoTitle').textContent = label(r);
+  $('memoSub').textContent = practice.free ? '' : `${t('pageWord')} ${current.n}${practice.pages.length > 1 ? ` (${idx + 1}/${practice.pages.length})` : ''} · ${t('memoMasked')(left)} · ${t('memoReps')(practice.reps)}`;
   $('memoNextPage').hidden = $('memoPrevPage').hidden = practice.pages.length < 2;
   $('memoNextPage').disabled = idx >= practice.pages.length - 1;
   $('memoPrevPage').disabled = idx <= 0;

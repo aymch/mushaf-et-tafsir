@@ -528,11 +528,12 @@
 
 <section id="memoBar" class="gutter" hidden aria-label="Séance de mémorisation">
   <button type="button" id="memoGrip" aria-expanded="true" data-i18n-aria="memoGrip" aria-label="Barre de la séance"></button>
-  <div class="mrow">
+  <div class="mrow" id="memoHead">
     <h2><span id="memoTitle"></span><small id="memoSub"></small></h2>
     <button id="memoNextPage" class="narrow" aria-label="Page suivante du passage">‹</button>
+    <!-- free revision: where one is, between the arrows; a touch opens the index, as the title of the reader -->
+    <button type="button" id="memoPick" aria-haspopup="dialog" hidden><span><b><span id="memoSurahs"></span><span id="memoPage"></span></b><small id="memoFree"></small></span><i aria-hidden="true">▾</i></button>
     <button id="memoPrevPage" class="narrow" aria-label="Page précédente du passage">›</button>
-    <button type="button" id="memoPick" class="narrow" data-i18n="revisePick" hidden>Aller à</button>
     <button id="memoListen" class="narrow" data-i18n="listen">Écouter</button>
     <button id="memoMenu" class="narrow" data-i18n="menuBtn">Menu</button>
   </div>

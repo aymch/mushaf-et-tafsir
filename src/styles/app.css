@@ -257,6 +257,24 @@ body.practising header,body.practising footer,body.practising #readMode{display:
 .mrow.acts #memoVoice{flex-basis:100%;min-height:42px;font-size:14.5px;font-weight:600}
 .mrow h2{margin:0;font-size:15px;flex:1;min-width:0}
 @media (max-width:420px){#memoBar>.mrow:has(#memoNextPage:not([hidden])){flex-wrap:wrap}#memoBar>.mrow:has(#memoNextPage:not([hidden])) h2{flex-basis:100%}}
+/* free revision: the place between the two arrows, as in the mushaf (the next page on the left, in every language) */
+#memoHead:has(#memoPick:not([hidden])){direction:ltr}
+#memoPick{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px}
+#memoPick[hidden]{display:none}
+#memoPick>span{min-width:0}
+#memoPick b{display:flex;justify-content:center;font-size:16px;font-weight:600}
+#memoSurahs{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#memoPage{flex:none;white-space:pre}
+#memoPick small{display:block;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#memoPick i{font-style:normal;color:var(--green)}
+#memoPick:not([hidden])~#memoPrevPage,#memoNextPage:has(+#memoPick:not([hidden])){min-width:44px}
+html[dir=rtl] #memoPick{direction:rtl}
+@media (max-width:560px){
+  #memoHead:has(#memoPick:not([hidden])){flex-wrap:wrap;row-gap:5px}
+  #memoHead #memoPick{flex:1 1 calc(100% - 100px)}
+  #memoPick:not([hidden])~:is(#memoListen,#memoMenu){flex:1 1 40%;min-height:36px}
+  html[dir=rtl] #memoPick:not([hidden])~#memoMenu{order:1}html[dir=rtl] #memoPick:not([hidden])~#memoListen{order:2}
+}
 .mrow h2 small{display:block;font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 #memoBar .seg button{flex:1;min-width:0;padding:0 4px;font-size:13px}
 button.primary{background:var(--green);border-color:var(--green);color:var(--on-green)}

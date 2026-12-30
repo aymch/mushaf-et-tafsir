@@ -25,12 +25,13 @@ export function slideTo() {
   const p = +$('slider').value;
   $('slideTo').textContent = `${t('pageWord')} ${p} · ${surahName(core.first[p - 1][0])}`;
 }
+/** The surahs of a page. */
+export const surahsOn = n => core.surahs.map((_, i) => i + 1).filter(s => core.vp[s - 1].includes(n)).map(s => surahName(s)).join(' · ');
 export function chrome() {
   const [s, a] = core.first[page - 1];
   const hz = hizbInfo(s, a);
   const qSym = ['', '¼ ', '½ ', '¾ '][hz.quarter];
-  const here = core.surahs.map((_, i) => i + 1).filter(n => core.vp[n - 1].includes(page));
-  $('navTitle').textContent = here.map(n => surahName(n)).join(' · ');
+  $('navTitle').textContent = surahsOn(page);
   $('navSub').textContent = `${t('pageWord')} ${page} · ${t('juzWord')} ${juzOf(s, a)} · ${qSym}${t('hizbWord')} ${hz.hizb} ▾`;
   $('slider').value = page; slideTo();
   $('next').disabled = page >= 604; $('prev').disabled = page <= 1;

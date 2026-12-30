@@ -260,18 +260,18 @@ const tests = {
   },
   async 'revising freely'() {
     const { page: p, context } = await open({ page: 50 }, { w: 360, h: 740 });
-    const sub = () => text(p, '#memoSub'), start = async () => { await p.click('#hubMemo'); await p.click('#reviseGo'); await p.waitForSelector('#memoBar:not([hidden])'); };
+    const sub = async () => (await text(p, '#memoPick')).replace(/\s+/g, ' '), start = async () => { await p.click('#hubMemo'); await p.click('#reviseGo'); await p.waitForSelector('#memoBar:not([hidden])'); };
     await p.click('#hubMemo'); await p.waitForTimeout(400); await shot(p, 'revise-panel'); check('the panel: nothing cut', sound(await layout(p)), await layout(p)); await p.click('#reviseGo');
-    check('straight to the page, words hidden', await until(async () => await num(p, '.g.hid') > 20) && await text(p, '#memoTitle') === 'Révision libre' && (await sub()).startsWith('Page 50 · Al'), await sub());
+    check('straight to the page, words hidden', await until(async () => await num(p, '.g.hid') > 20) && /^Al.* · page 50 Révision libre · \d+ mots masqués ▾$/.test(await sub()) && !await p.locator('#memoTitle').isVisible(), await sub());
     check('no verse to mark, nothing to count', !await p.locator('#memoMarks').isVisible() && !await p.locator('#memoRep').isVisible()); await p.waitForTimeout(400); await shot(p, 'revise');
     check('nothing cut', sound(await layout(p)), await layout(p));
     const hidden = await num(p, '.g.hid'); await p.click('#memoWord'); check('a word at a time', await num(p, '.g.hid') === hidden - 1);
-    await p.click('#memoNextPage'); check('the next page', await until(async () => (await sub()).startsWith('Page 51')) && await until(async () => await num(p, '.g.hid') > 20), await sub());
-    await p.click('#memoPick'); await p.fill('#go', '18:1'); await p.press('#go', 'Enter'); check('any other from the index', await until(async () => (await sub()).startsWith('Page 293')) && await until(async () => await num(p, '.g.hid') > 20), await sub());
+    await p.click('#memoNextPage'); check('the next page', await until(async () => (await sub()).includes('page 51 ')) && await until(async () => await num(p, '.g.hid') > 20), await sub());
+    await p.click('#memoPick'); await p.fill('#go', '18:1'); await p.press('#go', 'Enter'); check('any other from the index, both surahs named', await until(async () => (await sub()).startsWith('Al-Isra · Al-Kahf · page 293 ')) && await until(async () => await num(p, '.g.hid') > 20), await sub());
     await p.click('#memoMenu'); check('left: home, nothing followed, the reader where it was', await screen(p) === 'home' && !Object.keys((await stored(p, 'hifz'))?.items || {}).length && (await stored(p, 'prefs')).page === 50, (await stored(p, 'prefs')).page);
-    await start(); check('taken up where it was left', await until(async () => (await sub()).startsWith('Page 293')), await sub()); await p.click('#memoMenu');
+    await start(); check('taken up where it was left', await until(async () => (await sub()).includes('page 293 ')), await sub()); await p.click('#memoMenu');
     await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mU', 'page'); await p.click('#addForm .primary'); await p.locator('#goalList .open').first().click();
-    check('a passage keeps its marks', await until(() => p.locator('#memoMarks').isVisible()) && await p.locator('#memoRep').isVisible() && !await p.locator('#memoPick').isVisible()); await context.close();
+    check('a passage keeps its marks', await until(() => p.locator('#memoMarks').isVisible()) && await p.locator('#memoRep').isVisible() && await p.locator('#memoTitle').isVisible() && !await p.locator('#memoPick').isVisible()); await context.close();
   },
   async 'the first opening, once'() {
     const { page: p, context } = await open(null, { permissions: [] });
@@ -684,7 +684,7 @@ const tests = {
     // the second word is said in a muffled way: right, or not heard well, never a mistake
     const first = async () => { const k = await kinds(); return [...(k['v-ok'] || []), ...(k['v-near'] || [])].join(); };
     check('uncovered while reciting', await until(async () => await first() === '111:4,111:4,111:4', 25000), await kinds()); await shot(p, 'recite-1');
-    check('the page turns with the voice', await until(async () => (await text(p, '#memoSub')).includes('604'), 25000), await text(p, '#memoSub'));
+    check('the page turns with the voice', await until(async () => (await text(p, '#memoPick')).includes('604'), 25000), await text(p, '#memoPick'));
     check('the whole surah is right, nothing else is uncovered', await until(async () => (await kinds())['v-ok']?.length === 15, 25000) && await p.evaluate(() => [...document.querySelectorAll('.ln .g:not(.hid)')].every(w => w.dataset.v.startsWith('112:') || !w.querySelector('.wd'))), await kinds()); await shot(p, 'recite-2');
     await p.click('#memoVoice');
     check('stopped, with the count', await until(async () => /1[78] mots justes/.test(await text(p, '#memoHint'))) && (await text(p, '#memoHint')).includes('5 sautés') && await p.getAttribute('#memoVoice', 'aria-pressed') === 'false', await text(p, '#memoHint')); await shot(p, 'recite-3');
@@ -1178,11 +1178,14 @@ for (const [tag, lang, prefs, options] of [
   await context.close();
 };
 
-// three at a time
+// three at a time; then, alone, the one that listens: on a busy computer the browser loses sound before the app gets it
 const queue = Object.entries(tests);
-await Promise.all([1, 2, 3].map(async () => {
-  while (queue.length) { const [name, run] = queue.shift(); try { await run(); } catch (e) { count++; failed.push(`${name} stopped: ${String(e).slice(0, 400)}`); } }
-}));
+const listens = ([name]) => name === 'the words uncover as they are recited', others = queue.filter(x => !listens(x));
+const work = async list => {
+  while (list.length) { const [name, run] = list.shift(); try { await run(); } catch (e) { count++; failed.push(`${name} stopped: ${String(e).slice(0, 400)}`); } }
+};
+await Promise.all([1, 2, 3].map(() => work(others)));
+await work(queue.filter(listens));
 
 console.log(`${count - failed.length}/${count} checks passed`);
 for (const f of failed) console.log('FAIL', f);
