@@ -1,11 +1,13 @@
 // The names of Allah, learnt one after the other, one a day unless the reader wants more: no name belongs to a date.
-// Each with its meaning, the verse or the hadith where it appears, and what the commentary says of it.
+// Each with its meaning, what a book says of it (book.js), and the verse or the hadith where it appears. A name that is not in the book, and
+// the whole list in Arabic: what the commentary of the verse says of it, or the explanation of the hadith.
 import { core, getTafsir } from '../data.js';
 import { $, buzz, el } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
 import { richText } from '../reader/tafsir.js';
 import { prefs, save } from '../state.js';
 import { highlight } from '../ui/elements.js';
+import { fromBook } from './book.js';
 import { EXPLAINED } from './explained.js';
 import { arabic, sourceLink } from './hadiths.js';
 import { FROM_QURAN, NAMES } from './names.js';
@@ -39,8 +41,11 @@ function line(n, i) {
   return [el('span', 'lib-num', i + 1), ...(code === 'ar' ? [] : [names]), ar];
 }
 async function explain(n) {
-  const body = el('div', 'lib-body');
-  body.append(...(n.verse ? (await Promise.all([commentary(n), verses(...n.verse.split(':').map(Number))])).flat() : n.hadith ? await hadith(n.hadith) : [el('p', 'hint', t('nameSunna'))]));
+  const body = el('div', 'lib-body'), book = await fromBook(n.ph);
+  if (book) body.append(...book, ...(n.verse || n.hadith ? [el('h3', '', t(n.verse ? 'nameVerse' : 'nameHadith'))] : []));
+  if (n.verse) body.append(...(await Promise.all([book ? [] : commentary(n), verses(...n.verse.split(':').map(Number))])).flat());
+  else if (n.hadith) body.append(...await hadith(n.hadith));
+  else if (!book) body.append(el('p', 'hint', t('nameSunna')));
   return body;
 }
 function card(n, i) {

@@ -12,7 +12,8 @@ export const STRINGS = {
   fr: {
     moreBtn: 'Bibliothèque',
     namesTitle: 'Les 99 noms d’Allah',
-    namesNote: 'Liste du savant Ibn ‘Uthaymîn : 81 noms tirés du Coran et 18 de la Sunna. D’autres savants en donnent une liste un peu différente. Sens en français : texte d’IslamHouse, sans modification ; l’écriture des noms en lettres latines est celle de l’application. Touchez un nom pour voir le verset ou le hadith où il apparaît, et son explication : le tafsir Al-Mukhtasar ou HadeethEnc, textes non modifiés. Les mots qui parlent du nom sont surlignés.',
+    namesNote: 'Liste du savant Ibn ‘Uthaymîn : 81 noms tirés du Coran et 18 de la Sunna. D’autres savants en donnent une liste un peu différente. Sens en français : texte d’IslamHouse, sans modification ; l’écriture des noms en lettres latines est celle de l’application. Touchez un nom pour voir son explication, puis le verset ou le hadith où il apparaît. Chaque explication dit d’où elle vient.',
+    bookBy: '‘Abdullah ibn Mushabbib al-Qahtani, « Le Compagnon des aimants »', bookAll: 'Lire tout le chapitre', nameVerse: 'Dans le Coran', nameHadith: 'Dans la Sunna',
     namesQuran: 'Tirés du Coran',
     namesSunna: 'Tirés de la Sunna',
     hadithNoTr: 'La source n’a pas encore publié ce hadith en français.',
@@ -613,7 +614,8 @@ export const STRINGS = {
   en: {
     moreBtn: 'Library',
     namesTitle: 'The 99 names of Allah',
-    namesNote: 'List of the scholar Ibn ‘Uthaymin: 81 names from the Quran and 18 from the Sunnah. Other scholars give a slightly different list. Tap a name to see the verse or hadith where it appears, and its explanation: the commentary Al-Mukhtasar or HadeethEnc, texts unchanged. The words about the name are highlighted.',
+    namesNote: 'List of the scholar Ibn ‘Uthaymin: 81 names from the Quran and 18 from the Sunnah. Other scholars give a slightly different list. Tap a name to see its explanation, then the verse or hadith where it appears. Each explanation says where it comes from.',
+    bookBy: '‘Abdullah ibn Mushabbib al-Qahtani, “The Close Companion of His Loving Servants”', bookAll: 'Read the whole chapter', nameVerse: 'In the Quran', nameHadith: 'In the Sunnah',
     namesQuran: 'From the Quran',
     namesSunna: 'From the Sunnah',
     hadithNoTr: 'The source has not published this hadith in English yet.',
@@ -1216,6 +1218,7 @@ export const STRINGS = {
     namesQuran: 'من القرآن',
     namesSunna: 'من السنة',
     hadithNoTr: '',
+    bookBy: 'عبد الله بن مشبب القحطاني، «الله جل جلاله أنيس المحبين»', bookAll: 'قراءة الفصل كاملًا', nameVerse: 'في القرآن', nameHadith: 'في السنة',
     nameSunna: 'اسم من السنة، والحديث غير متوفر في التطبيق بعد.',
     nawawiTitle: 'الأربعون النووية',
     nawawiNote: 'عددها 42 حديثًا. النصوص والشروح من HadeethEnc.com دون تعديل.',

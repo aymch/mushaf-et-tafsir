@@ -218,12 +218,60 @@ https://aymch.github.io/mushaf-et-tafsir/
 
 ---
 
-## 9. Checklist avant la mise en ligne **publique** Google Play
+## 9. Livre sur les noms d’Allah (‘Abdullah ibn Mushabbib al-Qahtani) : à envoyer
+À : `qa.1440.qa@gmail.com` et `ga.1440.ga@gmail.com` (les deux sont imprimées dans le livre, l’une est sans doute une coquille). Copie : `admin@islamhouse.com`.
+Sans réponse après quelques jours : WhatsApp 00966 56 457 0117, numéro donné dans le livre.
+
+```text
+الموضوع: طلب الإذن بنشر شرح أسماء الله الحسنى من كتابكم «الله جل جلاله أنيس المحبين» في تطبيق مجاني
+
+فضيلة الدكتور عبد الله بن مشبب بن مسفر القحطاني   حفظه الله
+
+السلام عليكم ورحمة الله وبركاته، وبعد:
+
+أسأل الله أن يجزيكم خيرًا على كتابكم «الله جل جلاله أنيس المحبين»، وقد اطلعت على ترجمتيه الفرنسية والإنجليزية المنشورتين في موقع دار الإسلام (IslamHouse.com).
+
+أعمل على تطبيق للهواتف باسم «الخليل» (Al-Khalil) لقراءة القرآن الكريم وحفظه، وفيه قسم لتعلّم أسماء الله الحسنى. والتطبيق مجاني وبلا إعلانات، وهو الآن في مرحلة التجربة، وأنوي نشره في متجري Google Play وApp Store.
+
+وقد أذنتم في مقدمة الكتاب بطباعته بشروط، ولم يُذكر فيها النشر في التطبيقات، ولذلك أستأذنكم في عرض شرح الأسماء من الترجمتين الفرنسية والإنجليزية داخل التطبيق، مع الالتزام بما يلي:
+- أن يبقى التطبيق مجانيًا وبلا إعلانات.
+- ألا يُزاد في نص الكتاب ولا يُنقص منه ولا يُعاد صوغه.
+- أن يُذكر اسمكم وعنوان الكتاب ورابط صفحته في موقع دار الإسلام مع كل شرح.
+
+وطريقة العرض كما يلي: يظهر تحت كل اسم المقطع الذي يبيّن معناه، ثم زر يفتح الفصل كاملًا. ولا تُعرض مقدمات الكتاب ولا فصول الأسماء التي ليست في قائمة التطبيق (وهي قائمة الشيخ ابن عثيمين رحمه الله). أما الآيات فتُعرض بنص المصحف الموجود في التطبيق.
+
+وللأمانة، وجدت أثناء العمل ملاحظات أعرضها عليكم:
+1. في الترجمة الفرنسية، صفحة 459، في فصل اسم «السيد»، وردت في حق الله تعالى عبارة: « Le Tyran, Celui qui est parfait dans Sa tyrannie »، وكلمة (Tyran) في الفرنسية تعني الطاغية الظالم. وقد حجبتُ هذا الفصل بالفرنسية إلى أن توجهوني بما ترونه.
+2. في ثمانية مواضع طُبعت آية غير الآية المترجمة تحتها، فعرضتُ في التطبيق الآية المترجمة: الفرنسية ص 35 و45 و405 و481، والإنجليزية ص 39 و41 و52 و363.
+3. في بعض المواضع أرقام آيات غير صحيحة، تركتها كما هي، ويمكنني أن أرسل إليكم قائمة بها.
+4. حذفتُ حروفًا عربية مفردة وقعت خطأً داخل بعض الجمل الفرنسية، ولم أغيّر شيئًا آخر.
+
+وهذه الشروح موجودة الآن في النسخة التجريبية، فإن لم تأذنوا بذلك حذفتها قبل النشر في المتجرين.
+
+وأرجو منكم كذلك، إن تيسر، ملفات الكتاب بصيغة Word، ولا سيما النسخة العربية، ليستفيد منها قراء التطبيق بالعربية.
+
+ويمكنكم الاطلاع على التطبيق هنا:
+https://aymch.github.io/mushaf-et-tafsir/
+
+ويكفيني منكم رد مكتوب بالموافقة، مع ما ترونه من شروط.
+
+وجزاكم الله خيرًا ونفع بعلمكم.
+
+أيمن
+```
+
+Numéros de versets à signaler s’il les demande, édition française : p. 29 (21:23 pour 21:22), p. 82 (16:36 pour 16:32), p. 133 (24:63 pour 24:22),
+p. 214 et 215 (51:15 et 51:16 pour 41:15 et 41:16), p. 269 (65:3 pour 65:1), p. 328 (2:168 pour 2:268), p. 375 (8:129 pour 9:129), p. 418 (8:51 pour 9:51).
+
+---
+
+## 10. Checklist avant la mise en ligne **publique** Google Play
 - [x] Crédits et liens cliquables ajoutés dans `Réglages → Sources des textes` (QuranEnc, Tanzil, KFGQPC, CC BY 4.0, Apache 2.0, MIT `adhan`, Islamic Network, mp3quran.net).
 - [x] Politique de confidentialité en ligne (`https://aymch.github.io/mushaf-et-tafsir/privacy.html`).
 - [x] Accord écrit du **Centre Tafsir** pour *Al-Mukhtasar* FR/EN.
 - [ ] Version officielle de l'édition anglaise d'*Al-Mukhtasar* et réponse sur les points signalés (79:21, « ( ) »).
 - [x] Accord écrit d'**IslamHouse** pour la liste des 99 noms.
+- [ ] Accord écrit de l’**auteur du livre sur les noms d’Allah** (point 9), sinon le retirer (`docs/DROITS.md`).
 - [ ] Vérifier avant chaque version si IslamHouse a corrigé le nom n° 15.
 - [ ] Correction de **HadeethEnc** pour le hadith 4709, puis relancer `node scripts/build_library.mjs`.
 - [ ] Accord écrit du **Complexe du Roi Fahd** pour les polices, y compris l'épaississement à l'écran (sinon : `--heavy:0` dans `app.css`).

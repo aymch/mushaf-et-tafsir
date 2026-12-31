@@ -206,16 +206,29 @@ const tests = {
     }
   },
   async 'names of Allah explained'() {
-    for (const [lang, first, by] of [['fr', 'Le Dernier', 'Mukhtasar'], ['en', 'the Last', 'Mukhtasar'], ['ar', 'الآخر', 'الملك فهد|Fahd|Roi Fahd']]) {
-      const { page: p, context } = await open({ lang, prayerCity: 'paris' });
-      await p.click('#hubMore'); await p.click('[data-more=names]');
-      const card = p.locator('.lib-name').nth(6), last = p.locator('.lib-name').nth(81), gentle = p.locator('.lib-name').nth(86);
-      await card.locator('summary').click(); await card.locator('mark').waitFor();
-      check(`${lang}: the verse, the commentary, the words on the name`, (await card.locator('mark').innerText()).toLowerCase().includes(first.toLowerCase()) && new RegExp(by).test(await card.locator('.lib-body').innerText()) && await card.locator('.ar').count() === 1, await card.innerText());
-      await last.locator('summary').click(); await last.locator('h3').waitFor(); check(`${lang}: a name from the Sunnah`, (await last.locator('.lib-text').count()) >= 2, await last.innerText());
-      await gentle.locator('summary').click(); await gentle.locator('.lib-body .dua-ar').waitFor();
-      check(`${lang}: a hadith the source has not translated`, (await gentle.innerText()).includes('pas encore publié') === (lang === 'fr'), await gentle.innerText());
-      await context.close();
+    const { page: p, context } = await open({ lang: 'fr', prayerCity: 'paris' }, { w: 360 }), card = name => p.locator(`.lib-name[data-name="${name}"]`);
+    const openCard = async name => { await card(name).locator('summary').click(); await card(name).locator('.lib-body').waitFor(); return (await card(name).innerText()).replaceAll('\u00a0', ' '); };
+    await p.click('#hubMore'); await p.click('[data-more=names]');
+    const last = await openCard('Al-Âkhir');
+    check('the meaning from the book, its author, then the verse', last.includes('Il est le Dernier : Celui après Lequel il n’y a rien.'.replace('’', "'")) && /al-Qahtani.*IslamHouse/s.test(last) && last.includes('Dans le Coran') && await card('Al-Âkhir').locator('.ar').count() === 1 && !await card('Al-Âkhir').locator('mark').count(), last);
+    const quoted = await openCard('Al-Hayy'); check('a verse quoted in part, with what goes on', quoted.includes('…') && await card('Al-Hayy').locator('.book-ar .g').count() === 5, quoted);
+    await card('Al-Hayy').scrollIntoViewIfNeeded(); await shot(p, 'name-book');
+    await card('Al-Hayy').locator('button.quiet').click(); await p.waitForSelector('#thinkBody h3');
+    check('the whole chapter, its title, its author at the end', (await text(p, '#thinkTitle')).startsWith('Le Vivant') && await num(p, '#thinkBody > p, #thinkBody > h3, #thinkBody > .book-ar') === 63 && await p.locator('#thinkBody > :last-child a').getAttribute('href') === 'https://islamhouse.com/fr/books/2838747/', await num(p, '#thinkBody > *'));
+    const drawn = () => num(p, '#thinkBody .book-ar .ar'), some = await until(drawn) && await drawn(); await shot(p, 'name-chapter');
+    for (let i = 0; i < 40 && await num(p, '#thinkBody .book-ar:empty'); i++) { await p.$eval('#thinkBody', b => b.querySelector('.book-ar:empty')?.scrollIntoView()); await p.waitForTimeout(120); }
+    check('its verses are drawn on the way', await num(p, '#thinkBody .book-ar:empty') === 0 && some < await drawn(), [some, await drawn()]);
+    await p.click('#thinkDlg [data-close]'); check('back to the list', await screen(p) === 'names' && await p.$eval('#thinkDlg', d => !d.open));
+    const sunna = await openCard('Al-Jamîl'); check('a name from the Sunnah: the book, then the hadith', sunna.indexOf('IslamHouse') < sunna.indexOf('Dans la Sunna') && sunna.includes('HadeethEnc'), sunna);
+    const alone = await openCard('Al-Mannân'); check('a name that had no explanation', alone.includes('Notre Seigneur') && !alone.includes('pas encore') && !alone.includes('Dans '), alone);
+    const master = await openCard('As-Sayyid'); check('a chapter left out: HadeethEnc, as before', master.includes('HadeethEnc') && !master.includes('IslamHouse'), master);
+    const absent = await openCard('Al-Hafiyy'); check('a name the book does not have: the commentary, its words highlighted', absent.includes('Mukhtasar') && await card('Al-Hafiyy').locator('mark').count() === 1, absent);
+    await context.close();
+    for (const [lang, name, says, by] of [['en', 'Al-Âkhir', 'He is the Last, after Whom there will be nothing.', /IslamHouse/], ['en', 'Al-Witr', '', /HadeethEnc/], ['ar', 'Al-Âkhir', 'الآخر', /الملك فهد|Fahd|Roi Fahd/]]) {
+      const { page: q, context: other } = await open({ lang, prayerCity: 'paris' }), box = q.locator(`.lib-name[data-name="${name}"]`);
+      await q.click('#hubMore'); await q.click('[data-more=names]'); await box.locator('summary').click(); await box.locator('.lib-body').waitFor();
+      const said = await box.innerText(); check(`${lang}, ${name}`, said.includes(says) && by.test(said) && (await box.locator('.book').count() === 1) === (says[0] === 'H') && !said.includes('undefined'), said);
+      await other.close();
     }
   },
   async 'moving about'() {
@@ -747,7 +760,7 @@ const tests = {
     const { page: p, context } = await open({ prayerCity: 'paris', weather: false }, { w: 360, hour: 10, day: 28 });
     const now = () => text(p, '#nameNow .lib-names b'), left = () => text(p, '#goNamesN'), learn = () => p.click('#nameNow .primary');
     check('none yet', await left() === '0/99' && (await text(p, '#goNames')).includes('Apprendre les noms d’Allah'), await left());
-    await p.click('#goNames'); check('the first one, with its explanation', await now() === 'Allâh' && await until(async () => await num(p, '#nameNow .lib-tafsir') === 1 && await num(p, '#nameNow .lib-body .ar') === 1), await text(p, '#nameNow'));
+    await p.click('#goNames'); check('the first one, with its explanation', await now() === 'Allâh' && await until(async () => await num(p, '#nameNow .book') === 1 && await num(p, '#nameNow .lib-body .ar') === 1), await text(p, '#nameNow'));
     check('the button without scrolling', await p.$eval('#nameNow .primary', b => b.getBoundingClientRect().bottom < innerHeight - 90)); await shot(p, 'name-to-learn');
     await learn(); check('learnt: the next one tomorrow', (await text(p, '#nameNow')).includes('demain') && await now() === 'Allâh' && (await text(p, '#nameNow .name-head')).includes('1 sur 99'), await text(p, '#nameNow'));
     check('ticked in the list', await p.locator('.lib-name.known').count() === 1); await shot(p, 'name-learnt');

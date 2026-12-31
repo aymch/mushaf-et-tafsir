@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { FROM_QURAN, NAMES } from '../src/library/names.js';
 import { EXPLAINED } from '../src/library/explained.js';
+import { CHAPTERS, opening } from '../src/library/book-map.js';
 import { brotliDecompressSync, gunzipSync, gzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 import { evenings, finish, isFriday, moveSurah, moveTo, newDay, newReading, newSurah, portion, surahDay, surahDue, upgrade } from '../src/today/logic.js';
@@ -362,12 +363,51 @@ import { pack } from '../scripts/pack.mjs';
   assert.equal(new Set(NAMES.map(n => n.ph)).size, 99); // the names learnt are kept by it
   assert.ok(NAMES.every((n, i) => Boolean(n.verse) === (i < FROM_QURAN || n.ph === 'Ar-Rabb')));
   assert.deepEqual(Object.keys(EXPLAINED), NAMES.filter(n => n.verse).map(n => n.ph));
+  // the book: the right chapter for each name, and paragraphs that stand on their own
+  const latin = s => s.normalize('NFD').toLowerCase().replace(/zh/g, 'dh').replace(/\p{M}|[^a-z -]/gu, '').replace(/(.)\1/g, '$1');
+  const books = Object.fromEntries(['fr', 'en'].map(l => [l, JSON.parse(readFileSync(new URL(`../src/library/data/book.${l}.json`, import.meta.url)))]));
+  assert.deepEqual(NAMES.map(n => n.ph).filter(ph => !CHAPTERS[ph]), ['Al-Hafiyy']);
+  for (const [ph, [chapter]] of Object.entries(CHAPTERS)) {
+    assert.ok(NAMES.some(n => n.ph === ph), ph);
+    const title = books.en[chapter]?.t; // the English titles give the names in Latin letters
+    if (title) assert.ok(latin(title).replace(/ /g, '').includes(latin(ph).replace(/^[a-z]+-/, '').slice(0, 5)), `${ph}: ${title}`);
+    else assert.ok(['At-Tayyib', 'Al-Witr'].includes(ph), ph);
+  }
+  for (const [lang, book] of Object.entries(books)) {
+    const used = new Set();
+    for (const ph of Object.keys(CHAPTERS)) {
+      const at = opening(ph, lang);
+      if (!at) { assert.ok((lang === 'fr' ? ['As-Sayyid'] : ['At-Tayyib', 'Al-Witr']).includes(ph), `${ph}, ${lang}`); continue; }
+      const blocks = book[at[0]].b; used.add(String(at[0]));
+      for (const [from, to] of at[1]) {
+        const run = blocks.slice(from, to + 1), text = run.map(b => b[0] === 'a' ? '' : b[1]).join(' ');
+        assert.ok(run.length === to - from + 1 && run.every(b => b[0] !== 'h') && text.length > 40 && !/:\s*$/.test(text) && run.at(-1)[0] === 'p', `${ph}, ${lang}: ${text}`);
+        assert.ok(!text.startsWith('<v>'), `${ph}, ${lang}: a verse without what leads to it`);
+      }
+    }
+    assert.deepEqual(Object.keys(book).filter(i => !used.has(i)), [], `${lang}: chapters nobody can open`);
+    for (const { t: title, b } of Object.values(book)) for (const x of b) {
+      if (x[0] === 'a') assert.ok(x.length === 6 && x.slice(1).every(Number.isInteger), title);
+      else assert.ok(!/[\u0600-\u06ff\ue000-\uf8ff]|<(?!\/?[vd]>)|Le Tyran,/.test(x[1]), `${title}: ${x[1].slice(0, 200)}`);
+    }
+  }
   const dir = new URL('../public/data/p/', import.meta.url), words = {};
   // consonants only, without the letters written differently in the mushaf
   const bare = s => s.replace(/[^\u0628-\u063A\u0641-\u0648\u064A]/g, '').replace(/[ىي]$/, '').replace(/^ل(?=.)/, '');
   if (existsSync(dir)) {
     for (const f of readdirSync(dir)) for (const d of JSON.parse(readFileSync(new URL(f, dir)))) for (const l of d.l) if (l[0] === 't') for (const [s, a, , w] of l[1]) (words[`${s}:${a}`] ??= []).push(w);
     for (const n of NAMES.filter(n => n.verse)) assert.ok(words[n.verse]?.some(w => bare(w).includes(bare(n.ar.replace('ؤُو', 'و')))), `${n.ph} is not in ${n.verse}`);
+    // the verses quoted in the book exist, from the first word to the last, and carry the number printed with their translation (its misprints apart)
+    for (const [lang, book] of Object.entries(books)) {
+      let same = 0, all = 0;
+      for (const { b } of Object.values(book)) b.forEach((x, i) => {
+        if (x[0] !== 'a') return;
+        const [, s, from, first, to, last] = x, printed = /\[[^\][]*?(\d+)[^\d\][]*\]/.exec(String(b[i + 1]?.[1]).replace(/<\/?[vd]>/g, ''));
+        assert.ok(words[`${s}:${from}`]?.[first] && words[`${s}:${to}`]?.[last] && (from < to || first <= last), x.join());
+        if (printed) { all++; if (new RegExp(`\\b(${from}|${to})\\b`).test(printed[0])) same++; }
+      });
+      assert.ok(all > 850 && all - same < 16, `${lang}: ${same} of ${all}`);
+    }
     // the words highlighted in the commentary of that verse are there, letter for letter
     ['mukhtasar-fr', 'mukhtasar-en', 'muyassar'].forEach((id, i) => {
       const own = new URL(`../public/data/f/${id}/`, import.meta.url);
