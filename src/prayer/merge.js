@@ -11,17 +11,18 @@ const words = name => (name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, 
 /**
  * The mosques within `radius` km of a point, the nearest first. lists: the most reliable source first, its place and its name are kept.
  * The same one: within 100 m, or within 400 m with a word of its name in common (the sources do not put it on the same spot).
+ * Also further away, with the same name, if its place is a guess (`guess`: in the list of the app, an address that is only a town):
+ * the Great Mosque of Paris was shown twice, 5 km apart.
  */
 export function mergeMosques(lists, lat, lng, radius) {
   const out = [];
   for (const m of lists.flat()) {
     const km = kmBetween(lat, lng, m.lat, m.lng);
-    if (km > radius) continue;
-    const own = words(m.name);
-    const same = out.find(x => { const d = kmBetween(x.lat, x.lng, m.lat, m.lng); return d <= .1 || (d <= .4 && own.some(w => x.words.includes(w))); });
+    const own = words(m.name), guess = m.guess && own.length > 0;
+    const same = out.find(x => { const d = kmBetween(x.lat, x.lng, m.lat, m.lng); return d <= .1 || (d <= .4 && own.some(w => x.words.includes(w))) || (guess && !x.guess && d <= 6 && own.every(w => x.words.includes(w))); });
     if (!same) { out.push({ ...m, km, words: own }); continue; }
     if (!same.name) { same.name = m.name; same.words = own; }
     same.address ||= m.address;
   }
-  return out.sort((a, b) => a.km - b.km).map(({ name, address, lat: y, lng: x, km }) => ({ name, address, lat: y, lng: x, km }));
+  return out.filter(m => m.km <= radius).sort((a, b) => a.km - b.km).map(({ name, address, lat: y, lng: x, km }) => ({ name, address, lat: y, lng: x, km }));
 }

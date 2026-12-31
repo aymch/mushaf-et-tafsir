@@ -528,6 +528,12 @@ import { pack } from '../scripts/pack.mjs';
   assert.deepEqual(all.map(m => m.name), ['Mosquée Bilal', 'Mosquée Sahaba', 'Mosquée de Créteil', 'Mosquée Al-Hidaya', 'Mosquée Al-Ihsan'], 'the nearest first; a missing name is filled in; near one another but not the same name: two mosques');
   assert.equal(all.at(-1).address, '8 boulevard de Friedberg');
   assert.equal(mergeMosques([osm, own], 48.77, 2.52, 2).length, 1);
+  // the same one again, with nothing but its town for an address: its place is a guess; a real address, or another name, is another mosque
+  const great = [{ name: 'Grande Mosquée de Paris', lat: 48.842, lng: 2.3555 }], guess = { name: 'La Grande Mosquee De Paris', lat: 48.8799, lng: 2.387, address: 'Paris', guess: true };
+  assert.equal(mergeMosques([great, [guess]], 48.85, 2.35, 10).length, 1);
+  assert.equal(mergeMosques([great, [{ ...guess, address: '3 rue des Lilas, 75019 Paris', guess: false }]], 48.85, 2.35, 10).length, 2);
+  assert.equal(mergeMosques([great, [{ ...guess, name: 'Mosquée Bilal' }]], 48.85, 2.35, 10).length, 2);
+  assert.equal(mergeMosques([[...great, { ...great[0], lat: 48.88 }]], 48.85, 2.35, 10).length, 2); // OpenStreetMap knows where its own are
 }
 
 // Brussels: the times of the calendars published there, in winter and in summer

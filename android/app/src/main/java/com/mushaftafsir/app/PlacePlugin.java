@@ -36,7 +36,6 @@ import java.util.Set;
 public class PlacePlugin extends Plugin {
 
     static final String PLACE = "place";
-    private static final long FRESH = 30 * 60 * 1000L; // a position known for less than that is the answer
     private static final long PATIENCE = 20 * 1000L;
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -79,10 +78,12 @@ public class PlacePlugin extends Plugin {
         private final PluginCall call;
         private final LocationManager phone = (LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE);
         private final Runnable giveUp = this::giveUp;
+        private final long fresh; // a position known for less than that is the answer
         private Location last = null;
 
         Search(PluginCall call) {
             this.call = call;
+            this.fresh = call.getInt("minutes", 30) * 60 * 1000L;
         }
 
         void start() {
@@ -103,7 +104,7 @@ public class PlacePlugin extends Plugin {
                     // this source gives precise positions only (before Android 12), or is not there: the others are enough
                 }
             }
-            if (last != null && age(last) < FRESH) onLocationChanged(last);
+            if (last != null && age(last) < fresh) onLocationChanged(last);
             else if (asked) main.postDelayed(giveUp, PATIENCE);
             else if (last != null) onLocationChanged(last);
             else {
@@ -134,7 +135,7 @@ public class PlacePlugin extends Plugin {
         public void onLocationChanged(Location at) {
             if (!searches.contains(this)) return; // already answered
             end();
-            call.resolve(new JSObject().put("lat", at.getLatitude()).put("lng", at.getLongitude()));
+            call.resolve(new JSObject().put("lat", at.getLatitude()).put("lng", at.getLongitude()).put("accuracy", at.getAccuracy()));
         }
 
         // before Android 11 these three have no body of their own: without them the app would stop

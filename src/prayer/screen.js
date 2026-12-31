@@ -21,6 +21,9 @@ import { muezzinOf, voiceFor } from './voices.js';
 
 let mosqueRadius = 5;
 let mosqueCache = { key: '', items: null };
+// Where the phone is now, for the distances: { lat, lng, accuracy }. The place of the prayers (prefs.prayerGps) only follows from 5 km on.
+let here = null, askedAt = 0; // askedAt: the last answer of the phone, found or not
+const exact = p => p?.accuracy <= 250;
 
 let activeTab = 'times';
 export const setPrayerTab = id => { activeTab = id; }; // before the screen is opened
@@ -331,7 +334,7 @@ function renderTimes(host) {
 function renderMosques(host, force = false) {
   clearInterval(tickTimer);
   stopCompass();
-  const loc = activeCoords();
+  const town = activeCoords(), loc = town.isGps && here ? { ...town, lat: here.lat, lng: here.lng } : town, sharp = !town.isGps || exact(here);
   const cacheKey = `${loc.lat.toFixed(3)},${loc.lng.toFixed(3)}:${mosqueRadius}`;
   const frag = document.createDocumentFragment();
 
@@ -355,7 +358,7 @@ function renderMosques(host, force = false) {
 
   const state = el('p', 'hint'), listWrap = el('div', 'pr-mosque-list');
   state.setAttribute('role', 'status');
-  frag.append(state, listWrap, missingMosque(loc), el('p', 'hint pr-osm-credit', t('prOsmCredit')));
+  frag.append(state, el('p', 'hint pr-from', t(town.isGps ? sharp ? 'prFromHere' : 'prFromNear' : 'prFromTown')(town.label)), listWrap, missingMosque(loc), el('p', 'hint pr-osm-credit', t('prOsmCredit')));
   host.replaceChildren(frag);
 
   const paint = (items, how) => {
@@ -364,7 +367,7 @@ function renderMosques(host, force = false) {
     state.textContent = how === 'wait' ? t('statusLoading') : how === 'offline' ? t(items.length ? 'prMosquesPart' : 'prMosquesErr') : items.length ? t('prMosquesFound')(items.length, mosqueRadius) : t('prMosquesEmpty')(mosqueRadius);
     listWrap.replaceChildren(...items.slice(0, 60).map(m => {
       const card = el('article', 'box pr-mosque-card'), head = el('div', 'row');
-      head.append(el('b', '', m.name || t('prMosqueUnnamed')), el('span', 'pr-dist-badge', formatDist(m.km)));
+      head.append(el('b', '', m.name || t('prMosqueUnnamed')), el('span', 'pr-dist-badge', formatDist(m.km, sharp)));
       card.append(head);
       if (m.address) card.append(el('p', 'hint', m.address));
       card.append(outLink(t('prMosqueRoute'), `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}`));
@@ -373,6 +376,17 @@ function renderMosques(host, force = false) {
   };
   if (!force && mosqueCache.key === cacheKey && mosqueCache.items) paint(mosqueCache.items, 'done');
   else findMosques(loc.lat, loc.lng, mosqueRadius, paint);
+  if (town.isGps) whereNow(town, host, force);
+}
+// The place saved may be a few kilometres and a few days old: the phone is asked again, and the list redrawn if that changes anything.
+async function whereNow(town, host, force) {
+  if (!force && Date.now() - askedAt < 60000) return;
+  const from = here ?? town, now = await locate(1).catch(e => { console.warn('place', e); return null; });
+  askedAt = Date.now();
+  if (!now) return;
+  here = now;
+  if (distanceKm(now.lat, now.lng, town.lat, town.lng) >= 5) { await setPosition(now); return; }
+  if (host.isConnected && document.body.dataset.screen === 'prayer' && activeTab === 'mosques' && (from === town || exact(from) !== exact(now) || distanceKm(now.lat, now.lng, from.lat, from.lng) > .05)) renderMosques(host);
 }
 function outLink(text, href) {
   const a = el('a', 'pr-route-btn', text);
@@ -383,7 +397,7 @@ function outLink(text, href) {
 function missingMosque(loc) {
   const box = el('article', 'box pr-missing'), row = el('div', 'row wrap-row');
   row.append(outLink(t('prMissingMaps'), `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${t('prMissingQuery')} ${loc.label}`)}`),
-    outLink(t('prMissingAdd'), `https://www.openstreetmap.org/note/new#map=15/${loc.lat.toFixed(3)}/${loc.lng.toFixed(3)}`));
+    outLink(t('prMissingAdd'), `https://www.openstreetmap.org/note/new#map=15/${loc.lat.toFixed(2)}/${loc.lng.toFixed(2)}`));
   box.append(el('b', '', t('prMissing')), el('p', 'hint', t('prMissingText')), row);
   return box;
 }

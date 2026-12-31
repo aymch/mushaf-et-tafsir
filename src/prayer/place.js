@@ -17,11 +17,11 @@ export async function townNear(lat, lng) {
 
 const Place = registerPlugin('Place'); // PlacePlugin.java
 const onAndroid = () => Capacitor.getPlatform() === 'android';
-/** The position. Fails with a code: 'DENIED', 'OFF' (location switched off on the phone, Android only) or 'TIMEOUT'. */
-export const locate = () => onAndroid() ? Place.find() : new Promise((done, fail) => {
+/** The position, { lat, lng, accuracy } in metres, known for `minutes` at most. Fails with a code: 'DENIED', 'OFF' (location switched off on the phone, Android only) or 'TIMEOUT'. */
+export const locate = (minutes = 30) => onAndroid() ? Place.find({ minutes }) : new Promise((done, fail) => {
   const say = code => fail(Object.assign(new Error('no position'), { code }));
   if (!navigator.geolocation) { say('DENIED'); return; }
-  navigator.geolocation.getCurrentPosition(p => done({ lat: p.coords.latitude, lng: p.coords.longitude }), e => say(e.code === 1 ? 'DENIED' : 'TIMEOUT'), { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+  navigator.geolocation.getCurrentPosition(p => done({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }), e => say(e.code === 1 ? 'DENIED' : 'TIMEOUT'), { enableHighAccuracy: false, timeout: 15000, maximumAge: Math.min(10, minutes) * 60000 });
 });
 /** Opens the settings of the phone where this can be put right; false where the app cannot. */
 export const openPlaceSettings = why => onAndroid() && (Place.settings({ why }).catch(e => console.warn(e)), true);

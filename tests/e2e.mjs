@@ -494,6 +494,18 @@ const tests = {
     check('a missing one can be looked for and reported', await p.$$eval('.pr-missing a', l => l.map(a => a.href).join()).then(h => h.includes('google.com/maps/search') && h.includes('openstreetmap.org/note')));
     const l = await layout(p); check('fits', sound(l), l);
     await context.close();
+    // the distances start from where the phone is, not from the place saved for the prayers, here 3 km away
+    const near = { elements: [{ type: 'node', id: 1, lat: 48.776, lon: 2.523, tags: { name: 'Mosquée du test' } }] }, saved = { lat: 48.796, lng: 2.523, town: { cc: 'FR', name: 'Créteil' } };
+    for (const [accuracy, far, says] of [[2000, '< 1 km', 'approximative'], [20, '780 m', 'depuis votre position. Google']]) {
+      const { page: q, context: app } = await open({ prayerGps: saved }, { w: 360, h: 740, android: { display: 'denied', place: { lat: 48.769, lng: 2.523, accuracy } } }), asked = [];
+      await app.route('**/api/interpreter', r => { asked.push(decodeURIComponent(r.request().postData())); return r.fulfill({ json: near }); });
+      await q.click('#homeMosques'); const badge = () => q.locator('.pr-mosque-card', { hasText: 'Mosquée du test' }).locator('.pr-dist-badge').innerText().catch(() => '');
+      check(`from where the phone is, to ${accuracy} m`, await until(async () => await badge() === far) && (await text(q, '.pr-from')).includes(says), [await badge(), await text(q, '.pr-from')]);
+      check('sent to a kilometre or so only', asked.length > 0 && asked.every(a => /around:6000,48\.(77|80),2\.52\)/.test(a)), asked); const m = await layout(q); check('it fits', sound(m), m); await shot(q, `mosques-${accuracy}`);
+      await app.close();
+    }
+    const { page: c, context: town } = await open({ prayerCity: 'paris' }); await c.click('#homeMosques');
+    check('a town chosen: from its centre, and it says so', (await text(c, '.pr-from')).includes('depuis le centre de Paris (FR)'), await text(c, '.pr-from')); await town.close();
   },
   async 'travelling, or saying no'() {
     const { page: p, context } = await open({ prayerGps: { lat: 48.8566, lng: 2.3522 } }, { geolocation: { latitude: 50.467, longitude: 4.867 }, permissions: ['geolocation'] });

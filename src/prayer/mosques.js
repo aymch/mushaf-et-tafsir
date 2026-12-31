@@ -10,7 +10,9 @@ const ENDPOINTS = [
   'https://overpass.private.coffee/api/interpreter',
 ];
 
-export function formatDist(km) {
+/** sharp: false when the place of the user is only known to a kilometre or two; then whole kilometres, no more than what is known. */
+export function formatDist(km, sharp = true) {
+  if (!sharp) return km < 1 ? '< 1 km' : `${Math.round(km)} km`;
   if (km < 1) return `${Math.max(50, Math.round(km * 100) * 10)} m`;
   return `${km.toFixed(1).replace('.', ',')} km`;
 }
@@ -22,7 +24,7 @@ async function known(lat, lng, radius) {
   const rows = (await Promise.all([...names].filter(n => TILES[n]).map(n => TILES[n]()))).flat();
   return rows.map(r => {
     const [name, y, x, address] = r.split('|');
-    return { name, lat: y / 1e4, lng: x / 1e4, address };
+    return { name, lat: y / 1e4, lng: x / 1e4, address, guess: !address.includes(',') };
   }).filter(m => Math.abs(m.lat - lat) <= dLat && Math.abs(m.lng - lng) <= dLng);
 }
 
@@ -49,7 +51,8 @@ function ask(query) {
   })).finally(() => { clearTimeout(over); all.abort(); });
 }
 async function openStreetMap(lat, lng, radius) {
-  const around = `(around:${Math.round(radius * 1000)},${lat},${lng})`;
+  // the exact place stays on the phone: it is sent to a kilometre or so, and the circle is wider by as much
+  const around = `(around:${(radius + 1) * 1000},${lat.toFixed(2)},${lng.toFixed(2)})`;
   // no small limit: the answer is not sorted by distance, the nearest ones could be left out
   const query = `[out:json][timeout:20];(nwr["amenity"="place_of_worship"]["religion"="muslim"]${around};nwr["building"="mosque"]${around};);out center tags 3000;`;
   const { elements = [] } = await ask(query);

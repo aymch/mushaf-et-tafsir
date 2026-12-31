@@ -46,7 +46,7 @@ Fiche : textes de `docs/FICHE_STORE.md`, images du dossier `store/`. Catégorie 
 |---|---|---|---|---|---|
 | Position approximative | Oui | Oui | Non | Non, facultative | Fonctionnement de l'app |
 
-- **Position** : envoyée à OpenStreetMap dans l'onglet « Mosquées », et, arrondie à 10 km environ, à MET Norway pour la météo de l'accueil (à l'ouverture, réglage « Accueil selon la météo » pour l'arrêter). Ce second envoi se fait sans geste de l'utilisateur : la collecte et le partage sont à déclarer.
+- **Position** : envoyée, arrondie à 1 km environ, à OpenStreetMap dans l'onglet « Mosquées », et, arrondie à 10 km environ, à MET Norway pour la météo de l'accueil (à l'ouverture, réglage « Accueil selon la météo » pour l'arrêter). Ce second envoi se fait sans geste de l'utilisateur : la collecte et le partage sont à déclarer.
 - **Voix** : rien à déclarer. « Réciter » analyse le son sur le téléphone, sans l'enregistrer ni l'envoyer ; Google ne demande de déclarer que ce qui quitte l'appareil. Si ce formulaire a déjà été rempli avec « Enregistrements vocaux », retirer cette ligne une fois cette version publiée.
 - Notes, réglages et progression restent sur le téléphone : rien à déclarer.
 
