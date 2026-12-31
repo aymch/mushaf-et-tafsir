@@ -13,6 +13,7 @@ import { isFriday, portion } from '../today/logic.js';
 import { readNow } from '../today/screen.js';
 import { reading, surahs, today, unitName } from '../today/store.js';
 import { KAHF, readSurah, surahsLine } from '../today/surahs.js';
+import { wireCalendar } from './calendar.js';
 import { civilDate, hijriDate } from './date.js';
 import { paintHero, wireHero } from './hero.js';
 import { FRIDAY_HADITH } from './friday.js';
@@ -45,7 +46,8 @@ function chooseLang(code) {
 function paintDaily() {
   if (!core || document.body.dataset.screen !== 'home') return;
   const now = new Date(), days = [civilDate(now, currentLang()), hijriDate(now, currentLang())].filter(Boolean);
-  if ($('homeDate').textContent !== days.join('')) $('homeDate').replaceChildren(...days.map(d => el('span', '', d)));
+  if ($('homeDate').textContent !== days.join('')) $('homeDate').replaceChildren(...(days[1] ? [icon('date')] : []), ...days.map(d => el('span', '', d)));
+  $('homeDate').disabled = !days[1]; // no calendar where the phone does not know the Hijri one
   const r = reading(), p = portion(r), list = todo();
   $('dailyPage').textContent = !r.set ? t('resumeStart') : r.u ? unitName(r, true) : `${t('pageWord')} ${r.at}`;
   $('dailyPlace').textContent = r.set ? surahName(core.first[r.at - 1][0]) : '';
@@ -147,6 +149,7 @@ function openReader(p = prefs.page) {
 
 export function wireHome() {
   wireHero(() => { paintDaily(); paintCard(); });
+  wireCalendar();
   $('dailyOpen').onclick = $('dailyMemo').onclick = () => showScreen('today');
   $('dailyRead').onclick = () => (reading().set ? readNow() : showScreen('today'));
   $('dailySurah').onclick = () => { surahsLine()?.open(); };

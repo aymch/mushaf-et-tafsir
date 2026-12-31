@@ -11,7 +11,7 @@ import { isTown } from '../src/prayer/cities.js';
 import { findTowns, readTowns } from '../src/prayer/towns.js';
 import { splitColours } from '../src/reader/colourfont.js';
 import { FIRST, LAST, colourFont } from './colourfont.mjs';
-import { civilDate, hijriDate, threeDays, whiteDays } from '../src/home/date.js';
+import { civilDate, coming, dayKind, hijriDate, monthPage, threeDays, weekDays, whiteDays } from '../src/home/date.js';
 import { SKY_VERSES, TIMED, VERSES, slot } from '../src/home/verses.js';
 import { hoursOf, skyAt } from '../src/home/weather.js';
 import { countdown, coverOf, partOfDay } from '../src/home/sky.js';
@@ -427,9 +427,9 @@ import { RECITERS, RENAMED } from '../src/listen/reciters.js';
 // both calendars: known days of the Umm al-Qura calendar
 {
   const on = (...d) => new Date(...d, 12);
-  assert.equal(hijriDate(on(2025, 2, 1), 'fr'), '1 ramadan 1446');
+  assert.equal(hijriDate(on(2025, 2, 1), 'fr'), '1er ramadan 1446');
   assert.equal(hijriDate(on(2025, 5, 6), 'en'), '10 Dhu al-hijjah 1446');
-  assert.equal(hijriDate(on(2025, 5, 26), 'fr'), '1 mouharram 1447');
+  assert.equal(hijriDate(on(2025, 5, 26), 'fr'), '1er mouharram 1447');
   assert.match(hijriDate(on(2025, 2, 1), 'ar'), /^\S+ رمضان \S+$/);
   // the white days: seen from the 11th to the 14th, neither in Ramadan nor in dhu al-hijjah
   for (let i = 0; i < 400; i++) {
@@ -438,6 +438,28 @@ import { RECITERS, RENAMED } from '../src/listen/reciters.js';
   }
   assert.equal(threeDays(whiteDays(on(2027, 0, 20)), 'fr'), 'Jeudi 21 – samedi 23 janvier');
   assert.equal(civilDate(on(2026, 11, 25), 'fr'), 'Vendredi 25 décembre');
+  assert.deepEqual([civilDate(on(2027, 0, 1), 'fr'), civilDate(on(2027, 0, 1), 'en'), civilDate(on(2027, 0, 21), 'fr')], ['Vendredi 1er janvier', 'Friday 1 January', 'Jeudi 21 janvier']);
+  // the calendar: known days, then every month of three years
+  const kinds = { '2025-3-1': 'ramadan', '2025-3-29': 'ramadan', '2025-3-30': 'fitr', '2025-6-5': 'arafa', '2025-6-6': 'adha', '2025-7-5': 'ashura', '2025-6-9': '' };
+  for (const [d, kind] of Object.entries(kinds)) { const [y, m, n] = d.split('-').map(Number); assert.equal(dayKind(on(y, m - 1, n)), kind, d); }
+  const page = (y, m, lang = 'fr') => monthPage(y, m, lang), told = p => p.events.map(e => `${e.kind} ${e.when}`.replace(/\s*–\s*/g, '-'));
+  const dec = page(2026, 11), feb = page(2027, 1);
+  assert.deepEqual([dec.title, dec.lunar, dec.days.length, dec.blank, dec.days[30].lunar, told(dec)], ['Décembre 2026', 'joumada ath-thania – rajab 1448', 31, 1, '22', ['white 22-24 décembre']]);
+  assert.deepEqual([feb.title, feb.lunar, feb.blank, feb.days.filter(d => d.kind).length, told(feb)], ['Février 2027', 'cha‘bane – ramadan 1448', 0, 21, ['ramadan 8 février-8 mars']]);
+  assert.deepEqual(told(page(2027, 2)), ['ramadan 8 février-8 mars', 'fitr 9 mars', 'white 21-23 mars'], 'whole even when it began the month before');
+  assert.deepEqual([page(2027, 5).lunar, told(page(2027, 5))], ['dhou al-hijja 1448 – mouharram 1449', ['ashura 15 juin', 'white 18-20 juin']]);
+  assert.equal(page(2026, 11, 'ar').blank, 2, 'from Sunday in Arabic'); assert.deepEqual([weekDays('fr'), weekDays('en')[0], weekDays('ar')[0]], [['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'], 'Mon', 'الأحد']);
+  for (let i = 0; i < 36; i++) {
+    const p = page(2026, i), days = p.days, y = days[0].date;
+    assert.equal(days.length, new Date(y.getFullYear(), y.getMonth() + 1, 0).getDate()); assert.equal((p.blank + 1) % 7, y.getDay(), p.title);
+    days.forEach((d, j) => { assert.match(hijriDate(d.date, 'en'), new RegExp(`^${d.lunar} `)); assert.ok(!j || +d.lunar === +days[j - 1].lunar + 1 || (d.lunar === '1' && +days[j - 1].lunar >= 29), p.title); });
+    assert.ok(p.events.length <= 3 && days.every(d => !d.kind || p.events.some(e => e.kind === d.kind && e.from <= d.date && e.to >= d.date)), p.title);
+    if (p.events.some(e => e.kind === 'adha')) assert.ok(days.every(d => d.kind !== 'white' || !/hijja/.test(hijriDate(d.date, 'fr'))), 'the 13th of dhu al-hijjah is not fasted');
+  }
+  const soon = (...d) => coming(on(...d), 'fr').map(x => `${x.kind} ${x.when} ${x.left}`);
+  assert.deepEqual(soon(2026, 11, 31), ['ramadan 8 février dans 39 jours', 'fitr 9 mars dans 68 jours', 'adha 16 mai dans 136 jours']);
+  assert.deepEqual(soon(2027, 2, 8).slice(0, 2), ['fitr 9 mars demain', 'adha 16 mai dans 69 jours'], 'in Ramadan, the feast comes first');
+  assert.equal(soon(2027, 2, 9)[0], 'fitr 9 mars aujourd’hui'); assert.equal(soon(2027, 2, 9).length, 3);
 }
 
 // the opening screen: same drawing and colour in the page and on the phones

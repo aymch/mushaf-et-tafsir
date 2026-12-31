@@ -38,6 +38,7 @@
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11" stroke-width="2"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.5 12 4.2l8.5 7.3M6 9.8v9.7h12V9.8"/><path style="stroke:var(--gold)" d="M10 19.5v-5h4v5"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/></symbol>
+  <symbol id="i-date" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path style="stroke:var(--gold)" d="M3.5 10h17M8 2.8v4M16 2.8v4"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21c4.5-4.8 6.5-7.9 6.5-10.8a6.5 6.5 0 0 0-13 0C5.5 13.1 7.5 16.2 12 21Z"/><circle style="stroke:var(--gold)" cx="12" cy="10.2" r="2.3"/></symbol>
 </svg>
 <!-- plus -->
@@ -114,7 +115,7 @@
       <div class="home-top">
         <div>
           <h1 data-i18n="homeTitle">As-salamu ‘alaykum</h1>
-          <p id="homeDate"></p>
+          <button type="button" id="homeDate" aria-haspopup="dialog"></button>
         </div>
         <button type="button" id="homeSet" class="round" aria-haspopup="dialog" data-i18n-aria="settings" aria-label="Réglages"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></button>
       </div>
@@ -291,6 +292,24 @@
 <dialog id="thinkDlg" class="tall" aria-labelledby="thinkTitle">
   <div class="dhead"><div class="row"><h2 id="thinkTitle"></h2><button type="button" class="round" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
   <div class="dbody lib-body" id="thinkBody"></div>
+</dialog>
+
+<dialog id="calDlg" aria-labelledby="calName">
+  <div class="dhead"><div class="row"><h2 id="calName" data-i18n="calendar">Calendrier</h2><button type="button" id="calToday" data-i18n="calToday" hidden>Aujourd’hui</button><button type="button" class="round" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+  <div class="dbody">
+    <div id="calMove">
+      <div class="cal-top">
+        <button type="button" id="calPrev" data-i18n-aria="calPrev" aria-label="Mois précédent">‹</button>
+        <div aria-live="polite"><b id="calMonth"></b><small id="calLunar"></small></div>
+        <button type="button" id="calNext" data-i18n-aria="calNext" aria-label="Mois suivant">›</button>
+      </div>
+      <table aria-labelledby="calMonth"><thead><tr id="calDays"></tr></thead><tbody id="calCells"></tbody></table>
+    </div>
+    <ul id="calKey"></ul>
+    <h3 data-i18n="calSoon">À venir</h3>
+    <div id="calSoon"></div>
+    <p class="cal-note" data-i18n="calNote">Calendrier d’Arabie saoudite (Umm al-Qura), à un jour près selon l’observation de la lune.</p>
+  </div>
 </dialog>
 
 <dialog id="noteDlg" aria-label="Note">

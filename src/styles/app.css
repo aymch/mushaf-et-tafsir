@@ -341,7 +341,10 @@ body.chrome-hidden main[data-mode=page] #study{display:none!important}
 #home .home-wrap{width:100%;flex:1 0 auto;margin:auto;display:flex;flex-direction:column;justify-content:flex-start;--gap:clamp(8px,2vh,18px);gap:var(--gap);padding:0}
 .home-top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex:0 0 auto}
 #home .home-top h1{margin:0;font-size:clamp(18px,4.8vw,22px);line-height:1.2}
-#homeDate{display:flex;flex-wrap:wrap;gap:0 10px;margin:0;font-size:12.5px;line-height:1.35;color:var(--muted)}
+#homeDate{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 7px;min-height:0;margin:0;padding:0;border:0;background:none;font-size:12.5px;line-height:1.35;color:var(--muted);text-align:start}
+#homeDate:disabled{opacity:1}
+#homeDate::after{content:"";position:absolute;inset:-18px 0 -10px} /* easier to touch than it looks */
+#homeDate .ico{width:14px;height:14px;margin-inline-end:-3px;stroke-width:2;--gold:#fbe7ae}
 #homeDate span{white-space:nowrap}
 #homeDate span+span{color:var(--green);font-weight:600}
 .daily{flex:0 0 auto;padding:10px;border-radius:18px;background:linear-gradient(155deg,#0c5c48,#083c2f);color:#fff;box-shadow:0 6px 18px rgba(4,38,30,.18)}
@@ -913,11 +916,12 @@ html[dir=rtl] #homeNext b{direction:ltr;text-align:right}
 .hs-stars i{position:absolute;border-radius:50%;background:#fcf0c8;opacity:.8}
 :root:is([data-part=night],[data-part=dawn]):is([data-cover=clear],[data-cover=some]) .hs-stars{display:block}
 [data-part=dawn] .hs-stars{opacity:.45}
+/* the sun and the moon stay under the line of the date, which may be long */
 .hs-sun,.hs-moon,.hs-cloud,.hs-fog,.hs-fall,.hs-bolt{display:none}
-:root:is([data-cover=clear],[data-cover=some]) .hs-sun{display:block;inset-inline-start:67%;top:16%;width:34px;height:34px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 0 9px rgba(255,233,168,.18),0 0 34px 14px rgba(255,233,168,.35)}
+:root:is([data-cover=clear],[data-cover=some]) .hs-sun{display:block;inset-inline-start:67%;top:31%;width:34px;height:34px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 0 9px rgba(255,233,168,.18),0 0 34px 14px rgba(255,233,168,.35)}
 :root:is([data-part=dawn],[data-part=dusk]) .hs-sun{inset-inline-start:52%;top:auto;bottom:38px;width:42px;height:42px;background:#ffd58a}
 :root[data-part=night] .hs-sun{display:none}
-:root[data-part=night]:is([data-cover=clear],[data-cover=some]) .hs-moon{display:block;inset-inline-start:65%;top:13%;width:34px;height:34px;fill:#fbeec2;filter:drop-shadow(0 0 9px rgba(251,238,194,.55))}
+:root[data-part=night]:is([data-cover=clear],[data-cover=some]) .hs-moon{display:block;inset-inline-start:65%;top:29%;width:34px;height:34px;fill:#fbeec2;filter:drop-shadow(0 0 9px rgba(251,238,194,.55))}
 .hs-cloud{fill:var(--cloud);opacity:var(--veil)}
 .c1{inset-inline-start:56%;top:25%;width:78px}.c2{inset-inline-start:86%;top:32%;width:60px}.c3{inset-inline-start:36%;top:-6%;width:120px}.c4{inset-inline-start:46%;top:43%;width:62px}
 :root:not([data-cover=clear]) .hs-cloud:is(.c1,.c2){display:block}
@@ -1039,3 +1043,36 @@ html[dir=rtl] .hs-fall{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.3) 
 .pc-col i{width:100%;max-width:22px;min-height:3px;border-radius:4px 4px 0 0;background:var(--bar)}
 .pc-col.on>div{background:var(--soft)}
 .pc-col small{height:18px;font-size:11px;line-height:18px;color:var(--muted);white-space:nowrap}
+
+/* the calendar in both calendars: always as tall, so that its arrows do not move from one month to the next */
+#calDlg{height:min(92%,694px);max-height:92%}
+@media (min-width:900px){#calDlg{width:440px}}
+#calDlg .dbody{flex:1;display:flex;flex-direction:column;padding-top:0}
+#calDlg .dbody>*{flex:0 0 auto}
+#calToday{min-height:34px;border-radius:999px;color:var(--green);font-weight:600;font-size:14px}
+#calMove{touch-action:pan-y}
+#calDlg .row{min-height:36px}
+.cal-top{display:flex;align-items:flex-start;gap:2px}
+.cal-top div{flex:1;min-width:0;text-align:center;line-height:1.25}
+.cal-top b{display:block;font-size:18px}
+.cal-top small{display:block;font-size:13px;font-weight:600;color:var(--gilt)}
+.cal-top button{flex:0 0 auto;width:44px;min-height:44px;padding:0;border-radius:50%;color:var(--green);font-size:22px;line-height:1}
+#calMove table{width:100%;margin-top:6px;table-layout:fixed;border-spacing:3px}
+#calDays th{padding:0;font-size:12px;font-weight:400;color:var(--muted);overflow:hidden}
+#calCells td{height:45px;padding:0;border-radius:11px;text-align:center;font-size:16px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
+#calCells small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+#calDlg .gold{background:color-mix(in srgb,var(--gold) 20%,var(--surface))}
+#calDlg .feast{box-shadow:inset 0 0 0 2px var(--gold)}
+#calCells .gold small{font-weight:700;color:var(--gilt)}
+#calCells [aria-current]{background:var(--green);color:var(--on-green)}
+#calCells [aria-current] small{color:inherit}
+#calDlg #calKey{list-style:none;margin:6px 3px 0;padding:0}
+#calDlg #calKey li{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;line-height:1.55;color:var(--ink)}
+#calKey i{flex:0 0 auto;width:14px;height:14px;border-radius:5px}
+#calDlg h3{margin:9px 0 0;padding-top:8px;border-top:1px solid var(--rule)}
+#calSoon button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:38px;padding:0;background:none;text-align:start}
+#calSoon b{margin-inline-end:3px;font-weight:600}
+#calSoon small{font-size:13px;color:var(--muted)}
+#calSoon em{font-style:normal;font-size:13px;font-weight:600;color:var(--green);white-space:nowrap}
+#calSoon em::after{content:" ›"}
+#calDlg .cal-note{margin:auto 0 0;padding-top:8px;font-size:12px;line-height:1.35}

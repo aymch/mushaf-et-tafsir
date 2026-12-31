@@ -162,6 +162,49 @@ const tests = {
     check('leaves too when the data cannot be read', await until(async () => !await num(q, '#splash')));
     await broken.close();
   },
+  async 'the calendar opened from the date'() {
+    for (const [w, h] of [[360, 760], [360, 640], [320, 568], [1280, 800]]) {
+      const { page: p, context } = await open({ prayerCity: 'paris' }, { w, h, hour: 10, day: 31 }), at = `${w} × ${h}`;
+      await p.click('#homeDate'); await p.waitForTimeout(350);
+      check(`${at}: this month, in both calendars`, await text(p, '#calMonth') === 'Décembre 2026' && await text(p, '#calLunar') === 'joumada ath-thania – rajab 1448' && (await text(p, '#calCells [aria-current]')).replace(/\s+/g, ' ') === '31 22', await text(p, '#calDlg'));
+      const all = await p.evaluate(() => { const place = () => { const r = document.querySelector('#calNext').getBoundingClientRect(), b = document.querySelector('#calDlg .dbody'); return { at: [r.x, r.y].map(Math.round).join(), wide: b.scrollWidth - b.clientWidth, cut: [...document.querySelectorAll('#calDays th, #calMonth, #calLunar, #calSoon button')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent), over: b.scrollHeight - b.clientHeight }; }, seen = [place()]; for (let i = 0; i < 14; i++) { document.querySelector('#calNext').click(); seen.push(place()); } return seen; });
+      check(`${at}: the arrows stay under the finger, nothing is cut`, new Set(all.map(x => x.at)).size === 1 && all.every(x => x.wide <= 0 && !x.cut.length) && (h < 760 || all.every(x => x.over <= 0)), all);
+      await context.close();
+    }
+    const { page: p, context } = await open({ prayerCity: 'paris' }, { w: 360, h: 760, hour: 10, day: 31 });
+    const key = async () => (await p.locator('#calKey li').allInnerTexts()).map(x => x.replace(/\s+/g, ' ')), month = () => text(p, '#calMonth');
+    check('a drawing beside the date, which says that it opens', await p.locator('#homeDate .ico').isVisible() && await p.getAttribute('#homeDate', 'aria-haspopup') === 'dialog');
+    check('the finger has room', await p.evaluate(() => { const r = document.querySelector('#homeDate').getBoundingClientRect(), hit = y => document.elementFromPoint(r.x + 20, y)?.closest('#homeDate'); let n = 0; for (let y = r.y - 30; y < r.bottom + 30; y++) n += Boolean(hit(y)); return n; }) >= 40);
+    await p.click('#homeDate');
+    check('the white days in gold, and named', (await p.locator('#calCells .gold').allInnerTexts()).map(x => parseInt(x, 10)).join() === '22,23,24' && (await key()).join() === 'Jours blancs : 22–24 décembre', await key());
+    check('what is coming, and in how long', (await p.locator('#calSoon button').allInnerTexts()).map(x => x.replace(/\s+/g, ' ')).join('|').startsWith('Ramadan vers le 8 février dans 39 jours|Aïd al-Fitr vers le 9 mars dans 68 jours|Aïd al-Adha vers le 16 mai dans 136 jours'), await text(p, '#calSoon'));
+    check('it says that a day more or less is possible', (await text(p, '#calDlg .cal-note')).includes('à un jour près'));
+    check('no way back needed yet', !await p.locator('#calToday').isVisible());
+    await p.click('#calNext'); await p.click('#calNext');
+    check('Ramadan', await month() === 'Février 2027' && await num(p, '#calCells .gold') === 21 && /^Ramadan : 8 février\s?–\s?8 mars$/.test((await key()).join()), await key());
+    await p.click('#calNext');
+    check('the feast stands out from Ramadan', (await text(p, '#calCells .feast')).startsWith('9') && await num(p, '#calKey li') === 3, await key());
+    await p.click('#calToday');
+    check('back to this month', await month() === 'Décembre 2026' && !await p.locator('#calToday').isVisible());
+    await p.click('#calPrev'); check('the month before', await month() === 'Novembre 2026');
+    await p.click('#calSoon button:nth-child(3)');
+    check('a tap on a feast shows its month', await month() === 'Mai 2027' && (await p.locator('#calCells .feast').allInnerTexts()).map(x => parseInt(x, 10)).join() === '15,16', await text(p, '#calCells'));
+    const swipe = d => p.evaluate(d => { const z = document.querySelector('#calCells'), send = (type, x) => { const t = new Touch({ identifier: 1, target: z, clientX: x, clientY: 400 }); z.dispatchEvent(new TouchEvent(type, { touches: type === 'touchend' ? [] : [t], changedTouches: [t], bubbles: true })); }; send('touchstart', 180); send('touchend', 180 + d); }, d);
+    await swipe(-120); const next = await month(); await swipe(120); await swipe(120);
+    check('the finger turns the months', next === 'Juin 2027' && await month() === 'Avril 2027', [next, await month()]);
+    await p.click('#calDlg [data-close]'); await p.click('#homeDate');
+    check('opens again on this month', await month() === 'Décembre 2026');
+    await context.close();
+    for (const [lang, title, soon, first] of [['en', 'December 2026', 'Eid al-Fitr', 'Mon'], ['ar', 'ديسمبر', 'عيد الفطر', 'الأحد']]) {
+      const { page: q, context: other } = await open({ lang, prayerCity: 'paris' }, { w: 360, h: 760, hour: 10, day: 31 });
+      await q.click('#homeDate'); await q.waitForTimeout(350);
+      const day = await q.evaluate(() => { const x = [...document.querySelectorAll('#calDays th')].map(n => n.getBoundingClientRect().x); return x[0] > x[6]; });
+      check(`${lang}: its names, in the direction of the writing`, (await text(q, '#calMonth')).startsWith(title) && (await text(q, '#calSoon')).includes(soon) && await text(q, '#calDays th:first-child') === first && day === (lang === 'ar'), await text(q, '#calDlg'));
+      await q.click('#calNext'); await q.click('#calNext');
+      check(`${lang}: nothing is cut`, await q.evaluate(() => { const b = document.querySelector('#calDlg .dbody'); return b.scrollWidth <= b.clientWidth && b.scrollHeight <= b.clientHeight && [...document.querySelectorAll('#calDays th, #calSoon button')].every(x => x.scrollWidth <= x.clientWidth + 1); }));
+      await other.close();
+    }
+  },
   async 'names of Allah explained'() {
     for (const [lang, first, by] of [['fr', 'Le Dernier', 'Mukhtasar'], ['en', 'the Last', 'Mukhtasar'], ['ar', 'الآخر', 'الملك فهد|Fahd|Roi Fahd']]) {
       const { page: p, context } = await open({ lang, prayerCity: 'paris' });
