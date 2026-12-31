@@ -2,9 +2,8 @@
 // No meaning is written here: each one is a piece of the translation shown with the verse (Hamidullah, Saheeh International), between { }, with
 // enough of the words around it to be found. Checked by tests/logic.mjs, letter for letter; the numbers too (scripts/words.mjs).
 // kind: small words, or nouns and verbs. kin: words whose meanings could be taken for one another, never offered together in a question.
-// n: how many times in the Quran, all its forms together. Then the verses: [verse, which word of it, in French, in English]; the first one gives the meaning asked.
+// n: how many times in the Quran, all its forms together; used to choose the words, never shown, for it depends on the forms put together. Then the verses: [verse, which word of it, in French, in English]; the first one gives the meaning asked.
 const w = (id, kind, kin, n, ...verses) => ({ id, kind, kin, n, verses: verses.map(([k, at, fr, en]) => ({ k, at, fr, en })) });
-export const TOTAL = 77433; // words of the Quran, as the pages of the app cut them
 export const WORDS = [
   w('rabb', 'word', 'god', 964, ['1:2', 2, 'Allah, {Seigneur} de', '{Lord} of the worlds']),
   w('nas', 'word', 'people', 241, ['114:1', 3, 'Seigneur des {hommes}', 'Lord of {mankind}']),

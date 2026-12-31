@@ -35,5 +35,3 @@ export function others(word, words, lang, known, random = Math.random) {
   }
   return out;
 }
-/** Share of the words of the Quran that the known ones make, all their forms together. */
-export const share = (known, words, total) => words.reduce((n, x) => n + (known.includes(x.id) ? x.n : 0), 0) / total;

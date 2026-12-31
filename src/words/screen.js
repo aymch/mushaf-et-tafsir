@@ -8,8 +8,8 @@ import { showScreen } from '../listen/screen.js';
 import { translation } from '../reader/study.js';
 import { read, write } from '../storage.js';
 import { arabicBlock, fail, highlight, wordNodes } from '../ui/elements.js';
-import { TOTAL, WORDS } from './list.js';
-import { alreadyKnown, answered, due, fresh, learnt, meaning, newToday, others, PACES, share, toLearn, wait } from './rules.js';
+import { WORDS } from './list.js';
+import { alreadyKnown, answered, due, fresh, learnt, meaning, newToday, others, PACES, toLearn, wait } from './rules.js';
 
 const KEY = 'mushaf-words-v1', IDS = WORDS.map(x => x.id), TR = { fr: 'fr1', en: 'en1' };
 let words = fresh();
@@ -66,7 +66,7 @@ async function draw(make) { // only the last one asked for is shown
 /** The word, large, with its meaning in a verse; several verses when it has several meanings. */
 async function lesson(word, i = 0) {
   const v = word.verses[i], [big, box] = await Promise.all([arabicWord(v, 'w-ar'), verseBox(v)]), top = el('div', 'w-word');
-  top.append(big, el('b', '', meaning(v[lang()])), el('small', '', t('wordsTimes')(Math.max(10, Math.round(word.n / 10) * 10))));
+  top.append(big, el('b', '', meaning(v[lang()])));
   if (word.verses.length > 1) {
     const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', t('wordsSenses'));
     top.classList.add('less');
@@ -125,7 +125,7 @@ function ask(word, kind) {
 function finish() {
   draw(async () => {
     const n = known().length, top = el('div', 'w-word w-end'), rest = Math.min(words.pace, WORDS.length - n);
-    top.append(el('b', '', t('wordsDone')), el('p', '', t('wordsSum')(n, percent())), el('small', '', t(rest ? 'wordsTomorrow' : 'wordsAll')));
+    top.append(el('b', '', t('wordsDone')), el('p', '', t('wordsSum')(n)), el('small', '', t(rest ? 'wordsTomorrow' : 'wordsAll')));
     return [[top], [...(rest ? [button('', t('wordsMore')(rest), () => start(rest))] : []), button('primary', t('btnDone'), () => $('wordDlg').close())]];
   });
 }
@@ -139,7 +139,6 @@ function start(more = 0) {
 }
 
 /* ---------- the screen, the button of the home screen ---------- */
-const percent = () => Math.max(1, Math.round(share(known(), WORDS, TOTAL) * 100));
 let seen = null;
 function rows() {
   seen?.disconnect();
@@ -165,7 +164,6 @@ function paint() {
   const news = toLearn(words, IDS, now).length, old = dueNow().length, rest = Math.min(words.pace, WORDS.length - n), go = $('wordsGo');
   $('wordsN').textContent = n || WORDS.length;
   $('wordsWhat').textContent = n ? t('wordsKnown')(n) : t('wordsFew');
-  $('wordsShare').textContent = t('wordsShare')(n ? percent() : Math.round(share(IDS, WORDS, TOTAL) * 100));
   go.hidden = !news && !old;
   go.textContent = t('wordsGo')(news, old, n > 0);
   $('wordsOk').hidden = !go.hidden; $('wordsOk').textContent = t(rest ? 'wordsTomorrow' : 'wordsAll');

@@ -32,8 +32,8 @@ import { active, isoOf, period, rested, streak, summary } from '../src/parcours/
 import { runs, share } from '../src/memo/share.js';
 import { MUEZZINS, muezzinOf, voiceFor } from '../src/prayer/voices.js';
 import { RECITERS, RENAMED } from '../src/listen/reciters.js';
-import { TOTAL, WORDS } from '../src/words/list.js';
-import { STEPS, alreadyKnown, answered, due, fresh, learnt, meaning, newToday, others, toLearn, share as known, wait } from '../src/words/rules.js';
+import { WORDS } from '../src/words/list.js';
+import { STEPS, alreadyKnown, answered, due, fresh, learnt, meaning, newToday, others, toLearn, wait } from '../src/words/rules.js';
 import { FORMS, count, isForm } from '../scripts/words.mjs';
 import { pack } from '../scripts/pack.mjs';
 
@@ -413,7 +413,7 @@ import { pack } from '../scripts/pack.mjs';
   rmSync(box, { recursive: true });
 }
 
-// words of the Quran: each one in its verse, its meaning in the two translations letter for letter, and the numbers shown
+// words of the Quran: each one in its verse, its meaning in the two translations letter for letter, and how often it comes
 {
   const ids = WORDS.map(w => w.id), at = f => new URL(`../public/data/${f}`, import.meta.url);
   assert.equal(new Set(ids).size, 100); assert.deepEqual(ids, Object.keys(FORMS));
@@ -421,7 +421,7 @@ import { pack } from '../scripts/pack.mjs';
   if (existsSync(at('core.json'))) {
     const { total, verses, counts, twice } = count(at('').pathname.replace(/\/$/, '').replace(/^\/([A-Z]:)/, '$1')), core = JSON.parse(readFileSync(at('core.json'))), tr = { fr: JSON.parse(readFileSync(at('t/fr1.json'))), en: JSON.parse(readFileSync(at('t/en1.json'))) };
     const rank = k => { const [s, a] = k.split(':').map(Number); return core.vp.slice(0, s - 1).reduce((n, v) => n + v.length, 0) + a - 1; };
-    assert.equal(total, TOTAL); assert.deepEqual(twice, []);
+    assert.deepEqual(twice, []); assert.ok(WORDS.reduce((n, w) => n + w.n, 0) > total * .46);
     for (const w of WORDS) {
       assert.equal(w.n, counts[w.id], w.id);
       for (const v of w.verses) {
@@ -430,7 +430,6 @@ import { pack } from '../scripts/pack.mjs';
       }
     }
   }
-  assert.ok(known(ids, WORDS, TOTAL) > .46 && known(ids, WORDS, TOTAL) < .47); assert.equal(known([], WORDS, TOTAL), 0);
   // three other meanings for each question, never one that could be right too
   for (const w of WORDS) for (const lang of ['fr', 'en']) for (const seen of [[], ids.slice(0, 5), ids]) {
     const list = others(w, WORDS, lang, seen), said = [w, ...list].map(x => meaning(x.verses[0][lang]).toLowerCase());

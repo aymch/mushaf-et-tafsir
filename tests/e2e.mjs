@@ -773,7 +773,7 @@ const tests = {
       const answer = async right => { await p.waitForSelector('.w-choices button:not(:disabled)'); await p.locator(right ? '.w-choices [data-ok]' : '.w-choices button:not([data-ok])').first().click(); };
       const kept = async () => (await stored(p, 'words')) || { known: {} };
       check(`words ${lang} none yet, home without scrolling`, await left() === '0/5' && sound(await layout(p)) && await p.$eval('#home', h => h.scrollHeight <= h.clientHeight + 1), await layout(p)); await shot(p, `words-${lang}-home`);
-      await p.click('#goWords'); check(`words ${lang} what they are worth`, await text(p, '#wordsN') === '100' && (await text(p, '#wordsShare')).includes('47') && (await text(p, '#wordsGo')) === (en ? 'Start: 5 new words' : 'Commencer : 5 nouveaux mots'), [await text(p, '#wordsShare'), await text(p, '#wordsGo')]);
+      await p.click('#goWords'); check(`words ${lang} what they are worth`, await text(p, '#wordsN') === '100' && !/\d ?%|environ|about/i.test(await text(p, '#words')) && (await text(p, '#wordsGo')) === (en ? 'Start: 5 new words' : 'Commencer : 5 nouveaux mots'), [await text(p, '#words'), await text(p, '#wordsGo')]);
       check(`words ${lang} page`, sound(await layout(p)), await layout(p)); await shot(p, `words-${lang}-start`);
       await p.click('#wordsGo'); await p.waitForSelector('.w-verse');
       check(`words ${lang} a word, its meaning marked in its verse`, await text(p, '.w-word b') === (en ? 'Lord' : 'Seigneur') && await p.locator('.w-verse mark').allTextContents().then(l => l.join()) === (en ? 'Lord' : 'Seigneur') && await num(p, '.w-verse .wd.hit') === 1 && await big() === 1, await text(p, '#wordBody'));
@@ -790,7 +790,7 @@ const tests = {
       check(`words ${lang} and its verse`, await until(async () => await num(p, '.w-verse mark') === 1)); await p.waitForTimeout(400); await shot(p, `words-${lang}-right`); await next();
       await answer(false); check(`words ${lang} missed: asked again, not counted`, await p.locator('.w-choices .ok').count() === 1 && await p.locator('.w-choices .no').count() === 1 && !(await kept()).known.nas, await text(p, '.said')); await p.waitForTimeout(400); check(`words ${lang} the word still in sight`, await p.$eval('#wordBody', b => b.scrollTop) < 8, await p.$eval('#wordBody', b => b.scrollTop)); await shot(p, `words-${lang}-missed`); await next();
       for (let i = 0; i < 4; i++) { await answer(true); await next(); }
-      await p.waitForSelector('.w-end'); check(`words ${lang} done`, (await text(p, '.w-end')).includes(en ? '6 words' : '6 mots') && (await kept()).n === 5, await text(p, '.w-end')); await shot(p, `words-${lang}-done`);
+      await p.waitForSelector('.w-end'); check(`words ${lang} done`, (await text(p, '.w-end')).includes(en ? '6 words out of 100.' : '6 mots sur 100.') && (await kept()).n === 5, await text(p, '.w-end')); await shot(p, `words-${lang}-done`);
       await next(); check(`words ${lang} the panel keeps its shape while it closes`, await p.$eval('#wordDlg', d => getComputedStyle(d).flexDirection) === 'column');
       check(`words ${lang} counted, more tomorrow`, await text(p, '#wordsN') === '6' && await p.locator('#wordsGo').isHidden() && await p.locator('#wordsMore').isVisible() && await num(p, '#wordsList button') === 6 && await until(async () => await num(p, '#wordsList .w-ar .wd') === 6), await num(p, '#wordsList .w-ar .wd')); await p.waitForTimeout(300); await shot(p, `words-${lang}-list`);
       check(`words ${lang} list, nothing cut`, sound(await layout(p)), await layout(p));
