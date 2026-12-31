@@ -1,5 +1,7 @@
 // Date, progress, recitation followed in the text, and other rules, without a browser.
 import { CalculationParameters, Coordinates, PrayerTimes } from 'adhan';
+import { follow, fromAngles, pointing, sunAt, trust, turn } from '../src/prayer/bearing.js';
+import { magnetism } from '../src/prayer/wmm.js';
 import { PRAYERS, timesOf } from '../src/prayer/method.js';
 import { methodNear } from '../src/prayer/cities.js';
 import { planReminders } from '../src/prayer/plan.js';
@@ -355,6 +357,26 @@ import { pack } from '../scripts/pack.mjs';
   assert.deepEqual([2, 3, 4].map(h => skyAt(two, (T + h) * 36e5).kind), ['rain', 'after', '']);
   assert.deepEqual([hoursOf(answer(T + 40, 'cloudy'), one).from, hoursOf(answer(T, 'cloudy'), one).from], [T + 40, T], 'nothing kept that is too old');
   assert.equal(look(20), null, 'too old: nothing is known'); assert.equal(skyAt(null, 0), null);
+}
+
+// the Qibla: the true north (values published by NOAA with the model), the sun (the example of the NREL algorithm) and the way to turn
+{
+  const near = (a, b, by) => Math.abs(turn(a, b)) <= by;
+  for (const [year, km, lat, lng, declination, strength] of [[2025, 28, 89, -121, -99.77, 56.214], [2025, 65, 43, 93, .5, 55.627], [2025, 51, -33, 109, -5.49, 57.055], [2025, 39, -59, -8, -15.75, 28.59]]) {
+    const m = magnetism(lat, lng, new Date(Date.UTC(year, 0, 1)), km);
+    assert.ok(near(m.declination, declination, .01) && Math.abs(m.strength - strength) < .001, `${lat}, ${lng}: ${JSON.stringify(m)}`);
+  }
+  const now = new Date(Date.UTC(2027, 0, 1));
+  for (const [lat, lng, d] of [[50.85, 4.35, 2.6], [45.5, -73.57, -13.6], [41, 28.98, 6.1]]) assert.ok(near(magnetism(lat, lng, now).declination, d, .1));
+  const sun = sunAt(new Date('2003-10-17T19:30:30Z'), 39.742476, -105.1786); assert.ok(near(sun.azimuth, 194.34, .1) && Math.abs(sun.height - 39.87) < .1);
+  assert.deepEqual([turn(350, 10), turn(10, 350), turn(0, 180), turn(90, 90)], [20, -20, -180, 0]);
+  // the top of a phone held flat or tilted; what is in front of it when it is upright; its screen turned on its side
+  const points = (...a) => pointing(...Object.values(fromAngles(...a))).heading;
+  for (const [angles, to] of [[[0, 0, 0], 0], [[90, 0, 0], 270], [[270, 40, 0], 90], [[270, 30, 20], 90], [[180, 85, 0], 180], [[0, 0, 0, 90], 90], [[0, 0, 0, 270], 270]]) assert.ok(near(points(...angles), to, .01), angles.join());
+  assert.equal(pointing([0, .5], [0, 1]).upright, false); assert.equal(pointing([0, .5], [0, 1], true).upright, true); // no hesitation between the two
+  let shown = 350; for (let i = 0; i < 40; i++) shown = follow(shown, 10, 33);
+  assert.ok(near(shown, 10, .5)); assert.ok(near(follow(100, 101, 16), 100.05, .03)); // through the north, and a shake that hardly shows
+  assert.deepEqual([{}, { status: 3 }, { status: 2 }, { status: 1 }, { status: 3, strength: 90 }, { status: 3, strength: 63 }, { error: 8 }, { error: 15 }, { error: 40 }].map(x => trust(x, 49)), [null, 'good', 'fair', 'bad', 'metal', 'fair', 'good', 'fair', 'bad']);
 }
 
 // names of Allah: each one is found in the verse shown with it (when the data has been built)

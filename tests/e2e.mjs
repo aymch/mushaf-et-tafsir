@@ -94,6 +94,7 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
     CapacitorHttp: { get: o => { if (o.url.includes('api.met.no')) return phone.met?.(o) || { status: 503, data: '', headers: {}, url: o.url }; phone.asked.push(o.url); return phone.sound ? { status: 200, data: phone.sound, headers: {}, url: o.url } : { status: 404, data: '', headers: {}, url: o.url }; } },
     Playback: { update() {}, stop() {}, addListener() {} }, App: { addListener() {}, exitApp() {} },
     Place: { find: () => typeof phone.granted.place === 'object' ? phone.granted.place : { refused: phone.granted.place || 'DENIED' }, settings() {} },
+    ...(phone.granted.compass ? { Compass: { start: () => ({ found: true }), stop() {}, addListener() {} } } : {}),
     Adhan: { set: o => { phone.adhans = o.list; return { exact: phone.granted.exact === 'granted' }; } },
     StatusBar: { setOverlaysWebView() {} }, SystemBars: { hide() {}, show() {}, setStyle() {} },
     Filesystem: { getUri: () => ({ uri: 'file:///data/recitations' }), readdir: o => ({ files: o.path === 'recitations' ? (phone.granted.kept || []).map(name => ({ name, type: 'directory', size: 0 })) : Object.keys(phone.files).filter(f => f.startsWith(o.path + '/')).map(f => ({ name: f.split('/')[1], type: 'file', size: phone.files[f] })) }), rmdir() {}, addListener() {}, mkdir() {},
@@ -841,20 +842,42 @@ const tests = {
     }
   },
   async 'the compass starts by itself'() {
-    const turn = q => q.evaluate(() => window.dispatchEvent(new window.DeviceOrientationEvent('deviceorientationabsolute', { alpha: 90 })));
-    const { page: p, context } = await open({ prayerCity: 'paris' }, { android: { display: 'denied' } });
+    const turn = (q, more = {}) => q.evaluate(x => window.dispatchEvent(new window.DeviceOrientationEvent('deviceorientationabsolute', { alpha: 90, beta: 0, gamma: 0, absolute: true, ...x })), more);
+    const { page: p, context } = await open({ prayerCity: 'paris' }, { android: { display: 'denied' } }), heading = () => text(p, '#qiblaHeading');
     for (const time of ['first', 'second']) {
-      await p.click('#homeQibla'); await turn(p);
-      check(`${time} time: no button, the heading`, (await text(p, '#qiblaHeading')).includes('270') && !await p.locator('#qiblaBox .primary').isVisible(), await text(p, '#qiblaBox'));
+      await p.click('#homeQibla'); await turn(p); // 270° for the magnet, 272° from the true north in Paris
+      check(`${time} time: no button, the heading`, await until(async () => (await heading()).endsWith('272')) || (await heading()).includes('272'), await text(p, '#qiblaBox'));
+      check('no button', !await p.locator('#qiblaBox .primary').isVisible());
       await p.locator('#prayerTabs button').first().click(); await turn(p); await p.locator('#prayerTabs button').nth(1).click(); await turn(p);
-      check('and from the tabs', (await text(p, '#qiblaHeading')).includes('270')); await home(p);
+      check('and from the tabs', await until(async () => (await heading()).includes('272')), await heading()); await home(p);
     }
-    await p.click('#homeQibla'); check('a phone without a compass says so', await until(() => p.locator('#qiblaNone').isVisible())); await context.close();
+    await p.click('#homeQibla'); check('a phone without a compass says so', await until(() => p.locator('#qiblaNone').isVisible()));
+    await p.evaluate(() => window.dispatchEvent(new window.DeviceOrientationEvent('deviceorientation', { alpha: 10, beta: 0, gamma: 0, absolute: false }))); await p.waitForTimeout(150);
+    check('angles that do not start from the north are never taken for a compass', await heading() === '' && (await text(p, '#qiblaSay')) === 'Qibla à 119° du nord', await text(p, '#qiblaBox')); await context.close();
     const { page: i, context: iphone } = await open({ prayerCity: 'paris' });
     await i.evaluate(() => { window.askedFor = 0; window.DeviceOrientationEvent.requestPermission = async () => { window.askedFor++; return 'granted'; }; });
     await i.click('#homeQibla'); check('iPhone: the button, once', await i.locator('#qiblaBox .primary').isVisible() && await i.evaluate(() => window.askedFor) === 0);
     await i.click('#qiblaBox .primary'); check('allowed', await until(async () => !await i.locator('#qiblaBox .primary').isVisible()));
+    await i.evaluate(() => window.dispatchEvent(Object.assign(new window.Event('deviceorientation'), { webkitCompassHeading: 117, webkitCompassAccuracy: 8 })));
+    check('iPhone: facing it', await until(async () => (await text(i, '#qiblaSay')) === 'Vous êtes face à la Qibla') && await until(async () => (await text(i, '#qiblaSure')) === 'Boussole précise'), await text(i, '#qiblaBox'));
     await home(i); await i.click('#homeQibla'); check('then without it', await until(async () => !await i.locator('#qiblaBox .primary').isVisible()) && await i.evaluate(() => window.askedFor) === 2); await iphone.close();
+  },
+  async 'the compass of the phone, towards the Qibla'() {
+    for (const [lang, dark] of [['fr', false], ['ar', true]]) {
+      const { page: p, context } = await open({ lang, prayerCity: 'brussels', theme: dark ? 'dark' : 'light' }, { w: 360, h: 740, hour: 14, day: 28, android: { display: 'denied', compass: true } });
+      await p.click('#homeQibla'); await until(() => p.evaluate(() => Boolean(phone.listeners['Compass:turn'])));
+      // held flat, its top towards a heading of the magnetic compass
+      const point = async (deg, more = {}) => { await p.evaluate(([deg, more]) => { const a = deg * Math.PI / 180; Capacitor.fromNative({ callbackId: phone.listeners['Compass:turn'], pluginId: 'Compass', methodName: 'addListener', success: true, save: true, data: { upE: Math.sin(a), upN: Math.cos(a), backE: 0, backN: 0, status: 3, error: -1, strength: 48, ...more } }); }, [deg, more]); await p.waitForTimeout(60); };
+      const say = () => text(p, '#qiblaSay'), mid = () => text(p, '.qb-mid'), sure = () => p.$eval('#qiblaSure', n => n.hidden ? '' : n.dataset.is), words = lang === 'fr' ? ['Tournez à droite', 'Tournez à gauche', 'Vous êtes face à la Qibla', 'Par ici, mais à confirmer'] : ['استدر يمينًا', 'استدر يسارًا', 'أنت مستقبل القبلة', 'من هنا، لكن تأكّد'];
+      const until2 = async (deg, more, is) => { for (let n = 0; n < 60; n++) { await point(deg, more); if (await is()) return true; } return false; };
+      check(`${lang}: to the right`, await until2(60, {}, async () => await say() === words[0] && await mid() === '61°'), [await say(), await mid()]); await shot(p, `qibla-${lang}-right`); // 123.4 - 62.6
+      check(`${lang}: to the left`, await until2(170, {}, async () => await say() === words[1] && await mid() === '49°'), [await say(), await mid()]);
+      check(`${lang}: facing it, from the true north`, await until2(120.8, {}, async () => await say() === words[2]) && await p.locator('#qiblaBox.facing .qb-mid svg').count() === 1 && await until2(120.8, {}, async () => await sure() === 'good'), [await say(), await sure()]); await shot(p, `qibla-${lang}-facing`);
+      check(`${lang}: a magnet nearby, nothing is promised`, await until2(120.8, { strength: 120 }, async () => await sure() === 'metal' && await say() === words[3]) && !await num(p, '#qiblaBox.facing') && !await num(p, '.qb-mid svg'), [await say(), await sure()]); await shot(p, `qibla-${lang}-metal`);
+      check(`${lang}: to calibrate`, await until2(60, { status: 1 }, async () => await sure() === 'bad'), await sure());
+      check(`${lang}: all of it on the screen, the sun too`, await num(p, '.qb-sun') === 1 && sound(await layout(p)), await layout(p));
+      await home(p); check(`${lang}: the compass rests once left`, await until(() => p.evaluate(() => phone.calls.some(c => c[0] === 'Compass' && c[1] === 'stop')))); await context.close();
+    }
   },
   // the real model, and people reciting: 111:4, then 112, without 111:5
   async 'the words uncover as they are recited'() {

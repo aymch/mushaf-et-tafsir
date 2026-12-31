@@ -290,7 +290,35 @@ Le message parti est une première version, sans le paragraphe sur la version d�
 
 ---
 
-## 10. Checklist avant la mise en ligne **publique** Google Play
+## 10. Mawaqit (liste des mosquées) : à envoyer
+À : `contact@mawaqit.net`, adresse de leurs mentions légales. Leur site interdit de réutiliser ses données sans accord écrit : rien n’en est pris avant leur réponse.
+
+```text
+Objet : Afficher les mosquées de Mawaqit dans une application gratuite
+
+Assalamou alaykoum,
+
+Je développe seul « Al-Khalil », une application Android pour lire et mémoriser le Coran. Elle est gratuite, sans publicité ni traceur, et elle est en phase de test avant sa sortie sur Google Play.
+
+Elle a un écran « Mosquées proches », fait avec OpenStreetMap et Overture Maps. Des mosquées y manquent, alors qu’elles sont bien présentes sur Mawaqit, où elles sont tenues à jour par les mosquées elles-mêmes.
+
+M’autorisez-vous à afficher dans cet écran les mosquées de Mawaqit : nom, adresse, position, et un lien vers leur page chez vous ? Chaque mosquée porterait la mention « Source : Mawaqit ».
+
+Si c’est possible, pouvez-vous me dire :
+- par quel moyen y accéder (API, clé, fichier) et avec quelles limites ;
+- si je peux aussi afficher les horaires de la mosquée choisie par l’utilisateur ;
+- vos conditions : mentions à faire figurer, durée de conservation, etc.
+
+Je n’ai rien pris sur votre site et n’utiliserai rien sans votre accord écrit. Je peux vous envoyer une version de test si vous le souhaitez.
+
+BarakAllahou fikoum pour votre travail.
+
+Aymen
+```
+
+---
+
+## 11. Checklist avant la mise en ligne **publique** Google Play
 - [x] Crédits et liens cliquables ajoutés dans `Réglages → Sources des textes` (QuranEnc, Tanzil, KFGQPC, CC BY 4.0, Apache 2.0, MIT `adhan`, Islamic Network, mp3quran.net).
 - [x] Politique de confidentialité en ligne (`https://aymch.github.io/mushaf-et-tafsir/privacy.html`).
 - [x] Accord écrit du **Centre Tafsir** pour *Al-Mukhtasar* FR/EN.

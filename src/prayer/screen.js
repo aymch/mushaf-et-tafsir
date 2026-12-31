@@ -13,6 +13,8 @@ import { choose } from '../ui/picker.js';
 import { findMosques, formatDist } from './mosques.js';
 import { PRAYERS, timesOf } from './method.js';
 import { planReminders } from './plan.js';
+import { renderQibla } from './qibla.js';
+import { stopCompass } from './compass.js';
 import { canAdhan, fileOf, keepVoices, setAdhans } from './adhan.js';
 import { makeAdhanBox, stopSample } from './adhanbox.js';
 import { muezzinOf, voiceFor } from './voices.js';
@@ -23,11 +25,6 @@ let mosqueCache = { key: '', items: null };
 let activeTab = 'times';
 export const setPrayerTab = id => { activeTab = id; }; // before the screen is opened
 let tickTimer = 0;
-let compassActive = false;
-let hasAbsolute = false;
-let heading = null;
-let smoothHeading = 0;
-let wasAligned = false;
 
 // null until the user has given a city or a position: no times are shown for a place nobody chose
 export function activeCoords() {
@@ -331,176 +328,6 @@ function renderTimes(host) {
   }, 1000);
 }
 
-function shortestDelta(from, to) {
-  return ((to - from + 540) % 360) - 180;
-}
-
-function updateCompassDom(qiblaDeg) {
-  const dial = document.querySelector('#qiblaDial');
-  const ring = document.querySelector('#qiblaBox');
-  const readout = document.querySelector('#qiblaHeading');
-  const status = document.querySelector('#qiblaAligned');
-  if (dial && heading !== null) {
-    dial.style.transform = `rotate(${-smoothHeading}deg)`;
-  }
-  const diff = heading !== null ? Math.abs(shortestDelta(heading, qiblaDeg)) : 180;
-  const aligned = heading !== null && diff <= 5;
-  if (ring) ring.classList.toggle('aligned', aligned);
-  if (readout) {
-    readout.textContent = heading !== null ? `${t('prHeadingWord')} : ${Math.round(heading)}°` : '';
-  }
-  if (status) {
-    status.hidden = !aligned;
-  }
-  if (aligned && !wasAligned) navigator.vibrate?.(40);
-  wasAligned = aligned;
-}
-
-function handleOrientation(e, isAbs = false) {
-  if (isAbs) hasAbsolute = true;
-  else if (hasAbsolute) return;
-  let h = null;
-  if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
-  else if (typeof e.alpha === 'number') h = (360 - e.alpha) % 360;
-  if (h !== null && Number.isFinite(h)) {
-    const prev = heading;
-    heading = ((h % 360) + 360) % 360;
-    if (prev === null) smoothHeading = heading;
-    else smoothHeading += shortestDelta(smoothHeading, heading);
-    updateCompassDom(computeSchedule(new Date()).qiblaDeg);
-  }
-}
-
-const onAbsOrientation = e => handleOrientation(e, true);
-const onRelOrientation = e => handleOrientation(e, false);
-
-function stopCompass() {
-  if (!compassActive) return;
-  compassActive = false;
-  hasAbsolute = false;
-  heading = null;
-  wasAligned = false;
-  window.removeEventListener('deviceorientationabsolute', onAbsOrientation);
-  window.removeEventListener('deviceorientation', onRelOrientation);
-}
-
-// Android gives the compass without asking. The iPhone asks, at a tap: only the first time by our button,
-// then (prefs.compass) at the tap that opens the Qibla.
-const mustAsk = () => typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
-function startCompass(btn) {
-  const attach = () => {
-    if (compassActive || !btn.isConnected || document.body.dataset.screen !== 'prayer') return; // left in the meantime
-    compassActive = true;
-    hasAbsolute = false;
-    window.addEventListener('deviceorientationabsolute', onAbsOrientation);
-    window.addEventListener('deviceorientation', onRelOrientation);
-    btn.hidden = true;
-    setTimeout(() => { // a phone without a compass: the angle only
-      const box = document.querySelector('#qiblaNone');
-      if (box && compassActive && heading === null) box.hidden = false;
-    }, 3000);
-  };
-  if (mustAsk()) {
-    DeviceOrientationEvent.requestPermission().then(res => {
-      if (prefs.compass !== (res === 'granted')) { prefs.compass = res === 'granted'; save(); }
-      if (res === 'granted') attach();
-    }).catch(() => {});
-  } else {
-    attach();
-  }
-}
-
-function buildCompassSvg(deg, code) {
-  const cards = code === 'ar'
-    ? { n: 'ش', e: 'ق', s: 'ج', w: 'غ' }
-    : { n: 'N', e: 'E', s: 'S', w: 'W' };
-  let ticks = '';
-  for (let i = 0; i < 360; i += 5) {
-    const major = i % 30 === 0;
-    const med = i % 10 === 0;
-    const y1 = major ? 22 : med ? 26 : 30;
-    const stroke = major ? '#a8842f' : med ? '#566760' : '#9eb0a7';
-    const sw = major ? 2.4 : med ? 1.5 : 1;
-    ticks += `<line x1="140" y1="${y1}" x2="140" y2="36" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" transform="rotate(${i} 140 140)"/>`;
-  }
-  return `
-  <div class="pr-compass-v2">
-    <svg class="pr-compass-frame" viewBox="0 0 280 280" aria-hidden="true">
-      <defs>
-        <linearGradient id="qbGold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#ebd088"/>
-          <stop offset="50%" stop-color="#b88f3b"/>
-          <stop offset="100%" stop-color="#ebd088"/>
-        </linearGradient>
-        <radialGradient id="qbFace" cx="50%" cy="45%" r="55%">
-          <stop offset="0%" stop-color="var(--leaf)"/>
-          <stop offset="100%" stop-color="var(--surface)"/>
-        </radialGradient>
-      </defs>
-      <circle cx="140" cy="140" r="132" fill="url(#qbFace)" stroke="url(#qbGold)" stroke-width="5"/>
-      <circle class="pr-align-ring" cx="140" cy="140" r="125" fill="none" stroke="var(--rule)" stroke-width="2"/>
-      <!-- Fixed top marker indicating top of the phone -->
-      <polygon points="140,2 133,16 147,16" fill="var(--green)"/>
-    </svg>
-    <svg id="qiblaDial" class="pr-dial-v2" viewBox="0 0 280 280" style="transform:rotate(${heading !== null ? -smoothHeading : 0}deg)" aria-hidden="true">
-      <!-- Subtle 8-lobed geometric Islamic rosette watermark -->
-      <g opacity="0.1" fill="none" stroke="var(--green)" stroke-width="1.4">
-        <rect x="92" y="92" width="96" height="96" rx="4"/>
-        <rect x="92" y="92" width="96" height="96" rx="4" transform="rotate(45 140 140)"/>
-        <circle cx="140" cy="140" r="56"/>
-      </g>
-      ${ticks}
-      <text x="140" y="54" text-anchor="middle" class="pr-card-lbl north">${cards.n}</text>
-      <text x="228" y="145" text-anchor="middle" class="pr-card-lbl">${cards.e}</text>
-      <text x="140" y="236" text-anchor="middle" class="pr-card-lbl">${cards.s}</text>
-      <text x="52" y="145" text-anchor="middle" class="pr-card-lbl">${cards.w}</text>
-      <!-- Exact Qibla needle + vector Kaaba icon -->
-      <g transform="rotate(${deg} 140 140)">
-        <line x1="140" y1="140" x2="140" y2="188" stroke="#9eb0a7" stroke-width="3" stroke-linecap="round"/>
-        <polygon points="140,62 129,140 151,140" fill="var(--green)"/>
-        <polygon points="140,62 140,140 151,140" fill="#a8842f" opacity="0.72"/>
-        <!-- Minimal vector Kaaba -->
-        <rect x="128" y="34" width="24" height="24" rx="3" fill="#1b1f1d" stroke="#ebd088" stroke-width="1.6"/>
-        <rect x="128" y="40" width="24" height="4.5" fill="#d9b252"/>
-        <circle cx="140" cy="140" r="8.5" fill="#ebd088" stroke="#15211b" stroke-width="2"/>
-      </g>
-    </svg>
-  </div>`;
-}
-
-function renderQibla(host) {
-  clearInterval(tickTimer);
-  const code = currentLang();
-  const { loc, qiblaDeg, dist } = computeSchedule(new Date());
-  const deg = Math.round(qiblaDeg);
-  const wrap = el('article', 'box pr-qibla-box');
-  wrap.id = 'qiblaBox';
-  wrap.append(withPin('p', 'hint', `${loc.label} · ${dist.toLocaleString()} km → Makkah`));
-
-  const compass = el('div');
-  compass.innerHTML = buildCompassSvg(deg, code);
-
-  const alignedBadge = el('p', 'pr-aligned-pill', t('prQiblaAligned'));
-  alignedBadge.id = 'qiblaAligned';
-  alignedBadge.hidden = true;
-
-  const stats = el('div', 'pr-qb-stats');
-  const targetAngle = el('b', 'pr-angle', `${t('prQiblaWord')} : ${deg}°`);
-  const headingAngle = el('small', 'pr-heading', heading !== null ? `${t('prHeadingWord')} : ${Math.round(heading)}°` : '');
-  headingAngle.id = 'qiblaHeading';
-  stats.append(targetAngle, headingAngle);
-
-  const btn = el('button', 'primary', t('prCompassBtn')), none = el('p', 'hint', t('prCompassNone'));
-  btn.type = 'button'; btn.hidden = compassActive;
-  none.id = 'qiblaNone'; none.hidden = true;
-  btn.onclick = () => startCompass(btn);
-
-  wrap.append(compass, alignedBadge, stats, none, el('p', 'hint', t('prQiblaHint')), btn, makeGpsButton('wide'));
-  host.replaceChildren(wrap);
-  updateCompassDom(qiblaDeg);
-  if (!mustAsk() || prefs.compass) startCompass(btn);
-}
-
 function renderMosques(host, force = false) {
   clearInterval(tickTimer);
   stopCompass();
@@ -583,7 +410,11 @@ function renderPrayer() {
   if (activeTab !== 'qibla') stopCompass();
   if (!activeCoords()) renderAsk(host);
   else if (activeTab === 'times') renderTimes(host);
-  else if (activeTab === 'qibla') renderQibla(host);
+  else if (activeTab === 'qibla') {
+    clearInterval(tickTimer);
+    const { loc, qiblaDeg, dist } = computeSchedule();
+    renderQibla(host, { loc, qibla: qiblaDeg, where: withPin('p', 'hint', `${loc.label} · ${dist.toLocaleString()} km → Makkah`), gps: makeGpsButton('wide') });
+  }
   else renderMosques(host);
 }
 

@@ -647,18 +647,18 @@ button.option{background:var(--surface);border-color:var(--rule);display:block;w
 .pr-adhan .seg button{flex:1;min-height:40px}
 .pr-adhan .pr-label{font-size:13px}
 .pr-exact .hint{margin-bottom:8px}
-.pr-qibla-box{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;transition:border-color .2s,box-shadow .2s}
-.pr-qibla-box.aligned{border-color:#15803d;box-shadow:0 0 0 2px rgba(21,128,61,.35)}
-.pr-compass-v2{position:relative;width:272px;height:272px;margin:4px auto}
-.pr-compass-frame,.pr-dial-v2{position:absolute;inset:0;width:100%;height:100%;display:block}
-.pr-dial-v2{transition:transform .16s ease-out;transform-origin:140px 140px}
-.pr-qibla-box.aligned .pr-align-ring{stroke:#15803d;stroke-width:5}
-.pr-card-lbl{font:700 13px var(--ui);fill:var(--muted)}
-.pr-card-lbl.north{fill:var(--green);font-size:15px}
-.pr-qb-stats{display:flex;flex-direction:column;align-items:center;gap:2px}
-.pr-angle{margin:0;font-size:24px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
-.pr-heading{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.pr-aligned-pill{margin:0;padding:6px 14px;border-radius:999px;background:#15803d;color:#fff;font-size:13.5px;font-weight:600}
+#qiblaBox{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}#qiblaBox .hint{margin:2px 0}
+.qb-dial{position:relative;width:min(320px,82vw,46vh);aspect-ratio:1;margin:8px 0 10px;border-radius:50%;box-shadow:0 10px 30px rgba(4,38,30,.28);transition:box-shadow .3s}
+.qb-dial svg:not(.ico){position:absolute;inset:0;width:100%;height:100%;overflow:visible}#qiblaDial{will-change:transform}
+.qb-marks{stroke:rgba(255,255,255,.34);stroke-width:1.2;stroke-linecap:round}.qb-marks .big{stroke:#ebd088;stroke-width:2.2}
+.qb-letters{fill:rgba(255,255,255,.72);font:600 15px var(--ui);text-anchor:middle}.qb-letters .north{fill:#f0d78e;font-size:19px;font-weight:700}
+.qb-sun{fill:#ffd45e;stroke:#ffd45e;stroke-width:2.2;stroke-linecap:round}.qb-sun circle{stroke:none}
+#qiblaArc{fill:none;stroke:#f0d78e;stroke-width:5;stroke-linecap:round;opacity:.85}
+.qb-mid{position:absolute;inset:0;margin:auto;width:36%;height:36%;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.07);color:#fff;font-size:clamp(28px,10vw,40px);line-height:1;font-variant-numeric:tabular-nums}.qb-mid .ico{width:54%;height:54%}
+.qb-ring{transition:stroke .3s}.facing .qb-ring{stroke:#6fe0b2}.facing .qb-dial{box-shadow:0 0 0 6px rgba(88,199,160,.3),0 0 46px rgba(88,199,160,.55)}.facing .qb-mid{background:#58c7a0;color:#062c22}
+.qb-say{margin:0;font-size:22px;font-weight:700;color:var(--green)}.qb-angles{color:var(--muted);font-size:13px;min-height:18px;font-variant-numeric:tabular-nums}
+.qb-sure{margin:4px 0;padding:7px 14px;border-radius:999px;background:var(--soft);font-size:13.5px;text-wrap:balance}
+.qb-sure::before{content:'';display:inline-block;width:9px;height:9px;margin-inline-end:8px;border-radius:50%;background:#1f9d68}.qb-sure[data-is=fair]::before{background:#d9a520}.qb-sure:is([data-is=bad],[data-is=metal])::before{background:#d9582b}
 @media (max-width:460px){.pr-rakat-grid{grid-template-columns:repeat(3,1fr)}}
 .pr-step{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .pr-step-head{display:flex;gap:12px;align-items:center;margin-bottom:8px}

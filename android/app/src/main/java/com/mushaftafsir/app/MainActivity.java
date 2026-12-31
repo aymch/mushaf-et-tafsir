@@ -22,6 +22,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PlaybackPlugin.class);
         registerPlugin(PlacePlugin.class);
         registerPlugin(AdhanPlugin.class);
+        registerPlugin(CompassPlugin.class);
         super.onCreate(savedInstanceState);
         if (bridge == null) {
             pageShown = true; // no WebView on this phone: its message must be seen
