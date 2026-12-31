@@ -8,47 +8,60 @@ import { currentLang, t } from '../i18n.js';
 import { arabicBlock } from '../ui/elements.js';
 import { opening } from './book-map.js';
 
-const FILES = { fr: () => import('./data/book.fr.json'), en: () => import('./data/book.en.json') };
-const BY = { fr: '‘Abdullah ibn Mushabbib al-Qahtani, « Le Compagnon des aimants »', en: '‘Abdullah ibn Mushabbib al-Qahtani, “The Close Companion of His Loving Servants”' };
-const PAGES = { fr: 'https://islamhouse.com/fr/books/2838747/', en: 'https://islamhouse.com/en/books/2830513/' };
+const FILES = { fr: () => import('./data/book.fr.json'), en: () => import('./data/book.en.json'), ar: () => import('./data/book.ar.json') };
+const BY = { fr: '‘Abdullah ibn Mushabbib al-Qahtani, « Le Compagnon des aimants »', en: '‘Abdullah ibn Mushabbib al-Qahtani, “The Close Companion of His Loving Servants”', ar: 'عبدالله بن مشبب بن مسفر القحطاني، «الله جل جلاله أنيس المحبين»' };
+const PAGES = { fr: 'https://islamhouse.com/fr/books/2838747/', en: 'https://islamhouse.com/en/books/2830513/', ar: 'https://islamhouse.com/ar/books/2829723/' };
 
 // The words quoted by the author, in the Quran data of the app; … where the verse goes on.
-async function quotation([, s, from, first, to, last]) {
-  const box = el('div', 'book-ar'), more = () => el('span', 'more', '…');
+// box says which: surah, verse, first word, verse, last word.
+async function quote(box) {
+  const [s, from, first, to, last] = box.dataset.q.split(',').map(Number), out = [], more = () => el('span', 'more', '…');
   for (let a = from; a <= to; a++) {
     const p = core.vp[s - 1][a - 1], v = pageVerses(await getPage(p)).find(x => x.k === `${s}:${a}`);
     const start = a === from ? first : 0, end = a === to ? last + 1 : v.g.length, cut = l => l.slice(start, end);
     const words = arabicBlock({ ...v, g: cut(v.g), t: cut(v.t), tj: cut(v.tj) }, p);
     if (start) words.prepend(more());
     if (end < v.g.length) words.append(more());
-    box.append(words);
+    out.push(words);
   }
-  return box;
+  if (box.matches('div')) { box.replaceChildren(...out); return; }
+  // in Arabic, the verse is in the sentence of the author; ﴿ ﴾ and the number never stay alone on a line
+  const words = out.flatMap(run => [...run.children].filter(g => !g.matches('.more')).map(g => { g.style.fontFamily = run.style.fontFamily; return g; }));
+  const tied = (...x) => { const n = el('span', 'book-w'); n.append(...x); return n; };
+  if (words.length < 4) box.replaceChildren(tied('﴿', ...words, '﴾'));
+  else box.replaceChildren(tied('﴿', words[0]), ...words.slice(1, -2).flatMap(g => [' ', g]), ' ', tied(...words.slice(-2), '﴾'));
 }
-// <v> the translation of a verse, <d> a hadith, as coloured in the book. A « : » never starts a line.
+const waiting = (tag, cls, place) => { const n = el(tag, cls); n.dataset.q = place; return n; };
+// <v> the translation of a verse, <d> a hadith, as coloured in the book, <a> words of the Quran. A « : » never starts a line.
 function paragraph(text) {
   const p = el('p');
-  text.replace(/ (?=[;:!?»}])/g, '\u00a0').split(/<([vd])>(.*?)<\/\1>/).forEach((part, i, all) => { if (i % 3 === 0) p.append(part); else if (i % 3 === 2) p.append(el('span', `book-${all[i - 1]}`, part)); });
+  text.replace(/ (?=[;:!?»}])/g, '\u00a0').split(/﴿?<([vda])>(.*?)<\/\1>﴾?/).forEach((part, i, all) => {
+    if (i % 3 === 0) p.append(part); else if (i % 3 === 2) p.append(all[i - 1] === 'a' ? waiting('span', 'book-q', part) : el('span', `book-${all[i - 1]}`, part));
+  });
   return p;
 }
-const block = b => b[0] === 'a' ? quotation(b) : b[0] === 'h' ? el('h3', '', b[1]) : paragraph(b[1]);
+function block([kind, ...x]) {
+  if (kind === 'a') return waiting('div', 'book-ar', x);
+  if (kind === 'h') return el('h3', '', x[0]);
+  if (kind === 'p') return paragraph(x[0]);
+  const line = el('p', 'book-b'); line.append(...x.map(half => el('span', '', half))); // a line of poetry, in two halves
+  return line;
+}
+const quotes = n => n.dataset.q ? [n] : [...n.querySelectorAll('[data-q]')];
 function source(lang) {
   const p = el('p', 'hint', `${BY[lang]} · `), a = el('a', '', 'IslamHouse.com');
   a.href = PAGES[lang]; a.target = '_blank'; a.rel = 'noopener';
   p.append(a);
   return p;
 }
-// A chapter quotes up to 27 verses from all over the mushaf, each page with its own font: they are drawn when they come near.
+// A chapter quotes up to 30 verses from all over the mushaf, each page with its own font: they are drawn when they come near.
 function whole(chapter, lang) {
   const near = new IntersectionObserver(seen => seen.filter(x => x.isIntersecting).forEach(async ({ target }) => {
     near.unobserve(target);
-    try { target.replaceWith(await quotation(chapter.b[target.dataset.b])); } catch (e) { console.warn(e); target.remove(); }
+    for (const q of quotes(target)) try { await quote(q); } catch (e) { console.warn(e); q.remove(); }
   }), { root: $('thinkBody'), rootMargin: '700px' });
-  const nodes = chapter.b.map((b, i) => {
-    if (b[0] !== 'a') return block(b);
-    const later = el('div', 'book-ar'); later.dataset.b = i; near.observe(later);
-    return later;
-  });
+  const nodes = chapter.b.map(block);
+  nodes.filter(n => quotes(n).length).forEach(n => near.observe(n));
   return [...nodes, source(lang)];
 }
 /** What the book says of a name, its meaning first, and the way to the whole chapter; nothing if the name is not in it. */
@@ -56,7 +69,8 @@ export async function fromBook(ph) {
   const lang = currentLang(), at = opening(ph, lang);
   if (!at) return null;
   const chapter = (await FILES[lang]()).default[at[0]], box = el('div', 'book'), all = el('button', 'quiet', t('bookAll'));
-  const runs = await Promise.all(at[1].map(([from, to]) => Promise.all(chapter.b.slice(from, to + 1).map(block))));
+  const runs = at[1].map(([from, to]) => chapter.b.slice(from, to + 1).map(block));
+  await Promise.all(runs.flat().flatMap(quotes).map(quote));
   runs.forEach((run, i) => box.append(...(i ? [el('p', 'book-cut', '[…]')] : []), ...run));
   box.lang = lang;
   all.type = 'button';

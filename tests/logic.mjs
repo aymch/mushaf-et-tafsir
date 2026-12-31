@@ -365,10 +365,12 @@ import { pack } from '../scripts/pack.mjs';
   assert.deepEqual(Object.keys(EXPLAINED), NAMES.filter(n => n.verse).map(n => n.ph));
   // the book: the right chapter for each name, and paragraphs that stand on their own
   const latin = s => s.normalize('NFD').toLowerCase().replace(/zh/g, 'dh').replace(/\p{M}|[^a-z -]/gu, '').replace(/(.)\1/g, '$1');
-  const books = Object.fromEntries(['fr', 'en'].map(l => [l, JSON.parse(readFileSync(new URL(`../src/library/data/book.${l}.json`, import.meta.url)))]));
+  const books = Object.fromEntries(['fr', 'en', 'ar'].map(l => [l, JSON.parse(readFileSync(new URL(`../src/library/data/book.${l}.json`, import.meta.url)))]));
   assert.deepEqual(NAMES.map(n => n.ph).filter(ph => !CHAPTERS[ph]), ['Al-Hafiyy']);
+  const letters = s => s.replace(/[^\u0621-\u064a]/g, '').replace(/[أإآ]/g, 'ا').replace(/^ال|ي$/g, '');
   for (const [ph, [chapter]] of Object.entries(CHAPTERS)) {
-    assert.ok(NAMES.some(n => n.ph === ph), ph);
+    const name = NAMES.find(n => n.ph === ph), arabic = books.ar[chapter]?.t; assert.ok(name, ph);
+    assert.ok(arabic ? letters(arabic).includes(letters(name.ar)) || ['Al-Hâfidh', 'Al-‘Âlim'].includes(ph) : ['At-Tayyib', 'Al-Witr'].includes(ph), `${ph}: ${arabic}`);
     const title = books.en[chapter]?.t; // the English titles give the names in Latin letters
     if (title) assert.ok(latin(title).replace(/ /g, '').includes(latin(ph).replace(/^[a-z]+-/, '').slice(0, 5)), `${ph}: ${title}`);
     else assert.ok(['At-Tayyib', 'Al-Witr'].includes(ph), ph);
@@ -380,14 +382,15 @@ import { pack } from '../scripts/pack.mjs';
       if (!at) { assert.ok((lang === 'fr' ? ['As-Sayyid'] : ['At-Tayyib', 'Al-Witr']).includes(ph), `${ph}, ${lang}`); continue; }
       const blocks = book[at[0]].b; used.add(String(at[0]));
       for (const [from, to] of at[1]) {
-        const run = blocks.slice(from, to + 1), text = run.map(b => b[0] === 'a' ? '' : b[1]).join(' ');
-        assert.ok(run.length === to - from + 1 && run.every(b => b[0] !== 'h') && text.length > 40 && !/:\s*$/.test(text) && run.at(-1)[0] === 'p', `${ph}, ${lang}: ${text}`);
+        const run = blocks.slice(from, to + 1), text = run.map(b => b[0] === 'a' ? '' : b[1]).join(' '), least = lang === 'ar' ? 25 : 40;
+        assert.ok(run.length === to - from + 1 && run.every(b => b[0] !== 'h') && text.length > least && !/:\s*$/.test(text) && run.at(-1)[0] === 'p', `${ph}, ${lang}: ${text}`);
         assert.ok(!text.startsWith('<v>'), `${ph}, ${lang}: a verse without what leads to it`);
       }
     }
     assert.deepEqual(Object.keys(book).filter(i => !used.has(i)), [], `${lang}: chapters nobody can open`);
     for (const { t: title, b } of Object.values(book)) for (const x of b) {
-      if (x[0] === 'a') assert.ok(x.length === 6 && x.slice(1).every(Number.isInteger), title);
+      if (lang === 'ar') assert.ok(x.length === (x[0] === 'b' ? 3 : 2) && 'hpb'.includes(x[0]) && !/[\w<>\u0640\ue000-\uf8ff]|﴿(?!§﴾)/.test(x.slice(1).join(' ').replace(/<a>\d+(,\d+){4}<\/a>/g, '§').replace(/<d>(.*?)<\/d>/g, '$1')), `${title}: ${x}`);
+      else if (x[0] === 'a') assert.ok(x.length === 6 && x.slice(1).every(Number.isInteger), title);
       else assert.ok(!/[\u0600-\u06ff\ue000-\uf8ff]|<(?!\/?[vd]>)|Le Tyran,/.test(x[1]), `${title}: ${x[1].slice(0, 200)}`);
     }
   }
@@ -400,13 +403,17 @@ import { pack } from '../scripts/pack.mjs';
     // the verses quoted in the book exist, from the first word to the last, and carry the number printed with their translation (its misprints apart)
     for (const [lang, book] of Object.entries(books)) {
       let same = 0, all = 0;
-      for (const { b } of Object.values(book)) b.forEach((x, i) => {
-        if (x[0] !== 'a') return;
-        const [, s, from, first, to, last] = x, printed = /\[[^\][]*?(\d+)[^\d\][]*\]/.exec(String(b[i + 1]?.[1]).replace(/<\/?[vd]>/g, ''));
+      const check = ([s, from, first, to, last], after) => {
+        const x = [s, from, first, to, last], printed = /\[[^\][]*?(\d+)[^\d\][]*\]/.exec(after.replace(/<\/?[vd]>/g, ''));
         assert.ok(words[`${s}:${from}`]?.[first] && words[`${s}:${to}`]?.[last] && (from < to || first <= last), x.join());
         if (printed) { all++; if (new RegExp(`\\b(${from}|${to})\\b`).test(printed[0])) same++; }
+      };
+      for (const { b } of Object.values(book)) b.forEach((x, i) => {
+        if (x[0] === 'a') check(x.slice(1), String(b[i + 1]?.[1]));
+        // in Arabic the verses are in the sentences, followed by the name of the surah and the number, in Arabic figures
+        else if (lang === 'ar') for (const [, place, after] of x[1].matchAll(/<a>(.*?)<\/a>(?=(﴾ ?\[[^\]]*\])?)/g)) check(place.split(',').map(Number), (after ?? '').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660));
       });
-      assert.ok(all > 850 && all - same < 16, `${lang}: ${same} of ${all}`);
+      assert.ok(all > 850 && all - same < (lang === 'ar' ? 12 : 16), `${lang}: ${same} of ${all}`);
     }
     // the words highlighted in the commentary of that verse are there, letter for letter
     ['mukhtasar-fr', 'mukhtasar-en', 'muyassar'].forEach((id, i) => {

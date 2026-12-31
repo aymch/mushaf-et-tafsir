@@ -218,7 +218,7 @@ https://aymch.github.io/mushaf-et-tafsir/
 
 ---
 
-## 9. Livre sur les noms d’Allah (‘Abdullah ibn Mushabbib al-Qahtani) : à envoyer
+## 9. Livre sur les noms d’Allah (‘Abdullah ibn Mushabbib al-Qahtani) : envoyé le 31 décembre 2026, réponse attendue ; complément pour l’arabe à envoyer
 À : `qa.1440.qa@gmail.com` et `ga.1440.ga@gmail.com` (les deux sont imprimées dans le livre, l’une est sans doute une coquille). Copie : `admin@islamhouse.com`.
 Sans réponse après quelques jours : WhatsApp 00966 56 457 0117, numéro donné dans le livre.
 
@@ -262,6 +262,31 @@ https://aymch.github.io/mushaf-et-tafsir/
 
 Numéros de versets à signaler s’il les demande, édition française : p. 29 (21:23 pour 21:22), p. 82 (16:36 pour 16:32), p. 133 (24:63 pour 24:22),
 p. 214 et 215 (51:15 et 51:16 pour 41:15 et 41:16), p. 269 (65:3 pour 65:1), p. 328 (2:168 pour 2:268), p. 375 (8:129 pour 9:129), p. 418 (8:51 pour 9:51).
+
+Le message parti est une première version, sans le paragraphe sur la version d’essai fermée ; il ne demande que le français et l’anglais. Complément, aux mêmes adresses :
+
+```text
+الموضوع: إلحاقًا بطلب الإذن: النص العربي من كتابكم «الله جل جلاله أنيس المحبين»
+
+فضيلة الدكتور عبد الله بن مشبب بن مسفر القحطاني   حفظه الله
+
+السلام عليكم ورحمة الله وبركاته، وبعد:
+
+إلحاقًا برسالتي السابقة، فقد استأذنتكم فيها في عرض شرح أسماء الله الحسنى من الترجمتين الفرنسية والإنجليزية في تطبيق «الخليل» المجاني. وأستأذنكم كذلك في عرض النص العربي الأصلي لقراء التطبيق بالعربية، بالشروط نفسها: مجانًا وبلا إعلانات، دون زيادة ولا نقص، مع ذكر اسمكم وعنوان الكتاب ورابط صفحته في موقع دار الإسلام.
+
+وقد أعددتُ هذه الشروح باللغات الثلاث في نسخة تجريبية مغلقة للتحقق من طريقة العرض، ولن أنشرها إلا بإذنكم، فإن لم تأذنوا حذفتها.
+
+ولا يمكن نسخ النص مباشرة من ملف PDF العربي، فاستخرجته من خطوط الملف ثم راجعته. فإن تيسر أن ترسلوا إليّ ملف Word قابلتُ النص عليه.
+
+ولاحظتُ في النسخة العربية ما يلي، وتركته كما هو:
+1. صفحة 183: كُتب بعد الآية [المائدة: 54]، وهي الآية 110 من سورة البقرة.
+2. صفحة 295: كُتب بعد الآية [الأنعام: 60]، وهي الآية 160.
+3. في الفهرس: اسم «العظيم» في صفحة 201 لا 202، واسم «الودود» في صفحة 263 لا 267.
+
+وجزاكم الله خيرًا ونفع بعلمكم.
+
+أيمن
+```
 
 ---
 

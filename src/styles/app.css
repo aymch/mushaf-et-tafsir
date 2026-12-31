@@ -438,6 +438,9 @@ html[dir=rtl] .hp-day b{font-size:12.5px}
 /* the book on the names (src/library/book.js): verses and hadiths set apart, as in the book */
 .book p{margin:0 0 8px}.book .book-cut{color:var(--muted);line-height:1.2}
 .book-v{color:var(--gilt)}.book-d{font-style:italic}
+:lang(ar)>p>.book-d{font-style:normal;color:var(--gilt)}
+.book-q{color:var(--green)}.book-q .g{font-size:1.32em;margin-inline:.07em}.book-w{white-space:nowrap}
+.book-b{display:grid;padding-inline:8px}.book-b span+span{justify-self:end}
 .lib-body .book-ar{min-height:44px}.lib-body .book-ar .ar{font-size:23px;line-height:2;margin:2px 0}
 .book-ar .more{font:400 .8em/1 var(--read);align-self:center;color:var(--muted)}
 .lib-body>h3:first-child{margin-top:2px}

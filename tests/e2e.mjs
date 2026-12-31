@@ -224,10 +224,18 @@ const tests = {
     const master = await openCard('As-Sayyid'); check('a chapter left out: HadeethEnc, as before', master.includes('HadeethEnc') && !master.includes('IslamHouse'), master);
     const absent = await openCard('Al-Hafiyy'); check('a name the book does not have: the commentary, its words highlighted', absent.includes('Mukhtasar') && await card('Al-Hafiyy').locator('mark').count() === 1, absent);
     await context.close();
-    for (const [lang, name, says, by] of [['en', 'Al-Âkhir', 'He is the Last, after Whom there will be nothing.', /IslamHouse/], ['en', 'Al-Witr', '', /HadeethEnc/], ['ar', 'Al-Âkhir', 'الآخر', /الملك فهد|Fahd|Roi Fahd/]]) {
+    for (const [lang, name, says, by] of [['en', 'Al-Âkhir', 'He is the Last, after Whom there will be nothing.', /IslamHouse/], ['en', 'Al-Witr', '', /HadeethEnc/], ['ar', 'Al-Âkhir', 'وهو الآخر؛ الذي ليس بعده شيء.', /القحطاني.*IslamHouse/], ['ar', 'Al-Hafiyy', '', /الملك فهد|Fahd/]]) {
       const { page: q, context: other } = await open({ lang, prayerCity: 'paris' }), box = q.locator(`.lib-name[data-name="${name}"]`);
       await q.click('#hubMore'); await q.click('[data-more=names]'); await box.locator('summary').click(); await box.locator('.lib-body').waitFor();
-      const said = await box.innerText(); check(`${lang}, ${name}`, said.includes(says) && by.test(said) && (await box.locator('.book').count() === 1) === (says[0] === 'H') && !said.includes('undefined'), said);
+      const said = await box.innerText(); check(`${lang}, ${name}`, said.includes(says) && by.test(said) && (await box.locator('.book').count() === 1) === Boolean(says) && !said.includes('undefined'), said);
+      if (lang === 'ar' && says) {
+        const kind = q.locator('.lib-name[data-name="Al-Latîf"]'); await kind.locator('summary').click(); await kind.locator('.book-q .g').first().waitFor();
+        check('in Arabic, the verse is in the sentence, drawn as in the mushaf', await kind.locator('p .book-q .g').count() === 6 && /يعلمون، ﴿[^﴾]+﴾ \[الشورى:١٩\]/.test(await kind.locator('.book').innerText()), await kind.innerText());
+        await kind.locator('button.quiet').click(); await q.waitForSelector('#thinkBody h3');
+        check('the whole chapter in Arabic, its poetry in two halves', await num(q, '#thinkBody > .book-b') > 0 && await q.$$eval('#thinkBody > .book-b', l => l.every(b => b.children.length === 2)) && await q.locator('#thinkBody > :last-child a').getAttribute('href') === 'https://islamhouse.com/ar/books/2829723/');
+        for (let i = 0; i < 40 && await num(q, '#thinkBody .book-q:empty'); i++) { await q.$eval('#thinkBody', b => b.querySelector('.book-q:empty')?.scrollIntoView()); await q.waitForTimeout(120); }
+        check('all its verses drawn', await num(q, '#thinkBody .book-q') > 5 && !await num(q, '#thinkBody .book-q:empty') && await q.$$eval('#thinkBody .book-q', l => l.every(v => /^﴿[^﴿﴾]+﴾$/.test(v.textContent))));
+      }
       await other.close();
     }
   },

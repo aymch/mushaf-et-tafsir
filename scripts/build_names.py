@@ -1,4 +1,4 @@
-"""The chapters that explain the names of Allah, copied from a book: src/library/data/book.fr.json and book.en.json.
+"""The chapters that explain the names of Allah, copied from a book: src/library/data/book.fr.json, book.en.json and book.ar.json.
 
   « Allah, que Sa Grandeur soit Magnifiée, Le Compagnon des aimants », ‘Abdullah ibn Mushabbib al-Qahtani, published by IslamHouse.com.
   Rights: docs/DROITS.md.
@@ -9,6 +9,7 @@ The text is the one of the book, letter for letter: nothing is added, removed, c
     (public/data), and what is kept is its place: surah, first word, last word;
   - MISPRINTS and LEFTOVERS below, one by one: a verse in Arabic that is not the one translated just under it, and Arabic letters
     or signs forgotten in the middle of a sentence.
+The Arabic edition, whose PDF has no readable text, is read by names_ar.py.
 Chapters about names that are not in the list of the app are left out (src/library/book.js tells which chapter goes with each name), and WAITING.
 
 Needs: python3 -m venv x && x/bin/pip --isolated install --index-url https://pypi.org/simple pymupdf rapidfuzz
@@ -18,12 +19,14 @@ import collections, glob, hashlib, json, os, re, sys, urllib.request
 from concurrent.futures import ProcessPoolExecutor
 import pymupdf
 from rapidfuzz.distance import Levenshtein
+import names_ar
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SITE = 'https://d1.islamhouse.com/data/'
 BOOKS = {
     'fr': (SITE + 'fr/ih_books/single/fr-allah-que-sa-grandeur-soit-magnifiee-le-compagnon-des-aimants.pdf', '6223e49722006a537d54e1f9d3fbb8603475d508e4bf97c464107f53a2fb34a8'),
     'en': (SITE + 'en/ih_books/single/en-2830513-allah-almighty-is-the-close-companions.pdf', 'b689d5d1a922867b9f28ce15be8cdfb958a06c8f8144a5d026a38c5f2de6e82b'),
+    'ar': (SITE + 'ar/ih_books/single-03/ar-anis-almuhabiyn.pdf', 'df9db1789780d2b6091b35763cf5e10901b3d549da7920f37996a249719ba972'),
 }
 # chapters are numbered as they come, the four introductions included: the same numbers in both languages up to 82
 CHAPTERS = {'fr': 89, 'en': 85}
@@ -201,6 +204,19 @@ def place(text):
     return (best[0], *best[2:]), (numbers, text)
 
 
+def mushaf():
+    pages = {}
+    for i in range(len(glob.glob(f'{DATA}/p/*.json'))):
+        for page in json.load(open(f'{DATA}/p/{i}.json')):
+            pages[page['n']] = [(s, a, text) for line in page['l'] if line[0] == 't' for s, a, _, text, *_ in line[1]]
+    return names_ar.Mushaf(pages)
+
+
+def keep(lang, chapters):
+    with open(f'{ROOT}/src/library/data/book.{lang}.json', 'w', encoding='utf-8') as f:
+        json.dump(chapters, f, ensure_ascii=False, separators=(',', ':'))
+
+
 def build(lang, folder):
     url, sha = BOOKS[lang]
     path = os.path.join(folder, lang + '.pdf')
@@ -208,6 +224,10 @@ def build(lang, folder):
         urllib.request.urlretrieve(url, path)
     if hashlib.sha256(open(path, 'rb').read()).hexdigest() != sha:
         raise SystemExit(f'{url}: another edition, to be compared before it is used')
+    if lang == 'ar':  # the first name is chapter 4 in the other editions, after four introductions
+        out, found = names_ar.build(path, mushaf(), 4, SKIPPED)
+        keep(lang, out)
+        return lang, len(out), sum(x.count('<a>') for c in out.values() for b in c['b'] for x in b), [f'{found} of the {len(names_ar.CUT)} words cut by a line']
     quran()
     chapters, used = read(path), set()
     assert len(chapters) == CHAPTERS[lang], len(chapters)
@@ -234,12 +254,11 @@ def build(lang, folder):
             blocks.append(['a', *found[1:]])
         out[i] = {'t': re.sub(r'\s+', ' ', c['t']).strip(), 'b': blocks}
     notes.append(f'{len(used)} of the {len(LEFTOVERS)} leftovers')
-    with open(f'{ROOT}/src/library/data/book.{lang}.json', 'w', encoding='utf-8') as f:
-        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    keep(lang, out)
     return lang, len(out), sum(b[0] == 'a' for c in out.values() for b in c['b']), notes
 
 
 if __name__ == '__main__':
     with ProcessPoolExecutor() as pool:
-        for lang, n, verses, notes in pool.map(build, BOOKS, [sys.argv[1]] * 2):
+        for lang, n, verses, notes in pool.map(build, BOOKS, [sys.argv[1]] * len(BOOKS)):
             print(lang, n, 'chapters,', verses, 'verses found in the text of the app', *notes, sep='\n  ')

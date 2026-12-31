@@ -1,6 +1,6 @@
 // The names of Allah, learnt one after the other, one a day unless the reader wants more: no name belongs to a date.
-// Each with its meaning, what a book says of it (book.js), and the verse or the hadith where it appears. A name that is not in the book, and
-// the whole list in Arabic: what the commentary of the verse says of it, or the explanation of the hadith.
+// Each with its meaning, what a book says of it (book.js), and the verse or the hadith where it appears. A name that is not in the book:
+// what the commentary of the verse says of it, or the explanation of the hadith.
 import { core, getTafsir } from '../data.js';
 import { $, buzz, el } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
