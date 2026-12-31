@@ -794,7 +794,7 @@ const tests = {
       const answer = async right => { await p.waitForSelector('.w-choices button:not(:disabled)'); await p.locator(right ? '.w-choices [data-ok]' : '.w-choices button:not([data-ok])').first().click(); };
       const kept = async () => (await stored(p, 'words')) || { known: {} };
       check(`words ${lang} none yet, home without scrolling`, await left() === '0/5' && sound(await layout(p)) && await p.$eval('#home', h => h.scrollHeight <= h.clientHeight + 1), await layout(p)); await shot(p, `words-${lang}-home`);
-      await p.click('#goWords'); check(`words ${lang} what they are worth`, await text(p, '#wordsN') === '100' && !/\d ?%|environ|about/i.test(await text(p, '#words')) && (await text(p, '#wordsGo')) === (en ? 'Start: 5 new words' : 'Commencer : 5 nouveaux mots'), [await text(p, '#words'), await text(p, '#wordsGo')]);
+      await p.click('#goWords'); check(`words ${lang} what they are worth`, await text(p, '#wordsN') === '100' && await p.locator('#wordsWhy').isVisible() && !/\d ?%|environ|about/i.test(await text(p, '#words')) && (await text(p, '#wordsGo')) === (en ? 'Start: 5 new words' : 'Commencer : 5 nouveaux mots'), [await text(p, '#words'), await text(p, '#wordsGo')]);
       check(`words ${lang} page`, sound(await layout(p)), await layout(p)); await shot(p, `words-${lang}-start`);
       await p.click('#wordsGo'); await p.waitForSelector('.w-verse');
       check(`words ${lang} a word, its meaning marked in its verse`, await text(p, '.w-word b') === (en ? 'Lord' : 'Seigneur') && await p.locator('.w-verse mark').allTextContents().then(l => l.join()) === (en ? 'Lord' : 'Seigneur') && await num(p, '.w-verse .wd.hit') === 1 && await big() === 1, await text(p, '#wordBody'));

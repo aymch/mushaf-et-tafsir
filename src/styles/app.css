@@ -976,7 +976,8 @@ html:not([lang=ar]) #homeGo{grid-template-columns:98fr 92fr 126fr;gap:6px}
 html:not([lang=ar]) #homeGo button{padding-inline:5px;gap:4px}
 #homeGo #goWords:not([hidden]){display:flex;align-items:center;justify-content:center}
 .w-top{margin:4px 0 14px;padding:18px 16px 16px;border-radius:18px;background:linear-gradient(155deg,#0c5c48,#083c2f);color:#fff;text-align:center}
-.w-top b{display:block;font-size:44px;line-height:1.1}.w-top span{display:block;font-size:15px}
+.w-top b{display:block;font-size:44px;line-height:1.1}.w-top span{display:block;font-size:15px;text-wrap:balance}
+#wordsWhy{display:block;margin-top:8px;font-size:14px;color:#cfe3d8;text-wrap:balance}#wordsWhy:empty{display:none}
 #wordsGo,#wordsMore{width:100%;min-height:50px;margin:0 0 12px;border-radius:14px;font-weight:600}
 #words .field{margin:4px 0 18px}#words .name-done{text-align:center}
 #wordsList{background:var(--surface);border-radius:16px;box-shadow:var(--lift);margin-bottom:18px;overflow:hidden}

@@ -164,6 +164,7 @@ function paint() {
   const news = toLearn(words, IDS, now).length, old = dueNow().length, rest = Math.min(words.pace, WORDS.length - n), go = $('wordsGo');
   $('wordsN').textContent = n || WORDS.length;
   $('wordsWhat').textContent = n ? t('wordsKnown')(n) : t('wordsFew');
+  $('wordsWhy').textContent = n ? '' : t('wordsWhy');
   go.hidden = !news && !old;
   go.textContent = t('wordsGo')(news, old, n > 0);
   $('wordsOk').hidden = !go.hidden; $('wordsOk').textContent = t(rest ? 'wordsTomorrow' : 'wordsAll');
