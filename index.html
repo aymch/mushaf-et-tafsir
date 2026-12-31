@@ -267,20 +267,21 @@
 </section>
 
 <dialog id="addDlg" aria-label="Passage à mémoriser">
-  <div class="dhead"><div class="row"><h2 data-i18n="addTitle">Que voulez-vous mémoriser ?</h2><button type="button" class="round" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+  <div class="dhead"><div class="row"><h2 id="addTitle" data-i18n="addTitle">Que voulez-vous mémoriser ?</h2><button type="button" class="round" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
   <div class="dbody">
     <form id="addForm" class="newp" novalidate>
-      <label class="wide"><span data-i18n="memoBy">Mémoriser par</span><select id="mU"></select></label>
+      <label class="wide" data-for="verses page hizb juz"><span data-i18n="memoBy">Mémoriser par</span><select id="mU"></select></label>
       <label class="wide" data-for="verses"><span data-i18n="surahLabel">Sourate</span><select id="mS"></select></label>
       <label data-for="verses"><span data-i18n="fromVerse">Du verset</span><input type="number" id="mA" min="1" inputmode="numeric"></label>
       <label data-for="verses"><span data-i18n="toVerse">Au verset</span><input type="number" id="mB" min="1" inputmode="numeric"></label>
       <label data-for="page" hidden><span data-i18n="fromPage">De la page</span><input type="number" id="mP" min="1" max="604" inputmode="numeric"></label>
       <label data-for="page" hidden><span data-i18n="toPage">À la page</span><input type="number" id="mQ" min="1" max="604" inputmode="numeric"></label>
       <label class="wide" data-for="hizb juz" hidden><span id="mIName"></span><select id="mI"></select></label>
-      <label class="wide"><span data-i18n="goalBy">À savoir pour le</span><input type="date" id="mBy"></label>
+      <label class="wide"><span id="mByName" data-i18n="goalBy">À savoir pour le</span><input type="date" id="mBy"></label>
       <p id="mSum" class="wide hint" aria-live="polite" hidden></p>
       <p id="addMsg" class="wide" role="alert"></p>
-      <button type="submit" class="primary wide" data-i18n="goalSave">Ajouter</button>
+      <button type="submit" id="mSave" class="primary wide" data-i18n="goalSave">Ajouter</button>
+      <button type="button" id="mDel" class="wide" hidden></button>
     </form>
   </div>
 </dialog>

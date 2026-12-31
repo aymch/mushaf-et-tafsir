@@ -4,7 +4,7 @@ import { startPractice } from './practice.js';
 import { openQuiz } from '../quiz/view.js';
 import { hizbInfo } from '../hizb.js';
 import { currentLang, t } from '../i18n.js';
-import { UNITS, byPage, exists, following, idOf, label, pagesOf, partName, partPage, partVerses, parts, partsText, shortLabel, span, startOf } from './passage.js';
+import { UNITS, byPage, carry, exists, following, idOf, label, pagesOf, partName, partPage, partVerses, parts, partsText, shortLabel, span, startOf, surahsOf } from './passage.js';
 import { share } from './share.js';
 import { prefs, save } from '../state.js';
 import { hifz, store, valid } from './store.js';
@@ -28,11 +28,11 @@ const records = () => Object.entries(hifz.items).filter(([, r]) => valid(r));
 function laterRow(id, r) {
   const row = el('div', 'pass'), text = el('span');
   text.append(el('b', '', label(r)), el('small', '', `${status(r)} · ${t('memoPlannedPrefix')} ${niceDay(r.due)}`));
-  const go = el('button', '', t('btnPractice')), test = el('button', '', t('btnTest')), del = el('button', '', t('btnRemove'));
+  const go = el('button', '', t('btnPractice')), test = el('button', '', t('btnTest')), edit = el('button', '', t('btnEdit'));
   test.onclick = () => openQuiz(r);
   go.onclick = () => startPractice(id);
-  del.onclick = () => { if (del.dataset.sure) return store(id, null); del.dataset.sure = '1'; del.textContent = t('btnConfirm'); };
-  row.append(text, test, go, del);
+  edit.onclick = () => openEdit(id);
+  row.append(text, test, go, edit);
   return row;
 }
 export function fillSurahSelect(sel) {
@@ -56,8 +56,8 @@ const partsLeft = r => parts(r).length - learned(r).length;
 export const nextPage = r => { const all = parts(r), done = learned(r); return partPage(r, all.find(x => !done.includes(x)) || all[0]); };
 const daysTo = by => Math.round((Date.parse(by + 'T12:00:00Z') - Date.parse(day() + 'T12:00:00Z')) / 864e5);
 // so many verses or pages a day, today included, or one page every so many days
-function rhythm(r, by) {
-  const { today, every } = share(parts(r), [], [], daysTo(by) + 1, byPage(r));
+function rhythm(r, by, ok = []) {
+  const { today, every } = share(parts(r), ok, ok, daysTo(by) + 1, byPage(r));
   return t(byPage(r) ? 'memoRhythm' : 'versesRhythm')(today.length, every);
 }
 /* The share of the day (share.js). r.had: the parts known on the morning of the day r.on, kept as soon as something is marked. */
@@ -78,9 +78,9 @@ export function dayWork(list, short = false) {
 }
 
 /** The verses known, each once whatever the passages, by their rank. */
-function knownVerses() {
+function knownVerses(items = hifz.items) {
   const known = new Set();
-  records().forEach(([, r]) => (r.lvl >= 1 ? parts(r) : learned(r)).forEach(x => partVerses(r, x).forEach(i => known.add(i))));
+  Object.values(items).filter(valid).forEach(r => (r.lvl >= 1 ? parts(r) : learned(r)).forEach(x => partVerses(r, x).forEach(i => known.add(i))));
   return known;
 }
 /** Saves the work done on a passage, or takes it back, and counts it for the day (parcours/log.js). h: worked on, not taken back. */
@@ -206,8 +206,7 @@ export function goalRow(id, r) {
   bar.max = x.today.length || 1; bar.value = x.today.length - x.left.length; bar.setAttribute('aria-hidden', 'true');
   // the whole frame opens the passage, except around the buttons
   row.onclick = e => { if (!e.target.closest('.row')) startPractice(id); };
-  const del = button('quiet', t('btnRemove'), () => { if (del.dataset.sure) return store(id, null); del.dataset.sure = '1'; del.textContent = t('btnConfirm'); });
-  acts.append(button('primary go', t(done ? 'goAhead' : r.n || r.ok?.length || r.hes?.length ? 'goOn' : 'goStart'), () => startPractice(id)), button('know', t('knowBtn'), () => openKnow(id)), del);
+  acts.append(button('primary go', t(done ? 'goAhead' : r.n || r.ok?.length || r.hes?.length ? 'goOn' : 'goStart'), () => startPractice(id)), button('know', t('knowBtn'), () => openKnow(id)), button('quiet', t('btnEdit'), () => openEdit(id)));
   row.append(text, bar, el('small', 'aim', aimText(r)), acts);
   return row;
 }
@@ -231,6 +230,21 @@ export function pageRange(s) { // verses of surah s printed on the current page
 
 /* ---------- choosing a passage ---------- */
 let dated = false; // has the user chosen the date?
+let edited = null; // the passage being changed; null: a new one
+let around = 1; // the page the choices start from
+// known already, only its next review can be moved
+const isReview = r => r.lvl > 0 && !r.by;
+/** The passage being changed, as the form stands: what is known or hesitant is kept, verse by verse. */
+function changed(to, by) {
+  const r = hifz.items[edited], next = { ...r }, ok = carry(r, learned(r), to);
+  for (const k of ['s', 'a', 'b', 'u', 'p', 'q', 'i']) delete next[k];
+  return { ...next, ...to, by, ok, hes: carry(r, r.hes || [], to, true).filter(x => !ok.includes(x)), on: day(), had: carry(r, knownBefore(r), to) };
+}
+/** The verses that would no longer be known with this change. */
+function lostWith(next) {
+  const kept = knownVerses({ ...hifz.items, [edited]: undefined, [idOf(next)]: next });
+  return [...knownVerses()].filter(i => !kept.has(i)).length;
+}
 function fill(s, a, b) {
   $('mS').value = s; $('mA').max = $('mB').max = surah(s)[3];
   $('mA').value = a; $('mB').value = b;
@@ -244,21 +258,50 @@ export function fillUnits(sel, u, p) {
   }));
   sel.value = u === 'hizb' ? hizbInfo(s, a).hizb : juzOf(s, a);
 }
-function showUnits(u) { fillUnits($('mI'), u, page); $('mIName').textContent = t(u + 'Word'); }
+function showUnits(u) { fillUnits($('mI'), u, around); $('mIName').textContent = t(u + 'Word'); }
 // the passage as the form stands
 function chosen() {
   const u = $('mU').value;
   return u === 'verses' ? { s: +$('mS').value, a: +$('mA').value, b: +$('mB').value } : u === 'page' ? { u, p: +$('mP').value, q: +$('mQ').value } : { u, i: +$('mI').value };
 }
 function paintAdd() {
-  const u = $('mU').value, r = chosen(), pages = u !== 'verses' && exists(r) ? pagesOf(r) : [];
+  const old = hifz.items[edited], review = Boolean(old && isReview(old)), u = review ? '' : $('mU').value;
   $('addForm').querySelectorAll('[data-for]').forEach(n => { n.hidden = !n.dataset.for.split(' ').includes(u); });
+  if (review) { $('mSum').hidden = true; return; }
+  const r = chosen(), pages = u !== 'verses' && exists(r) ? pagesOf(r) : [];
   if (!dated) $('mBy').value = exists(r) ? aWeek(r) : day(7);
-  const by = $('mBy').value, pace = exists(r) && by >= day() && rhythm(r, by);
+  const by = $('mBy').value, next = old && exists(r) ? changed(r, by) : null, left = !next || partsLeft(next) > 0, lost = next ? lostWith(next) : 0;
+  const pace = exists(r) && by >= day() && left && rhythm(r, by, next?.ok);
   $('mSum').hidden = !exists(r);
-  $('mSum').textContent = [pages.length > 1 && t('readRange')(pages[0], pages.at(-1)), pages.length > 1 && t('readPages')(pages.length), pace].filter(Boolean).join(' · ');
+  $('mSum').textContent = [pages.length > 1 && t('readRange')(pages[0], pages.at(-1)), pages.length > 1 && t('readPages')(pages.length), next?.ok.length && doneText(next), pace].filter(Boolean).join(' · ') + (lost ? `. ${t('editLost')(lost)}` : '');
+}
+function showForm(id) {
+  const r = hifz.items[id], review = Boolean(r && isReview(r));
+  edited = r ? id : null;
+  $('addTitle').textContent = review ? label(r) : t(r ? 'editTitle' : 'addTitle');
+  $('mByName').textContent = t(review ? 'reviewOn' : 'goalBy');
+  $('mSave').textContent = t(r ? 'saveClose' : 'goalSave');
+  $('mDel').hidden = !r; $('mDel').textContent = t('btnRemove'); delete $('mDel').dataset.sure;
+  $('mBy').min = day(); $('addMsg').textContent = '';
+  paintAdd();
+  $('addDlg').showModal();
+}
+/** The same form as for a new passage, filled with this one. */
+function openEdit(id) {
+  const r = hifz.items[id], u = r.u || 'verses', pages = pagesOf(r), [s, a, b] = surahsOf(...span(r))[0];
+  around = pages[0];
+  fillSurahSelect($('mS'));
+  fill(s, a, b);
+  $('mP').value = pages[0]; $('mQ').value = pages.at(-1);
+  $('mU').value = u;
+  if (r.i) { showUnits(u); $('mI').value = r.i; }
+  const date = isReview(r) ? r.due : r.by;
+  dated = isReview(r) || date >= day(); // a date gone by: another one is offered
+  $('mBy').value = date >= day() ? date : day();
+  showForm(id);
 }
 function openAdd() {
+  around = page;
   const picked = selected && core.vp[selected.s - 1][selected.a - 1] === page ? selected : null;
   const s = picked ? picked.s : core.first[page - 1][0], [first, last] = pageRange(s), a = picked ? picked.a : first;
   fillSurahSelect($('mS'));
@@ -266,17 +309,16 @@ function openAdd() {
   $('mP').value = $('mQ').value = page;
   $('mU').value = prefs.hifzBy;
   if (['hizb', 'juz'].includes(prefs.hifzBy)) showUnits(prefs.hifzBy);
-  dated = false; $('mBy').min = day();
-  $('addMsg').textContent = '';
-  paintAdd();
-  $('addDlg').showModal();
+  dated = false;
+  showForm(null);
 }
 export function wireAdd() {
   document.querySelectorAll('[data-add]').forEach(b => b.onclick = openAdd);
   $('mU').replaceChildren(...UNITS.map(u => { const o = el('option', '', t(u + 'Unit')); o.value = u; o.dataset.i18n = u + 'Unit'; return o; }));
   $('mU').onchange = () => {
-    prefs.hifzBy = $('mU').value; save(); // the next passage is chosen the same way
-    if (['hizb', 'juz'].includes(prefs.hifzBy)) showUnits(prefs.hifzBy);
+    const u = $('mU').value;
+    if (!edited) { prefs.hifzBy = u; save(); } // the next passage is chosen the same way
+    if (['hizb', 'juz'].includes(u)) showUnits(u);
     $('addMsg').textContent = '';
     paintAdd();
   };
@@ -286,10 +328,26 @@ export function wireAdd() {
   $('mBy').onchange = () => { dated = Boolean($('mBy').value); paintAdd(); };
   $('addForm').onsubmit = e => {
     e.preventDefault();
-    const r = chosen(), by = $('mBy').value;
+    const old = hifz.items[edited], review = Boolean(old && isReview(old)), r = review ? old : chosen(), by = $('mBy').value;
     if (!exists(r)) { $('addMsg').textContent = r.u ? t('memoInvalidPages') : t('memoInvalidRange')(surah(r.s)[3]); return; }
     if (!by || by < day()) { $('addMsg').textContent = t('goalDateErr'); return; }
-    follow(r, by);
+    if (!old) follow(r, by);
+    else if (review) {
+      const next = { ...old, due: by };
+      if (by > day()) for (const k of ['ok', 'hes', 'on', 'had']) delete next[k]; // that review starts afresh
+      store(edited, next);
+    } else {
+      const id = idOf(r), next = changed(r, by);
+      if (id !== edited && hifz.items[id]) { $('addMsg').textContent = t('editTaken'); return; }
+      if (id !== edited) delete hifz.items[edited];
+      store(id, next);
+      if (!partsLeft(next)) acquire(id);
+    }
+    $('addDlg').close();
+  };
+  $('mDel').onclick = () => {
+    if (!$('mDel').dataset.sure) { $('mDel').dataset.sure = '1'; $('mDel').textContent = t('btnConfirm'); return; }
+    store(edited, null);
     $('addDlg').close();
   };
 }

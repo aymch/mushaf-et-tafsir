@@ -303,6 +303,7 @@ progress{width:100%;height:8px;accent-color:var(--green);margin:8px 0 4px}
 .newp .mine small{font-size:12px;line-height:1.35;color:var(--muted)}
 .newp label{display:flex;flex-direction:column;gap:4px;font-size:13px;min-width:0}
 .newp .wide{grid-column:1/-1}
+#mDel{background:none;border-color:transparent;color:var(--muted)}
 .newp input,.newp select{width:100%;min-width:0}
 @media (prefers-reduced-motion:no-preference){button,.card,.opts .chk{transition:background-color .15s,border-color .15s,color .15s,scale .12s}}
 
@@ -548,7 +549,7 @@ button.add{width:100%;min-height:44px;margin-top:4px;border:1px dashed var(--gre
 :is(.dbody,#hifz) details{margin-top:14px}
 :is(.dbody,.box,#hifz) summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:34px;line-height:34px}
 .goal button.quiet{margin-top:0}
-.goal:not(.surah) button.quiet{background:none;border-color:transparent;color:var(--muted);font-size:13.5px}
+.goal:not(.surah) button.quiet{background:none;border-color:transparent;color:var(--green)}
 input[type=date]{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:8px;min-height:38px;padding:0 8px;width:100%;min-width:0}
 :root[data-theme="dark"] .goal.late .aim{color:#fca5a5}
 button.quiet{margin-top:12px}

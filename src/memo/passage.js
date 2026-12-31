@@ -74,6 +74,12 @@ export function following(r, known) {
   return { s, a, b };
 }
 
+/** What is marked in a passage, found again in another one: the parts of `to` whose verses are all (or some) among these parts of r. */
+export function carry(r, xs, to, some = false) {
+  const marked = new Set(xs.flatMap(x => partVerses(r, x)));
+  return parts(to).filter(x => partVerses(to, x)[some ? 'some' : 'every'](i => marked.has(i)));
+}
+
 export const idOf = r => (r.u === 'page' ? `page-${r.p}-${r.q}` : r.u ? `${r.u}-${r.i}` : `${r.s}-${r.a}-${r.b}`);
 const ref = r => { const x = `${r.s}:${r.a}${r.b > r.a ? '–' + r.b : ''}`; return currentLang() === 'ar' ? `\u2066${x}\u2069` : x; }; // from left to right, inside Arabic too
 /** Some of its parts, in words: « versets 190 et 191 », « pages 22, 24 et 25 », « Al-Ikhlas 112:4 · Al-Falaq 113:1–2 ». */

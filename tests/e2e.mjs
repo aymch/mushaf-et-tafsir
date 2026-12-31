@@ -326,6 +326,38 @@ const tests = {
       await until(() => p.locator('dialog[open]').count().then(n => !n)); await p.click('#memoPick'); check(`${what}: back to Hifz`, await screen(p) === 'hifz'); await context.close();
     }
   },
+  async 'a passage changed: its date, its verses, what is known is kept'() {
+    const base = { lvl: 0, last: '', n: 0, due: '2026-12-20' };
+    const start = {
+      '3-190-200': { s: 3, a: 190, b: 200, ...base, by: '2027-01-06', ok: [190, 191, 192], hes: [193], on: '2026-12-29', had: [190] },
+      '67-1-5': { s: 67, a: 1, b: 5, ...base, by: '2026-12-20', ok: [1] },
+      '112-1-4': { s: 112, a: 1, b: 4, ...base, lvl: 2, n: 2, due: '2027-01-08' },
+    };
+    const { page: p, context } = await open({ page: 50, weather: false }, { w: 360, h: 740, hour: 10, day: 30 });
+    await p.evaluate(([k, items]) => localStorage.setItem(k, JSON.stringify({ items })), [K + 'hifz-v1', start]); await p.reload(); await p.waitForSelector('.leaf', { state: 'attached' }); await p.evaluate(() => document.querySelector('#splash')?.click());
+    const items = async () => (await stored(p, 'hifz')).items, card = name => p.locator('#memoDue .goal', { hasText: name }), sum = () => text(p, '#mSum'), closed = () => until(() => p.locator('#addDlg').isHidden());
+    const edit = async name => { await card(name).locator('.quiet').click(); await p.waitForTimeout(350); }, keep = async () => { await p.click('#mSave'); await closed(); };
+    await p.click('#hubMemo'); await p.waitForTimeout(700); await shot(p, 'edit-cards'); check('the cards: nothing cut', sound(await layout(p)), await layout(p));
+    await edit('Imran'); await shot(p, 'edit-form');
+    check('the form holds the passage', await text(p, '#addTitle') === 'Modifier ce passage' && await p.inputValue('#mU') === 'verses' && await p.inputValue('#mS') === '3' && await p.inputValue('#mA') === '190' && await p.inputValue('#mB') === '200' && await p.inputValue('#mBy') === '2027-01-06' && await text(p, '#mSave') === 'Enregistrer' && sound(await layout(p)), await layout(p));
+    check('what is known is said', await sum() === '3 versets acquis sur 11 · 1 hésitant · 1 verset par jour', await sum());
+    await p.fill('#mBy', '2027-01-02'); check('sooner: more a day', (await sum()).endsWith('· 2 versets par jour'), await sum()); await keep();
+    let r = (await items())['3-190-200']; check('another date, nothing else', r.by === '2027-01-02' && r.ok.join() === '190,191,192' && r.hes.join() === '193' && (await card('Imran').innerText()).includes('2 janvier'), r);
+    await edit('Imran'); await p.fill('#mA', '192'); check('fewer verses: said before it is saved', (await sum()).includes('Attention : 2 versets déjà acquis ne seront plus comptés.'), await sum()); await shot(p, 'edit-fewer');
+    await p.click('#addDlg [data-close]'); await closed(); check('closed: nothing changed', Boolean((await items())['3-190-200']) && Object.keys(await items()).length === 3);
+    await edit('Imran'); await p.fill('#mA', '187'); check('more verses: no warning', !(await sum()).includes('Attention') && (await sum()).startsWith('3 versets acquis sur 14'), await sum()); await keep();
+    r = await items(); check('more verses: the same passage goes on', !r['3-190-200'] && r['3-187-200'].ok.join() === '190,191,192' && r['3-187-200'].hes.join() === '193' && Object.keys(r).length === 3, r);
+    await edit('Imran'); await p.selectOption('#mU', 'page'); check('by pages: those of the passage', await p.inputValue('#mP') === '75' && await p.inputValue('#mQ') === '76', [await p.inputValue('#mP'), await p.inputValue('#mQ')]); await p.click('#addDlg [data-close]'); await closed();
+    check('the way of choosing a new one is left alone', !((await stored(p, 'prefs')).hifzBy) || (await stored(p, 'prefs')).hifzBy === 'verses');
+    await edit('Mulk'); check('a date gone by: another one is offered', await p.inputValue('#mBy') === '2027-01-06', await p.inputValue('#mBy'));
+    await p.selectOption('#mS', '112'); await p.fill('#mB', '4'); await p.click('#mSave'); check('already in the list: refused', await text(p, '#addMsg') === 'Ce passage est déjà dans votre liste.' && Boolean((await items())['67-1-5'])); await p.click('#addDlg [data-close]'); await closed();
+    await edit('Mulk'); await p.fill('#mB', '1'); await p.click('#mSave'); await p.waitForSelector('#nextDlg[open]'); r = (await items())['67-1-1']; check('only what is known is left: acquired', r?.lvl === 1 && !r.by && !(await items())['67-1-5'], r); await p.click('#nextDlg [data-close]'); await until(() => p.locator('#nextDlg').isHidden());
+    await p.click('#memoMore summary'); await p.locator('#memoLater .pass', { hasText: 'Ikhlas' }).locator('button').last().click(); await p.waitForTimeout(350); await shot(p, 'edit-review');
+    check('acquired: only its next review', (await text(p, '#addTitle')).startsWith('Al-Ikhlas') && await p.locator('#mU').isHidden() && await p.locator('#mS').isHidden() && await p.inputValue('#mBy') === '2027-01-08' && (await text(p, '#addForm')).includes('Prochaine révision le'));
+    await p.fill('#mBy', '2026-12-30'); await keep(); r = (await items())['112-1-4']; check('its review today', r.due === '2026-12-30' && r.lvl === 2 && await card('Ikhlas').count() === 1, r);
+    await edit('Imran'); await p.click('#mDel'); check('asked twice before it goes', await text(p, '#mDel') === 'Confirmer' && Boolean((await items())['3-187-200'])); await p.click('#mDel'); await closed(); check('taken out', !(await items())['3-187-200']);
+    await p.click('#hifz [data-add]'); check('a new passage: the usual form', await text(p, '#addTitle') === 'Que voulez-vous mémoriser ?' && await p.locator('#mDel').isHidden() && await p.locator('#mU').isVisible() && await text(p, '#mSave') === 'Ajouter'); await context.close();
+  },
   async 'revising freely'() {
     const { page: p, context } = await open({ page: 50 }, { w: 360, h: 740 });
     const sub = async () => (await text(p, '#memoPick')).replace(/\s+/g, ' '), start = async () => { await p.click('#hubMemo'); await p.click('#reviseGo'); await p.waitForSelector('#memoBar:not([hidden])'); };
