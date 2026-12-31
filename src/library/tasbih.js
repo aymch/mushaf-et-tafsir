@@ -5,14 +5,14 @@ import { prefs, save } from '../state.js';
 
 const ENC = 'HadeethEnc.com';
 export const TASBIH = [
-  { id: 'subhan', ar: 'سُبْحَانَ اللَّهِ', ph: 'Subhanallah', fr: 'Gloire à Allah.', en: 'Glory be to Allah.', src: { fr: 'Sahih Muslim 597', ar: 'صحيح مسلم 597' } },
-  { id: 'hamd', ar: 'الْحَمْدُ لِلَّهِ', ph: 'Al-hamdu lillah', fr: 'Louange à Allah.', en: 'Praise be to Allah.', src: { fr: 'Sahih Muslim 597', ar: 'صحيح مسلم 597' } },
+  { id: 'subhan', ar: 'سُبْحَانَ اللَّهِ', ph: 'Subḥanallah', fr: 'Gloire à Allah.', en: 'Glory be to Allah.', src: { fr: 'Sahih Muslim 597', ar: 'صحيح مسلم 597' } },
+  { id: 'hamd', ar: 'الْحَمْدُ لِلَّهِ', ph: 'Al-ḥamdu lillah', fr: 'Louange à Allah.', en: 'Praise be to Allah.', src: { fr: 'Sahih Muslim 597', ar: 'صحيح مسلم 597' } },
   { id: 'akbar', ar: 'اللَّهُ أَكْبَرُ', ph: 'Allahu akbar', fr: 'Allah est le plus Grand.', en: 'Allah is the Greatest.', src: { fr: 'Sahih Muslim 597', ar: 'صحيح مسلم 597' } },
   { id: 'tahlil', ar: 'لَا إِلَهَ إِلَّا اللَّهُ', ph: 'La ilaha illallah', fr: 'Nulle divinité [digne d’adoration] excepté Allah.', en: 'There is no god but Allah.', src: { fr: `Ibn Hibban · Al-Hakim · ${ENC} 5477`, ar: `ابن حبان · الحاكم · ${ENC} 5477` } },
-  { id: 'bihamdih', ar: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', ph: 'Subhanallahi wa bihamdih', fr: 'Gloire et pureté à Allah et par Sa louange.', en: 'Glory be to Allah, and praise be to Him.', src: { fr: 'Sahih al-Bukhari 6405 · Sahih Muslim 2691', ar: 'صحيح البخاري 6405 · صحيح مسلم 2691' } },
+  { id: 'bihamdih', ar: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', ph: 'Subḥanallahi wa biḥamdih', fr: 'Gloire et pureté à Allah et par Sa louange.', en: 'Glory be to Allah, and praise be to Him.', src: { fr: 'Sahih al-Bukhari 6405 · Sahih Muslim 2691', ar: 'صحيح البخاري 6405 · صحيح مسلم 2691' } },
   { id: 'istighfar', ar: 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', ph: 'Astaghfirullaha wa atubu ilayh', fr: 'Je demande pardon à Allah et je me repens à Lui.', en: 'I ask Allah for forgiveness and I repent to Him.', src: { fr: 'Sahih al-Bukhari 6307', ar: 'صحيح البخاري 6307' } },
-  { id: 'hawqala', ar: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', ph: 'La hawla wa la quwwata illa billah', fr: 'Il n’y a de force et de puissance qu’en Allah.', en: 'There is no power or might except with Allah.', src: { fr: `Ibn Hibban · Al-Hakim · ${ENC} 5477`, ar: `ابن حبان · الحاكم · ${ENC} 5477` } },
-  { id: 'salat', ar: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ', ph: 'Allahumma salli ‘ala Muhammad wa ‘ala ali Muhammad', fr: 'Ô Allah, prie sur Muhammad et sur la famille de Muhammad.', en: 'O Allah, send prayers upon Muhammad and upon the family of Muhammad.', src: { fr: 'An-Nasa’i 1292', ar: 'سنن النسائي 1292' } },
+  { id: 'hawqala', ar: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', ph: 'La ḥawla wa la quwwata illa billah', fr: 'Il n’y a de force et de puissance qu’en Allah.', en: 'There is no power or might except with Allah.', src: { fr: `Ibn Hibban · Al-Hakim · ${ENC} 5477`, ar: `ابن حبان · الحاكم · ${ENC} 5477` } },
+  { id: 'salat', ar: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ', ph: 'Allahumma ṣalli ‘ala Muḥammad wa ‘ala ali Muḥammad', fr: 'Ô Allah, prie sur Muhammad et sur la famille de Muhammad.', en: 'O Allah, send prayers upon Muhammad and upon the family of Muhammad.', src: { fr: 'An-Nasa’i 1292', ar: 'سنن النسائي 1292' } },
 ];
 const GOALS = [33, 100, 0], BEADS = 33;
 const goal = () => prefs.tasbih.goal;

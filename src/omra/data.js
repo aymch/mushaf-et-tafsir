@@ -4,7 +4,7 @@
 export const GUIDE = 'https://risala.prh.gov.sa/storage/contents/63/ar_sifat_omrah_ibnbaz.pdf';
 const TALBIYA = {
   ar: 'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ',
-  ph: 'Labbayka Allahumma labbayk, labbayka la sharika laka labbayk, inna l-hamda wan-ni‘mata laka wal-mulk, la sharika lak.',
+  ph: 'Labbayka Allahumma labbayk, labbayka la sharika laka labbayk, inna l-ḥamda wan-ni‘mata laka wal-mulk, la sharika lak.',
   fr: 'Me voici, ô Allah, me voici. Me voici, Tu n’as pas d’associé, me voici. La louange, le bienfait et la royauté T’appartiennent. Tu n’as pas d’associé.',
   en: 'O Allah, I respond to Your call, I do respond. I respond to Your call, You have no partner, I do respond. Verily, praise, blessing, and sovereignty belong to You; You have no partner.',
   src: { fr: 'Sahih al-Bukhari 1549 · Sahih Muslim 1184', en: 'Sahih al-Bukhari 1549 · Sahih Muslim 1184', ar: 'صحيح البخاري 1549 · صحيح مسلم 1184' },
@@ -35,7 +35,7 @@ export const OMRA_STEPS = [
       { ar: 'لَبَّيْكَ عُمْرَةً', ph: 'Labbayka ‘umrah.', fr: 'Me voici pour une Omra.', en: 'Here I am to perform ‘Umrah.', src: { fr: 'Guide d’Ibn Baz', en: 'Guide of Ibn Baz', ar: 'صفة العمرة لابن باز' } },
       {
         when: { fr: 'Si vous craignez de ne pas pouvoir terminer (maladie, empêchement), ajoutez :', en: 'If you fear you may not be able to finish (illness, obstacle), add:', ar: 'وإن خفت ألا تتم نسكك لمرض أو نحوه فاشترط قائلًا:' },
-        ar: 'اللَّهُمَّ مَحِلِّي حَيْثُ حَبَسْتَنِي', ph: 'Allahumma mahilli haythu habastani.',
+        ar: 'اللَّهُمَّ مَحِلِّي حَيْثُ حَبَسْتَنِي', ph: 'Allahumma maḥilli ḥaythu ḥabastani.',
         fr: 'Ô Allah, je sortirai de l’ihram là où Tu me retiendras.', en: 'O Allah, I shall end my ihram wherever You hold me back.',
         src: { fr: 'Sahih al-Bukhari 5089 · Sahih Muslim 1207', en: 'Sahih al-Bukhari 5089 · Sahih Muslim 1207', ar: 'صحيح البخاري 5089 · صحيح مسلم 1207' },
       },
@@ -54,7 +54,7 @@ export const OMRA_STEPS = [
     title: { fr: 'Entrer dans la Mosquée sacrée', en: 'Entering the Sacred Mosque', ar: 'دخول المسجد الحرام' },
     text: { fr: ['Entrez du pied droit en disant :'], en: ['Enter with your right foot, saying:'], ar: ['قدّم رجلك اليمنى وقل:'] },
     duas: [{
-      ar: 'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ', ph: 'Allahummaftah li abwaba rahmatik.',
+      ar: 'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ', ph: 'Allahummaftaḥ li abwaba raḥmatik.',
       fr: 'Ô Allah, ouvre-moi les portes de Ta miséricorde.', en: 'O Allah, open for me the gates of Your mercy.',
       src: { fr: 'Sahih Muslim 713', en: 'Sahih Muslim 713', ar: 'صحيح مسلم 713' },
     }],
@@ -125,7 +125,7 @@ export const OMRA_STEPS = [
     },
     duas: [{
       ar: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ',
-      ph: 'La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa ‘ala kulli shay’in qadir. La ilaha illallahu wahdah, anjaza wa‘dah, wa nasara ‘abdah, wa hazamal-ahzaba wahdah.',
+      ph: 'La ilaha illallahu waḥdahu la sharika lah, lahul-mulku wa lahul-ḥamdu wa huwa ‘ala kulli shay’in qadir. La ilaha illallahu waḥdah, anjaza wa‘dah, wa naṣara ‘abdah, wa hazamal-aḥzaba waḥdah.',
       fr: 'Nulle divinité digne d’adoration si ce n’est Allah, Seul, sans associé. À Lui la royauté et la louange, et Il est capable de toute chose. Nulle divinité digne d’adoration si ce n’est Allah, Seul : Il a tenu Sa promesse, secouru Son serviteur et vaincu, Lui Seul, les coalisés.',
       en: 'There is no god but Allah alone, without a partner. To Him belongs sovereignty and to Him belongs praise, and He is Competent over all things. There is no god but Allah alone, who fulfilled His promise, aided His servant, and defeated the confederates alone.',
       src: { fr: 'Sahih Muslim 1218', en: 'Sahih Muslim 1218', ar: 'صحيح مسلم 1218' },

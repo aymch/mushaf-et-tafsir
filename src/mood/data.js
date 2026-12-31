@@ -15,7 +15,7 @@ export const MOODS = [
     },
     dua: {
       ar: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ',
-      ph: 'Allahumma inni a‘udhu bika minal-hammi wal-hazan, wal-‘ajzi wal-kasal, wal-bukhli wal-jubn, wa dala‘id-dayni wa ghalabatir-rijal.',
+      ph: 'Allahumma inni a‘udhu bika minal-hammi wal-ḥazan, wal-‘ajzi wal-kasal, wal-bukhli wal-jubn, wa ḍala‘id-dayni wa ghalabatir-rijal.',
       fr: 'Ô Allah, je cherche refuge auprès de Toi contre l’inquiétude et la tristesse, l’incapacité et la paresse, l’avarice et la lâcheté, le poids des dettes et l’oppression des hommes.',
       en: 'O Allah, I seek refuge in You from worry and grief, incapacity and laziness, stinginess and cowardice, the burden of debt, and being overpowered by men.',
       src: { fr: 'Sahih al-Bukhari 2893', en: 'Sahih al-Bukhari 2893', ar: 'صحيح البخاري 2893' },
@@ -33,7 +33,7 @@ export const MOODS = [
     },
     dua: {
       ar: 'إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي وَأَخْلِفْ لِي خَيْرًا مِنْهَا',
-      ph: 'Inna lillahi wa inna ilayhi raji‘un, Allahumma’jurni fi musibati wa akhlif li khayran minha.',
+      ph: 'Inna lillahi wa inna ilayhi raji‘un, Allahumma’jurni fi muṣibati wa akhlif li khayran minha.',
       fr: 'C’est à Allah que nous appartenons et c’est à Lui que nous retournons. Ô Allah, récompense-moi pour mon épreuve et remplace-la par ce qui est meilleur.',
       en: 'Indeed we belong to Allah and to Him we shall return. O Allah, reward me in my affliction and replace it for me with something better.',
       src: { fr: 'Sahih Muslim 918', en: 'Sahih Muslim 918', ar: 'صحيح مسلم 918' },
@@ -51,7 +51,7 @@ export const MOODS = [
     },
     dua: {
       ar: 'الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ',
-      ph: 'Al-hamdu lillahilladhi bi ni‘matihi tatimmus-salihat.',
+      ph: 'Al-ḥamdu lillahilladhi bi ni‘matihi tatimmuṣ-ṣaliḥat.',
       fr: 'Louange à Allah par la grâce de Qui s’accomplissent les bonnes choses.',
       en: 'All praise is due to Allah, by whose grace good deeds are completed.',
       src: { fr: 'Sunan Ibn Majah 3803 (bon)', en: 'Sunan Ibn Majah 3803 (hasan)', ar: 'سنن ابن ماجه 3803 (حسن)' },
@@ -69,7 +69,7 @@ export const MOODS = [
     },
     dua: {
       ar: 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
-      ph: 'A‘udhu billahi minash-shaytanir-rajim.',
+      ph: 'A‘udhu billahi minash-shayṭanir-rajim.',
       fr: 'Je cherche refuge auprès d’Allah contre Satan le maudit.',
       en: 'I seek refuge in Allah from the accursed Satan.',
       src: { fr: 'Sahih al-Bukhari 6115', en: 'Sahih al-Bukhari 6115', ar: 'صحيح البخاري 6115' },
@@ -105,7 +105,7 @@ export const MOODS = [
     },
     dua: {
       ar: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ',
-      ph: 'Ya Hayyu ya Qayyum bi rahmatika astaghith, aslih li sha’ni kullahu wa la takilni ila nafsi tarfata ‘ayn.',
+      ph: 'Ya Ḥayyu ya Qayyum bi raḥmatika astaghith, aṣliḥ li sha’ni kullahu wa la takilni ila nafsi ṭarfata ‘ayn.',
       fr: 'Ô Vivant, Ô Subsistant par Toi-même, j’implore secours auprès de Ta miséricorde ; arrange toute ma situation et ne me laisse pas à moi-même le temps d’un clin d’œil.',
       en: 'O Ever-Living, O Sustainer, in Your mercy I seek relief; rectify all of my affairs and do not leave me to myself for the blink of an eye.',
       src: { fr: 'An-Nasa’i (Al-Kubra) 10405 (bon/authentique)', en: 'An-Nasa’i (Al-Kubra) 10405 (hasan/sahih)', ar: 'السنن الكبرى للنسائي 10405 (حسن/صحيح)' },
@@ -123,7 +123,7 @@ export const MOODS = [
     },
     dua: {
       ar: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
-      ph: 'Hasbunallahu wa ni‘mal-wakil.',
+      ph: 'Ḥasbunallahu wa ni‘mal-wakil.',
       fr: 'Allah nous suffit ; quel excellent Garant !',
       en: 'Allah is sufficient for us, and He is the best Disposer of affairs.',
       src: { fr: 'Coran 3:173', en: 'Quran 3:173', ar: 'القرآن 3:173' },
@@ -141,7 +141,7 @@ export const MOODS = [
     },
     dua: {
       ar: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
-      ph: 'Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina ‘adhaban-nar.',
+      ph: 'Rabbana atina fid-dunya ḥasanatan wa fil-akhirati ḥasanatan wa qina ‘adhaban-nar.',
       fr: 'Seigneur, accorde-nous une belle part ici-bas et une belle part dans l’au-delà, et préserve-nous du châtiment du Feu.',
       en: 'Our Lord, grant us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.',
       src: { fr: 'Coran 2:201', en: 'Quran 2:201', ar: 'القرآن 2:201' },

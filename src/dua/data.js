@@ -11,21 +11,21 @@ export const DUA_THEMES = [
     items: [
       {
         ar: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',
-        ph: 'Al-hamdu lillahil-ladhi ahyana ba‘da ma amatana wa ilayhin-nushur.',
+        ph: 'Al-ḥamdu lillahil-ladhi aḥyana ba‘da ma amatana wa ilayhin-nushur.',
         fr: 'Louange à Allah qui nous a rendu la vie après nous avoir fait mourir, et vers Lui est la résurrection. (Au réveil)',
         en: 'Praise is to Allah who gave us life after He had caused us to die, and to Him is the resurrection. (Upon waking)',
         src: { fr: 'Sahih al-Bukhari 6312', en: 'Sahih al-Bukhari 6312', ar: 'صحيح البخاري 6312' },
       },
       {
         ar: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
-        ph: 'Asbahna wa asbahal-mulku lillah, wal-hamdu lillah, la ilaha illallah wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa ‘ala kulli shay’in qadir.',
+        ph: 'Aṣbaḥna wa aṣbaḥal-mulku lillah, wal-ḥamdu lillah, la ilaha illallah waḥdahu la sharika lah, lahul-mulku wa lahul-ḥamdu wa huwa ‘ala kulli shay’in qadir.',
         fr: 'Nous voici au matin et la royauté appartient à Allah ; louange à Allah. Nulle divinité en droit d’être adorée si ce n’est Allah Seul, sans associé ; à Lui la royauté et la louange, et Il est capable de toute chose.',
         en: 'We have reached the morning and at this very time all sovereignty belongs to Allah; praise is to Allah. None has the right to be worshipped except Allah alone, without partner; to Him belongs all sovereignty and praise, and He is over all things competent.',
         src: { fr: 'Sahih Muslim 2723', en: 'Sahih Muslim 2723', ar: 'صحيح مسلم 2723' },
       },
       {
         ar: 'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ',
-        ph: 'Allahumma bika asbahna, wa bika amsayna, wa bika nahya, wa bika namutu wa ilaykan-nushur.',
+        ph: 'Allahumma bika aṣbaḥna, wa bika amsayna, wa bika naḥya, wa bika namutu wa ilaykan-nushur.',
         fr: 'Ô Allah, c’est par Toi que nous sommes au matin, par Toi que nous sommes au soir, par Toi que nous vivons, par Toi que nous mourons et vers Toi sera la résurrection.',
         en: 'O Allah, by Your leave we have reached the morning and by Your leave we have reached the evening; by Your leave we live and die, and unto You is our resurrection.',
         src: { fr: 'Abu Dawud 5068', en: 'Abu Dawud 5068', ar: 'سنن أبي داود 5068' },
@@ -33,14 +33,14 @@ export const DUA_THEMES = [
       { verses: [[112, 1, 4], [113, 1, 5], [114, 1, 6]], count: 3, note: { fr: 'Trois fois, le matin et le soir.', en: 'Three times, morning and evening.', ar: 'ثلاث مرات صباحًا ومساءً.' }, src: { fr: 'Abu Dawud 5082 · At-Tirmidhi 3575', en: 'Abu Dawud 5082 · At-Tirmidhi 3575', ar: 'أبو داود 5082 · الترمذي 3575' } },
       {
         ar: 'حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ',
-        ph: 'Hasbiyallahu la ilaha illa huwa ‘alayhi tawakkaltu wa huwa rabbul-‘arshil-‘azim.',
+        ph: 'Ḥasbiyallahu la ilaha illa huwa ‘alayhi tawakkaltu wa huwa rabbul-‘arshil-‘aẓim.',
         fr: 'Allah me suffit ; nulle divinité à part Lui. En Lui je place ma confiance, et Il est le Seigneur du Trône immense.',
         en: 'Allah is sufficient for me; there is no deity except Him. On Him I have relied, and He is the Lord of the Great Throne.',
         src: { fr: 'Coran 9:129', en: 'Quran 9:129', ar: 'القرآن 9:129' },
       },
       {
         ar: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
-        ph: 'Bismillahil-ladhi la yadurru ma‘asmihi shay’un fil-ardi wa la fis-sama’i wa huwas-sami‘ul-‘alim.',
+        ph: 'Bismillahil-ladhi la yaḍurru ma‘asmihi shay’un fil-arḍi wa la fis-sama’i wa huwas-sami‘ul-‘alim.',
         fr: 'Au nom d’Allah, avec le Nom duquel rien ne peut nuire ni sur terre ni dans le ciel, et Il est Celui qui entend tout et sait tout. (3 fois)',
         en: 'In the name of Allah, with whose Name nothing can harm on earth or in heaven, and He is the All-Hearing, All-Knowing. (3 times)',
         count: 3,
@@ -48,7 +48,7 @@ export const DUA_THEMES = [
       },
       {
         ar: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
-        ph: 'Allahumma anta rabbi la ilaha illa ant, khalaqtani wa ana ‘abduk, wa ana ‘ala ‘ahdika wa wa‘dika mastata‘t, a‘udhu bika min sharri ma sana‘t, abu’u laka bini‘matika ‘alayy, wa abu’u laka bidhanbi faghfir li, fa innahu la yaghfirudh-dhunuba illa ant.',
+        ph: 'Allahumma anta rabbi la ilaha illa ant, khalaqtani wa ana ‘abduk, wa ana ‘ala ‘ahdika wa wa‘dika mastaṭa‘t, a‘udhu bika min sharri ma ṣana‘t, abu’u laka bini‘matika ‘alayy, wa abu’u laka bidhanbi faghfir li, fa innahu la yaghfirudh-dhunuba illa ant.',
         fr: 'Ô Allah, Tu es mon Seigneur, nulle divinité [digne d’adoration] à part Toi. Tu m’as créé et je suis Ton serviteur ; je reste fidèle à Ton pacte et à Ta promesse autant que je le peux. Je cherche Ta protection contre le mal que j’ai commis. Je reconnais Ton bienfait envers moi et je reconnais mon péché : pardonne-moi, car nul autre que Toi ne pardonne les péchés.',
         en: 'O Allah, You are my Lord. There is no god but You. You created me, and I am Your slave. I will remain faithful to Your covenant and promise as much as possible. I seek refuge with You from the evil of what I have done. I acknowledge Your favor upon me, and I admit my sin. So, forgive me. Indeed, none can forgive sins but You.',
         note: { fr: 'La meilleure demande de pardon (Sayyid al-istighfar).', en: 'The best way of seeking forgiveness (Sayyid al-istighfar).', ar: 'سيد الاستغفار' },
@@ -56,7 +56,7 @@ export const DUA_THEMES = [
       },
       {
         ar: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ وَرِضَا نَفْسِهِ وَزِنَةَ عَرْشِهِ وَمِدَادَ كَلِمَاتِهِ',
-        ph: 'Subhanallahi wa bihamdih, ‘adada khalqih, wa rida nafsih, wa zinata ‘arshih, wa midada kalimatih.',
+        ph: 'Subḥanallahi wa biḥamdih, ‘adada khalqih, wa riḍa nafsih, wa zinata ‘arshih, wa midada kalimatih.',
         fr: 'Gloire et louange à Allah, autant de fois que le nombre de Ses créatures, autant qu’Il en est satisfait, autant que le poids de Son Trône et que l’encre de Ses paroles. (3 fois)',
         en: 'Glory be to Allah and all praise is due to Him by the number of His creation, by His own pleasure, by the weight of His Throne, and by the ink of His words. (3 times)',
         count: 3,
@@ -64,7 +64,7 @@ export const DUA_THEMES = [
       },
       {
         ar: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
-        ph: 'Subhanallahi wa bihamdih.',
+        ph: 'Subḥanallahi wa biḥamdih.',
         fr: 'Gloire et pureté à Allah et par Sa louange. (100 fois dans la journée)',
         en: 'Glory be to Allah, and praise be to Him. (100 times a day)',
         count: 100,
@@ -80,14 +80,14 @@ export const DUA_THEMES = [
     items: [
       {
         ar: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
-        ph: 'Amsayna wa amsal-mulku lillah, wal-hamdu lillah, la ilaha illallah wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa ‘ala kulli shay’in qadir.',
+        ph: 'Amsayna wa amsal-mulku lillah, wal-ḥamdu lillah, la ilaha illallah waḥdahu la sharika lah, lahul-mulku wa lahul-ḥamdu wa huwa ‘ala kulli shay’in qadir.',
         fr: 'Nous voici au soir et la royauté appartient à Allah ; louange à Allah. Nulle divinité si ce n’est Allah Seul, sans associé ; à Lui la royauté et la louange, et Il est capable de toute chose.',
         en: 'We have reached the evening and at this very time all sovereignty belongs to Allah; praise is to Allah. None has the right to be worshipped except Allah alone, without partner; to Him belongs all sovereignty and praise, and He is over all things competent.',
         src: { fr: 'Sahih Muslim 2723', en: 'Sahih Muslim 2723', ar: 'صحيح مسلم 2723' },
       },
       {
         ar: 'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ',
-        ph: 'Allahumma bika amsayna, wa bika asbahna, wa bika nahya, wa bika namutu wa ilaykal-masir.',
+        ph: 'Allahumma bika amsayna, wa bika aṣbaḥna, wa bika naḥya, wa bika namutu wa ilaykal-maṣir.',
         fr: 'Ô Allah, c’est par Toi que nous sommes au soir, par Toi que nous sommes au matin, par Toi que nous vivons, par Toi que nous mourons et vers Toi est le devenir.',
         en: 'O Allah, by Your leave we have reached the evening and by Your leave we have reached the morning; by Your leave we live and die, and unto You is our return.',
         src: { fr: 'Sunan Ibn Majah 3868', en: 'Sunan Ibn Majah 3868', ar: 'سنن ابن ماجه 3868' },
@@ -95,7 +95,7 @@ export const DUA_THEMES = [
       { verses: [[112, 1, 4], [113, 1, 5], [114, 1, 6]], count: 3, note: { fr: 'Trois fois, le matin et le soir.', en: 'Three times, morning and evening.', ar: 'ثلاث مرات صباحًا ومساءً.' }, src: { fr: 'Abu Dawud 5082 · At-Tirmidhi 3575', en: 'Abu Dawud 5082 · At-Tirmidhi 3575', ar: 'أبو داود 5082 · الترمذي 3575' } },
       {
         ar: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
-        ph: 'Bismillahil-ladhi la yadurru ma‘asmihi shay’un fil-ardi wa la fis-sama’i wa huwas-sami‘ul-‘alim.',
+        ph: 'Bismillahil-ladhi la yaḍurru ma‘asmihi shay’un fil-arḍi wa la fis-sama’i wa huwas-sami‘ul-‘alim.',
         fr: 'Au nom d’Allah, avec le Nom duquel rien ne peut nuire ni sur terre ni dans le ciel, et Il est Celui qui entend tout et sait tout. (3 fois)',
         en: 'In the name of Allah, with whose Name nothing can harm on earth or in heaven, and He is the All-Hearing, All-Knowing. (3 times)',
         count: 3,
@@ -103,7 +103,7 @@ export const DUA_THEMES = [
       },
       {
         ar: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
-        ph: 'Allahumma anta rabbi la ilaha illa ant, khalaqtani wa ana ‘abduk, wa ana ‘ala ‘ahdika wa wa‘dika mastata‘t, a‘udhu bika min sharri ma sana‘t, abu’u laka bini‘matika ‘alayy, wa abu’u laka bidhanbi faghfir li, fa innahu la yaghfirudh-dhunuba illa ant.',
+        ph: 'Allahumma anta rabbi la ilaha illa ant, khalaqtani wa ana ‘abduk, wa ana ‘ala ‘ahdika wa wa‘dika mastaṭa‘t, a‘udhu bika min sharri ma ṣana‘t, abu’u laka bini‘matika ‘alayy, wa abu’u laka bidhanbi faghfir li, fa innahu la yaghfirudh-dhunuba illa ant.',
         fr: 'Ô Allah, Tu es mon Seigneur, nulle divinité [digne d’adoration] à part Toi. Tu m’as créé et je suis Ton serviteur ; je reste fidèle à Ton pacte et à Ta promesse autant que je le peux. Je cherche Ta protection contre le mal que j’ai commis. Je reconnais Ton bienfait envers moi et je reconnais mon péché : pardonne-moi, car nul autre que Toi ne pardonne les péchés.',
         en: 'O Allah, You are my Lord. There is no god but You. You created me, and I am Your slave. I will remain faithful to Your covenant and promise as much as possible. I seek refuge with You from the evil of what I have done. I acknowledge Your favor upon me, and I admit my sin. So, forgive me. Indeed, none can forgive sins but You.',
         note: { fr: 'La meilleure demande de pardon (Sayyid al-istighfar).', en: 'The best way of seeking forgiveness (Sayyid al-istighfar).', ar: 'سيد الاستغفار' },
@@ -127,7 +127,7 @@ export const DUA_THEMES = [
     items: [
       {
         ar: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
-        ph: 'Bismika Allahumma amutu wa ahya.',
+        ph: 'Bismika Allahumma amutu wa aḥya.',
         fr: 'En Ton nom, ô Allah, je meurs et je vis.',
         en: 'In Your name, O Allah, I die and I live.',
         src: { fr: 'Sahih al-Bukhari 6324', en: 'Sahih al-Bukhari 6324', ar: 'صحيح البخاري 6324' },
@@ -137,7 +137,7 @@ export const DUA_THEMES = [
       { verses: [[2, 285, 286]], src: { fr: 'Les deux derniers versets d’Al-Baqarah · Sahih al-Bukhari 5009', en: 'The last two verses of Al-Baqarah · Sahih al-Bukhari 5009', ar: 'خواتيم سورة البقرة · صحيح البخاري 5009' } },
       {
         ar: 'بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، إِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ',
-        ph: 'Bismika rabbi wada‘tu janbi, wa bika arfa‘uh, in amsakta nafsi farhamha, wa in arsaltaha fahfadh-ha bima tahfadhu bihi ‘ibadakas-salihin.',
+        ph: 'Bismika rabbi waḍa‘tu janbi, wa bika arfa‘uh, in amsakta nafsi farḥamha, wa in arsaltaha faḥfaẓ-ha bima taḥfaẓu bihi ‘ibadakaṣ-ṣaliḥin.',
         fr: 'C’est en Ton nom, mon Seigneur, que je pose mon flanc et c’est par Toi que je me relève. Si Tu retiens mon âme, fais-lui miséricorde et si Tu la retournes, alors préserve-la comme Tu préserves Tes serviteurs vertueux !',
         en: 'In Your Name, O my Lord, I place my side (on the bed), and by You I will lift it. If You take my soul, then have mercy on it, and if You send it, then protect it as You protect Your righteous slaves.',
         src: { fr: 'Sahih al-Bukhari 6320 · trad. HadeethEnc.com', en: 'Sahih al-Bukhari 6320 · tr. HadeethEnc.com', ar: 'صحيح البخاري 6320' },
@@ -151,7 +151,7 @@ export const DUA_THEMES = [
       },
       {
         ar: 'سُبْحَانَ اللَّهِ',
-        ph: 'Subhanallah.',
+        ph: 'Subḥanallah.',
         fr: 'Gloire à Allah. (33 fois)',
         en: 'Glory be to Allah. (33 times)',
         count: 33,
@@ -159,7 +159,7 @@ export const DUA_THEMES = [
       },
       {
         ar: 'الْحَمْدُ لِلَّهِ',
-        ph: 'Al-hamdu lillah.',
+        ph: 'Al-ḥamdu lillah.',
         fr: 'Louange à Allah. (33 fois)',
         en: 'Praise be to Allah. (33 times)',
         count: 33,
@@ -175,7 +175,7 @@ export const DUA_THEMES = [
       },
       {
         ar: 'اللَّهُمَّ أَسْلَمْتُ وَجْهِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، اللَّهُمَّ آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ',
-        ph: 'Allahumma aslamtu wajhi ilayk, wa fawwadtu amri ilayk, wa alja’tu dhahri ilayk, raghbatan wa rahbatan ilayk, la malja’a wa la manja minka illa ilayk. Allahumma amantu bikitabikal-ladhi anzalt, wa binabiyyikal-ladhi arsalt.',
+        ph: 'Allahumma aslamtu wajhi ilayk, wa fawwaḍtu amri ilayk, wa alja’tu ẓahri ilayk, raghbatan wa rahbatan ilayk, la malja’a wa la manja minka illa ilayk. Allahumma amantu bikitabikal-ladhi anzalt, wa binabiyyikal-ladhi arsalt.',
         fr: 'Ô Allah, je Te soumets mon visage, je Te confie mon affaire et je m’appuie sur Toi, par désir et par crainte de Toi. Il n’y a ni refuge ni salut contre Toi, si ce n’est auprès de Toi. Ô Allah, je crois en Ton Livre que Tu as descendu et en Ton Prophète que Tu as envoyé.',
         en: 'O Allah, I submit my face to You, I entrust my affair to You and I rely on You, in hope and in fear of You. There is no refuge and no escape from You except with You. O Allah, I believe in Your Book which You have sent down and in Your Prophet whom You have sent.',
         note: { fr: 'Après les ablutions, couché sur le côté droit : que ce soient les dernières paroles avant de dormir.', en: 'After ablution, lying on the right side: let these be the last words before sleeping.', ar: 'بعد الوضوء، مضطجعًا على الشق الأيمن، ويجعلهن آخر ما يتكلم به.' },
@@ -206,21 +206,21 @@ export const DUA_THEMES = [
       },
       {
         ar: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ',
-        ph: 'La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa ‘ala kulli shay’in qadir. Allahumma la mani‘a lima a‘tayt, wa la mu‘tiya lima mana‘t, wa la yanfa‘u dhal-jaddi minkal-jadd.',
+        ph: 'La ilaha illallahu waḥdahu la sharika lah, lahul-mulku wa lahul-ḥamdu wa huwa ‘ala kulli shay’in qadir. Allahumma la mani‘a lima a‘ṭayt, wa la mu‘ṭiya lima mana‘t, wa la yanfa‘u dhal-jaddi minkal-jadd.',
         fr: 'Il n’y a aucune divinité [digne d’adoration] excepté Allah, Seul et sans associé à Lui. À Lui la royauté et à Lui la louange, et Il est Omnipotent sur toute chose. Ô Allah ! Personne ne peut empêcher ce que Tu donnes et personne ne peut donner ce que Tu empêches. Et la fortune de la personne fortunée n’est d’aucune utilité contre Toi.',
         en: 'There is no god but Allah, alone, with no partner with Him. To Him belongs the dominion and to Him praise is due, and He is Able to do all things. O Allah, none can withhold what You give and none can give what You withhold, and riches cannot avail a wealthy person against You.',
         src: { fr: 'Sahih al-Bukhari 844 · Sahih Muslim 593 · trad. HadeethEnc.com', en: 'Sahih al-Bukhari 844 · Sahih Muslim 593 · tr. HadeethEnc.com', ar: 'صحيح البخاري 844 · صحيح مسلم 593' },
       },
       {
         ar: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ',
-        ph: 'Allahumma a‘inni ‘ala dhikrika wa shukrika wa husni ‘ibadatik.',
+        ph: 'Allahumma a‘inni ‘ala dhikrika wa shukrika wa ḥusni ‘ibadatik.',
         fr: 'Ô Allah, aide-moi à T’évoquer, à Te remercier et à bien T’adorer.',
         en: 'O Allah, help me remember You, thank You, and excellently worship You.',
         src: { fr: 'Abu Dawud 1522', en: 'Abu Dawud 1522 · tr. HadeethEnc.com', ar: 'أبو داود 1522' },
       },
       {
         ar: 'سُبْحَانَ اللَّهِ',
-        ph: 'Subhanallah.',
+        ph: 'Subḥanallah.',
         fr: 'Gloire à Allah. (33 fois)',
         en: 'Glory be to Allah. (33 times)',
         count: 33,
@@ -228,7 +228,7 @@ export const DUA_THEMES = [
       },
       {
         ar: 'الْحَمْدُ لِلَّهِ',
-        ph: 'Al-hamdu lillah.',
+        ph: 'Al-ḥamdu lillah.',
         fr: 'Louange à Allah. (33 fois)',
         en: 'Praise be to Allah. (33 times)',
         count: 33,
@@ -244,7 +244,7 @@ export const DUA_THEMES = [
       },
       {
         ar: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
-        ph: 'La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa ‘ala kulli shay’in qadir.',
+        ph: 'La ilaha illallahu waḥdahu la sharika lah, lahul-mulku wa lahul-ḥamdu wa huwa ‘ala kulli shay’in qadir.',
         fr: 'Il n’y a aucune divinité [digne d’adoration] excepté Allah, Seul et sans associé à Lui. À Lui la royauté et à Lui la louange, et Il est Omnipotent sur toute chose. (1 fois, pour compléter 100)',
         en: 'There is no god except Allah. He is One and has no partner with Him. To Him belongs sovereignty and to Him belongs praise, and He is Omnipotent over everything. (once, to complete 100)',
         src: { fr: 'Sahih Muslim 597 · trad. HadeethEnc.com', en: 'Sahih Muslim 597 · tr. HadeethEnc.com', ar: 'صحيح مسلم 597' },
@@ -261,7 +261,7 @@ export const DUA_THEMES = [
     items: [
       {
         ar: 'بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
-        ph: 'Bismillahi tawakkaltu ‘alallah, wa la hawla wa la quwwata illa billah.',
+        ph: 'Bismillahi tawakkaltu ‘alallah, wa la ḥawla wa la quwwata illa billah.',
         fr: 'Au nom d’Allah, je place ma confiance en Allah ; il n’y a de force ni de puissance que par Allah. (En sortant de la maison)',
         en: 'In the name of Allah, I place my trust in Allah; there is no power nor strength except through Allah. (Leaving the home)',
         src: { fr: 'Abu Dawud 5095 · At-Tirmidhi 3426', en: 'Abu Dawud 5095 · At-Tirmidhi 3426', ar: 'أبو داود 5095 · الترمذي 3426' },
@@ -276,14 +276,14 @@ export const DUA_THEMES = [
     items: [
       {
         ar: 'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',
-        ph: 'Allahummaftah li abwaba rahmatik.',
+        ph: 'Allahummaftaḥ li abwaba raḥmatik.',
         fr: 'Ô Allah, ouvre-moi les portes de Ta miséricorde. (En entrant dans la mosquée)',
         en: 'O Allah, open for me the gates of Your mercy. (Entering the mosque)',
         src: { fr: 'Sahih Muslim 713', en: 'Sahih Muslim 713', ar: 'صحيح مسلم 713' },
       },
       {
         ar: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',
-        ph: 'Allahumma inni as’aluka min fadlik.',
+        ph: 'Allahumma inni as’aluka min faḍlik.',
         fr: 'Ô Allah, je Te demande de Ta grâce. (En sortant de la mosquée)',
         en: 'O Allah, I ask You from Your bounty. (Leaving the mosque)',
         src: { fr: 'Sahih Muslim 713', en: 'Sahih Muslim 713', ar: 'صحيح مسلم 713' },
@@ -305,7 +305,7 @@ export const DUA_THEMES = [
       },
       {
         ar: 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ',
-        ph: 'Al-hamdu lillahil-ladhi at‘amani hadha wa razaqanihi min ghayri hawlin minni wa la quwwah.',
+        ph: 'Al-ḥamdu lillahil-ladhi aṭ‘amani hadha wa razaqanihi min ghayri ḥawlin minni wa la quwwah.',
         fr: 'Louange à Allah qui m’a nourri de ceci et me l’a accordé sans force ni puissance de ma part. (Après le repas)',
         en: 'Praise is to Allah who has fed me this and provided it for me without any might or power on my part. (After eating)',
         src: { fr: 'Abu Dawud 4023 · At-Tirmidhi 3458', en: 'Abu Dawud 4023 · At-Tirmidhi 3458', ar: 'أبو داود 4023 · الترمذي 3458' },
@@ -320,7 +320,7 @@ export const DUA_THEMES = [
     items: [
       {
         ar: 'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ',
-        ph: 'Subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila rabbina lamunqalibun.',
+        ph: 'Subḥanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila rabbina lamunqalibun.',
         fr: 'Pureté à Celui qui a mis ceci à notre service alors que nous n’étions pas capables de le dominer, et c’est vers notre Seigneur que nous retournerons.',
         en: 'Exalted is He who has subjected this to us, and we could not have otherwise subdued it; and indeed, to our Lord we will surely return.',
         src: { fr: 'Coran 43:13–14 · Sahih Muslim 1342', en: 'Quran 43:13–14 · Sahih Muslim 1342', ar: 'القرآن 43:13–14 · صحيح مسلم 1342' },
@@ -335,28 +335,28 @@ export const DUA_THEMES = [
     items: [
       {
         ar: 'اللَّهُمَّ صَيِّبًا نَافِعًا',
-        ph: 'Allahumma sayyiban nafi‘an.',
+        ph: 'Allahumma ṣayyiban nafi‘an.',
         fr: 'Ô Allah ! Fais que cette pluie soit bénéfique. (Quand il pleut)',
         en: 'O Allah, (send) beneficial rain. (When it rains)',
         src: { fr: 'Sahih al-Bukhari 1032 · trad. islamqa.info', en: 'Sahih al-Bukhari 1032', ar: 'صحيح البخاري 1032' },
       },
       {
         ar: 'اللَّهُمَّ حَوَالَيْنَا وَلَا عَلَيْنَا، اللَّهُمَّ عَلَى الآكَامِ وَالظِّرَابِ، وَبُطُونِ الأَوْدِيَةِ، وَمَنَابِتِ الشَّجَرِ',
-        ph: 'Allahumma hawalayna wa la ‘alayna, Allahumma ‘alal-akami waz-zirab, wa butunil-awdiyah, wa manabitish-shajar.',
+        ph: 'Allahumma ḥawalayna wa la ‘alayna, Allahumma ‘alal-akami waẓ-ẓirab, wa buṭunil-awdiyah, wa manabitish-shajar.',
         fr: 'Ô Allah, fais que cette pluie tombe autour de nous, pas sur nous ! Ô Allah, sur les montagnes, les dunes, les vallées, et les endroits où poussent des arbres. (Quand la pluie devient trop forte)',
         en: 'O Allah, around us and not upon us. O Allah, on the hills, the small mountains, the valleys, and the places where trees grow. (When the rain becomes too heavy)',
         src: { fr: 'Sahih al-Bukhari 1014 · trad. islamqa.info', en: 'Sahih al-Bukhari 1014 · tr. HadeethEnc.com', ar: 'صحيح البخاري 1014' },
       },
       {
         ar: 'مُطِرْنَا بِفَضْلِ اللهِ وَرَحْمَتِهِ',
-        ph: 'Mutirna bi-fadlillahi wa rahmatih.',
+        ph: 'Muṭirna bi-faḍlillahi wa raḥmatih.',
         fr: 'Nous avons reçu la pluie par la Grâce d’Allah et Sa miséricorde ! (Après la pluie)',
         en: 'We have had rainfall by the grace and mercy of Allah. (After the rain)',
         src: { fr: 'Sahih al-Bukhari 846 · Sahih Muslim 71 · trad. HadeethEnc.com', en: 'Sahih al-Bukhari 846 · Sahih Muslim 71 · tr. HadeethEnc.com', ar: 'صحيح البخاري 846 · صحيح مسلم 71' },
       },
       {
         ar: 'سُبْحَانَ الَّذِي يُسَبِّحُ الرَّعْدُ بِحَمْدِهِ وَالْمَلَائِكَةُ مِنْ خِيفَتِهِ',
-        ph: 'Subhanal-ladhi yusabbihur-ra‘du bihamdihi wal-mala’ikatu min khifatih.',
+        ph: 'Subḥanal-ladhi yusabbiḥur-ra‘du biḥamdihi wal-mala’ikatu min khifatih.',
         fr: 'Gloire à Celui dont le tonnerre célèbre la gloire par les louanges, de même que les anges, par crainte de Lui. (Quand il tonne)',
         en: 'Glory be to Him whom the thunder glorifies with His praise, as do the angels out of fear of Him. (When it thunders)',
         src: { fr: 'Parole du compagnon ‘Abdullah ibn az-Zubayr · Muwatta Malik · Al-Adab al-Mufrad 723', en: 'Words of the companion ‘Abdullah ibn az-Zubayr · Muwatta Malik · Al-Adab al-Mufrad 723', ar: 'عن عبد الله بن الزبير رضي الله عنه موقوفًا · الموطأ · الأدب المفرد 723' },
@@ -378,21 +378,21 @@ export const DUA_THEMES = [
     items: [
       {
         ar: 'لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',
-        ph: 'La ilaha illa anta subhanaka inni kuntu minaz-zalimin.',
+        ph: 'La ilaha illa anta subḥanaka inni kuntu minaẓ-ẓalimin.',
         fr: 'Nulle divinité à part Toi ! Pureté à Toi ! J’ai été vraiment du nombre des injustes.',
         en: 'There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.',
         src: { fr: 'Coran 21:87', en: 'Quran 21:87', ar: 'القرآن 21:87' },
       },
       {
         ar: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ',
-        ph: 'Ya Hayyu ya Qayyum, bi-rahmatika astaghith, aslih li sha’ni kullahu wa la takilni ila nafsi tarfata ‘ayn.',
+        ph: 'Ya Ḥayyu ya Qayyum, bi-raḥmatika astaghith, aṣliḥ li sha’ni kullahu wa la takilni ila nafsi ṭarfata ‘ayn.',
         fr: 'Ô le Vivant, ô Celui qui subsiste par Lui-même, j’implore Ton secours par Ta miséricorde : améliore toutes mes affaires et ne me laisse pas à moi-même ne serait-ce que le temps d’un clin d’œil.',
         en: 'O Ever-Living, O Sustainer, in Your mercy I seek relief; rectify all of my affairs and do not leave me to myself even for the blink of an eye.',
         src: { fr: 'An-Nasa’i (Al-Kubra) 10405', en: 'An-Nasa’i (Al-Kubra) 10405', ar: 'النسائي الكبرى 10405' },
       },
       {
         ar: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
-        ph: 'Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina ‘adhaban-nar.',
+        ph: 'Rabbana atina fid-dunya ḥasanatan wa fil-akhirati ḥasanatan wa qina ‘adhaban-nar.',
         fr: 'Notre Seigneur, accorde-nous belle part ici-bas et belle part dans l’au-delà, et préserve-nous du châtiment du Feu.',
         en: 'Our Lord, grant us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.',
         src: { fr: 'Coran 2:201 · Sahih al-Bukhari 6389', en: 'Quran 2:201 · Sahih al-Bukhari 6389', ar: 'القرآن 2:201 · صحيح البخاري 6389' },

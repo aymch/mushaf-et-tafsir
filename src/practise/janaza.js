@@ -47,7 +47,7 @@ export const JANAZA_STEPS = [
     },
     duas: [{
       ar: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ. اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ',
-      ph: 'Allahumma salli ‘ala Muhammadin wa ‘ala ali Muhammad, kama sallayta ‘ala Ibrahima wa ‘ala ali Ibrahim, innaka Hamidun Majid. Allahumma barik ‘ala Muhammadin wa ‘ala ali Muhammad, kama barakta ‘ala Ibrahima wa ‘ala ali Ibrahim, innaka Hamidun Majid.',
+      ph: 'Allahumma ṣalli ‘ala Muḥammadin wa ‘ala ali Muḥammad, kama ṣallayta ‘ala Ibrahima wa ‘ala ali Ibrahim, innaka Ḥamidun Majid. Allahumma barik ‘ala Muḥammadin wa ‘ala ali Muḥammad, kama barakta ‘ala Ibrahima wa ‘ala ali Ibrahim, innaka Ḥamidun Majid.',
       fr: 'Ô Allah, prie sur Muhammad et sur la famille de Muhammad, comme Tu as prié sur Ibrahim et sur la famille d’Ibrahim ; Tu es certes Digne de louange et de gloire. Ô Allah, bénis Muhammad et la famille de Muhammad, comme Tu as béni Ibrahim et la famille d’Ibrahim ; Tu es certes Digne de louange et de gloire.',
       en: 'O Allah, send prayers upon Muhammad and the family of Muhammad, as You sent prayers upon Ibrahim and the family of Ibrahim; indeed, You are Praiseworthy and Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Ibrahim; indeed, You are Praiseworthy and Glorious.',
       src: src([BUKHARI, 3370]),
@@ -64,13 +64,13 @@ export const JANAZA_STEPS = [
     },
     duas: [{
       ar: 'اللَّهُمَّ اغْفِرْ لِحَيِّنَا وَمَيِّتِنَا، وَشَاهِدِنَا وَغَائِبِنَا، وَصَغِيرِنَا وَكَبِيرِنَا، وَذَكَرِنَا وَأُنْثَانَا، اللَّهُمَّ مَنْ أَحْيَيْتَهُ مِنَّا فَأَحْيِهِ عَلَى الْإِسْلَامِ، وَمَنْ تَوَفَّيْتَهُ مِنَّا فَتَوَفَّهُ عَلَى الْإِيمَانِ، اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهُ وَلَا تُضِلَّنَا بَعْدَهُ',
-      ph: 'Allahummaghfir li hayyina wa mayyitina, wa shahidina wa gha’ibina, wa saghirina wa kabirina, wa dhakarina wa unthana. Allahumma man ahyaytahu minna fa ahyihi ‘alal-Islam, wa man tawaffaytahu minna fa tawaffahu ‘alal-iman. Allahumma la tahrimna ajrahu wa la tudillana ba‘dah.',
+      ph: 'Allahummaghfir li ḥayyina wa mayyitina, wa shahidina wa gha’ibina, wa ṣaghirina wa kabirina, wa dhakarina wa unthana. Allahumma man aḥyaytahu minna fa aḥyihi ‘alal-Islam, wa man tawaffaytahu minna fa tawaffahu ‘alal-iman. Allahumma la taḥrimna ajrahu wa la tuḍillana ba‘dah.',
       fr: 'Ô Allah, pardonne à nos vivants et à nos morts, à nos présents et à nos absents, à nos petits et à nos grands, à nos hommes et à nos femmes. Ô Allah, celui d’entre nous que Tu fais vivre, fais-le vivre dans l’islam, et celui que Tu fais mourir, fais-le mourir dans la foi. Ô Allah, ne nous prive pas de sa récompense et ne nous égare pas après lui.',
       en: 'O Allah, forgive our living and our dead, those present and those absent, our young and our old, our men and our women. O Allah, whomever of us You keep alive, keep him alive upon Islam, and whomever of us You take in death, take him upon faith. O Allah, do not deprive us of his reward and do not let us go astray after him.',
       src: src([IBN_MAJAH, 1498]),
     }, {
       ar: 'اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ وَوَسِّعْ مُدْخَلَهُ، وَاغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِ مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الْأَبْيَضَ مِنَ الدَّنَسِ، وَأَبْدِلْهُ دَارًا خَيْرًا مِنْ دَارِهِ، وَأَهْلًا خَيْرًا مِنْ أَهْلِهِ، وَزَوْجًا خَيْرًا مِنْ زَوْجِهِ، وَأَدْخِلْهُ الْجَنَّةَ، وَأَعِذْهُ مِنْ عَذَابِ الْقَبْرِ',
-      ph: 'Allahummaghfir lahu warhamhu wa ‘afihi wa‘fu ‘anhu, wa akrim nuzulahu wa wassi‘ mudkhalahu, waghsilhu bil-ma’i wath-thalji wal-barad, wa naqqihi minal-khataya kama naqqaytath-thawbal-abyada minad-danas, wa abdilhu daran khayran min darihi, wa ahlan khayran min ahlihi, wa zawjan khayran min zawjihi, wa adkhilhul-jannah, wa a‘idh-hu min ‘adhabil-qabr.',
+      ph: 'Allahummaghfir lahu warḥamhu wa ‘afihi wa‘fu ‘anhu, wa akrim nuzulahu wa wassi‘ mudkhalahu, waghsilhu bil-ma’i wath-thalji wal-barad, wa naqqihi minal-khaṭaya kama naqqaytath-thawbal-abyaḍa minad-danas, wa abdilhu daran khayran min darihi, wa ahlan khayran min ahlihi, wa zawjan khayran min zawjihi, wa adkhilhul-jannah, wa a‘idh-hu min ‘adhabil-qabr.',
       fr: 'Ô Allah, pardonne-lui et fais-lui miséricorde, préserve-le et efface ses fautes. Accueille-le avec générosité et élargis sa demeure. Lave-le avec l’eau, la neige et la grêle, et purifie-le de ses péchés comme Tu purifies le vêtement blanc de la saleté. Donne-lui une demeure meilleure que la sienne, une famille meilleure que la sienne et un conjoint meilleur que le sien. Fais-le entrer au Paradis et protège-le du châtiment de la tombe.',
       en: 'O Allah, forgive him and have mercy on him, keep him safe and pardon him. Receive him generously and make his entrance wide. Wash him with water, snow and hail, and cleanse him of sins as You cleanse a white garment of dirt. Give him a home better than his home, a family better than his family and a spouse better than his spouse. Admit him to Paradise and protect him from the punishment of the grave.',
       src: src([MUSLIM, 963]),
@@ -107,7 +107,7 @@ export const JANAZA_STEPS = [
     },
     duas: [{
       ar: 'السَّلَامُ عَلَيْكُمْ أَهْلَ الدِّيَارِ مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ، وَإِنَّا إِنْ شَاءَ اللَّهُ لَلَاحِقُونَ، أَسْأَلُ اللَّهَ لَنَا وَلَكُمُ الْعَافِيَةَ',
-      ph: 'As-salamu ‘alaykum ahlad-diyari minal-mu’minina wal-muslimin, wa inna in sha’ Allahu la-lahiqun, as’alullaha lana wa lakumul-‘afiyah.',
+      ph: 'As-salamu ‘alaykum ahlad-diyari minal-mu’minina wal-muslimin, wa inna in sha’ Allahu la-laḥiqun, as’alullaha lana wa lakumul-‘afiyah.',
       fr: 'Que la paix soit sur vous, habitants de ces demeures, croyants et musulmans. Nous vous rejoindrons, si Allah le veut. Je demande à Allah le salut pour nous et pour vous.',
       en: 'Peace be upon you, people of these dwellings, believers and Muslims. We shall join you, if Allah wills. I ask Allah for well-being for us and for you.',
       src: src([MUSLIM, 975]),
@@ -124,7 +124,7 @@ export const JANAZA_STEPS = [
     },
     duas: [{
       ar: 'إِنَّ لِلَّهِ مَا أَخَذَ وَلَهُ مَا أَعْطَى، وَكُلٌّ عِنْدَهُ بِأَجَلٍ مُسَمًّى، فَلْتَصْبِرْ وَلْتَحْتَسِبْ',
-      ph: 'Inna lillahi ma akhadha wa lahu ma a‘ta, wa kullun ‘indahu bi ajalin musamma, faltasbir waltahtasib.',
+      ph: 'Inna lillahi ma akhadha wa lahu ma a‘ṭa, wa kullun ‘indahu bi ajalin musamma, faltaṣbir waltaḥtasib.',
       fr: 'À Allah appartient ce qu’Il a repris et à Lui appartient ce qu’Il a donné. Toute chose a auprès de Lui un terme fixé. Qu’elle patiente et espère la récompense d’Allah.',
       en: 'To Allah belongs what He has taken and to Him belongs what He has given. Everything has an appointed term with Him. Let her be patient and hope for Allah’s reward.',
       src: src([BUKHARI, 1284]),

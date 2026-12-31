@@ -56,7 +56,7 @@ export const FAST_STEPS = [
     },
     duas: [{
       ar: 'ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ',
-      ph: 'Dhahaba adh-dhama’u wabtallatil-‘uruqu, wa thabatal-ajru in sha’ Allah.',
+      ph: 'Dhahaba aẓ-ẓama’u wabtallatil-‘uruqu, wa thabatal-ajru in sha’ Allah.',
       fr: 'La soif est partie, les veines sont abreuvées et la récompense est assurée, si Allah le veut.',
       en: 'The thirst has gone, the veins are moistened, and the reward is assured, if Allah wills.',
       src: src([ABU_DAWUD, 2357]),
@@ -146,7 +146,7 @@ export const FAST_STEPS = [
     duas: [{
       when: { fr: '‘A’isha a demandé au Prophète ﷺ que dire cette nuit-là. Il lui a appris :', en: '‘A’ishah asked the Prophet ﷺ what to say on that night. He taught her:', ar: 'وسألت عائشة رضي الله عنها النبي ﷺ ما تقول فيها، فعلّمها:' },
       ar: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
-      ph: 'Allahumma innaka ‘afuwwun tuhibbul-‘afwa fa‘fu ‘anni.',
+      ph: 'Allahumma innaka ‘afuwwun tuḥibbul-‘afwa fa‘fu ‘anni.',
       fr: 'Ô Allah, Tu es Celui qui pardonne et Tu aimes le pardon, alors pardonne-moi.',
       en: 'O Allah, You are the One who pardons and You love pardon, so pardon me.',
       src: src([IBN_MAJAH, 3850], [TIRMIDHI, 3513]),

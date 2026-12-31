@@ -380,6 +380,26 @@ import { pack } from '../scripts/pack.mjs';
   }
 }
 
+// phonetics: a letter of its own for ح, ص, ض, ط and ظ, as many times as in the Arabic, in the Quran and in the invocations
+{
+  const own = { ḥ: 'ح', ṣ: 'ص', ḍ: 'ض', ṭ: 'ط', ẓ: 'ظ' }, times = (x, l) => x.split(l).length - 1;
+  const wrong = (ph, ar) => Object.entries(own).filter(([l, a]) => times(ph.toLowerCase().replace(/([ḥṣḍṭẓ])-?\1/g, '$1'), l) !== times(ar, a)).map(([l]) => l);
+  for (const name of ['prayer/guide', 'practise/fasting', 'practise/janaza', 'omra/data', 'purify/data', 'library/tasbih', 'mood/data', 'dua/data']) {
+    const code = readFileSync(new URL(`../src/${name}.js`, import.meta.url), 'utf8');
+    for (const m of code.matchAll(/\bph:\s*'([^']*)'/g)) {
+      const near = [[...code.slice(0, m.index).matchAll(/\bar:\s*'([^']*)'/g)].at(-1)?.[1], /\bar:\s*'([^']*)'/.exec(code.slice(m.index))?.[1]].filter(Boolean);
+      assert.ok(near.some(ar => !wrong(m[1], ar).length), `${name}: ${m[1]}`);
+    }
+  }
+  const at = f => new URL(`../public/data/${f}`, import.meta.url);
+  if (existsSync(at('ph.json'))) {
+    const ph = JSON.parse(readFileSync(at('ph.json'))), core = JSON.parse(readFileSync(at('core.json'))), verses = {};
+    for (const f of readdirSync(at('p/'))) for (const d of JSON.parse(readFileSync(at('p/' + f)))) for (const l of d.l) if (l[0] === 't') for (const [s, a, , w] of l[1]) verses[`${s}:${a}`] = `${verses[`${s}:${a}`] || ''} ${w}`;
+    const keys = core.vp.flatMap((v, s) => v.map((_, a) => `${s + 1}:${a + 1}`));
+    assert.deepEqual(keys.filter((k, i) => wrong(ph[i], verses[k]).length), ['2:245', '7:69'], 'the two words that Hafs reads with a س');
+  }
+}
+
 // files packed tighter in the Android app: the same bytes once unpacked, the tafsirs plain, and nothing touched of what the app reads to open
 {
   const box = mkdtempSync(join(tmpdir(), 'pack-')), text = '{"é":"' + 'قل '.repeat(500) + '"}', tafsir = '[[1,1,7,"نص"]]', put = (f, x) => { mkdirSync(dirname(join(box, f)), { recursive: true }); writeFileSync(join(box, f), x); };

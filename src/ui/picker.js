@@ -21,7 +21,7 @@ export function choose(select, write = false) {
   for (const x of select.children) {
     if (x.tagName === 'OPTGROUP') { rows.push(el('h3', '', x.label)); [...x.children].forEach(add); } else add(x);
   }
-  body.replaceChildren(...rows);
+  body.replaceChildren(...rows); body.classList.toggle('latin', select.id === 'tsWhat'); // phonetics
   search.hidden = !lookUp && rows.length <= 30; search.value = ''; search.placeholder = lookUp?.hint || t('tabSearch');
   search.oninput = async () => {
     const text = search.value.trim(), q = plain(text);

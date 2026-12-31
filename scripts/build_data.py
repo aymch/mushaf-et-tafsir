@@ -292,6 +292,54 @@ for a, b in zip(la3, ref):
         t, fallback = b, fallback + 1
     phon.append(t.replace('AA', '‘').replace('/', '’'))
 print('transliteration verses taken from reference edition:', fallback)
+
+# The source writes the same letter for sounds that differ: h for ح and ه, s for ص and س, d for ض and د, t for ط and ت, th for ث, ذ and ظ.
+# Each of these letters is matched with the Arabic letter it stands for, in the verse of the mushaf, and written its own way (asked by the author).
+# Nothing else changes. The original at Tanzil underlines the same letters, with a few omissions: it was used to check the result.
+SOUNDS = {'sh': 'ش', 'kh': 'خ', 'gh': 'غ', 'th': 'ثذظ', 'h': 'حهة', 's': 'سص', 'd': 'دض', 't': 'تطة', 'b': 'ب', 'j': 'ج', 'r': 'ر', 'z': 'ز',
+          'f': 'ف', 'q': 'ق', 'k': 'ك', 'l': 'ل', 'm': 'م', 'n': 'ن', 'w': 'و', 'y': 'يى', '‘': 'ع'}
+OWN = {'ح': 'ḥ', 'ص': 'ṣ', 'ض': 'ḍ', 'ط': 'ṭ', 'ظ': 'ẓ', 'ذ': 'dh'}
+SILENT = set('اٱأإآءئؤىويـ')  # they may only carry or lengthen a vowel
+
+def match(latin, arabic):
+    """[(letters, place in latin, Arabic letter or None)], the closest match of the two writings, and what it costs."""
+    arabic = re.sub('ص([\u064B-\u0652]*\u06DC)', r'س\1', arabic)  # 2:245 and 7:69: a small س above says how Hafs reads it
+    text, marks = latin.lower(), re.sub(r'[^\u0621-\u063A\u0641-\u064A\u0671]', '', arabic)
+    n, m, far = len(text), len(marks), 10 ** 9
+    # state: (letters read, Arabic letters read) -> cost, way back; a doubled letter stands for the same Arabic letter
+    best = [[(far, None)] * (m + 1) for _ in range(n + 1)]
+    best[0][0] = (0, None)
+    def go(i, j, cost, back):
+        if cost < best[i][j][0]: best[i][j] = (cost, back)
+    for i in range(n + 1):
+        low = min(cost for cost, _ in best[i])
+        for j in range(m + 1):
+            cost = best[i][j][0]
+            if cost == far or cost > low + 12: continue  # too far from the best one to win
+            if j < m: go(i, j + 1, cost + (0.01 if marks[j] in SILENT else 3), (i, j, None))
+            if i == n: continue
+            if text[i] not in SOUNDS: go(i + 1, j, cost, (i, j, None))
+            for size in (1, 2):
+                unit = text[i:i + size]
+                if len(unit) < size or unit not in SOUNDS: continue
+                if j < m and marks[j] in SOUNDS[unit]: go(i + size, j + 1, cost, (i, j, marks[j]))
+                if j and marks[j - 1] in SOUNDS[unit] and text[:i].endswith(unit): go(i + size, j, cost + 0.1, (i, j, marks[j - 1]))
+                go(i + size, j, cost + (0.5 if unit == 'n' else 3 * size), (i, j, None))
+    units, i, j = [], n, m
+    while best[i][j][1]:
+        a, b, letter = best[i][j][1]
+        if a < i: units.append((latin[a:i], a, letter))
+        i, j = a, b
+    return units[::-1], best[n][m][0]
+
+def sounds(latin, arabic):
+    units, cost = match(latin, arabic)
+    own = lambda unit, letter: unit if letter not in OWN else OWN[letter].capitalize() if unit[0].isupper() else OWN[letter]
+    return ''.join(own(unit, letter) for unit, _, letter in units)
+
+written = [' '.join(text for _, text, _ in sorted(layout[key])) for key in ORDER]
+assert len(written) == len(phon) == 6236
+phon = [sounds(latin, arabic) for latin, arabic in zip(phon, written)]
 dump(f'{OUT}/ph.json', phon)
 
 # ---------- translations ----------

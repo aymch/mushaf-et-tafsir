@@ -79,7 +79,7 @@ export const WUDU_STEPS = [
     text: { fr: ['Une fois les ablutions terminées, dites :'], en: ['When you have finished, say:'], ar: ['إذا فرغت من الوضوء فقل:'] },
     duas: [{
       ar: 'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
-      ph: 'Ash-hadu an la ilaha illallahu wahdahu la sharika lah, wa ash-hadu anna Muhammadan ‘abduhu wa rasuluh.',
+      ph: 'Ash-hadu an la ilaha illallahu waḥdahu la sharika lah, wa ash-hadu anna Muḥammadan ‘abduhu wa rasuluh.',
       fr: 'J’atteste qu’il n’y a de divinité digne d’adoration qu’Allah, Seul, sans associé, et j’atteste que Muhammad est Son serviteur et Son messager.',
       en: 'I bear witness that there is no god worthy of worship but Allah alone, without partner, and I bear witness that Muhammad is His servant and His messenger.',
       src: src([MUSLIM, 234]),
