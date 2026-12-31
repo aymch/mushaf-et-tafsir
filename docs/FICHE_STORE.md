@@ -44,6 +44,7 @@ Cette aide ne remplace pas un enseignant.
 CHAQUE JOUR
 • Votre lecture du jour et votre mémorisation, par page, hizb, juz’ ou versets, à votre rythme, avec un rappel le soir si la lecture n’est pas finie
 • Mon bilan : un livre qui s’ouvre chaque jour où vous lisez, et vos progrès de la semaine, du mois et de l’année
+• Mots du Coran : 100 mots parmi les plus fréquents, quelques-uns par jour, chacun avec son sens dans un verset
 • Horaires de prière calculés sur votre téléphone, avec le compte à rebours
 • Calendrier grégorien et hégirien : Ramadan, les deux Aïd et les jours blancs
 • Adhan à l’heure de la prière, court ou complet, avec le muezzin de votre choix
@@ -106,6 +107,7 @@ LISTEN
 EVERY DAY
 • Your daily reading and memorization, by page, hizb, juz’ or verses, at your own pace
 • My progress: a book that opens each day you read, and a summary of the week, the month and the year
+• Words of the Quran: 100 of the most frequent words, a few a day, each with its meaning in a verse
 • Prayer times calculated on your phone, with a countdown
 • Calendar in both Gregorian and Hijri dates: Ramadan, both Eids and the white days
 • Adhan at prayer time, short or full, with the muezzin of your choice

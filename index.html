@@ -159,6 +159,7 @@
     <div id="homeGo">
       <button type="button" id="goAdhkar"></button>
       <button type="button" id="goTasbih"><svg class="ico" aria-hidden="true"><use href="#i-beads"/></svg><span data-i18n="tasbihTitle">Tasbih</span></button>
+      <button type="button" id="goWords" hidden><span class="names-count"><svg class="ico ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="99" stroke-dasharray="0 99"/></svg><small id="goWordsN" dir="ltr">0/5</small></span><span data-i18n="wordsTile">Mots du Coran</span></button>
       <button type="button" id="goNames"><span class="names-count"><svg class="ico ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="99" stroke-dasharray="0 99"/></svg><small id="goNamesN" dir="ltr">0/99</small></span><span data-i18n="goNames">Apprendre les noms d’Allah</span></button>
     </div>
     <!-- /plus -->
@@ -419,6 +420,7 @@
     <h2 class="lib-head" data-i18n="libDiscover">Découvrir</h2>
     <div class="hub-grid more-grid">
       <button type="button" data-more="names" class="hub-card gold-card wide-card"><span class="hub-ico" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-beads"/></svg></span><b data-i18n="namesTitle">Les 99 noms d’Allah</b></button>
+      <button type="button" data-more="words" class="hub-card gold-card" hidden><span class="hub-ico" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span><b data-i18n="wordsTitle">Mots du Coran</b></button>
       <button type="button" data-more="nawawi" class="hub-card gold-card"><span class="hub-ico" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-scroll"/></svg></span><b data-i18n="nawawiTitle">Les 40 hadiths de Nawawi</b></button>
       <button type="button" data-more="prophets" class="hub-card gold-card"><span class="hub-ico" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-lantern"/></svg></span><b data-i18n="prophetsTitle">Les histoires des prophètes tirées du Coran</b></button>
     </div>
@@ -442,6 +444,25 @@
     <div id="namesContent"></div>
   </div>
 </section>
+
+<section id="words" class="gutter screen" hidden aria-label="Mots du Coran">
+  <div class="wrap">
+    <h1 data-i18n="wordsTitle">Mots du Coran</h1>
+    <div class="w-top"><b id="wordsN"></b><span id="wordsWhat"></span><em id="wordsShare"></em></div>
+    <button type="button" id="wordsGo" class="primary"></button>
+    <p id="wordsOk" class="name-done" hidden></p>
+    <button type="button" id="wordsMore" class="quiet" hidden></button>
+    <label class="field"><span data-i18n="wordsPace">Nouveaux mots par jour</span><select id="wordsPace"></select></label>
+    <h2 class="lib-head" id="wordsListHead" data-i18n="wordsList" hidden>Appris</h2>
+    <div id="wordsList"></div>
+    <p class="hint" data-i18n="wordsNote"></p>
+  </div>
+</section>
+<dialog id="wordDlg" class="tall" aria-label="Mots du Coran">
+  <div class="dhead"><div class="row"><h2 data-i18n="wordsTitle">Mots du Coran</h2><button type="button" class="round" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div><progress id="wordBar" value="0" max="1" data-i18n-aria="wordsTitle" aria-label="Mots du Coran"></progress></div>
+  <div class="dbody" id="wordBody"></div>
+  <div class="dfoot" id="wordFoot"></div>
+</dialog>
 
 <section id="nawawi" class="gutter screen" hidden aria-label="Les 40 hadiths de Nawawi">
   <div class="wrap">

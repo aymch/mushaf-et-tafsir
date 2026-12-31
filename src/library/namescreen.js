@@ -5,6 +5,7 @@ import { $, buzz, el } from '../dom.js';
 import { currentLang, t } from '../i18n.js';
 import { richText } from '../reader/tafsir.js';
 import { prefs, save } from '../state.js';
+import { highlight } from '../ui/elements.js';
 import { EXPLAINED } from './explained.js';
 import { arabic, sourceLink } from './hadiths.js';
 import { FROM_QURAN, NAMES } from './names.js';
@@ -25,13 +26,7 @@ async function commentary(n) {
   const [id, i] = COMMENTARY[currentLang()], [s, a] = n.verse.split(':').map(Number), { hit } = await getTafsir(id, s, a), box = el('div', 'lib-tafsir'), info = core.tf.find(x => x.id === id), words = EXPLAINED[n.ph][i];
   box.lang = info.lang; box.dir = info.lang === 'ar' ? 'rtl' : 'ltr';
   richText(box, hit[3].split('[التفسير]').at(-1)); // in Arabic, the first verse of a surah also carries its presentation
-  const texts = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
-  while (texts.nextNode()) {
-    const node = texts.currentNode, at = node.data.indexOf(words);
-    if (at < 0) continue;
-    const part = node.splitText(at), mark = el('mark', '', words); part.splitText(words.length); part.replaceWith(mark);
-    break;
-  }
+  highlight(box, `{${words}}`);
   return [el('h3', '', t('hadithAbout')), box, el('p', 'hint', info.lang === 'ar' ? `${info.ar} · ${info.by}` : info.by)];
 }
 const known = n => prefs.names.known.includes(n.ph);

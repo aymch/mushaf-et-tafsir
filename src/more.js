@@ -12,9 +12,10 @@ import { wireMood } from './mood/screen.js';
 import { wireOmra } from './omra/screen.js';
 import { wireLearn } from './prayer/learn.js';
 import { wireProphets } from './prophets/screen.js';
+import { wireWords } from './words/screen.js';
 
 export function wireMore() {
-  wireProphets(); wireOmra(); wireDua(); wireMood(); wireLearn(); wireHadiths(); wireNames(); wireGuides(); wireTasbih();
+  wireProphets(); wireOmra(); wireDua(); wireMood(); wireLearn(); wireHadiths(); wireNames(); wireGuides(); wireTasbih(); wireWords();
   setMoment(moment);
   $('hubMore').onclick = () => showScreen('more');
   $('goTasbih').onclick = () => showScreen('tasbih'); $('goNames').onclick = () => showScreen('names'); // on the home screen, as goAdhkar (dua/screen.js)

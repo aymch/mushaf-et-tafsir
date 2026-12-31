@@ -26,6 +26,18 @@ export function arabicBlock(v, p, { numbered = true, tj = false } = {}) {
   else v.g.forEach((g, i) => { const w = el('span', 'g'); w.append(...wordNodes(g, v.t[i], p, tj && v.tj[i])); n.append(w); });
   return n;
 }
+/** Marks in a text already drawn what is between { } in `piece`, a few words of it copied as they are. */
+export function highlight(box, piece) {
+  const texts = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), plain = piece.replace(/[{}]/g, '');
+  while (texts.nextNode()) {
+    let node = texts.currentNode, at = node.data.indexOf(plain);
+    if (at < 0) continue;
+    piece.split(/[{}]/).forEach((part, i) => {
+      if (i % 2) { const from = node.splitText(at), mark = el('mark', '', part); node = from.splitText(part.length); from.replaceWith(mark); at = 0; } else at += part.length;
+    });
+    return;
+  }
+}
 export const sname = s => { const n = el('span', 'sname', String(s).padStart(3, '0')); n.setAttribute('aria-label', 'Sourate ' + surah(s)[1]); return n; };
 export function fail(host, retry, text = t('loadFailed')) {
   const box = el('div', 'msg', `${text} `);

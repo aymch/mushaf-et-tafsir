@@ -56,6 +56,10 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - Thème : `prefs.theme` (`auto`, `light`, `dark`) ; `src/ui/theme.js` pose toujours `data-theme` sur `html`. Dans le CSS, `:root[data-theme="dark"]` seulement, jamais `prefers-color-scheme`.
 - Séance de mémorisation : la barre se pousse vers le bas (`src/memo/bar.js`, classe `memo-min`), celle des rubriques avec elle, et la page prend tout l’écran ; elle revient en tirant vers le haut ou en touchant la poignée.
 - Pas d’émoji comme icône : dessins `#i-…` en tête de `index.html` (ceux de la bibliothèque dans le bloc `plus`), `icon()` dans `dom.js`. Boutons sans cadre, fond `--soft`.
+- `src/words/` : « Mots du Coran » (demande de l’auteur), en français et en anglais seulement : 100 mots parmi les plus fréquents (près d’un mot du Coran sur deux, toutes formes réunies), 3, 5 ou 10 nouveaux par jour, redemandés après 1, 3, 7, 14 et 30 jours (`rules.js`, sans interface).
+  Aucun sens n’est écrit par l’app : c’est un morceau de la traduction affichée avec le verset (`list.js`, entre `{ }` ; Hamidullah ou Saheeh International, quelle que soit la traduction choisie ailleurs), le mot surligné dans les deux. Un mot qui a plusieurs sens a plusieurs versets.
+  Nombres : `node scripts/words.mjs` (formes comptées pour chaque mot), comparés à la liste par les tests. Une question ne propose jamais deux sens qui pourraient être justes (`kin`). Choisir des versets courts et doux.
+  Sur l’accueil à la place du Tasbih ; en arabe, le Tasbih y reste. Ce n’est pas dans « Mon programme du jour ».
 - `src/library/tasbih.js` : compteur (`prefs.tasbih`, gardé), huit formules avec leur source ; 33, 100 ou libre. Le dessin est un rond de 33 perles.
 - `src/omra/` : la Omra pas à pas, d’après le seul guide cité en tête de `data.js` (ne rien ajouter qui n’y soit pas) ; tours comptés dans `prefs.omraTawaf` et `prefs.omraSai`.
 - `src/purify/` : ablutions (`wudu`) et grandes ablutions (`ghusl`) ; chaque étape cite son hadith, rien sans source. `src/library/steps.js` affiche les étapes, aussi pour la Omra.
@@ -74,7 +78,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - `src/home/` : choix de la langue et accueil (prières du jour, carte du moment, programme du jour).
   Carte du moment, pour méditer, une autre chaque heure (`src/dua/moment.js`, règles sans interface) : la météo
   (pluie, après la pluie, orage, vent, forte chaleur : deux heures sur trois tant que ça dure), puis hadith et versets à tour de rôle. Édition « coran » : un verset par heure, sans météo.
-  Bouton des adhkar (`#goAdhkar`, `adhkarNow` dans `moment.js`), à réciter : matin (de Fajr à Dhuhr, dou‘a du réveil en premier), après la prière (jusqu’à Maghrib), soir, coucher (de 21 h à Fajr). Ces invocations ne sont jamais dans la carte : pas de doublon (demande de l’auteur). À côté, Tasbih et Noms d’Allah avec le nombre de noms appris (`#homeGo`) : pages de la bibliothèque, le retour ramène à l’accueil si elles en viennent (`shortcut` dans `src/listen/screen.js`).
+  Bouton des adhkar (`#goAdhkar`, `adhkarNow` dans `moment.js`), à réciter : matin (de Fajr à Dhuhr, dou‘a du réveil en premier), après la prière (jusqu’à Maghrib), soir, coucher (de 21 h à Fajr). Ces invocations ne sont jamais dans la carte : pas de doublon (demande de l’auteur). À côté, Mots du Coran (Tasbih en arabe ; ailleurs, il s’ouvre aussi depuis les adhkar d’après la prière) et Noms d’Allah avec le nombre de noms appris (`#homeGo`) : pages de la bibliothèque, le retour ramène à l’accueil si elles en viennent (`shortcut` dans `src/listen/screen.js`).
   À l’heure d’une prière (jusqu’au lever du soleil pour Fajr, 45 minutes pour les autres), avant tout : hadith sur Fajr et ‘Isha, sur le Maghrib, verset 2:238 à Dhuhr et ‘Asr (`SALAT` dans `moment.js`, textes absents de HadeethEnc dans `salat.js`).
   Jours mis en avant (carte dorée, `special`) avant la météo, qui garde une heure sur trois : le vendredi (Al-Kahf) et les jours blancs, du 11 au 14 du mois lunaire (`whiteDays` dans `date.js`), jamais en ramadan ni en dhou al-hijja (le 13 n’y est pas jeûné).
   Titre « du moment » seulement si le texte parle de ce moment (`TIMED` dans `verses.js` et `moment.js`), sinon « à méditer ».
@@ -113,7 +117,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
 - Flèches « › » et « ‹ » en texte : le navigateur les retourne tout seul en arabe, ne pas ajouter de `scaleX`.
 - `src/quiz/` : tirage des questions (`questions.js`) et affichage (`view.js`).
 - Pas d’export des données dans l’app (retiré à la demande de l’auteur) : seule la sauvegarde d’Android ou d’iOS les garde, si le téléphone l’a activée.
-- Clés de stockage : `mushaf-prefs-v1`, `mushaf-hifz-v1`, `mushaf-journey-v1`, `mushaf-log-v1`. Changer leur format demande
+- Clés de stockage : `mushaf-prefs-v1`, `mushaf-hifz-v1`, `mushaf-journey-v1`, `mushaf-log-v1`, `mushaf-words-v1`. Changer leur format demande
   une reprise des anciennes données.
 
 Les modules partagent leur état par des `export let` (liaisons vivantes) : seul le module propriétaire

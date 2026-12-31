@@ -30,6 +30,9 @@ import { active, isoOf, period, rested, streak, summary } from '../src/parcours/
 import { runs, share } from '../src/memo/share.js';
 import { MUEZZINS, muezzinOf, voiceFor } from '../src/prayer/voices.js';
 import { RECITERS, RENAMED } from '../src/listen/reciters.js';
+import { TOTAL, WORDS } from '../src/words/list.js';
+import { STEPS, alreadyKnown, answered, due, fresh, learnt, meaning, newToday, others, toLearn, share as known, wait } from '../src/words/rules.js';
+import { FORMS, count, isForm } from '../scripts/words.mjs';
 
 // memorisation: the share of the day
 {
@@ -372,6 +375,45 @@ import { RECITERS, RENAMED } from '../src/listen/reciters.js';
       }
     });
   }
+}
+
+// words of the Quran: each one in its verse, its meaning in the two translations letter for letter, and the numbers shown
+{
+  const ids = WORDS.map(w => w.id), at = f => new URL(`../public/data/${f}`, import.meta.url);
+  assert.equal(new Set(ids).size, 100); assert.deepEqual(ids, Object.keys(FORMS));
+  assert.ok(WORDS.every(w => ['small', 'word'].includes(w.kind) && w.verses.length && w.verses.every(v => meaning(v.fr) && meaning(v.en))));
+  if (existsSync(at('core.json'))) {
+    const { total, verses, counts, twice } = count(at('').pathname.replace(/\/$/, '').replace(/^\/([A-Z]:)/, '$1')), core = JSON.parse(readFileSync(at('core.json'))), tr = { fr: JSON.parse(readFileSync(at('t/fr1.json'))), en: JSON.parse(readFileSync(at('t/en1.json'))) };
+    const rank = k => { const [s, a] = k.split(':').map(Number); return core.vp.slice(0, s - 1).reduce((n, v) => n + v.length, 0) + a - 1; };
+    assert.equal(total, TOTAL); assert.deepEqual(twice, []);
+    for (const w of WORDS) {
+      assert.equal(w.n, counts[w.id], w.id);
+      for (const v of w.verses) {
+        assert.ok(isForm(w.id, verses[v.k][v.at]) && !/[۞۩]/.test(verses[v.k][v.at]), `${w.id}, ${v.k}: ${verses[v.k][v.at]}`);
+        for (const lang of ['fr', 'en']) assert.equal(tr[lang][rank(v.k)].split(v[lang].replace(/[{}]/g, '')).length, 2, `${w.id}, ${v.k}: ${v[lang]}`); // found, and only once
+      }
+    }
+  }
+  assert.ok(known(ids, WORDS, TOTAL) > .46 && known(ids, WORDS, TOTAL) < .47); assert.equal(known([], WORDS, TOTAL), 0);
+  // three other meanings for each question, never one that could be right too
+  for (const w of WORDS) for (const lang of ['fr', 'en']) for (const seen of [[], ids.slice(0, 5), ids]) {
+    const list = others(w, WORDS, lang, seen), said = [w, ...list].map(x => meaning(x.verses[0][lang]).toLowerCase());
+    assert.equal(list.length, 3, w.id); assert.equal(new Set(said).size, 4, said.join()); assert.ok(list.every(x => x.id !== w.id && !(w.kin && x.kin === w.kin)), w.id);
+  }
+  // five a day, then asked after 1, 3, 7, 14 and 30 days
+  let w = fresh(); const day = 20000;
+  assert.deepEqual(toLearn(w, ids, day), ids.slice(0, 5));
+  for (const id of ids.slice(0, 5)) w = learnt(w, id, day);
+  assert.equal(newToday(w, day), 5); assert.deepEqual(toLearn(w, ids, day), []); assert.deepEqual(due(w, day), []);
+  assert.deepEqual(toLearn(w, ids, day, 5), ids.slice(5, 10), 'more, when asked');
+  assert.deepEqual(due(w, day + 1), ids.slice(0, 5)); assert.equal(newToday(w, day + 1), 0); assert.deepEqual(toLearn(w, ids, day + 1), ids.slice(5, 10));
+  let when = day + 1; const waits = [];
+  for (let i = 0; i < 5; i++) { assert.ok(due(w, when).includes(ids[0])); w = answered(w, ids[0], true, when); waits.push(wait(w, ids[0])); assert.ok(!due(w, when).includes(ids[0])); when += waits.at(-1); }
+  assert.deepEqual(waits, [...STEPS.slice(1), 0]); assert.ok(!due(w, day + 9999).includes(ids[0]), 'known for good');
+  w = answered(answered(w, ids[1], true, day + 1), ids[1], false, day + 4); assert.deepEqual([wait(w, ids[1]), due(w, day + 5).includes(ids[1])], [1, true], 'missed: from the start');
+  w = alreadyKnown(w, ids[7], day); assert.deepEqual([wait(w, ids[7]), newToday(w, day), toLearn(w, ids, day + 1).includes(ids[7])], [14, 5, false], 'already known: not one of the day');
+  let away = fresh(); for (const id of ids) away = learnt(away, id, day);
+  assert.equal(due(away, day + 60).length, 30, 'after days away: not everything at once'); assert.deepEqual(toLearn(away, ids, day + 60), []);
 }
 
 // mosques: several sources, each mosque once

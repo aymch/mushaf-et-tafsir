@@ -665,20 +665,21 @@ const tests = {
     const label = () => text(p, '#goAdhkar'), at = async (h, m = 0) => { await p.clock.setSystemTime(new Date(2026, 11, 28, h, m)); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(150); return label(); };
     const said = [await at(8), await at(15), await at(18), await at(22), await at(8)];
     check('they follow the time of the day', said.join() === 'Adhkar du matin,Après la prière,Adhkar du soir,Adhkar du coucher,Adhkar du matin', said);
-    check('three buttons, nothing cut', await p.locator('#homeGo button').count() === 3 && sound(await layout(p)), await layout(p));
+    check('three buttons, nothing cut', await p.locator('#homeGo button:visible').count() === 3 && sound(await layout(p)), await layout(p));
     await p.click('#goAdhkar'); check('the whole list, waking up first', await text(p, '#topTitle') === 'Matin' && await num(p, '#duaContent .dua-card') === 9 && (await p.locator('#duaContent .dua-card').first().innerText()).includes('rendu la vie'), await num(p, '#duaContent .dua-card'));
     check('in the library', await lit(p) === 'Bibliothèque', await lit(p));
     const three = p.locator('#duaContent .dua-card', { hasText: 'Trois fois, le matin et le soir' });
     check('the three surahs, from the Quran, with a counter', await until(async () => await three.locator('.ar').count() === 15) && await text(p, '#duaContent .dua-count >> nth=0') === '0 / 3', await three.locator('.ar').count());
     await three.locator('.dua-count').click(); check('counted', await three.locator('.dua-count').innerText() === '1 / 3');
     await shot(p, 'adhkar'); await p.click('#backBtn'); check('back home, where it was opened', await screen(p) === 'home');
-    await p.click('#goTasbih'); check('tasbih', await text(p, '#topTitle') === 'Tasbih' && await lit(p) === 'Bibliothèque');
+    await at(15); await p.click('#goAdhkar'); await p.click('.dua-beads'); check('tasbih, from the adhkar after the prayer', await text(p, '#topTitle') === 'Tasbih' && await lit(p) === 'Bibliothèque');
     for (let i = 0; i < 34; i++) await p.click('#tsTap');
     check('a second round after 33', await text(p, '#tsCount') === '1' && await text(p, '#tsOf') === 'sur 33 · tour 2' && await num(p, '#tsTap circle.on') === 1, [await text(p, '#tsCount'), await text(p, '#tsOf')]);
     await p.locator('#tsGoal button').nth(1).click(); for (let i = 0; i < 10; i++) await p.click('#tsTap');
     check('to a hundred', await text(p, '#tsCount') === '10' && await num(p, '#tsTap circle.on') === 3 && await text(p, '#tsOf') === 'sur 100');
     await shot(p, 'tasbih'); check('fits on one screen', sound(await layout(p)) && await p.$eval('#tasbih', x => x.scrollHeight <= x.clientHeight + 1), await p.$eval('#tasbih', x => x.scrollHeight - x.clientHeight));
-    await p.reload(); await p.waitForSelector('#goTasbih'); await p.evaluate(() => document.querySelector('#splash')?.click()); await p.click('#hubMore'); await p.click('[data-more=tasbih]');
+    await p.click('#backBtn'); check('back to these adhkar, then home', await text(p, '#topTitle') === 'Après la prière'); await p.click('#backBtn'); check('home again', await screen(p) === 'home');
+    await p.reload(); await p.waitForSelector('#goWords'); await p.evaluate(() => document.querySelector('#splash')?.click()); await p.click('#hubMore'); await p.click('[data-more=tasbih]');
     check('kept, and in the library too', await text(p, '#tsCount') === '10');
     await p.selectOption('#tsWhat', 'istighfar'); check('other words: from zero, with their source', await text(p, '#tsCount') === '0' && (await text(p, '#tsText')).includes('6307'), await text(p, '#tsText'));
     await p.click('#tsTap'); await p.click('#tsReset'); check('back to zero', await text(p, '#tsCount') === '0');
@@ -703,8 +704,48 @@ const tests = {
     await tap(0); check('forgotten: it comes back', await until(async () => await now() === 'Allâh') && await p.locator('.lib-name.known').count() === 2, await now());
     await context.close();
     const all = NAMES.map(n => n.ph), { page: q, context: last } = await open({ prayerCity: 'paris', lang: 'ar', names: { known: all.slice(1), on: '' } }, { w: 360 });
+    check('Arabic: the tasbih, not the words', await q.locator('#goTasbih').isVisible() && await q.locator('#goWords').isHidden()); await q.click('#goTasbih'); check('its button', await screen(q) === 'tasbih'); await q.click('#backBtn');
     await q.click('#goNames'); await q.click('#nameNow .primary'); check('all of them', (await text(q, '#nameNow')).includes('التسعة والتسعين') && !await num(q, '#nameNow > button'), await text(q, '#nameNow'));
     check('Arabic: nothing cut', sound(await layout(q)), await layout(q)); await last.close();
+  },
+  async 'words of the Quran, a few a day'() {
+    for (const lang of ['fr', 'en']) {
+      const en = lang === 'en', { page: p, context, audio } = await open({ lang, tr: 'es', prayerCity: 'paris', weather: false, rev: 5 }, { w: 360, h: 720, hour: 10, day: 28 });
+      await p.waitForSelector('#splash', { state: 'detached' });
+      const left = () => text(p, '#goWordsN'), big = () => p.locator('#wordBody .w-word .w-ar').count(), next = () => p.click('#wordFoot .primary');
+      const answer = async right => { await p.waitForSelector('.w-choices button:not(:disabled)'); await p.locator(right ? '.w-choices [data-ok]' : '.w-choices button:not([data-ok])').first().click(); };
+      const kept = async () => (await stored(p, 'words')) || { known: {} };
+      check(`words ${lang} none yet, home without scrolling`, await left() === '0/5' && sound(await layout(p)) && await p.$eval('#home', h => h.scrollHeight <= h.clientHeight + 1), await layout(p)); await shot(p, `words-${lang}-home`);
+      await p.click('#goWords'); check(`words ${lang} what they are worth`, await text(p, '#wordsN') === '100' && (await text(p, '#wordsShare')).includes('47') && (await text(p, '#wordsGo')) === (en ? 'Start: 5 new words' : 'Commencer : 5 nouveaux mots'), [await text(p, '#wordsShare'), await text(p, '#wordsGo')]);
+      check(`words ${lang} page`, sound(await layout(p)), await layout(p)); await shot(p, `words-${lang}-start`);
+      await p.click('#wordsGo'); await p.waitForSelector('.w-verse');
+      check(`words ${lang} a word, its meaning marked in its verse`, await text(p, '.w-word b') === (en ? 'Lord' : 'Seigneur') && await p.locator('.w-verse mark').allTextContents().then(l => l.join()) === (en ? 'Lord' : 'Seigneur') && await num(p, '.w-verse .wd.hit') === 1 && await big() === 1, await text(p, '#wordBody'));
+      check(`words ${lang} always the translation it comes from`, (await text(p, '.w-verse small')).includes(en ? 'Saheeh International' : 'Muhammad Hamidullah'), await text(p, '.w-verse small'));
+      check(`words ${lang} nothing cut, nothing to scroll`, sound(await layout(p)) && await p.$eval('#wordBody', b => b.scrollHeight <= b.clientHeight + 1), await layout(p)); await shot(p, `words-${lang}-lesson`);
+      await p.locator('#wordFoot button').first().click(); check(`words ${lang} the verse is heard, once`, await until(() => audio.length === 1 || audio.length === 2) && await until(async () => await p.locator('#wordFoot button').first().innerText() === (en ? 'Listen' : 'Écouter')), audio);
+      await next(); await p.waitForFunction(() => document.querySelector('.w-word b')?.textContent.match(/hommes|mankind/)); await next(); await p.waitForSelector('.w-word .seg');
+      check(`words ${lang} several meanings`, await p.locator('.w-word .seg button').allTextContents().then(l => l.join()) === (en ? 'from,than,among' : 'de,que,parmi'));
+      await p.locator('.w-word .seg button').nth(2).click(); check(`words ${lang} its verse whole, without scrolling`, await until(() => p.$eval('#wordBody', b => b.scrollHeight <= b.clientHeight + 1)), await p.$eval('#wordBody', b => b.scrollHeight - b.clientHeight)); check(`words ${lang} each with its verse`, await until(async () => await p.locator('.w-verse mark').innerText() === (en ? 'among' : 'parmi')) && (await text(p, '.w-verse small')).includes('38:48'), await text(p, '.w-verse small')); await shot(p, `words-${lang}-meanings`);
+      await next(); await p.waitForFunction(() => document.querySelector('.w-word b')?.textContent === 'Allah');
+      await p.click('#wordFoot .quiet'); check(`words ${lang} already known: another one instead`, await until(async () => await text(p, '.w-word b') === (en ? 'Say' : 'Dis')) && (await kept()).known.allah?.[0] === 3 && (await kept()).n === 0);
+      await next(); check(`words ${lang} the one more`, await until(async () => await text(p, '.w-word b') === (en ? 'Day' : 'Jour'))); await next();
+      await answer(true); check(`words ${lang} right: tomorrow`, (await text(p, '.said')).includes(en ? 'tomorrow' : 'demain') && (await kept()).known.rabb?.[0] === 0 && await p.locator('.w-choices button').count() === 1, await text(p, '.said'));
+      check(`words ${lang} and its verse`, await until(async () => await num(p, '.w-verse mark') === 1)); await p.waitForTimeout(400); await shot(p, `words-${lang}-right`); await next();
+      await answer(false); check(`words ${lang} missed: asked again, not counted`, await p.locator('.w-choices .ok').count() === 1 && await p.locator('.w-choices .no').count() === 1 && !(await kept()).known.nas, await text(p, '.said')); await p.waitForTimeout(400); check(`words ${lang} the word still in sight`, await p.$eval('#wordBody', b => b.scrollTop) < 8, await p.$eval('#wordBody', b => b.scrollTop)); await shot(p, `words-${lang}-missed`); await next();
+      for (let i = 0; i < 4; i++) { await answer(true); await next(); }
+      await p.waitForSelector('.w-end'); check(`words ${lang} done`, (await text(p, '.w-end')).includes(en ? '6 words' : '6 mots') && (await kept()).n === 5, await text(p, '.w-end')); await shot(p, `words-${lang}-done`);
+      await next(); check(`words ${lang} the panel keeps its shape while it closes`, await p.$eval('#wordDlg', d => getComputedStyle(d).flexDirection) === 'column');
+      check(`words ${lang} counted, more tomorrow`, await text(p, '#wordsN') === '6' && await p.locator('#wordsGo').isHidden() && await p.locator('#wordsMore').isVisible() && await num(p, '#wordsList button') === 6 && await until(async () => await num(p, '#wordsList .w-ar .wd') === 6), await num(p, '#wordsList .w-ar .wd')); await p.waitForTimeout(300); await shot(p, `words-${lang}-list`);
+      check(`words ${lang} list, nothing cut`, sound(await layout(p)), await layout(p));
+      await p.locator('#wordsList button').first().click(); check(`words ${lang} seen again from the list`, await until(async () => await text(p, '.w-word b') === (en ? 'Day' : 'Jour'))); await next();
+      await p.click('#backBtn'); check(`words ${lang} back home`, await screen(p) === 'home' && await left() === '5/5');
+      await p.clock.setSystemTime(new Date(2026, 11, 29, 9)); await p.reload(); await p.waitForSelector('#goWords'); await p.evaluate(() => document.querySelector('#splash')?.click());
+      check(`words ${lang} the next day`, await until(async () => await left() === '0/5')); await p.click('#goWords'); check(`words ${lang} five to review, five new`, (await text(p, '#wordsGo')) === (en ? 'Continue: 5 new words, 5 to review' : 'Continuer : 5 nouveaux mots, 5 à revoir') && sound(await layout(p)), await text(p, '#wordsGo'));
+      await p.selectOption('#wordsPace', '3'); check(`words ${lang} fewer a day`, (await text(p, '#wordsGo')).includes('3 ') && (await kept()).pace === 3);
+      await p.click('#wordsGo'); await answer(true); check(`words ${lang} asked again in three days`, (await text(p, '.said')).includes(en ? 'in 3 days' : 'dans 3 jours'), await text(p, '.said')); await next();
+      await answer(false); await next(); await p.click('#wordDlg [data-close]'); check(`words ${lang} left half way: kept`, (await text(p, '#wordsGo')).includes('3 ') && Object.values((await kept()).known).filter(x => x[0] === 1).length === 1, await kept());
+      await context.close();
+    }
   },
   async 'a verse to reflect on, with its tafsir'() {
     for (const [lang, tf, by] of [['fr', 'mukhtasar-fr', 'Tafsir Center'], ['ar', 'saadi', 'تيسير الكريم الرحمن'], ['fr', 'kathir', 'Tafsir Center']]) {
@@ -1270,7 +1311,7 @@ const tests = {
 };
 
 // every screen, in the three languages, small and large, light and dark
-const sections = ['wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'tasbih', 'mood', 'names', 'nawawi', 'prophets'];
+const sections = ['wudu', 'ghusl', 'learn', 'cases', 'fasting', 'janaza', 'omra', 'dua', 'tasbih', 'mood', 'names', 'words', 'nawawi', 'prophets'];
 for (const [tag, lang, prefs, options] of [
   ['fr 320', 'fr', {}, { w: 320, h: 568 }], ['fr 390', 'fr', { prayerCity: 'paris' }, {}], ['ar 360 dark', 'ar', {}, { w: 360, h: 740, dark: true }],
   ['en 360', 'en', { tr: 'en1', prayerCity: 'london' }, { w: 360, h: 640 }], ['fr 1280', 'fr', { prayerCity: 'lyon' }, { w: 1280, h: 800 }],
@@ -1286,8 +1327,8 @@ for (const [tag, lang, prefs, options] of [
     await p.click(button); check(`${tag} opens ${name}`, await screen(p) === name); await look(name); await home(p);
   }
   await p.click('#hubMore'); await look('library');
-  check(`${tag} library complete`, await num(p, '[data-more]') === sections.length);
-  for (const name of sections) { await p.click(`[data-more=${name}]`); check(`${tag} opens ${name}`, await screen(p) === name); await look(name); await p.click('#backBtn'); }
+  check(`${tag} library complete`, await num(p, '[data-more]') === sections.length && await p.locator('[data-more=words]').isVisible() === (lang !== 'ar'));
+  for (const name of sections) { if (name === 'words' && lang === 'ar') continue; /* the meanings are those of the translations */ await p.click(`[data-more=${name}]`); check(`${tag} opens ${name}`, await screen(p) === name); await look(name); await p.click('#backBtn'); }
   await home(p); await p.click('#hubMemo'); await look('hifz'); await p.click('#hifz [data-add]'); await p.selectOption('#mU', 'juz'); await p.click('#addForm .primary'); await look('hifz-passage');
   await p.click('#memoDue .go'); await p.waitForTimeout(300); await look('session'); await p.click('#memoKnow'); await look('know'); await p.click('#knowDlg [data-close]'); await p.click('#tabs [data-screen=home]');
   check(`${tag} nothing asked outside`, !outside.length, outside);

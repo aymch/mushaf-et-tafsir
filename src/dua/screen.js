@@ -75,7 +75,8 @@ function renderDua() {
 function renderTheme() {
   const code = currentLang(), theme = DUA_THEMES.find(x => x.id === activeTheme);
   $('duasTitle').textContent = theme[code] || theme.fr;
-  $('duaContent').replaceChildren(el('p', 'hint p-disclaimer', t('duaNote')), ...theme.items.map(duaCard));
+  const beads = el('button', 'dua-beads'); beads.type = 'button'; beads.append(icon('beads'), el('span', '', t('tasbihOpen'))); beads.onclick = () => showScreen('tasbih');
+  $('duaContent').replaceChildren(el('p', 'hint p-disclaimer', t('duaNote')), ...(theme.id === 'after' ? [beads] : []), ...theme.items.map(duaCard));
 }
 
 // for the home screen: the invocations of the moment, each with what to draw
