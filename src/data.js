@@ -38,7 +38,8 @@ export async function getTafsir(id, s, a) {
   while (n + 1 < meta.starts.length && meta.starts[n + 1] <= key) n++;
   const list = await once(`tf-${id}-${n}`, async () => {
     if (isOnline(id)) return part(id, n, meta.starts[n]);
-    return unzip(bytes((await json(`data/f/${id}/${n}.json`)).z));
+    const list = await json(`data/f/${id}/${n}.json`);
+    return Array.isArray(list) ? list : unzip(bytes(list.z)); // plain in the Android app (scripts/pack.mjs)
   });
   let before = null;
   for (const e of list) {

@@ -26,6 +26,7 @@ public class MainActivity extends BridgeActivity {
         if (bridge == null) {
             pageShown = true; // no WebView on this phone: its message must be seen
         } else {
+            bridge.setWebViewClient(new PackedFiles(bridge, getAssets())); // before the page asks for its first file
             bridge.addWebViewListener(new WebViewListener() {
                 @Override
                 public void onPageCommitVisible(WebView view, String url) {

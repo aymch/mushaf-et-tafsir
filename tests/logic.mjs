@@ -15,10 +15,12 @@ import { civilDate, coming, dayKind, hijriDate, monthPage, threeDays, weekDays, 
 import { SKY_VERSES, TIMED, VERSES, slot } from '../src/home/verses.js';
 import { hoursOf, skyAt } from '../src/home/weather.js';
 import { countdown, coverOf, partOfDay } from '../src/home/sky.js';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { FROM_QURAN, NAMES } from '../src/library/names.js';
 import { EXPLAINED } from '../src/library/explained.js';
-import { gunzipSync } from 'node:zlib';
+import { brotliDecompressSync, gunzipSync, gzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 import { evenings, finish, isFriday, moveSurah, moveTo, newDay, newReading, newSurah, portion, surahDay, surahDue, upgrade } from '../src/today/logic.js';
 import { fbank, framesOf } from '../src/memo/ear/fbank.js';
@@ -33,6 +35,7 @@ import { RECITERS, RENAMED } from '../src/listen/reciters.js';
 import { TOTAL, WORDS } from '../src/words/list.js';
 import { STEPS, alreadyKnown, answered, due, fresh, learnt, meaning, newToday, others, toLearn, share as known, wait } from '../src/words/rules.js';
 import { FORMS, count, isForm } from '../scripts/words.mjs';
+import { pack } from '../scripts/pack.mjs';
 
 // memorisation: the share of the day
 {
@@ -375,6 +378,19 @@ import { FORMS, count, isForm } from '../scripts/words.mjs';
       }
     });
   }
+}
+
+// files packed tighter in the Android app: the same bytes once unpacked, the tafsirs plain, and nothing touched of what the app reads to open
+{
+  const box = mkdtempSync(join(tmpdir(), 'pack-')), text = '{"é":"' + 'قل '.repeat(500) + '"}', tafsir = '[[1,1,7,"نص"]]', put = (f, x) => { mkdirSync(dirname(join(box, f)), { recursive: true }); writeFileSync(join(box, f), x); };
+  const stay = ['index.html', 'data/core.json', 'data/p/0.json', 'data/q/1.woff2', 'data/t/fr1.json', 'data/t/fr1.notes.json', 'data/t/en1.json', 'assets/index-aaaaaaaa.js', 'assets/more-aaaaaaaa.js', 'assets/mp3q.husary-aaaaaaaa.js', 'ear/model.int8.onnx'], go = ['data/t/es.json', 'data/ph.json', 'assets/places-aaaaaaaa.js', 'assets/ort-aaaaaaaa.wasm'];
+  for (const f of [...stay, ...go]) put(f, text);
+  put('data/f/x/0.json', JSON.stringify({ z: gzipSync(tafsir).toString('base64') }));
+  assert.equal((await pack(box)).files, go.length + 1);
+  for (const f of stay) assert.equal(readFileSync(join(box, f), 'utf8'), text, f);
+  for (const f of go) { assert.ok(!existsSync(join(box, f)), f); assert.equal(brotliDecompressSync(readFileSync(join(box, f + '.br'))).toString(), text, f); }
+  assert.equal(brotliDecompressSync(readFileSync(join(box, 'data/f/x/0.json.br'))).toString(), tafsir);
+  rmSync(box, { recursive: true });
 }
 
 // words of the Quran: each one in its verse, its meaning in the two translations letter for letter, and the numbers shown

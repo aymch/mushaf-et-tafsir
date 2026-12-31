@@ -135,6 +135,8 @@ une fonction importée au niveau racine.
   Les neuf longs (`src/tafsirs.js`) ne sont pas dans l’app Android ou iPhone (`scripts/lighten.mjs`, lancé tout seul par Capacitor avant la copie) :
   elle les lit bloc par bloc sur la version web (GitHub Pages) et les garde (`src/reader/online.js`) ; en Wi-Fi, le tafsir ouvert est gardé en entier tout seul, en données mobiles sur demande. Ce site doit donc rester en ligne, avec ses tafsirs ;
   un découpage changé là-bas est refusé par les anciennes versions de l’app (`starts`), jamais lu de travers.
+- Taille de l’app Android (73 Mo environ, demande de l’auteur : plus petite sans rien enlever) : `scripts/pack.mjs`, lancé tout seul par Capacitor après la copie, compresse autrement (Brotli) tafsirs, traductions, mosquées, villes et moteur de la récitation, dans la copie Android seulement (`dist`, le web et l’iPhone ne changent pas) ; `PackedFiles.java` les relit à la demande.
+  Ce que l’app lit à l’ouverture (programme, pages du mushaf, `fr1` et `en1`, minutages) reste tel quel : ne pas l’y ajouter. Polices (37 Mo) et modèle vocal (15 Mo) : déjà au plus petit, mesuré le 30 décembre 2026 ; ne pas refaire l’essai.
 - Un verset est identifié par `sourate:verset` ; son rang de 1 à 6236 sert au serveur audio.
 - Lecture : Hafs ‘an ‘Asim. Un récitateur d'une autre riwaya ne correspondrait pas au texte affiché.
 - Défaut constaté dans la source : 26 des 6212 entrées d'Al-Mukhtasar en français contiennent « ( ) » vide
@@ -166,7 +168,7 @@ Vérifier aussi à l'oreille la basmala au début des sourates, selon le récita
    demande un fichier `PrivacyInfo.xcprivacy` (NSPrivacyAccessedAPICategoryFileTimestamp, raison C617.1).
 5. Bouton retour Android (fermer tafsir, dialogues, séance) avec `@capacitor/app`.
 6. Garder l'écran allumé pendant la lecture ; zones sûres sur appareils réels.
-7. Taille de l'app : les longs tafsirs sont téléchargés à la demande (fait) ; restent surtout les polices du mushaf (37 Mo).
+7. Taille de l'app : les longs tafsirs sont téléchargés à la demande et le reste est compressé au mieux (fait) ; restent les polices du mushaf (37 Mo) et la récitation (17 Mo, qui pourrait se télécharger au premier « Réciter » : décision de l’auteur).
 8. Politique de confidentialité en ligne, fiches des stores, signature, tests fermés Google Play.
 9. Option : comptes et synchronisation de la mémorisation (`src/memo/store.js`).
 10. Idées non faites : mot à mot et versets semblables (demandent des données sous
