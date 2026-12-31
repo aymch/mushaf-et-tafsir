@@ -28,7 +28,9 @@ jobs:
         with: { path: public/data, key: "data-${{ hashFiles('scripts/build_data.py') }}" }
       - run: npm ci
       - run: test -f public/data/core.json || npm run data
-      - run: npm run build
+      - run: npm run build:web
+      # the book on the names of Allah is not published before its author agrees (docs/DROITS.md)
+      - run: "! ls dist/assets | grep '^book' && ! grep -rlE 'Mushabbib|مشبب' dist --include=*.js --include=*.html"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }

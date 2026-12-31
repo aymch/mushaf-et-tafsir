@@ -1,6 +1,6 @@
 // The names explained by a book, « Allah, que Sa Grandeur soit Magnifiée, Le Compagnon des aimants », by ‘Abdullah ibn Mushabbib al-Qahtani
 // (IslamHouse.com; rights: docs/DROITS.md). Its chapters are copied by scripts/build_names.py, nothing is written here: the paragraphs that give
-// the meaning first (book-map.js), and the whole chapter one tap away.
+// the meaning first (book-map.js), and the whole chapter one tap away. Not in the web version until the author agrees (vite.config.js).
 import { core, getPage, pageVerses } from '../data.js';
 import { $, el } from '../dom.js';
 import { think } from '../home/think.js';
@@ -9,6 +9,7 @@ import { arabicBlock } from '../ui/elements.js';
 import { opening } from './book-map.js';
 
 const FILES = { fr: () => import('./data/book.fr.json'), en: () => import('./data/book.en.json') };
+const BY = { fr: '‘Abdullah ibn Mushabbib al-Qahtani, « Le Compagnon des aimants »', en: '‘Abdullah ibn Mushabbib al-Qahtani, “The Close Companion of His Loving Servants”' };
 const PAGES = { fr: 'https://islamhouse.com/fr/books/2838747/', en: 'https://islamhouse.com/en/books/2830513/' };
 
 // The words quoted by the author, in the Quran data of the app; … where the verse goes on.
@@ -32,7 +33,7 @@ function paragraph(text) {
 }
 const block = b => b[0] === 'a' ? quotation(b) : b[0] === 'h' ? el('h3', '', b[1]) : paragraph(b[1]);
 function source(lang) {
-  const p = el('p', 'hint', `${t('bookBy')} · `), a = el('a', '', 'IslamHouse.com');
+  const p = el('p', 'hint', `${BY[lang]} · `), a = el('a', '', 'IslamHouse.com');
   a.href = PAGES[lang]; a.target = '_blank'; a.rel = 'noopener';
   p.append(a);
   return p;
