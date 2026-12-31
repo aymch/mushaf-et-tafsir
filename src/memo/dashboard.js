@@ -4,7 +4,7 @@ import { startPractice } from './practice.js';
 import { openQuiz } from '../quiz/view.js';
 import { hizbInfo } from '../hizb.js';
 import { currentLang, t } from '../i18n.js';
-import { UNITS, byPage, exists, idOf, label, pagesOf, partName, partPage, partVerses, parts, partsText, shortLabel, span, startOf } from './passage.js';
+import { UNITS, byPage, exists, following, idOf, label, pagesOf, partName, partPage, partVerses, parts, partsText, shortLabel, span, startOf } from './passage.js';
 import { share } from './share.js';
 import { prefs, save } from '../state.js';
 import { hifz, store, valid } from './store.js';
@@ -98,6 +98,29 @@ export function acquire(id, r = hifz.items[id]) {
   before.set(id, r);
   work(id, next, 1);
   document.dispatchEvent(new CustomEvent('acquired', { detail: { id, previous: r, next } }));
+}
+/* Acquired: what comes next is offered, one touch away (#nextDlg). */
+const aWeek = r => day(Math.max(7, pagesOf(r).length - 1)); // a page a day, a week at least
+const follow = (r, by) => { const id = idOf(r); store(id, { ...r, lvl: 0, last: '', n: 0, ...hifz.items[id], due: day(), by }); return id; };
+// after a review: the next one of the day; otherwise what follows in the Quran, as it was already chosen if it was
+function nextOf(id, previous) {
+  const others = records().filter(([k, r]) => k !== id && !acquired(r)), review = previous.lvl > 0 && others.find(([, r]) => r.lvl > 0 && r.due <= day());
+  if (review) return review;
+  const r = following(hifz.items[id], knownVerses());
+  if (!r) return null;
+  const at = span(r)[0];
+  return others.find(([, x]) => span(x)[0] <= at && at <= span(x)[1]) || [idOf(r), r];
+}
+export function offerNext({ id, previous, next }) {
+  const found = nextOf(id, previous);
+  $('nextSaid').textContent = t('memoNextReview')(label(next), niceDay(next.due));
+  $('nextGo').hidden = !found;
+  if (found) {
+    $('nextWhat').textContent = label(found[1]);
+    $('nextGo').onclick = () => { $('nextDlg').close(); if (!hifz.items[found[0]]) follow(found[1], aWeek(found[1])); startPractice(found[0]); };
+  }
+  $('nextOther').onclick = () => { $('nextDlg').close(); openAdd(); };
+  if (!$('nextDlg').open) $('nextDlg').showModal();
 }
 /* "J’ai appris" (#knowDlg): the verses or the pages of a passage. A touch: known (green); another: hesitant (orange); a third: neither. */
 let asked = null; // the passage shown there
@@ -230,7 +253,7 @@ function chosen() {
 function paintAdd() {
   const u = $('mU').value, r = chosen(), pages = u !== 'verses' && exists(r) ? pagesOf(r) : [];
   $('addForm').querySelectorAll('[data-for]').forEach(n => { n.hidden = !n.dataset.for.split(' ').includes(u); });
-  if (!dated) $('mBy').value = day(Math.max(7, pages.length - 1)); // a page a day, a week at least
+  if (!dated) $('mBy').value = exists(r) ? aWeek(r) : day(7);
   const by = $('mBy').value, pace = exists(r) && by >= day() && rhythm(r, by);
   $('mSum').hidden = !exists(r);
   $('mSum').textContent = [pages.length > 1 && t('readRange')(pages[0], pages.at(-1)), pages.length > 1 && t('readPages')(pages.length), pace].filter(Boolean).join(' · ');
@@ -266,8 +289,7 @@ export function wireAdd() {
     const r = chosen(), by = $('mBy').value;
     if (!exists(r)) { $('addMsg').textContent = r.u ? t('memoInvalidPages') : t('memoInvalidRange')(surah(r.s)[3]); return; }
     if (!by || by < day()) { $('addMsg').textContent = t('goalDateErr'); return; }
-    const id = idOf(r);
-    store(id, { ...r, lvl: 0, last: '', n: 0, ...hifz.items[id], due: day(), by });
+    follow(r, by);
     $('addDlg').close();
   };
 }

@@ -5,7 +5,7 @@ import { t } from '../i18n.js';
 import { stop, toggleParts } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
 import { showBar, wireBar } from './bar.js';
-import { doneShort, nextPage, openKnow, openPage, refreshMemo, wireAdd, wireKnow } from './dashboard.js';
+import { doneShort, nextPage, offerNext, openKnow, openPage, refreshMemo, wireAdd, wireKnow } from './dashboard.js';
 import { closeEar, dropEar, follow, isListening, openEar, warmEar } from './ear/ear.js';
 import { byPage, label, pagesOf, partVerses, span, surahsOf } from './passage.js';
 import { hifz } from './store.js';
@@ -54,7 +54,7 @@ function begin(r, id, first) {
     over: {},
     vStatus: {},
     vHeard: {},
-    from: document.body.dataset.screen,
+    from: practice ? practice.from : document.body.dataset.screen, // gone on with the next verses: back to where it all began
   };
   document.body.classList.add('practising');
   $('memoBar').hidden = false;
@@ -277,7 +277,8 @@ export function wireMemo() {
     coverAll();
   });
   document.addEventListener('memochange', () => { if (practice && !practice.free) paintMask(); });
-  document.addEventListener('acquired', () => { if (practice) toast(t('passageKnown')); });
+  // once the window where it was said has closed; in a free revision, the next page is under the arrow
+  document.addEventListener('acquired', e => { if (practice?.free) toast(t('passageKnown')); else setTimeout(() => offerNext(e.detail)); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMemo(); else if (isListening()) closeEar(); else dropEar(); });
   $('memoVoice').onclick = recite;
   document.addEventListener('page', () => { if (practice && isListening()) followFrom(0, page === turned); turned = 0; });

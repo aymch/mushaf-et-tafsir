@@ -605,7 +605,7 @@
     <button id="memoPrevPage" class="narrow" aria-label="Page précédente du passage">›</button>
   </div>
   <div id="memoHide" role="group" aria-labelledby="memoHideName">
-    <span id="memoHideName" data-i18n="memoHide">Mots masqués</span>
+    <span id="memoHideName" data-i18n="memoHide">Mots masqués :</span>
     <div class="seg">
       <button data-level="0" data-i18n="lvlNone">Aucun</button>
       <button data-level="1" data-i18n="lvlButFirst">Sauf le 1ᵉʳ mot</button>
@@ -645,6 +645,15 @@
     <div id="knowChips" class="chips"></div>
     <p class="know-key"><i data-state="ok"></i><span data-i18n="markOk">Acquis</span><i data-state="hes"></i><span data-i18n="markHes">Hésitant</span></p>
     <button type="button" id="knowAll" class="primary" data-i18n="allKnown">Tout est acquis</button>
+  </div>
+</dialog>
+
+<dialog id="nextDlg" aria-labelledby="nextTitle">
+  <div class="dhead"><div class="row"><h2 id="nextTitle" data-i18n="passageKnown">✓ Passage acquis, bravo</h2><button type="button" class="round" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+  <div class="dbody">
+    <p id="nextSaid"></p>
+    <button type="button" id="nextGo" class="primary"><span data-i18n="btnContinue">Continuer</span><b id="nextWhat"></b></button>
+    <button type="button" id="nextOther" data-i18n="nextOther">Choisir un autre passage</button>
   </div>
 </dialog>
 

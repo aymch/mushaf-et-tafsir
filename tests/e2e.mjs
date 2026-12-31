@@ -302,6 +302,30 @@ const tests = {
     check('leaving puts everything back', await screen(p) === 'today' && !await p.evaluate(() => document.body.classList.contains('memo-min')));
     await context.close();
   },
+  async 'a passage known: the next verses, one touch away'() {
+    const item = (s, a, b, more) => ({ s, a, b, lvl: 0, last: '', n: 0, due: '2026-12-28', by: '2027-01-04', ...more });
+    for (const [what, start, done, offered, then] of [
+      ['three verses', { '67-1-3': item(67, 1, 3) }, '67-1-3', 'Al-Mulk 67:4–6', 'Al-Mulk 67:7–9'],
+      ['none left alone at the end of a surah', { '93-6-9': item(93, 6, 9) }, '93-6-9', 'Ad-Duhaa 93:10–11', 'Ash-Sharh 94:1–2'],
+      ['the last surah: the one before', { '114-1-6': item(114, 1, 6) }, '114-1-6', 'Al-Falaq 113:1–5', 'Al-Ikhlas 112:1–4'],
+      ['already chosen: that one', { '67-1-3': item(67, 1, 3), '67-4-10': item(67, 4, 10) }, '67-1-3', 'Al-Mulk 67:4–10', 'Al-Mulk 67:11–17'],
+      ['a page', { 'page-50-50': { u: 'page', p: 50, q: 50, lvl: 0, last: '', n: 0, due: '2026-12-28', by: '2027-01-04' } }, 'page-50-50', 'Page 51', 'Page 52'],
+      ['a review: the next review of the day', { '112-1-4': item(112, 1, 4, { lvl: 1, by: undefined }), '113-1-5': item(113, 1, 5, { lvl: 1, by: undefined }) }, '112-1-4', 'Al-Falaq 113:1–5', 'An-Nas 114:1–6'],
+    ]) {
+      const { page: p, context } = await open({ page: 50, weather: false }, { w: 360, h: 740, hour: 10, day: 28 });
+      await p.evaluate(([k, items]) => localStorage.setItem(k, JSON.stringify({ items })), [K + 'hifz-v1', start]); await p.reload(); await p.waitForSelector('.leaf', { state: 'attached' }); await p.evaluate(() => document.querySelector('#splash')?.click());
+      const items = async () => (await stored(p, 'hifz')).items, know = async () => { await p.click('#memoKnow'); await p.click('#knowAll'); await p.waitForSelector('#nextDlg[open]'); };
+      await p.click('#hubMemo'); await p.locator('#memoDue .goal', { hasText: what.startsWith('a review') ? 'Al-Ikhlas' : '' }).first().locator('.go').click(); await p.waitForSelector('#memoBar:not([hidden])');
+      if (what === 'three verses') { await p.waitForTimeout(400); await shot(p, 'session-title'); }
+      await know(); check(`${what}: offered`, await text(p, '#nextWhat') === offered && (await items())[done].lvl > 0, await text(p, '#nextWhat'));
+      await p.waitForTimeout(400); check(`${what}: nothing cut`, sound(await layout(p)), await layout(p)); if (what === 'three verses') await shot(p, 'next-verses');
+      await p.click('#nextGo'); await until(() => p.locator('#nextDlg').isHidden());
+      check(`${what}: the session goes on with it`, await until(async () => (await text(p, '#memoSub')).includes('0/')) && await screen(p) === 'read' && Object.keys(await items()).length === 2, [await text(p, '#memoTitle'), await text(p, '#memoSub'), Object.keys(await items())]);
+      await know(); check(`${what}: and so on`, await text(p, '#nextWhat') === then, await text(p, '#nextWhat'));
+      if (what === 'three verses') { await p.click('#nextOther'); check('or another one', await p.locator('#addDlg').isVisible()); await p.click('#addDlg [data-close]'); } else await p.click('#nextDlg [data-close]');
+      await until(() => p.locator('dialog[open]').count().then(n => !n)); await p.click('#memoPick'); check(`${what}: back to Hifz`, await screen(p) === 'hifz'); await context.close();
+    }
+  },
   async 'revising freely'() {
     const { page: p, context } = await open({ page: 50 }, { w: 360, h: 740 });
     const sub = async () => (await text(p, '#memoPick')).replace(/\s+/g, ' '), start = async () => { await p.click('#hubMemo'); await p.click('#reviseGo'); await p.waitForSelector('#memoBar:not([hidden])'); };
@@ -1101,7 +1125,7 @@ const tests = {
     await p.click('#hubMemo'); check('Hifz, from the session', await screen(p) === 'hifz' && await num(p, '#memoDue .goal') === 3);
     await p.click('#hubRead'); check('the mushaf is still where it was read', await until(async () => await text(p, '.leaf-foot') === '604'), await text(p, '.leaf-foot')); await home(p);
     check('home: verses and pages together are counted in verses', (await text(p, '#dailyMemoLeft')).includes('versets'), await text(p, '#dailyMemo'));
-    await p.click('#dailyOpen'); await juz.locator('.know').click(); await p.click('#knowAll'); await until(() => p.locator('#knowDlg').isHidden());
+    await p.click('#dailyOpen'); await juz.locator('.know').click(); await p.click('#knowAll'); check('the juz’ before is offered', await until(async () => await text(p, '#nextWhat') === 'Juz’ 29'), await text(p, '#nextWhat')); await p.click('#nextDlg [data-close]'); await until(() => p.locator('#nextDlg').isHidden());
     check('acquired: reviewed later', (await items())['juz-30'].lvl === 1 && (await text(p, '#goalMsg')).includes('Juz’ 30'), await text(p, '#goalMsg'));
     await home(p); await p.click('#hubMemo'); check('its 564 verses are counted', await p.locator('#stDone').textContent() === '564', await p.locator('#stDone').textContent());
     await p.click('#memoMore summary'); await p.locator('#memoLater .pass button').first().click();
@@ -1215,8 +1239,9 @@ const tests = {
     check('the last one may still be changed', (await day()).v === 3 && (await text(p, '#knowCount')).includes('1 hésitant') && !(await text(p, '#goalMsg')), [await day(), await text(p, '#knowCount')]);
     await verse(4); await verse(4); await shut();
     check('all known, one by one: acquired when the window closes', await until(async () => (await text(p, '#goalMsg')).includes('prochaine révision')) && !await num(p, '#goalList .goal') && (await day()).v === 4, await day());
+    await p.click('#nextDlg [data-close]'); await until(() => p.locator('#nextDlg').isHidden());
     await p.click('#goalMsg button'); await p.click('#goalList .know'); await verse(4); await verse(4); check('taken back', (await day()).v === 3, await day());
-    await p.click('#knowAll'); await until(() => p.locator('#knowDlg').isHidden()); check('passage known', (await day()).v === 4, await day());
+    await p.click('#knowAll'); await p.click('#nextDlg [data-close]'); await until(() => p.locator('#nextDlg').isHidden()); check('passage known', (await day()).v === 4, await day());
     await p.click('#goalMsg button');
     check('undone', (await day()).v === 3, await day());
     await p.locator('#todayStreak').scrollIntoViewIfNeeded(); await shot(p, 'streak-today');
@@ -1283,7 +1308,7 @@ const tests = {
     await mark(0, 8); check('only the page is left', await text(p, '#goalLeft') === '1 page tous les 4 jours', await text(p, '#goalLeft')); await home(p); check('home: the page', await tile() === 'À mémoriser | Pages 582 à 583 | Page 582 | 1 page tous les 4 jours', await tile());
     await p.click('#dailyOpen'); await mark(1, 1); check('the page after', (await goal(1).innerText()).includes('Ensuite : page 583') && await text(p, '#goalLeft') === '✓ Fait pour aujourd’hui', await goal(1).innerText());
     // acquired, then to be reviewed the day after
-    await goal(0).locator('.know').click(); await p.click('#knowAll'); await until(() => p.locator('#knowDlg').isHidden()); const kept = Object.values((await stored(p, 'hifz')).items).find(x => x.s === 3);
+    await goal(0).locator('.know').click(); await p.click('#knowAll'); await p.click('#nextDlg [data-close]'); await until(() => p.locator('#nextDlg').isHidden()); const kept = Object.values((await stored(p, 'hifz')).items).find(x => x.s === 3);
     check('acquired: nothing left of the days', kept.lvl === 1 && !('had' in kept) && !('on' in kept) && !('ok' in kept), kept);
     await on(31 + 10); await p.click('#dailyOpen'); check('its review, whole', (await p.locator('#goalList').innerText()).includes('À revoir aujourd’hui : versets 190 à 200'), await p.locator('#goalList').innerText());
     // a passage kept by an older version, without the days

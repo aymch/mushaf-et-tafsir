@@ -253,7 +253,8 @@ body.practising footer{background:var(--surface);border-top:1px solid var(--rule
 .mrow button{flex:1;min-width:0;padding:0 6px;line-height:1.2}
 .mrow button.narrow{flex:0 0 auto;padding:0 12px}
 #memoHide{display:flex;align-items:center;gap:10px}
-#memoHideName{flex:0 0 auto;font-size:13px;color:var(--muted)}
+#memoHideName{flex:0 0 auto;font-size:17px;font-weight:700;color:var(--ink)} /* read first: without it « Aucun » means nothing (a tester) */
+#nextDlg p{margin:0 0 14px}#nextDlg .dbody>button{width:100%;min-height:50px;border-radius:14px;font-weight:600}#nextGo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px!important;margin-bottom:10px}#nextGo[hidden]{display:none}#nextGo span{font-size:14px;font-weight:500}#nextGo b{font-size:17px}
 #memoHide .seg{flex:1;min-width:0}
 @media (max-width:480px){#memoHide{flex-direction:column;align-items:stretch;gap:4px}#memoHideName{text-align:center;line-height:1.2}}
 body:has(#memoVoice[aria-pressed=true]) #memoHide{display:none} /* while reciting: only what the colours mean */

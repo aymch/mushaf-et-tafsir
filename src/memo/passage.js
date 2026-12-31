@@ -50,6 +50,30 @@ export function surahsOf(first, last) {
   return out;
 }
 
+/**
+ * What comes after a passage, as long as it: the next verses, then the next surah not known yet; after the last one, the one before
+ * (An-Nas, then Al-Falaq). known: the verses known, by their rank. null: nothing left.
+ */
+export function following(r, known) {
+  const open = x => { const [a, b] = span(x); return list(a, b).some(i => !known.has(i)); };
+  const near = (from, max, make) => [...list(from + 1, max), ...list(1, from - 1).reverse()].find(i => open(make(i)));
+  if (r.u === 'page') {
+    const n = r.q - r.p, p = near(r.q, PAGES, i => ({ u: 'page', p: i, q: i }));
+    return !p ? null : p > r.q ? { u: 'page', p, q: Math.min(PAGES, p + n) } : { u: 'page', p: Math.max(1, p - n), q: p };
+  }
+  if (r.u) { const i = near(r.i, COUNT[r.u], x => ({ u: r.u, i: x })); return i ? { u: r.u, i } : null; }
+  const n = r.b - r.a + 1, last = s => surah(s)[3], free = (s, a) => !known.has(rank([s, a]));
+  let s = r.s, a = list(r.b + 1, last(s)).find(x => free(s, x));
+  if (!a) {
+    s = near(r.s, 114, i => ({ s: i, a: 1, b: last(i) }));
+    if (!s) return null;
+    a = list(1, last(s)).find(x => free(s, x));
+  }
+  let b = a;
+  while (b < last(s) && free(s, b + 1) && (b - a + 1 < n || last(s) - b <= n / 2)) b++; // no verse or two left alone at the end of a surah
+  return { s, a, b };
+}
+
 export const idOf = r => (r.u === 'page' ? `page-${r.p}-${r.q}` : r.u ? `${r.u}-${r.i}` : `${r.s}-${r.a}-${r.b}`);
 const ref = r => { const x = `${r.s}:${r.a}${r.b > r.a ? '–' + r.b : ''}`; return currentLang() === 'ar' ? `\u2066${x}\u2069` : x; }; // from left to right, inside Arabic too
 /** Some of its parts, in words: « versets 190 et 191 », « pages 22, 24 et 25 », « Al-Ikhlas 112:4 · Al-Falaq 113:1–2 ». */
