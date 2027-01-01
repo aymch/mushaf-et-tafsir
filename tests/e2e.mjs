@@ -661,7 +661,7 @@ const tests = {
     await home(p); await p.click('#hubRead'); await p.waitForTimeout(1300); check('not twice, nor another one without a daily reading', !await tip.isVisible());
     await home(p); await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');
     await home(p); await p.click('#dailyRead'); await p.waitForTimeout(1300); check('none in the daily reading', !await tip.isVisible());
-    await home(p); await p.click('#hubRead'); check('read freely: it does not count', await says('ne comptent pas') && await clear());
+    await home(p); await p.click('#hubRead'); check('read freely: how it counts', await says('Dès 5 pages') && await clear());
     await shot(p, 'tip-free');
     await p.click('#tipGo'); check('its button opens the daily reading', await until(async () => await text(p, '.leaf-foot') === '57') && !await tip.isVisible());
     await home(p); await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mU', 'page'); await p.click('#addForm .primary');
@@ -1278,11 +1278,11 @@ const tests = {
     const mode = () => text(p, '#readMode'), goto = async n => { await p.evaluate(x => { location.hash = '#page-' + x; }, n); await foot(n); };
     await p.click('#hubRead'); await foot(200); check('no daily reading: nothing to say', await p.locator('#readMode').isHidden()); await home(p);
     await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');
-    check('it is said what counts', (await text(p, '#readPlan')).includes('onglet « Coran »'));
+    check('it is said what counts', (await text(p, '#readPlan')).includes('onglet «\u00a0Coran\u00a0»'));
     await home(p); await p.click('#hubRead'); await foot(200);
     check('read freely: said, with the way to the daily reading', (await mode()).includes('Lecture libre') && (await mode()).includes('Lecture du jour ›') && await p.locator('#modeBar').isHidden(), await mode());
     await goto(57); await p.click('#next'); await foot(58); await p.click('#next'); await foot(59);
-    check('the same pages read freely do not count', await at() === 57, await at());
+    check('the same pages read freely do not move it', await at() === 57, await at());
     await goto(201); await p.click('#modeGo'); await foot(57);
     check('the daily reading: how far it is', (await mode()).includes('Lecture du jour') && (await mode()).includes('0 / 5 pages') && await p.locator('#modeBar').isVisible() && await p.locator('#modeGo').isHidden(), await mode());
     await p.click('#next'); await foot(58); check('it counts', await at() === 58 && (await mode()).includes('1 / 5 pages'), await mode());
@@ -1296,6 +1296,31 @@ const tests = {
     check('goal reached', (await mode()).includes('Objectif atteint') && (await p.locator('#toast').textContent()).includes('Objectif'), await mode());
     await home(p); await p.click('#hubRead'); await foot(301); check('the free reading has its own place; nothing more to offer', await p.locator('#readMode').isHidden(), await mode());
     await home(p); await p.evaluate(() => document.dispatchEvent(new Event('langchange'))); check('kept', (await stored(p, 'prefs')).page === 301 && await at() === 62);
+    await context.close();
+  },
+  async 'five pages read freely reach the goal'() {
+    const { page: p, context } = await open({ page: 293, prayerCity: 'paris', weather: false }, { w: 360, h: 740, hour: 10, day: 25 }); // a Friday
+    const foot = n => p.waitForFunction(x => document.querySelector('.leaf-foot').textContent === x, String(n)), turn = async (n, b = '#next') => { await p.click(b); await foot(n); };
+    const mode = () => text(p, '#readMode'), stay = s => p.clock.runFor(s * 1000), journey = () => stored(p, 'journey'), pages = async () => (await journey()).free?.pages.join() || '', read = async () => (await stored(p, 'log'))?.days['2026-12-25']?.p || 0;
+    const hide = on => p.evaluate(x => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => x }); document.dispatchEvent(new Event('visibilitychange')); }, on);
+    await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '10'); await p.click('#readSave');
+    check('said in the programme', (await text(p, '#readPlan')).includes('dès 5 pages, 1 minute')); await shot(p, 'free-before');
+    await p.click('#readAdd'); await p.click('#surahKahf'); await home(p);
+    check('the Friday card', await until(async () => (await text(p, '#homeVerse')).includes('entre les deux vendredis')), await text(p, '#homeVerse'));
+    await p.click('#hubRead'); await foot(293); await stay(50); check('not yet a minute', await pages() === '');
+    await turn(294); await turn(293, '#prev'); await stay(12); check('a minute in two times', await until(async () => await pages() === '293') && (await mode()).includes('1 / 5 pages') && (await mode()).includes('Lecture du jour ›'), [await pages(), await mode()]);
+    const l = await layout(p); check('it fits', sound(l), l); await shot(p, 'free-count');
+    await turn(294); await hide(true); await stay(180); check('the phone asleep: nothing', await pages() === '293', await pages()); await hide(false); await stay(61);
+    await turn(295); await stay(61); await turn(296); await stay(61); check('four pages: not yet', await pages() === '293,294,295,296' && await read() === 0 && (await mode()).includes('4 / 5 pages'), [await pages(), await read(), await mode()]);
+    await turn(297); await stay(61); check('the fifth: the goal, whatever it is', await until(async () => (await mode()).includes('Objectif atteint')) && (await p.locator('#toast').textContent()).includes('Objectif') && await p.locator('#modeGo').isHidden() && await read() === 5, [await mode(), await read()]); await shot(p, 'free-done');
+    await turn(296, '#prev'); await stay(61); check('the same page again: once', await read() === 5, await read());
+    await home(p); check('the home screen says so; the surah goes on', (await text(p, '#dailyRead')).includes('Fait pour aujourd’hui') && (await text(p, '#dailyRead')).includes('Page 57') && await p.evaluate(() => { const b = document.querySelector('#dailyReadBar'); return b.value === b.max; }) && (await journey()).reading.at === 57 && (await text(p, '#homeVerse')).includes('vendredis'), await text(p, '#dailyRead')); await shot(p, 'free-home');
+    await p.click('#dailyOpen'); check('and the programme', (await text(p, '#readPlan')).includes('5 pages lues librement') && await p.locator('#readMark').isHidden(), await text(p, '#readPlan')); await shot(p, 'free-programme'); await home(p);
+    await p.click('#hubRead'); await foot(296); await turn(297); for (let n = 298; n <= 304; n++) { await turn(n); await stay(61); }
+    check('every page counts from then on', await read() === 12, await read());
+    await home(p); check('Al-Kahf is read', (await journey()).surahs[0].done && await until(async () => !(await text(p, '#homeVerse')).includes('vendredis')), [(await journey()).surahs, await text(p, '#homeVerse')]);
+    await p.click('#dailyRead'); await foot(57); await turn(58); check('the daily reading goes on from its place', (await journey()).reading.at === 58 && await read() === 13 && (await mode()).includes('1 / 10 pages'), [await read(), await mode()]); await home(p);
+    await p.clock.setSystemTime(new Date(2026, 11, 26, 9)); await hide(false); check('another day: everything to read', await until(async () => (await text(p, '#dailyRead')).includes('Il vous reste 10 pages')), await text(p, '#dailyRead'));
     await context.close();
   },
   async 'days in a row and summaries'() {
@@ -1314,7 +1339,7 @@ const tests = {
     await home(p);
     await shot(p, 'streak-home');
     await summary(); check('book open, with the number', await book() === '1 #i-open', await book()); await home(p);
-    // free reading counts for nothing
+    // pages turned quickly, read freely: nothing
     await p.click('#hubRead'); await p.click('#next'); await p.waitForTimeout(200); await home(p);
     check('free reading not counted', (await day()).p === 2, await day());
     await p.click('#dailyOpen'); await p.click('#readMark');

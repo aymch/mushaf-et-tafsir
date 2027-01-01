@@ -9,9 +9,9 @@ import { dayWork, refreshMemo, todo } from '../memo/dashboard.js';
 import { stopPractice } from '../memo/practice.js';
 import { hifz } from '../memo/store.js';
 import { dayPrayers, findPlace, isLocating, pickCity, placeTrouble, searchAgain, setPrayerTab } from '../prayer/screen.js';
-import { isFriday, portion } from '../today/logic.js';
+import { covers, isFriday } from '../today/logic.js';
 import { readNow } from '../today/screen.js';
-import { reading, surahs, today, unitName } from '../today/store.js';
+import { dayGoal, freePages, reading, span, surahs, today, unitName } from '../today/store.js';
 import { KAHF, readSurah, surahsLine } from '../today/surahs.js';
 import { wireCalendar } from './calendar.js';
 import { civilDate, hijriDate } from './date.js';
@@ -48,11 +48,11 @@ function paintDaily() {
   const now = new Date(), days = [civilDate(now, currentLang()), hijriDate(now, currentLang())].filter(Boolean);
   if ($('homeDate').textContent !== days.join('')) $('homeDate').replaceChildren(...(days[1] ? [icon('date')] : []), ...days.map(d => el('span', '', d)));
   $('homeDate').disabled = !days[1]; // no calendar where the phone does not know the Hijri one
-  const r = reading(), p = portion(r), list = todo();
+  const r = reading(), p = dayGoal(), list = todo();
   $('dailyPage').textContent = !r.set ? t('resumeStart') : r.u ? unitName(r, true) : `${t('pageWord')} ${r.at}`;
   $('dailyPlace').textContent = r.set ? surahName(core.first[r.at - 1][0]) : '';
   $('dailyReadBar').hidden = !r.set;
-  $('dailyReadBar').max = p.pages.length; $('dailyReadBar').value = p.count;
+  $('dailyReadBar').max = p.pages.length; $('dailyReadBar').value = p.done ? p.pages.length : p.count;
   $('dailyReadLeft').textContent = !r.set ? t('readChoose') : p.done ? t('dayDone') : t('readLeftShort')(p.pages.length - p.count);
   const surah = surahsLine();
   $('dailySurah').hidden = !surah;
@@ -117,7 +117,7 @@ export async function verseCard([s, a], title = 'verseNow') {
 }
 // On Friday, until Maghrib and until it is read: the hadith about surah Al-Kahf. The usual card then comes back.
 function fridayCard(next) {
-  if (!isFriday(today()) || next === 'isha' || (next === 'fajr' && new Date().getHours() >= 12) || surahs().some(g => g.s === KAHF && !g.a && g.done)) return null;
+  if (!isFriday(today()) || next === 'isha' || (next === 'fajr' && new Date().getHours() >= 12) || surahs().some(g => g.s === KAHF && !g.a && g.done) || covers(freePages(), span({ s: KAHF }))) return null;
   const box = el('div', 'friday'), ar = el('p', 'dua-ar', FRIDAY_HADITH); ar.dir = 'rtl'; ar.lang = 'ar';
   box.append(ar, ...(currentLang() === 'ar' ? [] : [el('p', 'dua-tr', t('fridayText'))]), el('small', '', t('fridaySource')));
   return { special: true, title: t('fridayTitle'), ref: `${surahName(KAHF)} ›`, nodes: [box], open: () => readSurah(KAHF) };

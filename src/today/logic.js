@@ -24,6 +24,16 @@ export function portion(r) {
   const pages = Array.from({ length: r.goal }, (_, i) => wrap(r.from + i)), count = Math.min(r.goal, read(r));
   return { pages, to: pages.at(-1), count, done: count === r.goal };
 }
+// Read freely, in any order (Al-Kahf on a Friday, what one knows by heart): from FREE pages in a day they count, and the goal of
+// the day is reached, whatever it is; the place of the daily reading does not move. Asked by the author; both numbers are said in
+// i18n.js (readOnly, tipFree, pcNote).
+export const FREE = 5;
+export const STAY = 60000; // ms before the reader, at least: a page only passed by is not read
+export const freeCount = n => (n < FREE ? 0 : n);
+/** This page was already read today with the daily reading. */
+export const readToday = (r, page) => Boolean(r.set) && wrap(page - r.from + 1) - 1 < read(r);
+/** These pages hold the whole surah; its first one is not asked for: it often has only the first verses, read in a moment. */
+export const covers = (pages, [first, last]) => last > first && Array.from({ length: last - first }, (_, i) => first + 1 + i).every(p => pages.includes(p));
 /** When to remind of a reading left unfinished: each evening to come, today included unless it is done. time: "22:00". */
 export function evenings(now, days, time, done) {
   const [h, m] = time.split(':').map(Number), at = d => new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, h, m);

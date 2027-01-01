@@ -9,7 +9,7 @@ import { label } from '../memo/passage.js';
 import { hifz } from '../memo/store.js';
 import { show, syncStudyMode } from '../reader/pages.js';
 import { showScreen } from '../listen/screen.js';
-import { SIZE, addSurah, bounds, journey, reading, saveJourney, setReading, span, surahLabel, surahs, unitName } from './store.js';
+import { SIZE, addSurah, bounds, dayGoal, journey, reading, saveJourney, setReading, span, surahLabel, surahs, unitName } from './store.js';
 import { PAGES, finish, portion } from './logic.js';
 import { wireNote } from './journal.js';
 import { follow, resumable, wireTracking } from './track.js';
@@ -81,14 +81,14 @@ function sumUp() {
 }
 function openForm(u) { editing = true; fillForm(u); }
 function renderReading() {
-  const r = reading(), p = portion(r), next = r.at, any = r.set || surahs().length > 0;
+  const r = reading(), p = dayGoal(), next = r.at, any = r.set || surahs().length > 0;
   if (!any && !editing) openForm('page');
   $('readForm').hidden = !editing; $('readPlan').hidden = editing || !r.set;
   $('surahList').hidden = $('readAdd').hidden = editing; $('readCancel').hidden = !any;
   $('readBox').classList.toggle('done', Boolean(r.set && p.done)); // without a yes or a no, toggle() would change it each time
   $('readLeft').textContent = p.done ? t('dayDone') : t('readLeft')(p.pages.length - p.count);
-  $('readBar').max = p.pages.length; $('readBar').value = p.count;
-  $('readState').textContent = [r.u && unitName(r), t('readRange')(p.pages[0], p.to), t('readCount')(p.count, p.pages.length)].filter(Boolean).join(' · ');
+  $('readBar').max = p.pages.length; $('readBar').value = p.done ? p.pages.length : p.count;
+  $('readState').textContent = [r.u && unitName(r), t('readRange')(p.pages[0], p.to), (p.count || !p.free) && t('readCount')(p.count, p.pages.length), p.free && t('readFreely')(p.free)].filter(Boolean).join(' · ');
   $('readGo').textContent = p.done ? t('readMore')(next) : t('readGo')(next);
   $('readMark').hidden = p.done;
   $('eveAsk').hidden = !refused;

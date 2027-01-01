@@ -7,10 +7,10 @@ import { HIZB_QUARTERS } from '../hizb.js';
 import { t } from '../i18n.js';
 import { label, verseOf } from '../memo/passage.js';
 import { tally } from '../parcours/log.js';
-import { newDay, newReading, newSurah, surahDay, surahKey, upgrade } from './logic.js';
+import { covers, freeCount, newDay, newReading, newSurah, portion, surahDay, surahDue, surahKey, upgrade } from './logic.js';
 
 const KEY = 'mushaf-journey-v1';
-export const emptyJourney = () => ({ reading: null, surahs: [], notes: {}, evening: { on: true, time: '21:00' } });
+export const emptyJourney = () => ({ reading: null, free: null, surahs: [], notes: {}, evening: { on: true, time: '21:00' } });
 export const journey = emptyJourney();
 // Older versions also saved `days`, `path` and `khatma`: they are left as they are.
 export async function loadJourney() {
@@ -46,6 +46,24 @@ export function reading() {
 }
 export function setReading(change) {
   journey.reading = { ...reading(), ...change };
+  saveJourney();
+  document.dispatchEvent(new Event('reading'));
+}
+
+// the pages read freely today (track.js), saved as { date, pages }
+export const freePages = () => (journey.free?.date === day() ? journey.free.pages : []);
+/** The goal of the day as it stands: portion() of the daily reading, and `free`, the pages read freely once they count. */
+export function dayGoal() {
+  const p = portion(reading()), free = freeCount(freePages().length);
+  return { ...p, free, done: p.done || free > 0 };
+}
+export function addFree(page) {
+  const before = freePages(), pages = [...before, page];
+  if (before.includes(page)) return;
+  journey.free = { date: day(), pages };
+  tally({ p: freeCount(pages.length) - freeCount(before.length) });
+  // a surah to read today, read this way: its pages are counted already
+  if (freeCount(pages.length)) journey.surahs = surahs().map(g => (!g.done && surahDue(g, day()) && covers(pages, span(g)) ? { ...g, done: true } : g));
   saveJourney();
   document.dispatchEvent(new Event('reading'));
 }

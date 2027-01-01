@@ -1,5 +1,5 @@
 // What was read and learned each day, saved on the device. Filled by the readings of the programme (today/store.js, track.js)
-// and by the memorisation (memo/dashboard.js); reading or revising freely counts for nothing, as in the programme.
+// and by the memorisation (memo/dashboard.js); reading freely counts as in the programme, from a few pages a day on; revising freely does not.
 import { day } from '../memo/dashboard.js';
 import { read, write } from '../storage.js';
 import { active, rested, streak } from './rules.js';

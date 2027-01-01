@@ -3,8 +3,8 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { currentLang, t } from '../i18n.js';
-import { evenings, portion } from './logic.js';
-import { journey, reading } from './store.js';
+import { evenings } from './logic.js';
+import { dayGoal, journey, reading } from './store.js';
 
 export const canRemind = () => Capacitor.isNativePlatform();
 const ICON = 'ic_reading'; // android/app/src/main/res/drawable
@@ -24,7 +24,7 @@ export function setEvenings({ ask = false, again = ask } = {}) {
 }
 async function planEvenings(ask, again) {
   const r = reading(), { on, time } = journey.evening;
-  const list = on && r.set ? evenings(new Date(), EVENINGS.length, time, portion(r).done) : [], key = [currentLang(), ...list.map(Number)].join();
+  const list = on && r.set ? evenings(new Date(), EVENINGS.length, time, dayGoal().done) : [], key = [currentLang(), ...list.map(Number)].join();
   if (!again && key === planned) return; // sent at each page turned
   planned = key;
   await LocalNotifications.cancel({ notifications: [MORNING, ...EVENINGS].map(id => ({ id })) });
