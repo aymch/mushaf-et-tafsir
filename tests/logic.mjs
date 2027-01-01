@@ -576,6 +576,15 @@ assert.ok((AWAY * Math.SQRT2 / 1000) ** 2 > 3);
   assert.equal(methodNear(48.692, 6.184), 'A15', 'country unknown: the nearest city');
   const at = (...day) => { const x = timesOf(48.8566, 2.3522, new Date(...day, 12), { prayerMethod: 'FR16', prayerMadhab: 'shafi' }); return [x.fajr, x.isha].map(d => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })).join(' '); };
   assert.deepEqual([at(2027, 2, 21), at(2027, 5, 21)], ['05:18 20:39', '03:42 00:03']);
+  // Dhuhr and Maghrib against the published calendars: that of the Grande Mosquée de Paris (January), then horaire-prieres.fr
+  const spots = { paris: [48.842, 2.3555], lyon: [45.764, 4.8357], marseille: [43.2965, 5.3698] }, minutes = t => +t.slice(0, 2) * 60 + +t.slice(3);
+  const published = `paris 2027-01-01 12:59 17:08, paris 2027-01-08 13:02 17:15, paris 2027-01-15 13:05 17:25, paris 2027-01-22 13:07 17:35, paris 2027-01-31 13:09 17:49,
+    paris 2027-03-01 13:08 18:38, paris 2027-03-21 13:03 19:08, paris 2027-06-01 13:53 21:49, paris 2027-06-21 13:57 22:02, paris 2027-09-01 13:56 20:38, paris 2027-09-21 13:49 19:55, paris 2027-12-01 12:45 17:00,
+    paris 2027-12-21 12:54 17:00, lyon 2027-06-01 13:43 21:27, lyon 2027-06-21 13:47 21:38, marseille 2027-06-01 13:41 21:16, marseille 2027-06-21 13:45 21:26`.split(',').map(x => x.trim().split(' '));
+  for (const prayerMethod of ['FR16', 'UOIF']) for (const [place, date, ...times] of published) {
+    const x = timesOf(...spots[place], new Date(date + 'T12:00'), { prayerMethod, prayerMadhab: 'shafi' }), ours = [x.dhuhr, x.maghrib].map(d => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }));
+    assert.ok(ours.every((t, i) => Math.abs(minutes(t) - minutes(times[i])) <= 1), `${prayerMethod} ${place} ${date}: ${ours} / ${times}`);
+  }
 }
 
 // prayer reminders: each one at the time of its own day, none in the past

@@ -3,6 +3,11 @@ import { CalculationMethod, CalculationParameters, Coordinates, HighLatitudeRule
 
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
+// In France, minutes added to the noon of the sun and to sunset: those of the calendar of the Grande Mosquée de Paris (read for
+// January 2027 on grandemosqueedeparis.fr; for the whole year, horaire-prieres.fr/methode-de-calcul). Asked by the author:
+// sunset to the minute showed Maghrib four minutes before the other apps and the mosques.
+const FRANCE = { dhuhr: 5, maghrib: 4 };
+
 /** s: prayerMethod, prayerMadhab. */
 export function buildParams(s) {
   const id = s.prayerMethod;
@@ -25,6 +30,7 @@ export function buildParams(s) {
   else if (id === 'NorthAmerica') params = CalculationMethod.NorthAmerica();
   else if (id === 'Turkey') params = CalculationMethod.Turkey();
   else params = CalculationMethod.MuslimWorldLeague();
+  if (id === 'FR16' || id === 'UOIF') params.methodAdjustments = { ...params.methodAdjustments, ...FRANCE };
   params.madhab = s.prayerMadhab === 'hanafi' ? Madhab.Hanafi : Madhab.Shafi;
   return params;
 }

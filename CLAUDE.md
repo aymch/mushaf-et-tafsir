@@ -98,7 +98,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Lieu demandé au téléphone une seule fois, à l’accueil (`findPlace`), puis suivi ; nom de la ville trouvé sur l’appareil (`place.js`, GeoNames, `python scripts/build_places.py`).
   Sans lieu (position refusée ou introuvable), l’accueil montre à la place des horaires de quoi choisir ou écrire sa ville (`#homeCity`, `pickCity`).
   Ville absente de la liste : on l’écrit, elle est cherchée sur l’appareil parmi 100 000 (`towns.js`, `lookUp` dans `ui/picker.js`) et gardée dans `prefs.prayerTown`.
-  France : 16° pour Fajr et ‘Isha, choix de l’auteur de l’app (les 12° de l’UOIF restent dans la liste). La méthode par défaut est celle du pays, puis de la ville la plus proche (`methodNear`).
+  France : 16° pour Fajr et ‘Isha, choix de l’auteur de l’app (les 12° de l’UOIF restent dans la liste). Dhuhr + 5 minutes et Maghrib + 4 minutes (`FRANCE` dans `method.js`, demande de l’auteur : 4 minutes avant les autres apps), les marges du calendrier de la Grande Mosquée de Paris, vérifiées par les tests contre les horaires publiés. La méthode par défaut est celle du pays, puis de la ville la plus proche (`methodNear`).
   Belgique : 18° / 17°, d’après les calendriers publiés à Bruxelles (comparés le 25 décembre 2026, voir `method.js`).
   Méthodes : `method.js` (sans interface). « Caler sur ma mosquée » a été retiré à la demande de l’auteur (`rev` 5 dans `state.js` : retour au calcul du pays). L’API de Mawaqit est privée : ne pas l’utiliser sans leur accord écrit.
   Aucune ville par défaut : tant que `prefs.prayerCity` est vide et sans GPS, l’app demande le lieu et n’affiche aucun horaire.
