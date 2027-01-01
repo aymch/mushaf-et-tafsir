@@ -69,7 +69,8 @@ function stayed() {
   const before = dayGoal().done;
   since = 0;
   addFree(seen);
-  if (reading().set && !before && dayGoal().done) toast(t('readGoalToast'));
+  const now = dayGoal();
+  if (!before && now.done) toast(reading().set ? t('readGoalToast') : t('freeDone')(now.free));
 }
 function paintMode() {
   if (document.body.dataset.screen !== 'read') return;

@@ -83,6 +83,7 @@ function openForm(u) { editing = true; fillForm(u); }
 function renderReading() {
   const r = reading(), p = dayGoal(), next = r.at, any = r.set || surahs().some(g => !g.auto);
   if (!any && !editing) openForm('page');
+  $('readFree').hidden = r.set || !p.free; $('readFree').textContent = p.free ? t('freeDone')(p.free) : ''; // nothing chosen: what was read freely is still said
   $('readForm').hidden = !editing; $('readPlan').hidden = editing || !r.set;
   $('surahList').hidden = editing && any; $('readAdd').hidden = editing; $('readCancel').hidden = !any;
   $('readBox').classList.toggle('done', Boolean(r.set && p.done)); // without a yes or a no, toggle() would change it each time

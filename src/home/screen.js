@@ -49,11 +49,11 @@ function paintDaily() {
   if ($('homeDate').textContent !== days.join('')) $('homeDate').replaceChildren(...(days[1] ? [icon('date')] : []), ...days.map(d => el('span', '', d)));
   $('homeDate').disabled = !days[1]; // no calendar where the phone does not know the Hijri one
   const r = reading(), p = dayGoal(), list = todo();
-  $('dailyPage').textContent = !r.set ? t('resumeStart') : r.u ? unitName(r, true) : `${t('pageWord')} ${r.at}`;
+  $('dailyPage').textContent = !r.set ? t(p.free ? 'hubRead' : 'resumeStart') : r.u ? unitName(r, true) : `${t('pageWord')} ${r.at}`;
   $('dailyPlace').textContent = r.set ? surahName(core.first[r.at - 1][0]) : '';
-  $('dailyReadBar').hidden = !r.set;
+  $('dailyReadBar').hidden = !r.set && !p.free;
   $('dailyReadBar').max = p.pages.length; $('dailyReadBar').value = p.done ? p.pages.length : p.count;
-  $('dailyReadLeft').textContent = !r.set ? t('readChoose') : p.done ? t('dayDone') : t('readLeftShort')(p.pages.length - p.count);
+  $('dailyReadLeft').textContent = !r.set ? (p.free ? t('freeShort')(p.free) : t('readChoose')) : p.done ? t('dayDone') : t('readLeftShort')(p.pages.length - p.count);
   const surah = surahsLine();
   $('dailySurah').hidden = !surah;
   if (surah) { $('dailySurahName').textContent = surah.name; $('dailySurahLeft').textContent = surah.state; }

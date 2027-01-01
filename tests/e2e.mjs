@@ -1341,6 +1341,26 @@ const tests = {
     await p.clock.setSystemTime(new Date(2026, 11, 26, 9)); await hide(false); check('another day: everything to read', await until(async () => (await text(p, '#dailyRead')).includes('Il vous reste 10 pages')), await text(p, '#dailyRead'));
     await context.close();
   },
+  async 'six pages read freely, with and without a programme'() {
+    await Promise.all([false, true].map(async set => {
+      const { page: p, context } = await open({ page: 200, prayerCity: 'paris', weather: false }, { w: 360, h: 720, hour: 10, day: 24 }), at = set ? 'page 100 chosen' : 'nothing chosen', tile = () => text(p, '#dailyRead'), name = set ? 'six-set' : 'six-none';
+      if (set) { await p.click('#dailyOpen'); await p.fill('#readFrom', '100'); await p.fill('#readGoal', '5'); await p.click('#readSave'); await home(p); }
+      check(`${at}: before`, (await tile()).includes(set ? 'Il vous reste 5 pages' : 'Choisir ma lecture'), await tile());
+      await p.click('#hubRead');
+      for (let n = 200; n <= 205; n++) {
+        if (n > 200) await p.click('#next');
+        await p.waitForFunction(x => document.querySelector('.leaf-foot').textContent === x, String(n)); await p.clock.runFor(61000);
+        if (n === 204) check(`${at}: said at the fifth`, await until(async () => (await p.locator('#toast').textContent()).includes(set ? 'Objectif de lecture atteint' : '5 pages lues librement')), await p.locator('#toast').textContent());
+      }
+      await home(p); check(`${at}: the home screen`, (await tile()).includes(set ? 'Page 100' : 'Lecture libre') && (await tile()).includes(set ? 'Fait pour aujourd’hui' : '✓ 6 pages lues'), await tile());
+      const l = await layout(p); check(`${at}: fits`, sound(l), l); await shot(p, `${name}-home`);
+      await p.click('#dailyOpen'); check(`${at}: the programme`, (await text(p, '#readBox')).includes('6 pages lues librement') && await p.locator('#readFree').isVisible() === !set && await p.locator('#readForm').isVisible() === !set, await text(p, '#readBox')); await shot(p, `${name}-programme`);
+      check(`${at}: the summary`, (await stored(p, 'log'))?.days['2026-12-24']?.p === 6, await stored(p, 'log')); await home(p);
+      await p.clock.setSystemTime(new Date(2026, 11, 26, 9)); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      check(`${at}: another day`, await until(async () => (await tile()).includes(set ? 'Il vous reste 5 pages' : 'Choisir ma lecture')) && (!set || (await tile()).includes('Page 100')), await tile());
+      await context.close();
+    }));
+  },
   async 'days in a row and summaries'() {
     const { page: p, context } = await open({}, { hour: 10, day: 30 }), day = async () => (await stored(p, 'log'))?.days['2026-12-30'];
     const book = () => p.evaluate(() => [document.querySelector('#pcN').textContent, document.querySelector('#pcStreak use').getAttribute('href')].join(' ')), summary = async () => { await p.click('#dailyOpen'); await p.click('#todayStreak'); };

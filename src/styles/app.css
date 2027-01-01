@@ -518,7 +518,7 @@ input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px
 .main-box>.newp{margin-top:12px}
 .box .big{font-size:20px;font-weight:600;margin:0 0 6px}
 .box.done{border-color:var(--green)}
-.box.done #readState{color:var(--green);font-weight:600}
+.box.done #readState,#readFree{color:var(--green);font-weight:600}
 .goal{border:1px solid var(--rule);border-inline-start:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}
 .goal.surah small{display:block;color:var(--muted);font-size:13px}
 .goal.surah progress{margin:0}
