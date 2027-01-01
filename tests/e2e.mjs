@@ -1094,7 +1094,7 @@ const tests = {
     await other.close();
   },
   async 'the page fills the screen'() {
-    const { page: p, context } = await open({ page: 305, arSize: 52 }, { w: 360, h: 780, android: { display: 'granted', exact: 'granted' } });
+    const { page: p, context } = await open({ page: 305 }, { w: 360, h: 780, android: { display: 'granted', exact: 'granted' } });
     const box = () => p.evaluate(() => { const r = document.querySelector('.leaf').getBoundingClientRect(), w = document.querySelector('#leafWrap'); return [r.width / innerWidth, r.height / innerHeight, w.scrollHeight <= w.clientHeight + 1 && w.scrollWidth <= w.clientWidth + 1]; });
     await p.click('#hubRead'); await p.waitForTimeout(400);
     const [w1, , fits1] = await box(); check('with the menus: the whole width, nothing cut', w1 > .94 && fits1, w1);
@@ -1106,6 +1106,36 @@ const tests = {
     await p.locator('#leafWrap').click({ position: { x: 180, y: 300 } }); await p.waitForTimeout(300);
     check('a tap brings the buttons back', await p.evaluate(() => { const c = phone.calls.filter(([a, , o]) => a === 'SystemBars' && o.bar === 'NavigationBar'); return c.at(-1)[1] === 'show'; }));
     await context.close();
+  },
+  async 'the page in larger letters'() {
+    for (const [n, lang, dark] of [[305, 'fr', false], [604, 'ar', true], [1, 'en', false]]) {
+      const { page: p, context } = await open({ page: n, lang, readCtx: 'tafsir', showTajweed: n === 305 }, { w: 360, h: 780, dark }), at = `page ${n}`;
+      const look = () => p.evaluate(() => { const w = document.querySelector('#leafWrap'), box = document.querySelector('.lines'), r = box.getBoundingClientRect(), words = [...box.querySelectorAll('.g')], seen = words.map(x => x.getBoundingClientRect()); return { size: parseFloat(box.style.fontSize), words: words.map(x => x.textContent).join(' '), flow: box.classList.contains('flow'), tall: w.scrollHeight - w.clientHeight, wide: w.scrollWidth - w.clientWidth, out: seen.filter(x => x.left < r.left - 2 || x.right > r.right + 2).length, over: seen.filter((x, i) => i && Math.abs(x.top - seen[i - 1].top) < 4 && x.right > seen[i - 1].left + 2).length, alone: [...box.querySelectorAll('.alone')].map(x => [x.scrollWidth <= x.clientWidth + 1, Math.round(x.getBoundingClientRect().width / r.width * 100)].join()) }; });
+      const set = async v => { await p.evaluate(x => { const s = document.querySelector('#arSize'); s.value = x; s.dispatchEvent(new Event('input', { bubbles: true })); }, v); await p.waitForTimeout(150); };
+      await p.click('#hubRead'); await p.waitForTimeout(500); const usual = await look(); check(`${at}: as it was`, !usual.flow && usual.wide <= 1, { ...usual, words: '' });
+      await set(24); const small = await look(); check(`${at}: smaller, the page still fills the screen`, small.size === usual.size && !small.flow, small.size);
+      for (const v of [36, 44, 52]) {
+        await set(v); const big = await look(); check(`${at}, ${v}: larger, nothing lost, nothing out`, Math.abs(big.size / usual.size - v / 30) < .02 && big.words === usual.words && big.flow && big.wide <= 1 && !big.out && !big.over && big.alone.every(x => x === 'true,100'), { ...big, words: '' }); await shot(p, `big-${n}-${v}`);
+      }
+      check(`${at}: the rest is further down`, n !== 604 || (await look()).tall > 400, (await look()).tall);
+      if (n === 305) {
+        await p.evaluate(() => { document.querySelector('#leafWrap').scrollTop = 400; }); await p.click('#next'); await p.waitForFunction(() => document.querySelector('.leaf-foot').textContent === '306'); await p.waitForTimeout(300); check('another page: from its top', await p.evaluate(() => document.querySelector('#leafWrap').scrollTop) === 0 && (await look()).flow); await p.click('#prev'); await p.waitForFunction(() => document.querySelector('.leaf-foot').textContent === '305'); await p.waitForTimeout(300);
+        const between = await p.evaluate(() => { const g = [...document.querySelectorAll('.lines .g')].map(x => [x.getBoundingClientRect(), x.dataset.v]), i = g.findIndex(([r], k) => k && Math.abs(r.top - g[k - 1][0].top) < 4 && g[k - 1][0].left - r.right > 4 && g[k][1] === g[k - 1][1] && r.top > 150); return { x: (g[i][0].right + g[i - 1][0].left) / 2, y: g[i][0].top + g[i][0].height / 2, v: g[i][1] }; });
+        await p.mouse.click(between.x, between.y); check('a touch between two words: its verse', await until(async () => await num(p, `.g.sel[data-v="${between.v}"]`) > 0), between); await p.click('#tfClose');
+      }
+      await p.click('#setBtn'); check(`${at}: said in the settings`, await p.locator('#arSizeHint').isVisible() && sound(await layout(p)), await layout(p)); await p.locator('#arNormal').scrollIntoViewIfNeeded(); await shot(p, `big-settings-${lang}`);
+      await p.click('#arNormal'); await p.waitForTimeout(150); const back = await look(); check(`${at}: back to the usual page`, back.size === usual.size && !back.flow && back.tall === usual.tall && back.words === usual.words && await p.locator('#arSizeHint').isHidden() && (await stored(p, 'prefs')).arSize === 30, back.size);
+      await context.close();
+    }
+    // a large screen: the lines of the mushaf stay as long as they fit
+    const { page: w, context: wide } = await open({ page: 305, arSize: 36 }, { w: 1280, h: 800 }); await w.click('#hubRead'); await w.waitForTimeout(400);
+    const rows = () => w.evaluate(() => { const b = document.querySelector('.lines'), l = document.querySelector('#leafWrap'); return [b.classList.contains('flow'), parseFloat(b.style.fontSize), [...b.children].every(x => x.scrollWidth <= x.clientWidth + 1), l.scrollHeight > l.clientHeight + 1]; }), first = await rows();
+    check('a tablet: larger, with the same lines', !first[0] && first[2] && first[3], first); await shot(w, 'big-tablet'); await wide.close();
+    // in a session: the next word is always in sight
+    const { page: q, context } = await open({ page: 305, revise: 305, arSize: 52 }, { w: 360, h: 780 });
+    await q.click('#hubMemo'); await q.click('#reviseGo'); await q.waitForSelector('#memoBar:not([hidden])'); await q.click('[data-level="2"]'); await q.waitForTimeout(200);
+    for (let i = 0; i < 45; i++) await q.click('#memoWord');
+    check('the word just uncovered is in sight', await q.evaluate(() => { const last = [...document.querySelectorAll('.lines .g:not(.hid)')].at(-1).getBoundingClientRect(), w = document.querySelector('#leafWrap').getBoundingClientRect(); return document.querySelector('#leafWrap').scrollTop > 50 && last.top >= w.top && last.bottom <= w.bottom; })); await shot(q, 'big-session'); await context.close();
   },
   async 'long tafsirs, read online by the app'() {
     const { page: p, context, tafsirs } = await open({ page: 1, readCtx: 'tafsir', rev: 4, tf: 'kathir' }, { android: { display: 'granted', exact: 'granted' } });

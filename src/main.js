@@ -22,7 +22,7 @@ import { playRange } from './listen/player.js';
 import { wireListen } from './listen/screen.js';
 import { hideLast, practice, reveal, stopPractice, touchPracticed, turnPractice, wireMemo } from './memo/practice.js';
 import { loadHifz } from './memo/store.js';
-import { fit } from './reader/leaf.js';
+import { NORMAL, fit } from './reader/leaf.js';
 import { wireNav } from './reader/nav.js';
 import { chrome, page, redraw, setPage, show, slideTo, syncStudyMode } from './reader/pages.js';
 import { paintBookmarks } from './reader/leaf.js';
@@ -41,8 +41,8 @@ const EDGE = 44; // px
 function verseAt(e) {
   const hit = e.target.closest('[data-v]');
   if (hit) return hit;
-  const far = n => { const r = n.getBoundingClientRect(); return Math.max(r.left - e.clientX, e.clientX - r.right); };
-  const [near] = [...e.target.closest('.ln')?.querySelectorAll('[data-v]') || []].sort((a, b) => far(a) - far(b));
+  const far = n => { const r = n.getBoundingClientRect(); return Math.max(r.left - e.clientX, e.clientX - r.right, r.top - e.clientY, e.clientY - r.bottom); };
+  const [near] = [...e.target.closest('.ln, .flow')?.querySelectorAll('[data-v]') || []].sort((a, b) => far(a) - far(b));
   return near && far(near) < 24 ? near : null;
 }
 function wire() {
@@ -70,9 +70,11 @@ function wire() {
   for (const [k, v] of [['arSize', '--ar-size'], ['txtSize', '--txt-size']]) {
     const apply = () => {
       document.documentElement.style.setProperty(v, prefs[k] + 'px');
+      if (k === 'arSize') { $('arSizeHint').hidden = prefs.arSize <= NORMAL; fit(); } // the page follows, from the normal size on
     };
     $(k).value = prefs[k]; apply(); $(k).oninput = e => { prefs[k] = +e.target.value; apply(); save(); };
   }
+  $('arNormal').onclick = () => { $('arSize').value = NORMAL; $('arSize').oninput({ target: $('arSize') }); };
 
   const scale = d => { prefs.tfScale = Math.min(1.8, Math.max(.8, +(prefs.tfScale + d).toFixed(2))); document.documentElement.style.setProperty('--tf-scale', prefs.tfScale); save(); };
   scale(0);

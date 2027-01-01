@@ -83,6 +83,12 @@ main[data-mode=verses] #study{flex:1 1 100%;max-width:760px}
 }
 .ln{column-gap:.06em;display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
 .ln.mid{justify-content:center}
+/* larger letters than the page can hold (fit in leaf.js): no more lines of the mushaf, the words follow one another */
+.lines.flow{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:.16em}
+.lines.flow .ln:not(.alone){display:contents}
+.lines.flow .alone{flex:0 0 100%;box-sizing:border-box}
+.lines.flow:not(.opening) .last:not(.alone)::after{content:"";flex:1 1 0}
+.lines.flow.opening{justify-content:center}
 .g{direction:rtl;unicode-bidi:bidi-override;display:inline-block;line-height:inherit}
 .mk{color:var(--mk)}
 .ln .g{cursor:pointer}
@@ -294,6 +300,7 @@ button.primary{background:var(--green);border-color:var(--green);color:var(--on-
 .stats span{font-size:12px;color:var(--muted)}
 progress{width:100%;height:8px;accent-color:var(--green);margin:8px 0 4px}
 .ln .g{scroll-margin-top:64px}
+.flow .g{scroll-margin-bottom:25vh} /* what comes next is in sight too */
 .pass{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:10px;padding:8px 10px}
 .pass>span{flex:1 1 220px;min-width:0}
 .pass small{display:block;color:var(--muted);font-size:12px}
@@ -962,6 +969,7 @@ html[dir=rtl] .hs-fall{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.3) 
 .time-row input{width:auto}
 
 /* home: the three things of every day, under the goals */
+#arNormal{min-height:34px;padding:0 12px;font-size:13px}
 #homeGo{display:grid;grid-template-columns:1.06fr .78fr 1.32fr;gap:8px;flex:0 0 auto}
 #homeGo button{min-height:44px;min-width:0;padding:3px 6px;gap:6px;border-radius:14px;background:var(--surface);box-shadow:var(--lift);font-size:13px;font-weight:600;line-height:1.15;text-align:start}
 #homeGo .ico{width:20px;height:20px;color:var(--gilt)}

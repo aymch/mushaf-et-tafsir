@@ -34,8 +34,10 @@ export function drawLeaf(d, tj = false) {
       w.dataset.ar = String(t || '').replace(/[٠-٩\s]+/g, '');
       row.append(w);
     });
+    if (line[0] !== 't') { row.classList.add('alone'); box.lastChild?.classList.add('last'); } // the name of a surah, the basmala
     box.append(row);
   }
+  box.lastChild.classList.add('last');
   leaf.append(head, box, el('div', 'leaf-foot', d.n));
   leafWrap.replaceChildren(...(tj ? [tajweedLegend()] : []), leaf);
   current = d;
@@ -47,6 +49,7 @@ export function drawLeaf(d, tj = false) {
 }
 
 const SPACE = .06; // as in app.css: .ln and .wd
+export const NORMAL = 30; // the size of the Arabic in the settings; larger, the page grows as much
 const ctx = document.createElement('canvas').getContext('2d');
 // Android enlarges or shrinks the text of the app with the text size of the phone, but not what the canvas measures:
 // how much a letter really grows on the page. The page has its own size, fitted to the screen.
@@ -103,18 +106,22 @@ export function fit() {
   // on phones the page uses the full width, and its lines spread over the height; on larger screens it fits the height
   if (!narrow) size = Math.min(size, roomH / (15 * 1.72));
   size = Math.max(size, 12);
-  const width = opening ? Math.min(roomW, size * 17) : Math.min(roomW, widest * size / 100 * 1.012);
+  // Larger letters (settings): the lines of the mushaf as long as they fit the width; then the words follow one another, and the page scrolls
+  const usual = size, flow = (size *= Math.max(1, prefs.arSize / NORMAL)) > Math.max(usual, (roomW / widest) * 98.5) + .01;
+  box.classList.toggle('flow', flow); box.classList.toggle('opening', opening);
+  const width = flow ? roomW : opening ? Math.min(roomW, size * 17) : Math.min(roomW, widest * size / 100 * 1.012);
   // a little closer than usual when that is enough to show the whole page
   const share = narrow && view === 'page' ? Math.min(roomH / current.l.length, size * (opening ? 3.4 : 2.6)) : 0;
-  const high = share >= size * 1.6 ? share : size * 1.72, zoom = textZoom(leaf);
+  const high = flow ? size * 1.9 : share >= size * 1.6 ? share : size * 1.72, zoom = textZoom(leaf);
   box.style.width = width + 'px';
   box.style.fontSize = size / zoom + 'px';
   [...box.children].forEach((row, i) => {
-    const l = current.l[i];
-    row.style.height = high + 'px';
-    row.style.lineHeight = high + 'px';
-    if (l[0] === 't') row.style.fontSize = Math.min(1, widest / widths[i]) + 'em';
+    const l = current.l[i], tall = flow && l[0] === 'h' ? usual * 2.3 : high;
+    row.style.height = tall + 'px';
+    row.style.lineHeight = tall + 'px';
+    if (l[0] === 't') row.style.fontSize = flow ? '' : Math.min(1, widest / widths[i]) + 'em';
+    if (l[0] === 'b') { ctx.font = '100px qpc1'; row.style.fontSize = Math.min(1, roomW * 96 / (ctx.measureText(l[1]).width * size)) + 'em'; }
     if (l[0] === 't') row.classList.toggle('mid', opening || widths[i] < widest * .82);
-    if (l[0] === 'h') fitTitle(row.firstChild, Math.min(high, size * 2.3), zoom);
+    if (l[0] === 'h') fitTitle(row.firstChild, Math.min(high, usual * 2.3), zoom);
   });
 }
