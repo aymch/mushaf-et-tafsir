@@ -412,15 +412,14 @@ html[dir=rtl] .hp-day b{font-size:12.5px}
 #verseBody .ar{font-size:24px;line-height:1.7;margin:0;justify-content:center}
 #verseBody .tr{margin:2px 0 0;font-size:14px;line-height:1.4;text-align:center}
 #verseBody .dua-ar{font-size:22px;line-height:1.7;margin:0;text-align:center}
-#homeVerse.tight .dua-ar{font-size:19px;line-height:1.6}
-#homeVerse.tight .ar{font-size:21px;line-height:1.6}
-#homeVerse.tight .tr{font-size:13px;line-height:1.35}
-#homeVerse.tiny{padding-bottom:6px}
-#homeVerse.tiny .dua-ar{font-size:17px;line-height:1.5}
-#homeVerse.tiny .ar{font-size:19px;line-height:1.5}
-#homeVerse.tiny .tr{font-size:12px;line-height:1.28}
-#homeVerse.tiny .by{margin-top:1px;font-size:10.5px;line-height:1.25}
-@media (max-height:600px){.hp-go button{min-height:30px}}
+#home.tight #homeVerse .dua-ar{font-size:19px;line-height:1.6}
+#home.tight #homeVerse .ar{font-size:21px;line-height:1.6}
+#home.tight #homeVerse .tr{font-size:13px;line-height:1.35}
+#home.tiny #homeVerse{padding-bottom:6px}
+#home.tiny #homeVerse .dua-ar{font-size:17px;line-height:1.5}
+#home.tiny #homeVerse .ar{font-size:19px;line-height:1.5}
+#home.tiny #homeVerse .tr{font-size:12px;line-height:1.28}
+#home.tiny #homeVerse .by{margin-top:1px;font-size:10.5px;line-height:1.25}
 .lib-num{flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--mark);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 #nawawi .fq-card summary,#names .fq-card summary{gap:12px;justify-content:flex-start}
 #nawawi .fq-card summary b{flex:1;min-width:0;font-size:15px;line-height:1.4;font-weight:600}
@@ -500,11 +499,11 @@ body.practising #mini{border-top-color:var(--rule)}
 #homeVerse .friday .dua-ar{font-size:19px;line-height:1.7}
 #homeVerse .friday .dua-tr{font-size:14.5px;line-height:1.4}
 #homeVerse .friday small{display:block;font-size:11.5px;color:var(--muted)}
-#homeVerse.tight .friday .dua-ar{font-size:18px;line-height:1.55}
-#homeVerse.tight .friday .dua-tr{font-size:13.5px;line-height:1.35}
-#homeVerse.tiny .friday .dua-ar{font-size:17px;line-height:1.5}
-#homeVerse.tiny .friday .dua-tr{font-size:12.5px;line-height:1.3}
-#homeVerse.tiny .friday small{font-size:10.5px;line-height:1.25}
+#home.tight #homeVerse .friday .dua-ar{font-size:18px;line-height:1.55}
+#home.tight #homeVerse .friday .dua-tr{font-size:13.5px;line-height:1.35}
+#home.tiny #homeVerse .friday .dua-ar{font-size:17px;line-height:1.5}
+#home.tiny #homeVerse .friday .dua-tr{font-size:12.5px;line-height:1.3}
+#home.tiny #homeVerse .friday small{font-size:10.5px;line-height:1.25}
 
 /* today */
 textarea{font:16px/1.5 var(--read);color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;width:100%;resize:vertical}
@@ -957,7 +956,6 @@ html[dir=rtl] .hs-fall{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.3) 
 @keyframes hsFall{to{transform:translateY(64px)}}
 @keyframes hsDrift{to{transform:translateX(16px)}}
 @media (prefers-reduced-motion:no-preference){.hs-fall{animation:hsFall .8s linear infinite}[data-cover=snow] .hs-fall{animation-duration:5s}.hs-cloud{animation:hsDrift 14s ease-in-out infinite alternate}.hs-cloud:is(.c2,.c4){animation-duration:20s;animation-direction:alternate-reverse}}
-@media (max-height:700px){#homeHero{padding:6px 16px 48px}#homeNext{margin-top:2px}#homeNext b{font-size:26px;line-height:1.1}#homeArt .in-sky{bottom:22px;width:176px;height:132px}.hs-land{height:28px}}
 
 /* the reminder of the evening: its time at the end of the line, like the switches */
 .time-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
@@ -1034,7 +1032,24 @@ html:not([lang=ar]) #homeGo #goAdhkar{padding-inline:3px}
 .name-mark{margin-top:10px;min-height:44px}
 .lib-name.known .lib-num{background:var(--green);color:transparent;position:relative}
 .lib-name.known .lib-num::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:var(--surface);font-size:16px}
-@media (max-height:740px){#homeGo button{min-height:38px}#homeGo .ring{width:17px;height:17px}#homeGo .names-count{gap:1px}#home{padding-bottom:8px}#home .home-wrap{--gap:9px}.daily{padding:8px}.daily-tiles button{padding-block:7px;gap:2px}}
+/* the home screen on one page: fitCard (src/home/screen.js) adds these one after the other, as long as it does not fit */
+#home.snug{padding-bottom:8px}
+#home.snug .home-wrap{--gap:9px}
+#home.snug .daily{padding:8px}
+#home.snug .daily-tiles button{padding-block:7px;gap:2px}
+#home.snug #homeGo button{min-height:38px}
+#home.snug #homeGo .ring{width:17px;height:17px}
+#home.snug #homeGo .names-count{gap:1px}
+#home.slim #homeHero{padding-top:6px}
+#home.slim #homeHero:has(#homeNext:not([hidden])){padding-bottom:48px}
+#home.slim #homeNext{margin-top:2px}
+#home.slim #homeNext b{font-size:26px;line-height:1.1}
+#home.slim #homeArt .in-sky{bottom:22px;width:176px;height:132px}
+#home.slim .hs-land{height:28px}
+#home.least #homeNext{display:flex;align-items:baseline;gap:8px}
+#home.least .hp-go button{min-height:30px}
+#home.least .daily-tiles em{display:none}
+#home.least #dailySurah{min-height:32px;margin-top:6px;padding-block:3px}
 
 /* tasbih */
 #tasbih .wrap{display:flex;flex-direction:column;gap:12px}

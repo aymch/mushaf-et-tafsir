@@ -65,6 +65,7 @@ function paintDaily() {
   $('dailyMemoLeft').textContent = list.length ? memo.text : t('dailyChoose');
   const pr = dayPrayers();
   paintHero(pr);
+  queueMicrotask(fitCard); // once all of it is written
   $('prayerPlace').textContent = pr.place || '';
   $('prayerDay').hidden = !pr.place; $('homeCity').hidden = Boolean(pr.place);
   if (!pr.place) {
@@ -88,14 +89,21 @@ let shown = null, painted = '';
 
 // Always there and always whole, the Arabic with its translation: in smaller and smaller type until the home screen stays on one
 // screen; on a very small one, it scrolls.
+/** Everything on one screen, whatever the phone and its bars: measured, step by step, no more than needed. First the spaces (snug),
+then the text of the card (tight), the top (slim), the text again (tiny), and what can be spared (least). What is left goes to the spaces. */
+const STEPS = ['snug', 'tight', 'slim', 'tiny', 'least'], GAP = 18;
 export function fitCard() {
-  const home = $('home'), box = $('homeVerse');
+  const home = $('home'), box = $('homeVerse'), wrap = home.querySelector('.home-wrap');
   box.hidden = !shown;
-  if (home.hidden || !shown) return;
-  for (const size of [0, 1, 2]) {
-    box.classList.toggle('tight', size > 0); box.classList.toggle('tiny', size > 1);
-    if (home.scrollHeight <= home.clientHeight + 1) return;
+  if (home.hidden) return;
+  wrap.style.removeProperty('--gap');
+  for (let n = 0; n <= STEPS.length; n++) {
+    STEPS.forEach((name, i) => { home.classList.toggle(name, i < n); });
+    if (home.scrollHeight <= home.clientHeight + 1) break;
   }
+  const parts = [...wrap.children].filter(x => x.offsetHeight), css = getComputedStyle(home);
+  const free = home.getBoundingClientRect().bottom - parseFloat(css.paddingBottom) - parts.at(-1).getBoundingClientRect().bottom, gap = parseFloat(getComputedStyle(wrap).rowGap);
+  if (free > 1 && gap < GAP) wrap.style.setProperty('--gap', `${Math.min(GAP, gap + Math.floor(free / (parts.length - 2)))}px`); // the times sit on the sky: no space there
 }
 function putCard(c) {
   shown = c;
