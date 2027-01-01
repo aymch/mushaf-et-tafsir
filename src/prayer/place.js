@@ -2,6 +2,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { CITIES, distanceKm } from './cities.js';
 import { loadTowns } from './towns.js';
+import { HERE, blur } from './blur.js';
 
 /** The nearest town: { cc, name } or { cc, id } for a city of the app's own list, which has its name in each language. Null far from everything. */
 export async function townNear(lat, lng) {
@@ -17,11 +18,16 @@ export async function townNear(lat, lng) {
 
 const Place = registerPlugin('Place'); // PlacePlugin.java
 const onAndroid = () => Capacitor.getPlatform() === 'android';
-/** The position, { lat, lng, accuracy } in metres, known for `minutes` at most. Fails with a code: 'DENIED', 'OFF' (location switched off on the phone, Android only) or 'TIMEOUT'. */
-export const locate = (minutes = 30) => onAndroid() ? Place.find({ minutes }) : new Promise((done, fail) => {
+/** The position to 30 m (blur.js), { lat, lng, accuracy } in metres, known for `minutes` at most. exact: worth waiting a few seconds more for a sharper one,
+ * if the user allowed it. Fails with a code: 'DENIED', 'OFF' (location switched off on the phone, Android only) or 'TIMEOUT'. */
+export async function locate(minutes = 30, exact = false) {
+  const found = await find(minutes, exact);
+  return { ...blur(found, HERE), accuracy: found.accuracy };
+}
+const find = (minutes, exact) => onAndroid() ? Place.find({ minutes, exact }) : new Promise((done, fail) => {
   const say = code => fail(Object.assign(new Error('no position'), { code }));
   if (!navigator.geolocation) { say('DENIED'); return; }
-  navigator.geolocation.getCurrentPosition(p => done({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }), e => say(e.code === 1 ? 'DENIED' : 'TIMEOUT'), { enableHighAccuracy: false, timeout: 15000, maximumAge: Math.min(10, minutes) * 60000 });
+  navigator.geolocation.getCurrentPosition(p => done({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }), e => say(e.code === 1 ? 'DENIED' : 'TIMEOUT'), { enableHighAccuracy: exact, timeout: 15000, maximumAge: Math.min(10, minutes) * 60000 });
 });
 /** Opens the settings of the phone where this can be put right; false where the app cannot. */
 export const openPlaceSettings = why => onAndroid() && (Place.settings({ why }).catch(e => console.warn(e)), true);

@@ -73,6 +73,6 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Used only when you tap “Recite” while memorising: the words uncover as you say them. The sound is analysed on your device, never recorded nor sent.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Used on your device to compute prayer times and Qiblah direction. If you open the Mosques tab, your position is also sent to OpenStreetMap to find nearby mosques.</string>
+	<string>Used on your device to compute prayer times, the Qiblah direction and how far the nearby mosques are. If you open the Mosques tab, your position rounded to about 2 km is sent to OpenStreetMap to find them.</string>
 </dict>
 </plist>

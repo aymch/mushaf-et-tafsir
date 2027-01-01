@@ -29,7 +29,8 @@ import { evenings, finish, isFriday, moveSurah, moveTo, newDay, newReading, newS
 import { fbank, framesOf } from '../src/memo/ear/fbank.js';
 import { BASMALA, REFUGE, makeFollower } from '../src/memo/ear/follow.js';
 import { SYMBOLS, lettersOf, makeJudge, makeTracker, written } from '../src/memo/ear/track.js';
-import { mergeMosques } from '../src/prayer/merge.js';
+import { kmBetween, mergeMosques } from '../src/prayer/merge.js';
+import { AWAY, HERE, blur } from '../src/prayer/blur.js';
 import { ONLINE } from '../src/tafsirs.js';
 import { active, isoOf, period, rested, streak, summary } from '../src/parcours/rules.js';
 import { runs, share } from '../src/memo/share.js';
@@ -535,6 +536,18 @@ import { pack } from '../scripts/pack.mjs';
   assert.equal(mergeMosques([great, [{ ...guess, name: 'Mosquée Bilal' }]], 48.85, 2.35, 10).length, 2);
   assert.equal(mergeMosques([[...great, { ...great[0], lat: 48.88 }]], 48.85, 2.35, 10).length, 2); // OpenStreetMap knows where its own are
 }
+
+// the place of the user: moved by 30 m at most in the app, and sent or kept as an area of more than 3 km²
+for (const metres of [HERE, AWAY]) {
+  let most = 0;
+  for (const lat of [-33.9, 0.3, 21.4225, 48.8566, 50.8467, 64.1]) for (let i = 0; i < 400; i++) {
+    const at = { lat: lat + i * 7e-5, lng: 4.35 + i * 1.3e-4 }, b = blur(at, metres), again = blur(b, metres);
+    most = Math.max(most, kmBetween(at.lat, at.lng, b.lat, b.lng) * 1000);
+    assert.ok(kmBetween(b.lat, b.lng, again.lat, again.lng) < 1e-5, 'blurred twice: the same place');
+  }
+  assert.ok(most <= metres * 1.01 && most > metres * .8, `${most} m`);
+}
+assert.ok((AWAY * Math.SQRT2 / 1000) ** 2 > 3);
 
 // Brussels: the times of the calendars published there, in winter and in summer
 {

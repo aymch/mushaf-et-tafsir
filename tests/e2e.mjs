@@ -496,12 +496,16 @@ const tests = {
     await context.close();
     // the distances start from where the phone is, not from the place saved for the prayers, here 3 km away
     const near = { elements: [{ type: 'node', id: 1, lat: 48.776, lon: 2.523, tags: { name: 'Mosquée du test' } }] }, saved = { lat: 48.796, lng: 2.523, town: { cc: 'FR', name: 'Créteil' } };
-    for (const [accuracy, far, says] of [[2000, '< 1 km', 'approximative'], [20, '780 m', 'depuis votre position. Google']]) {
+    for (const [accuracy, far, says] of [[2000, '< 1 km', 'approximative'], [20, '800 m', 'depuis votre position, à 30 m près']]) {
       const { page: q, context: app } = await open({ prayerGps: saved }, { w: 360, h: 740, android: { display: 'denied', place: { lat: 48.769, lng: 2.523, accuracy } } }), asked = [];
       await app.route('**/api/interpreter', r => { asked.push(decodeURIComponent(r.request().postData())); return r.fulfill({ json: near }); });
       await q.click('#homeMosques'); const badge = () => q.locator('.pr-mosque-card', { hasText: 'Mosquée du test' }).locator('.pr-dist-badge').innerText().catch(() => '');
       check(`from where the phone is, to ${accuracy} m`, await until(async () => await badge() === far) && (await text(q, '.pr-from')).includes(says), [await badge(), await text(q, '.pr-from')]);
-      check('sent to a kilometre or so only', asked.length > 0 && asked.every(a => /around:6000,48\.(77|80),2\.52\)/.test(a)), asked); const m = await layout(q); check('it fits', sound(m), m); await shot(q, `mosques-${accuracy}`);
+      const sent = asked.map(a => a.match(/around:(\d+),([\d.]+),([\d.]+)\)/).slice(1).map(Number)), kept = (await stored(q, 'prefs')).prayerGps;
+      check('never the exact place: another one is sent, in a wider circle, and each question once', sent.length > 0 && sent.length === new Set(sent.map(String)).size && sent.every(([r, lat, lng]) => r === 6300 && Math.abs(lat - 48.769) + Math.abs(lng - 2.523) > .001), sent);
+      check('nor is it kept', kept.lat === saved.lat && kept.lng === saved.lng && !(await q.evaluate(() => JSON.stringify(localStorage))).includes('48.769'), kept);
+      check('asked as sharp as it can be', await q.evaluate(() => phone.calls.some(([a, b, o]) => a === 'Place' && b === 'find' && o.exact === true)));
+      const m = await layout(q); check('it fits', sound(m), m); await shot(q, `mosques-${accuracy}`);
       await app.close();
     }
     const { page: c, context: town } = await open({ prayerCity: 'paris' }); await c.click('#homeMosques');
@@ -1224,7 +1228,8 @@ const tests = {
     const phoneWith = place => open({}, { android: { display: 'granted', exact: 'granted', place }, permissions: [] });
     const asked = p => p.evaluate(() => phone.calls.filter(([a]) => a === 'Place').map(([, b, o]) => b + (o.why || '')).join());
     const { page: p, context } = await phoneWith({ lat: 50.467, lng: 4.867 });
-    check('found', await until(async () => (await text(p, '#prayerPlace')).includes('Namur')), await text(p, '#homePrayer')); await context.close();
+    check('found', await until(async () => (await text(p, '#prayerPlace')).includes('Namur')), await text(p, '#homePrayer'));
+    const { lat, lng } = (await stored(p, 'prefs')).prayerGps; check('kept to 2 km or so only', Math.abs(lat - 50.467) + Math.abs(lng - 4.867) > .001 && Math.abs(lat - 50.467) < .013 && Math.abs(lng - 4.867) < .02, [lat, lng]); await context.close();
     const { page: q, context: other } = await phoneWith('OFF');
     check('switched off: said at once', await until(async () => await text(q, '#prayerNext') === 'Localisation éteinte'), await text(q, '#prayerNext'));
     await q.click('#homePrayer'); check('and how to put it right', (await text(q, '.pr-gps')).includes('éteinte. L’activer'), await text(q, '.pr-gps'));

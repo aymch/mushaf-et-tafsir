@@ -25,26 +25,37 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * The approximate position, for the town (src/prayer/place.js). Asked to the phone itself rather than to the web view,
+ * The position, for the town and the mosques nearby (src/prayer/place.js), which blurs it at once. Asked to the phone itself rather than to the web view,
  * which often finds nothing indoors with the approximate position alone, and cannot say why.
+ * The phone lets the user give the exact position or the approximate one: both will do.
  * Refused with a code: DENIED, OFF (the location of the phone is switched off) or TIMEOUT.
  */
 @CapacitorPlugin(
     name = "Place",
-    permissions = @Permission(alias = PlacePlugin.PLACE, strings = { Manifest.permission.ACCESS_COARSE_LOCATION })
+    permissions = {
+        @Permission(alias = PlacePlugin.PLACE, strings = { Manifest.permission.ACCESS_COARSE_LOCATION }),
+        @Permission(alias = PlacePlugin.EXACT, strings = { Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION })
+    }
 )
 public class PlacePlugin extends Plugin {
 
     static final String PLACE = "place";
+    static final String EXACT = "exact";
     private static final long PATIENCE = 20 * 1000L;
+    private static final long A_MOMENT = 6 * 1000L; // for a sharper position, once a first one is there
+    private static final float SHARP = 50f; // metres
+    private static final long STILL = 10 * 60 * 1000L; // after that, the user may have gone anywhere
+    private static final float NEARBY = 5000f;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Set<Search> searches = new HashSet<>();
 
     @PluginMethod
     public void find(PluginCall call) {
-        if (getPermissionState(PLACE) == PermissionState.GRANTED) main.post(() -> new Search(call).start());
-        else requestPermissionForAlias(PLACE, call, "answered");
+        // whoever gave the approximate position before the exact one was asked for is asked once; an answer is not asked again
+        boolean asked = getPermissionState(EXACT) != PermissionState.PROMPT;
+        if (asked && getPermissionState(PLACE) == PermissionState.GRANTED) main.post(() -> new Search(call).start());
+        else requestPermissionForAlias(EXACT, call, "answered");
     }
 
     @PermissionCallback
@@ -72,18 +83,21 @@ public class PlacePlugin extends Plugin {
         for (Search search : new HashSet<>(searches)) search.end();
     }
 
-    /** Asks every source of the phone at once; the first answer wins, and failing that the last known position. */
+    /** Asks every source of the phone at once; the first answer wins (the first sharp one if it is worth it), and failing that the last known position. */
     private class Search implements LocationListener {
 
         private final PluginCall call;
         private final LocationManager phone = (LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE);
         private final Runnable giveUp = this::giveUp;
         private final long fresh; // a position known for less than that is the answer
+        private final boolean exact;
         private Location last = null;
+        private boolean hurried = false;
 
         Search(PluginCall call) {
             this.call = call;
             this.fresh = call.getInt("minutes", 30) * 60 * 1000L;
+            this.exact = call.getBoolean("exact", false) && getPermissionState(EXACT) == PermissionState.GRANTED;
         }
 
         void start() {
@@ -96,7 +110,7 @@ public class PlacePlugin extends Plugin {
             for (String source : phone.getAllProviders()) {
                 try {
                     Location known = phone.getLastKnownLocation(source);
-                    if (known != null && (last == null || age(known) < age(last))) last = known;
+                    if (known != null && better(known)) last = known;
                     if (LocationManager.PASSIVE_PROVIDER.equals(source) || !phone.isProviderEnabled(source)) continue;
                     phone.requestLocationUpdates(source, 0, 0, this, Looper.getMainLooper());
                     asked = true;
@@ -104,9 +118,9 @@ public class PlacePlugin extends Plugin {
                     // this source gives precise positions only (before Android 12), or is not there: the others are enough
                 }
             }
-            if (last != null && age(last) < fresh) onLocationChanged(last);
+            if (last != null && age(last) < fresh && enough(last)) answer(last);
             else if (asked) main.postDelayed(giveUp, PATIENCE);
-            else if (last != null) onLocationChanged(last);
+            else if (last != null) answer(last);
             else {
                 end();
                 call.reject("No source of position is switched on", "OFF");
@@ -117,8 +131,20 @@ public class PlacePlugin extends Plugin {
             return (SystemClock.elapsedRealtimeNanos() - at.getElapsedRealtimeNanos()) / 1000000L;
         }
 
+        private boolean enough(Location at) {
+            return !exact || at.getAccuracy() <= SHARP;
+        }
+
+        /** Than the one already there: a fresh one before an old one; then the sharpest of the fresh, or the latest of the old. */
+        private boolean better(Location at) {
+            if (last == null) return true;
+            boolean now = age(at) < fresh, before = age(last) < fresh;
+            if (now != before) return now;
+            return now && exact ? at.getAccuracy() < last.getAccuracy() : age(at) < age(last);
+        }
+
         private void giveUp() {
-            if (last != null) onLocationChanged(last);
+            if (last != null) answer(last);
             else {
                 end();
                 call.reject("No position found in time", "TIMEOUT");
@@ -134,8 +160,21 @@ public class PlacePlugin extends Plugin {
         @Override
         public void onLocationChanged(Location at) {
             if (!searches.contains(this)) return; // already answered
+            if (enough(at)) {
+                answer(at);
+                return;
+            }
+            if (better(at)) last = at;
+            if (hurried) return;
+            hurried = true;
+            main.removeCallbacks(giveUp);
+            main.postDelayed(giveUp, A_MOMENT);
+        }
+
+        private void answer(Location at) {
             end();
-            call.resolve(new JSObject().put("lat", at.getLatitude()).put("lng", at.getLongitude()).put("accuracy", at.getAccuracy()));
+            float accuracy = age(at) < STILL ? at.getAccuracy() : Math.max(NEARBY, at.getAccuracy());
+            call.resolve(new JSObject().put("lat", at.getLatitude()).put("lng", at.getLongitude()).put("accuracy", accuracy));
         }
 
         // before Android 11 these three have no body of their own: without them the app would stop

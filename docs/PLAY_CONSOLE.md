@@ -46,9 +46,21 @@ Fiche : textes de `docs/FICHE_STORE.md`, images du dossier `store/`. Catégorie 
 |---|---|---|---|---|---|
 | Position approximative | Oui | Oui | Non | Non, facultative | Fonctionnement de l'app |
 
-- **Position** : envoyée, arrondie à 1 km environ, à OpenStreetMap dans l'onglet « Mosquées », et, arrondie à 10 km environ, à MET Norway pour la météo de l'accueil (à l'ouverture, réglage « Accueil selon la météo » pour l'arrêter). Ce second envoi se fait sans geste de l'utilisateur : la collecte et le partage sont à déclarer.
+- **Position** : ne déclarer que « Position approximative ». La position exacte reste dans le téléphone (arrondie à 30 m, ni gardée ni envoyée), et Google appelle approximative une zone d'au moins 3 km². Elle est envoyée, arrondie à 2 km environ (une zone de 3,4 km²), à OpenStreetMap dans l'onglet « Mosquées », et, arrondie à 10 km environ, à MET Norway pour la météo de l'accueil (à l'ouverture, réglage « Accueil selon la météo » pour l'arrêter). Ce second envoi se fait sans geste de l'utilisateur : la collecte et le partage sont à déclarer.
 - **Voix** : rien à déclarer. « Réciter » analyse le son sur le téléphone, sans l'enregistrer ni l'envoyer ; Google ne demande de déclarer que ce qui quitte l'appareil. Si ce formulaire a déjà été rempli avec « Enregistrements vocaux », retirer cette ligne une fois cette version publiée.
 - Notes, réglages et progression restent sur le téléphone : rien à déclarer.
+
+### Position exacte (`ACCESS_FINE_LOCATION`)
+
+Obligatoire à partir du **27 janvier 2027** pour toute app qui la demande ([règle de Google](https://support.google.com/googleplay/android-developer/answer/17033915?hl=en)) : Google demande à quoi elle sert et pourquoi la position approximative ne suffit pas. Il peut refuser. Dans ce cas, retirer la ligne `ACCESS_FINE_LOCATION` du manifeste et l'alias `EXACT` de `PlacePlugin.java` : tout le reste marche avec la position approximative, les distances sont alors en kilomètres entiers.
+
+Fonction à choisir : « Search nearby ».
+
+```text
+Nearby mosques. The "Mosques" tab lists the mosques around the user and shows how far each one is, so that they can choose the one to walk to before the prayer.
+ACCESS_COARSE_LOCATION is not sufficient: it places the user within an area of about 3 km2, so the distances shown were wrong by 1 or 2 km, more than the distance to the nearest mosques. A tester reported it. The distances are read again each time the tab is opened, as the user moves from one place to another, which a one-time permission does not cover.
+The exact position is rounded to 30 m as soon as it is read, used on the device only, and never stored or sent. The user can choose "Approximate" or refuse: the app keeps working, with distances in whole kilometres or from a city they choose. It is never read in the background.
+```
 
 ### Service au premier plan : lecture multimédia
 

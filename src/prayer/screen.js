@@ -11,6 +11,8 @@ import { locate, openPlaceSettings, townNear } from './place.js';
 import { findTowns, loadTowns } from './towns.js';
 import { choose } from '../ui/picker.js';
 import { findMosques, formatDist } from './mosques.js';
+import { kmBetween } from './merge.js';
+import { AWAY, blur } from './blur.js';
 import { PRAYERS, timesOf } from './method.js';
 import { planReminders } from './plan.js';
 import { renderQibla } from './qibla.js';
@@ -23,7 +25,7 @@ let mosqueRadius = 5;
 let mosqueCache = { key: '', items: null };
 // Where the phone is now, for the distances: { lat, lng, accuracy }. The place of the prayers (prefs.prayerGps) only follows from 5 km on.
 let here = null, askedAt = 0; // askedAt: the last answer of the phone, found or not
-const exact = p => p?.accuracy <= 250;
+const exact = p => p?.accuracy <= 100;
 
 let activeTab = 'times';
 export const setPrayerTab = id => { activeTab = id; }; // before the screen is opened
@@ -127,7 +129,7 @@ async function setReminders(ask, test) {
 
 async function setPosition({ lat, lng }) {
   const town = await townNear(lat, lng).catch(e => { console.warn(e); return null; });
-  prefs.prayerGps = { lat, lng, town }; prefs.prayerTown = {}; prefs.prayerAsked = false;
+  prefs.prayerGps = { ...blur({ lat, lng }, AWAY), town }; prefs.prayerTown = {}; prefs.prayerAsked = false;
   if (!prefs.prayerMethodCustom) prefs.prayerMethod = methodNear(lat, lng, town?.cc);
   mosqueCache = { key: '', items: null };
   save(); schedulePrayerNotifs();
@@ -381,12 +383,12 @@ function renderMosques(host, force = false) {
 // The place saved may be a few kilometres and a few days old: the phone is asked again, and the list redrawn if that changes anything.
 async function whereNow(town, host, force) {
   if (!force && Date.now() - askedAt < 60000) return;
-  const from = here ?? town, now = await locate(1).catch(e => { console.warn('place', e); return null; });
+  const from = here ?? town, now = await locate(1, true).catch(e => { console.warn('place', e); return null; });
   askedAt = Date.now();
   if (!now) return;
   here = now;
   if (distanceKm(now.lat, now.lng, town.lat, town.lng) >= 5) { await setPosition(now); return; }
-  if (host.isConnected && document.body.dataset.screen === 'prayer' && activeTab === 'mosques' && (from === town || exact(from) !== exact(now) || distanceKm(now.lat, now.lng, from.lat, from.lng) > .05)) renderMosques(host);
+  if (host.isConnected && document.body.dataset.screen === 'prayer' && activeTab === 'mosques' && (from === town || exact(from) !== exact(now) || kmBetween(now.lat, now.lng, from.lat, from.lng) > .05)) renderMosques(host);
 }
 function outLink(text, href) {
   const a = el('a', 'pr-route-btn', text);
@@ -395,9 +397,9 @@ function outLink(text, href) {
 }
 // no source has them all: look elsewhere, or add it for everyone
 function missingMosque(loc) {
-  const box = el('article', 'box pr-missing'), row = el('div', 'row wrap-row');
+  const box = el('article', 'box pr-missing'), row = el('div', 'row wrap-row'), spot = blur(loc, AWAY);
   row.append(outLink(t('prMissingMaps'), `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${t('prMissingQuery')} ${loc.label}`)}`),
-    outLink(t('prMissingAdd'), `https://www.openstreetmap.org/note/new#map=15/${loc.lat.toFixed(2)}/${loc.lng.toFixed(2)}`));
+    outLink(t('prMissingAdd'), `https://www.openstreetmap.org/note/new#map=14/${spot.lat.toFixed(3)}/${spot.lng.toFixed(3)}`));
   box.append(el('b', '', t('prMissing')), el('p', 'hint', t('prMissingText')), row);
   return box;
 }
