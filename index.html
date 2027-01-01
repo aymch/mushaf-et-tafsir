@@ -159,7 +159,7 @@
     <div id="homeGo">
       <button type="button" id="goAdhkar"></button>
       <button type="button" id="goTasbih"><svg class="ico" aria-hidden="true"><use href="#i-beads"/></svg><span data-i18n="tasbihTitle">Tasbih</span></button>
-      <button type="button" id="goWords" hidden><span class="names-count"><svg class="ico ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="99" stroke-dasharray="0 99"/></svg><small id="goWordsN" dir="ltr">0/5</small></span><span data-i18n="wordsTile">Mots du Coran</span></button>
+      <button type="button" id="goWords" hidden><span class="names-count"><svg class="ico ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="99" stroke-dasharray="0 99"/></svg><small id="goWordsN" dir="ltr">0/100</small></span><span data-i18n="wordsTile">Mots du Coran</span></button>
       <button type="button" id="goNames"><span class="names-count"><svg class="ico ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="99" stroke-dasharray="0 99"/></svg><small id="goNamesN" dir="ltr">0/99</small></span><span data-i18n="goNames">Apprendre les noms d’Allah</span></button>
     </div>
     <!-- /plus -->
@@ -452,9 +452,8 @@
     <h1 data-i18n="wordsTitle">Mots du Coran</h1>
     <div class="w-top"><b id="wordsN"></b><span id="wordsWhat"></span><small id="wordsWhy"></small></div>
     <button type="button" id="wordsGo" class="primary"></button>
-    <p id="wordsOk" class="name-done" hidden></p>
+    <p id="wordsOk" class="name-done" data-i18n="wordsAll" hidden></p>
     <button type="button" id="wordsMore" class="quiet" hidden></button>
-    <label class="field"><span data-i18n="wordsPace">Nouveaux mots par jour</span><select id="wordsPace"></select></label>
     <h2 class="lib-head" id="wordsListHead" data-i18n="wordsList" hidden>Appris</h2>
     <div id="wordsList"></div>
     <p class="hint" data-i18n="wordsNote"></p>

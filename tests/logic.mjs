@@ -37,7 +37,7 @@ import { runs, share } from '../src/memo/share.js';
 import { MUEZZINS, muezzinOf, voiceFor } from '../src/prayer/voices.js';
 import { RECITERS, RENAMED } from '../src/listen/reciters.js';
 import { WORDS } from '../src/words/list.js';
-import { STEPS, alreadyKnown, answered, due, fresh, learnt, meaning, newToday, others, toLearn, wait } from '../src/words/rules.js';
+import { STEPS, alreadyKnown, answered, due, fresh, learnt, meaning, others, toLearn, wait } from '../src/words/rules.js';
 import { FORMS, count, isForm } from '../scripts/words.mjs';
 import { pack } from '../scripts/pack.mjs';
 
@@ -518,18 +518,17 @@ import { pack } from '../scripts/pack.mjs';
   }
   // five a day, then asked after 1, 3, 7, 14 and 30 days
   let w = fresh(); const day = 20000;
-  assert.deepEqual(toLearn(w, ids, day), ids.slice(0, 5));
+  assert.deepEqual(toLearn(w, ids), ids.slice(0, 5));
   for (const id of ids.slice(0, 5)) w = learnt(w, id, day);
-  assert.equal(newToday(w, day), 5); assert.deepEqual(toLearn(w, ids, day), []); assert.deepEqual(due(w, day), []);
-  assert.deepEqual(toLearn(w, ids, day, 5), ids.slice(5, 10), 'more, when asked');
-  assert.deepEqual(due(w, day + 1), ids.slice(0, 5)); assert.equal(newToday(w, day + 1), 0); assert.deepEqual(toLearn(w, ids, day + 1), ids.slice(5, 10));
+  assert.deepEqual(toLearn(w, ids), ids.slice(5, 10), 'five more the same day, for whoever wants them'); assert.deepEqual(due(w, day), []);
+  assert.deepEqual(due(w, day + 1), ids.slice(0, 5));
   let when = day + 1; const waits = [];
   for (let i = 0; i < 5; i++) { assert.ok(due(w, when).includes(ids[0])); w = answered(w, ids[0], true, when); waits.push(wait(w, ids[0])); assert.ok(!due(w, when).includes(ids[0])); when += waits.at(-1); }
   assert.deepEqual(waits, [...STEPS.slice(1), 0]); assert.ok(!due(w, day + 9999).includes(ids[0]), 'known for good');
   w = answered(answered(w, ids[1], true, day + 1), ids[1], false, day + 4); assert.deepEqual([wait(w, ids[1]), due(w, day + 5).includes(ids[1])], [1, true], 'missed: from the start');
-  w = alreadyKnown(w, ids[7], day); assert.deepEqual([wait(w, ids[7]), newToday(w, day), toLearn(w, ids, day + 1).includes(ids[7])], [14, 5, false], 'already known: not one of the day');
+  w = alreadyKnown(w, ids[7], day); assert.deepEqual([wait(w, ids[7]), toLearn(w, ids).includes(ids[7])], [14, false], 'already known: not a new one');
   let away = fresh(); for (const id of ids) away = learnt(away, id, day);
-  assert.equal(due(away, day + 60).length, 30, 'after days away: not everything at once'); assert.deepEqual(toLearn(away, ids, day + 60), []);
+  assert.equal(due(away, day + 60).length, 30, 'after days away: not everything at once'); assert.deepEqual(toLearn(away, ids), []);
 }
 
 // mosques: several sources, each mosque once

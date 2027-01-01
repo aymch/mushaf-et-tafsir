@@ -974,14 +974,16 @@ html[dir=rtl] .hs-fall{-webkit-mask-image:linear-gradient(270deg,rgba(0,0,0,.3) 
 #homeGo .ring circle{stroke-width:3.4;stroke-linecap:butt}
 #homeGo .ring circle:first-child{opacity:.25}
 /* words of the Quran, in French and in English: src/words/ */
-html:not([lang=ar]) #homeGo{grid-template-columns:98fr 92fr 126fr;gap:6px}
-html:not([lang=ar]) #homeGo button{padding-inline:5px;gap:4px}
+html:not([lang=ar]) #homeGo{grid-template-columns:94fr 99fr 123fr;gap:6px}
+html:not([lang=ar]) #homeGo button{padding-inline:4px;gap:3px}
+html:not([lang=ar]) #homeGo #goAdhkar{padding-inline:3px}
+#homeGo #goWordsN{font-size:10px;letter-spacing:-.02em}
 #homeGo #goWords:not([hidden]){display:flex;align-items:center;justify-content:center}
 .w-top{margin:4px 0 14px;padding:18px 16px 16px;border-radius:18px;background:linear-gradient(155deg,#0c5c48,#083c2f);color:#fff;text-align:center}
 .w-top b{display:block;font-size:44px;line-height:1.1}.w-top span{display:block;font-size:15px;text-wrap:balance}
 #wordsWhy{display:block;margin-top:8px;font-size:14px;color:#cfe3d8;text-wrap:balance}#wordsWhy:empty{display:none}
 #wordsGo,#wordsMore{width:100%;min-height:50px;margin:0 0 12px;border-radius:14px;font-weight:600}
-#words .field{margin:4px 0 18px}#words .name-done{text-align:center}
+#words .name-done{text-align:center}
 #wordsList{background:var(--surface);border-radius:16px;box-shadow:var(--lift);margin-bottom:18px;overflow:hidden}
 #wordsList button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;padding:0 14px;border-radius:0;background:none;font-size:16px;font-weight:600;text-align:start}
 #wordsList button+button{border-top:1px solid var(--rule)}

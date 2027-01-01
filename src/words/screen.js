@@ -1,4 +1,4 @@
-// "Mots du Coran", in French and in English: the most frequent words, a few new ones a day, asked again further and further apart.
+// "Mots du Coran", in French and in English: the most frequent words, a few at a time and at one's own pace, asked again further and further apart.
 // Each one with its meaning in a verse, taken from the translation (list.js); nothing is written by the app.
 import { core, getPage, getTr, getTrNotes, pageFont, pageVerses, surahName, verseIndex } from '../data.js';
 import { $, buzz, el } from '../dom.js';
@@ -9,7 +9,7 @@ import { translation } from '../reader/study.js';
 import { read, write } from '../storage.js';
 import { arabicBlock, fail, highlight, wordNodes } from '../ui/elements.js';
 import { WORDS } from './list.js';
-import { alreadyKnown, answered, due, fresh, learnt, meaning, newToday, others, PACES, toLearn, wait } from './rules.js';
+import { alreadyKnown, answered, due, fresh, learnt, meaning, others, toLearn, wait } from './rules.js';
 
 const KEY = 'mushaf-words-v1', IDS = WORDS.map(x => x.id), TR = { fr: 'fr1', en: 'en1' };
 let words = fresh();
@@ -93,7 +93,7 @@ function step() {
   })];
   show(word);
 }
-/** kind: 'first', a word of today; 'due', one learnt before; 'again', one missed a moment ago. */
+/** kind: 'first', a new word; 'due', one learnt before; 'again', one missed a moment ago. */
 function ask(word, kind) {
   const v = word.verses[0], code = lang();
   draw(async () => {
@@ -124,15 +124,15 @@ function ask(word, kind) {
 }
 function finish() {
   draw(async () => {
-    const n = known().length, top = el('div', 'w-word w-end'), rest = Math.min(words.pace, WORDS.length - n);
-    top.append(el('b', '', t('wordsDone')), el('p', '', t('wordsSum')(n)), el('small', '', t(rest ? 'wordsTomorrow' : 'wordsAll')));
-    return [[top], [...(rest ? [button('', t('wordsMore')(rest), () => start(rest))] : []), button('primary', t('btnDone'), () => $('wordDlg').close())]];
+    const n = known().length, top = el('div', 'w-word w-end'), rest = toLearn(words, IDS).length;
+    top.append(el('b', '', t('wordsDone')), el('p', '', t('wordsSum')(n)), ...(rest ? [] : [el('small', '', t('wordsAll'))]));
+    return [[top], [...(rest ? [button('', t('wordsMore')(rest), () => start())] : []), button('primary', t('btnDone'), () => $('wordDlg').close())]];
   });
 }
-/** Those to ask first, then the new ones, then a first question on each of them. */
-function start(more = 0) {
-  const now = today(), list = toLearn(words, IDS, now, more);
-  queue = [...dueNow().map(id => ({ id, kind: 'due' })), ...list.map(id => ({ id, kind: 'show' })), ...list.map(id => ({ id, kind: 'first' }))];
+/** The next new words, then a first question on each of them; review: those to ask again. */
+function start(review) {
+  const list = toLearn(words, IDS);
+  queue = review ? dueNow().map(id => ({ id, kind: 'due' })) : ['show', 'first'].flatMap(kind => list.map(id => ({ id, kind })));
   done = 0;
   if (!$('wordDlg').open) $('wordDlg').showModal();
   step();
@@ -156,20 +156,18 @@ function rows() {
 }
 let drawn = '';
 function paint() {
-  const now = today(), n = known().length, got = Math.min(newToday(words, now), words.pace), all = n === WORDS.length;
-  $('goWordsN').textContent = all ? `${n}/${n}` : `${got}/${words.pace}`;
-  const ring = $('goWords').querySelector('circle:last-of-type'), part = all ? 1 : got / words.pace;
-  ring.setAttribute('stroke-dasharray', `${part * 99} 99`); ring.style.display = part ? '' : 'none';
+  const n = known().length, ring = $('goWords').querySelector('circle:last-of-type');
+  $('goWordsN').textContent = `${n}/${WORDS.length}`;
+  ring.setAttribute('stroke-dasharray', `${n / WORDS.length * 99} 99`); ring.style.display = n ? '' : 'none';
   if (document.body.dataset.screen !== 'words') return;
-  const news = toLearn(words, IDS, now).length, old = dueNow().length, rest = Math.min(words.pace, WORDS.length - n), go = $('wordsGo');
+  const news = toLearn(words, IDS).length, old = dueNow().length, go = $('wordsGo');
   $('wordsN').textContent = n || WORDS.length;
   $('wordsWhat').textContent = n ? t('wordsKnown')(n) : t('wordsFew');
   $('wordsWhy').textContent = n ? '' : t('wordsWhy');
   go.hidden = !news && !old;
-  go.textContent = t('wordsGo')(news, old, n > 0);
-  $('wordsOk').hidden = !go.hidden; $('wordsOk').textContent = t(rest ? 'wordsTomorrow' : 'wordsAll');
-  $('wordsMore').hidden = !go.hidden || !rest; $('wordsMore').textContent = t('wordsMore')(rest);
-  $('wordsPace').value = words.pace;
+  go.textContent = old ? t('wordsReview')(old) : t('wordsGo')(news, n > 0);
+  $('wordsOk').hidden = !go.hidden;
+  $('wordsMore').hidden = !old || !news; $('wordsMore').textContent = t('wordsMore')(news);
   const key = [lang(), ...known()].join();
   if (key === drawn) return;
   drawn = key;
@@ -187,15 +185,13 @@ function place() {
 }
 export async function wireWords() {
   $('goWords').onclick = () => showScreen('words');
-  $('wordsGo').onclick = () => start();
-  $('wordsMore').onclick = () => start(Math.min(words.pace, WORDS.length - known().length));
-  $('wordsPace').replaceChildren(...PACES.map(n => Object.assign(el('option', '', n), { value: n })));
-  $('wordsPace').onchange = e => set({ ...words, pace: +e.target.value });
+  $('wordsGo').onclick = () => start(dueNow().length > 0);
+  $('wordsMore').onclick = () => start();
   $('wordDlg').addEventListener('close', () => { turn++; hush(); listening = null; paint(); });
   document.addEventListener('screen', e => { if (e.detail === 'home' || e.detail === 'words') paint(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paint(); }); // another day
   document.addEventListener('langchange', place);
   place();
-  Object.assign(words, await read(KEY, {}));
+  words = { known: (await read(KEY, {})).known || {} };
   paint();
 }

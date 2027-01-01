@@ -1,19 +1,19 @@
 // "Mots du Coran": which words to learn and which to ask again today. Pure rules, tested by tests/logic.mjs.
-// w.known: { word: [step, day of its next question, 0 when it is asked no more] }. w.on, w.n: the last day with new words, and how many. Days are numbers.
+// w.known: { word: [step, day of its next question, 0 when it is asked no more] }; days are numbers. Older versions also saved a number
+// of new words a day: everyone now goes at their own pace (asked by the author).
 export const STEPS = [1, 3, 7, 14, 30]; // days before each question: without them, a word is forgotten
-export const PACES = [3, 5, 10];
+const LOT = 5; // new words at a time, as many times as one wants
 const MOST = 30; // questions in one sitting, after days away
 const SURE = 3; // a word the reader says he knew: asked once, two weeks later, to be certain
 
-export const fresh = () => ({ pace: 5, known: {}, on: 0, n: 0 });
-export const newToday = (w, today) => (w.on === today ? w.n : 0);
+export const fresh = () => ({ known: {} });
 /** The words to ask, the latest first. */
 export const due = (w, today) => Object.keys(w.known).filter(id => w.known[id][1] && w.known[id][1] <= today).sort((a, b) => w.known[a][1] - w.known[b][1]).slice(0, MOST);
-/** The new words of the day; more: that many, whatever was already learnt today. */
-export const toLearn = (w, ids, today, more = 0) => ids.filter(id => !w.known[id]).slice(0, more || Math.max(0, w.pace - newToday(w, today)));
+/** The next new words. */
+export const toLearn = (w, ids) => ids.filter(id => !w.known[id]).slice(0, LOT);
 
 const know = (w, id, step, today) => ({ ...w, known: { ...w.known, [id]: [step, step < STEPS.length ? today + STEPS[step] : 0] } });
-export const learnt = (w, id, today) => ({ ...know(w, id, 0, today), on: today, n: newToday(w, today) + 1 });
+export const learnt = (w, id, today) => know(w, id, 0, today);
 export const alreadyKnown = (w, id, today) => know(w, id, SURE, today);
 export const answered = (w, id, right, today) => know(w, id, right ? w.known[id][0] + 1 : 0, today);
 /** In how many days the word is asked again; 0: never. */
