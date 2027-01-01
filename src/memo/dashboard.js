@@ -82,11 +82,11 @@ export function memoLines() {
   if (lines.length) return lines;
   return [records().length ? { kind: 'memo', done: true, part: 1, what: t('memoTitle'), soon: t('resumeUpToDate'), next: t('resumeUpToDate') } : { kind: 'memo', add: true, what: t('dailyChoose') }];
 }
-/** The same for the home screen, in so many lines: what is left to do first; the passages there is no room for are only counted. */
+/** The same for the home screen, in so many lines: what is left to do first; the passages there is no room for are only counted, and those left named first. */
 export function memoShort(room) {
   const lines = memoLines();
   if (lines.length <= room) return lines;
-  const first = lines.filter(x => !x.done).slice(0, room - 1), others = lines.filter(x => !first.includes(x)), n = others.filter(x => x.done).length;
+  const first = lines.filter(x => !x.done).slice(0, room - 1), others = lines.filter(x => !first.includes(x)).sort((x, y) => x.done - y.done), n = others.filter(x => x.done).length;
   const names = [...new Set(others.map(x => shortLabel(x.r)))], where = listed(names.slice(0, 3)) + (names.length > 3 ? '…' : '');
   return [...first, { kind: 'memo', done: n === others.length, part: n / others.length, count: begun(n, others.length), what: t(first.length ? 'taskOthers' : 'taskPassages')(others.length), where, soon: where }];
 }

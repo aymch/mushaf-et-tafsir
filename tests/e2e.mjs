@@ -1649,7 +1649,7 @@ const tests = {
       }
       // more than there is room for: the next one, and how many others
       await set(four); await fits('four'); check(`${at}: four lines at most`, await rows() === 'dailyRead,dailySurah,dailyMemo,dailyMemo2', await rows());
-      if (lang === 'fr') check(`${at}: the others are counted, not added up`, await line() === 'Réviser 4 versets | Al-Ikhlas · versets 1 à 4' && await line(2) === '3 autres passages | Qaf, Ali \'Imran, Juz’ 30 | 1 sur 3', [await line(), await line(2)]);
+      if (lang === 'fr') check(`${at}: the others are counted, not added up`, await line() === 'Réviser 4 versets | Al-Ikhlas · versets 1 à 4' && await line(2) === '3 autres passages | Qaf, Juz’ 30, Ali \'Imran | 1 sur 3', [await line(), await line(2)]);
       if (w === 384) { await p.click('#dailyMemo2'); check('the others: the programme', await screen(p) === 'today' && await num(p, MEMO) === 4); await home(p); }
       await set(four, []); await fits('four-alone'); check(`${at}: without a surah, three passages`, await rows() === 'dailyRead,dailyMemo,dailyMemo2,dailyMemo3', await rows());
       await set(Object.fromEntries(Object.entries(four).filter(([k]) => k !== 'juz-30').map(([k, r]) => [k, r.by ? { ...r, on: date, had: [], ok: [r.a, r.a + 1] } : { ...r, on: date, had: [], ok: [1, 2, 3, 4] }])));
