@@ -171,25 +171,30 @@ Première réponse reçue le 27 décembre 2026 : ni accord ni refus. Ils demande
 ---
 
 ## 8. Adhan (TvQuran, Islamweb, Assabile) : à envoyer dès le début du test fermé
-Les enregistrements sont servis par Assabile et TvQuran ; ceux d’Assabile se retrouvent presque tous chez Islamweb.
-- **TvQuran** : formulaire de https://www.tvquran.com/ar/contact
-- **Islamweb** : https://www.islamweb.net/ar/index.php?page=contactus
-- **Assabile** : aucune adresse trouvée sur leur site le 28 décembre 2026 (https://www.assabile.com/about). Sans réponse possible de leur part, s’appuyer sur l’accord d’Islamweb ou retirer les voix.
+Aucun des trois ne publie d’adresse e-mail (cherché le 1ᵉʳ janvier 2027 : sites, applications, archives) ; deux ont un formulaire.
+- **TvQuran** (Mishary Alafasy) : https://www.tvquran.com/ar/contact-forms/send
+- **Islamweb** (les cinq autres, presque toutes aussi chez eux) : https://www.islamweb.net/ar/index.php?page=contactus (2000 caractères au plus)
+- **Assabile** (sert les fichiers des cinq autres) : ni adresse ni formulaire. S’appuyer sur l’accord d’Islamweb, en prenant alors les fichiers chez eux, ou retirer les voix.
+- L’app « TV Quran » de MostafaNet sur Google Play n’a pas de lien établi avec tvquran.com : ne pas écrire à son adresse.
 
 Sans accord écrit à la fin du test : retirer les voix concernées de `src/prayer/voices.js`. Un accord doit venir de quelqu’un qui a le droit de le donner : demander aussi s’ils détiennent les droits de ces enregistrements.
 
+### TvQuran
 ```text
 السلام عليكم ورحمة الله وبركاته،
 
 أطوّر تطبيقًا مجانيًا للقرآن الكريم باسم «الخليل»، بلا إعلانات ولا اشتراكات ولا حساب، وهو الآن في مرحلة الاختبار مع عدد محدود من المستخدمين قبل نشره في متجر Google Play.
 
-أودّ أن يُرفع الأذان في التطبيق عند دخول وقت الصلاة بصوت المؤذن الذي يختاره المستخدم، من التسجيلات المنشورة في موقعكم. ينزّل الهاتف التسجيل المختار مرة واحدة من خوادمكم، دون أي تعديل، ويُذكر موقعكم مصدرًا داخل التطبيق.
+أودّ أن يُرفع الأذان في التطبيق عند دخول وقت الصلاة بصوت المؤذن الذي يختاره المستخدم، من التسجيلين المنشورين في موقعكم:
+- مشاري راشد العفاسي (الأذان، وأذان الفجر)
+
+ينزّل الهاتف التسجيل المختار مرة واحدة من خوادمكم، دون أي تعديل، ويُذكر موقعكم مصدرًا داخل التطبيق.
 
 - هل تأذنون لي بهذا الاستخدام؟
 - هل تملكون حقوق هذه التسجيلات، أم ينبغي أن أستأذن المؤذن أو جهة أخرى؟
 - هل لديكم شروط، أو تفضّلون أن أستضيف الملفات بنفسي؟
 
-وإن لم تأذنوا بذلك أزلت هذه التسجيلات قبل نشر التطبيق للعموم.
+هذه الأصوات موجودة الآن في النسخة التجريبية وحدها، وإن لم تأذنوا أزلتها قبل نشر التطبيق للعموم.
 
 جزاكم الله خيرًا على خدمتكم للإسلام والمسلمين.
 
@@ -197,6 +202,34 @@ Sans accord écrit à la fin du test : retirer les voix concernées de `src/pray
 https://aymch.github.io/mushaf-et-tafsir/
 ```
 
+### Islamweb
+```text
+السلام عليكم ورحمة الله وبركاته،
+
+أطوّر تطبيقًا مجانيًا للقرآن الكريم باسم «الخليل»، بلا إعلانات ولا اشتراكات ولا حساب، وهو الآن في مرحلة الاختبار مع عدد محدود من المستخدمين قبل نشره في متجر Google Play.
+
+أودّ أن يُرفع الأذان في التطبيق عند دخول وقت الصلاة بصوت المؤذن الذي يختاره المستخدم، من التسجيلات المنشورة في موقعكم:
+- محمد رمضان سعد
+- علي أحمد ملا
+- أذان المسجد النبوي، وأذان الفجر بصوت عصام بخاري
+- ناصر القطامي
+- عبد الباسط عبد الصمد
+
+ينزّل الهاتف التسجيل المختار مرة واحدة من خوادمكم، دون أي تعديل، ويُذكر موقعكم مصدرًا داخل التطبيق.
+
+- هل تأذنون لي بهذا الاستخدام؟
+- هل تملكون حقوق هذه التسجيلات، أم ينبغي أن أستأذن المؤذن أو جهة أخرى؟
+- هل لديكم شروط، أو تفضّلون أن أستضيف الملفات بنفسي؟
+
+هذه الأصوات موجودة الآن في النسخة التجريبية وحدها، وإن لم تأذنوا أزلتها قبل نشر التطبيق للعموم.
+
+جزاكم الله خيرًا على خدمتكم للإسلام والمسلمين.
+
+أيمن
+https://aymch.github.io/mushaf-et-tafsir/
+```
+
+### En anglais, si besoin
 ```text
 Assalamu alaikum,
 
