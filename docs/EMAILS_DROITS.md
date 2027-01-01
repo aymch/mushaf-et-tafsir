@@ -218,9 +218,50 @@ https://aymch.github.io/mushaf-et-tafsir/
 
 ---
 
-## 9. Livre sur les noms d’Allah (‘Abdullah ibn Mushabbib al-Qahtani) : envoyé le 31 décembre 2026, réponse attendue ; complément pour l’arabe à envoyer
+## 9. Livre sur les noms d’Allah (‘Abdullah ibn Mushabbib al-Qahtani) : accord reçu le 1ᵉʳ janvier 2027
+Accord écrit d’IslamHouse pour le français, l’anglais et l’arabe. Conditions : voir `docs/DROITS.md`.
+
+### Réponse à envoyer (dans le même fil d’e-mails, à `admin@islamhouse.com`)
+Les numéros de versets ont été comparés un par un dans les trois éditions (880, 895 et 901 renvois) : neuf à corriger en français, deux en arabe, aucun en anglais.
+
+```text
+وعليكم السلام ورحمة الله وبركاته،
+
+الأخ الكريم عبد الله ردمان، وفريق IslamHouse.com الكرام،
+
+جزاكم الله خيرًا على إذنكم وعلى سرعة ردكم ومراجعتكم للملاحظات. وسألتزم بالشروط كلها: يظهر مع كل شرح عنوان الكتاب، واسم مؤلفه عبد الله بن مشبب القحطاني، و«المصدر: IslamHouse.com» مع رابط صفحة الكتاب بلغته. ويبقى فصل «السيد» بالفرنسية محجوبًا حتى يُصحَّح الملف، وسأعتمد الملف الأحدث متى ظهر.
+
+وهذه قائمة أرقام الآيات، بعد مقابلة الآيات المذكورة في الفصول المعروضة في التطبيق باللغات الثلاث:
+
+أولًا: النسخة الفرنسية
+1. ص 29: كُتب 21/23، والصواب 21/22 (الأنبياء)
+2. ص 82: كُتب 16:36، والصواب 16:32 (النحل)
+3. ص 133: كُتب 24:63، والصواب 24:22 (النور)
+4. ص 214: كُتب 51:15، والصواب 41:15 (فصلت)
+5. ص 215: كُتب 51:16، والصواب 41:16 (فصلت)
+6. ص 269: كُتب 65:3، والصواب 65:1 (الطلاق)
+7. ص 328: كُتب 2:168، والصواب 2:268 (البقرة)
+8. ص 375: كُتب 8:129، والصواب 9:129 (التوبة)
+9. ص 418: كُتب 8:51، والصواب 9:51 (التوبة)
+
+ثانيًا: النسخة العربية
+1. ص 183، فصل «البصير»: كُتب [المائدة: 54]، والصواب [البقرة: 110]
+2. ص 295، فصل «الشاكر، الشكور»: كُتب [الأنعام: 60]، والصواب [الأنعام: 160]
+3. في الفهرس: اسم «العظيم» في صفحة 201 لا 202، واسم «الودود» في صفحة 263 لا 267
+
+أما النسخة الإنجليزية فلم أجد فيها خطأً في أرقام الآيات.
+
+ولي سؤال واحد: للتطبيق نسخة على الويب، وهي مجانية وبلا إعلانات كذلك، ولا يظهر فيها شرح الكتاب الآن:
+https://aymch.github.io/mushaf-et-tafsir/
+فهل يشملها إذنكم بالشروط نفسها؟
+
+بارك الله فيكم ونفع بجهودكم.
+
+أيمن
+```
+
+### Demande envoyée le 31 décembre 2026
 À : `qa.1440.qa@gmail.com` et `ga.1440.ga@gmail.com` (les deux sont imprimées dans le livre, l’une est sans doute une coquille). Copie : `admin@islamhouse.com`.
-Sans réponse après quelques jours : WhatsApp 00966 56 457 0117, numéro donné dans le livre.
 
 ```text
 الموضوع: طلب الإذن بنشر شرح أسماء الله الحسنى من كتابكم «الله جل جلاله أنيس المحبين» في تطبيق مجاني
@@ -260,10 +301,7 @@ https://aymch.github.io/mushaf-et-tafsir/
 أيمن
 ```
 
-Numéros de versets à signaler s’il les demande, édition française : p. 29 (21:23 pour 21:22), p. 82 (16:36 pour 16:32), p. 133 (24:63 pour 24:22),
-p. 214 et 215 (51:15 et 51:16 pour 41:15 et 41:16), p. 269 (65:3 pour 65:1), p. 328 (2:168 pour 2:268), p. 375 (8:129 pour 9:129), p. 418 (8:51 pour 9:51).
-
-Le message parti est une première version, sans le paragraphe sur la version d’essai fermée ; il ne demande que le français et l’anglais. Complément, aux mêmes adresses :
+Le message parti est une première version, sans le paragraphe sur la version d’essai fermée ; il ne demande que le français et l’anglais. Complément pour l’arabe, **devenu inutile** : l’accord couvre aussi l’original arabe.
 
 ```text
 الموضوع: إلحاقًا بطلب الإذن: النص العربي من كتابكم «الله جل جلاله أنيس المحبين»
@@ -324,7 +362,8 @@ Aymen
 - [x] Accord écrit du **Centre Tafsir** pour *Al-Mukhtasar* FR/EN.
 - [ ] Version officielle de l'édition anglaise d'*Al-Mukhtasar* et réponse sur les points signalés (79:21, « ( ) »).
 - [x] Accord écrit d'**IslamHouse** pour la liste des 99 noms.
-- [ ] Accord écrit de l’**auteur du livre sur les noms d’Allah** (point 9), sinon le retirer (`docs/DROITS.md`).
+- [x] Accord écrit d’**IslamHouse** pour le livre sur les noms d’Allah, en français, en anglais et en arabe (point 9).
+- [ ] Avant chaque version, regarder si une page du livre propose un fichier plus récent (point 9), surtout en français : chapitre « As-Sayyid », p. 459.
 - [ ] Vérifier avant chaque version si IslamHouse a corrigé le nom n° 15.
 - [ ] Correction de **HadeethEnc** pour le hadith 4709, puis relancer `node scripts/build_library.mjs`.
 - [ ] Accord écrit du **Complexe du Roi Fahd** pour les polices, y compris l'épaississement à l'écran (sinon : `--heavy:0` dans `app.css`).

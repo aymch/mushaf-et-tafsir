@@ -211,7 +211,7 @@ const tests = {
     const openCard = async name => { await card(name).locator('summary').click(); await card(name).locator('.lib-body').waitFor(); return (await card(name).innerText()).replaceAll('\u00a0', ' '); };
     await p.click('#hubMore'); await p.click('[data-more=names]');
     const last = await openCard('Al-Âkhir');
-    check('the meaning from the book, its author, then the verse', last.includes('Il est le Dernier : Celui après Lequel il n’y a rien.'.replace('’', "'")) && /al-Qahtani.*IslamHouse/s.test(last) && last.includes('Dans le Coran') && await card('Al-Âkhir').locator('.ar').count() === 1 && !await card('Al-Âkhir').locator('mark').count(), last);
+    check('the meaning from the book, its author, then the verse', last.includes('Il est le Dernier : Celui après Lequel il n’y a rien.'.replace('’', "'")) && /Le Compagnon des aimants\s», ‘Abdullah ibn Mushabbib al-Qahtani\. Source\s: IslamHouse\.com/.test(last) && await card('Al-Âkhir').locator('a[href="https://islamhouse.com/fr/books/2838747/"]').count() === 1 && last.includes('Dans le Coran') && await card('Al-Âkhir').locator('.ar').count() === 1 && !await card('Al-Âkhir').locator('mark').count(), last);
     const quoted = await openCard('Al-Hayy'); check('a verse quoted in part, with what goes on', quoted.includes('…') && await card('Al-Hayy').locator('.book-ar .g').count() === 5, quoted);
     await card('Al-Hayy').scrollIntoViewIfNeeded(); await shot(p, 'name-book');
     await card('Al-Hayy').locator('button.quiet').click(); await p.waitForSelector('#thinkBody h3');
@@ -225,7 +225,7 @@ const tests = {
     const master = await openCard('As-Sayyid'); check('a chapter left out: HadeethEnc, as before', master.includes('HadeethEnc') && !master.includes('IslamHouse'), master);
     const absent = await openCard('Al-Hafiyy'); check('a name the book does not have: the commentary, its words highlighted', absent.includes('Mukhtasar') && await card('Al-Hafiyy').locator('mark').count() === 1, absent);
     await context.close();
-    for (const [lang, name, says, by] of [['en', 'Al-Âkhir', 'He is the Last, after Whom there will be nothing.', /IslamHouse/], ['en', 'Al-Witr', '', /HadeethEnc/], ['ar', 'Al-Âkhir', 'وهو الآخر؛ الذي ليس بعده شيء.', /القحطاني.*IslamHouse/], ['ar', 'Al-Hafiyy', '', /الملك فهد|Fahd/]]) {
+    for (const [lang, name, says, by] of [['en', 'Al-Âkhir', 'He is the Last, after Whom there will be nothing.', /Close Companion of His Loving Servants”, ‘Abdullah ibn Mushabbib al-Qahtani\. Source: IslamHouse\.com/], ['en', 'Al-Witr', '', /HadeethEnc/], ['ar', 'Al-Âkhir', 'وهو الآخر؛ الذي ليس بعده شيء.', /«الله جل جلاله أنيس المحبين»، عبد الله بن مشبب القحطاني\. المصدر: IslamHouse\.com/], ['ar', 'Al-Hafiyy', '', /الملك فهد|Fahd/]]) {
       const { page: q, context: other } = await open({ lang, prayerCity: 'paris' }), box = q.locator(`.lib-name[data-name="${name}"]`);
       await q.click('#hubMore'); await q.click('[data-more=names]'); await box.locator('summary').click(); await box.locator('.lib-body').waitFor();
       const said = await box.innerText(); check(`${lang}, ${name}`, said.includes(says) && by.test(said) && (await box.locator('.book').count() === 1) === Boolean(says) && !said.includes('undefined'), said);

@@ -29,7 +29,7 @@ jobs:
       - run: npm ci
       - run: test -f public/data/core.json || npm run data
       - run: npm run build:web
-      # the book on the names of Allah is not published before its author agrees (docs/DROITS.md)
+      # the book on the names of Allah is allowed in the app; not here until IslamHouse says so (docs/EMAILS_DROITS.md, 9)
       - run: "! ls dist/assets | grep '^book' && ! grep -rlE 'Mushabbib|مشبب' dist --include=*.js --include=*.html"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

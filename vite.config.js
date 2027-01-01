@@ -7,8 +7,8 @@ const coranOnly = {
   transformIndexHtml: { order: 'pre', handler: html => html.replace(/<!-- plus -->[\s\S]*?<!-- \/plus -->\n?/g, '') },
 };
 
-// The web version ("vite build --mode web", .github/workflows/pages.yml) is public: the book on the names of Allah is taken out of it until its
-// author agrees (docs/DROITS.md). The names then show the explanations they had before, as in Arabic.
+// The web version ("vite build --mode web", .github/workflows/pages.yml) is public: the book on the names of Allah is taken out of it. The
+// agreement is for the app; whether it covers this version too was asked (docs/EMAILS_DROITS.md, 9). The names then show the explanations they had before, as in Arabic.
 const withoutBook = {
   name: 'without-book',
   transformIndexHtml: { order: 'pre', handler: html => html.replace(/<!-- livre -->[\s\S]*?<!-- \/livre -->\n?/g, '') },

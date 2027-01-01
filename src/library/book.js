@@ -1,6 +1,7 @@
 // The names explained by a book, « Allah, que Sa Grandeur soit Magnifiée, Le Compagnon des aimants », by ‘Abdullah ibn Mushabbib al-Qahtani
 // (IslamHouse.com; rights: docs/DROITS.md). Its chapters are copied by scripts/build_names.py, nothing is written here: the paragraphs that give
-// the meaning first (book-map.js), and the whole chapter one tap away. Not in the web version until the author agrees (vite.config.js).
+// the meaning first (book-map.js), and the whole chapter one tap away. Allowed in writing on 1 January 2027, for the app, if each
+// explanation names the book, its author and its source with the link to its page. Not in the web version (vite.config.js).
 import { core, getPage, pageVerses } from '../data.js';
 import { $, el } from '../dom.js';
 import { think } from '../home/think.js';
@@ -9,7 +10,11 @@ import { arabicBlock } from '../ui/elements.js';
 import { opening } from './book-map.js';
 
 const FILES = { fr: () => import('./data/book.fr.json'), en: () => import('./data/book.en.json'), ar: () => import('./data/book.ar.json') };
-const BY = { fr: '‘Abdullah ibn Mushabbib al-Qahtani, « Le Compagnon des aimants »', en: '‘Abdullah ibn Mushabbib al-Qahtani, “The Close Companion of His Loving Servants”', ar: 'عبدالله بن مشبب بن مسفر القحطاني، «الله جل جلاله أنيس المحبين»' };
+const BY = { // the title in full, the author, and « Source: IslamHouse.com »: as asked for
+  fr: '« Allah, que Sa Grandeur soit Magnifiée, Le Compagnon des aimants », ‘Abdullah ibn Mushabbib al-Qahtani. Source : ',
+  en: '“Allah Almighty is the Close Companion of His Loving Servants”, ‘Abdullah ibn Mushabbib al-Qahtani. Source: ',
+  ar: '«الله جل جلاله أنيس المحبين»، عبد الله بن مشبب القحطاني. المصدر: ',
+};
 const PAGES = { fr: 'https://islamhouse.com/fr/books/2838747/', en: 'https://islamhouse.com/en/books/2830513/', ar: 'https://islamhouse.com/ar/books/2829723/' };
 
 // The words quoted by the author, in the Quran data of the app; … where the verse goes on.
@@ -49,7 +54,7 @@ function block([kind, ...x]) {
 }
 const quotes = n => n.dataset.q ? [n] : [...n.querySelectorAll('[data-q]')];
 function source(lang) {
-  const p = el('p', 'hint', `${BY[lang]} · `), a = el('a', '', 'IslamHouse.com');
+  const p = el('p', 'hint', BY[lang]), a = el('a', '', 'IslamHouse.com');
   a.href = PAGES[lang]; a.target = '_blank'; a.rel = 'noopener';
   p.append(a);
   return p;

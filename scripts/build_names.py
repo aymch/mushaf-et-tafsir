@@ -32,7 +32,7 @@ BOOKS = {
 CHAPTERS = {'fr': 89, 'en': 85}
 SKIPPED = {0, 1, 2, 3, 64, 65, 67, 75, 80, 83}
 LAST = {'fr': 85, 'en': 82}
-# French only, As-Sayyid: a sentence calls Allah « Le Tyran » where the English one speaks of His vanquishing power. Told to the author; left out until then.
+# French only, As-Sayyid: a sentence calls Allah « Le Tyran » where the English one speaks of His vanquishing power. IslamHouse was told and agrees (1 January 2027): left out until the file is corrected.
 WAITING = {('fr', 79)}
 # A quotation is (language, chapter, block). Its place: surah, verse, first word, verse, last word (from 0).
 # Read on the page: too short, or too mixed up, to be sure by the letters alone.
