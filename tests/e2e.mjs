@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { NAMES } from '../src/library/names.js';
+import { WORDS } from '../src/words/list.js';
 import { CITIES } from '../src/prayer/cities.js';
 import { MUEZZINS } from '../src/prayer/voices.js';
 import { colourFont } from './colourfont.mjs';
@@ -841,6 +842,29 @@ const tests = {
       await p.click('#wordsMore'); check(`words ${lang} the new ones, without the review`, await until(async () => await text(p, '.w-word b') !== '' && await num(p, '.w-verse') === 1) && await num(p, '.w-choices') === 0); await p.click('#wordDlg [data-close]');
       await p.click('#wordsGo'); await answer(true); check(`words ${lang} asked again in three days`, (await text(p, '.said')).includes(en ? 'in 3 days' : 'dans 3 jours'), await text(p, '.said')); await next();
       await answer(false); await next(); await p.click('#wordDlg [data-close]'); check(`words ${lang} left half way: kept`, (await text(p, '#wordsGo')).includes('3 ') && await left() === '6/100' && Object.values((await kept()).known).filter(x => x[0] === 1).length === 1, await kept());
+      await context.close();
+    }
+  },
+  async 'a quiz on the words known'() {
+    const at = Math.round(Date.UTC(2026, 11, 28) / 864e5), ids = WORDS.map(x => x.id);
+    for (const [lang, n] of [['fr', 24], ['en', 10]]) {
+      const en = lang === 'en', { page: p, context } = await open({ lang, prayerCity: 'paris', weather: false, rev: 5 }, { w: 360, h: 720, hour: 10, day: 28 });
+      const seed = async count => { await p.evaluate(([k, v]) => localStorage.setItem(k, v), [`${K}words-v1`, JSON.stringify({ pace: 10, on: at, n: 3, known: Object.fromEntries(ids.slice(0, count).map((id, i) => [id, [i ? 2 : 1, i ? at + 3 : at]])) })]); await p.reload(); await p.waitForSelector('#goWords'); await p.waitForSelector('#splash', { state: 'detached' }); };
+      if (!en) { await seed(9); await p.click('#goWords'); check('quiz: not yet with nine words', await text(p, '#wordsN') === '9' && await p.locator('#wordsQuiz').isHidden(), await text(p, '#words')); }
+      await seed(n); check(`quiz ${lang}: what an older version kept`, await text(p, '#goWordsN') === `${n}/100`, await text(p, '#goWordsN')); await p.click('#goWords');
+      check(`quiz ${lang}: offered`, (await text(p, '#wordsQuiz')) === (en ? 'Quiz on your 10 words' : 'Quiz sur vos 24 mots') && (await text(p, '#wordsGo')) === (en ? 'Review 1 word' : 'Revoir 1 mot') && sound(await layout(p)), [await text(p, '#wordsQuiz'), await layout(p)]); await shot(p, `quiz-${lang}-offer`);
+      await p.click('#wordsQuiz'); const seen = new Set(), missed = [], asked = () => p.$eval('.w-choices [data-ok]', b => b.textContent);
+      for (let i = 0; i < n; i++) {
+        await p.waitForFunction(x => document.querySelector('#wordBar').value === x && document.querySelector('.w-choices button:not(:disabled)'), i); const right = await asked(); seen.add(right);
+        if (i !== 2 && i !== 5) { await p.click('.w-choices [data-ok]'); continue; }
+        missed.push(right); await p.locator('.w-choices button:not([data-ok])').first().click();
+        check(`quiz ${lang}: missed, the verse is shown`, await until(async () => await num(p, '.w-verse mark') >= 1) && !/instant|moment/.test(await text(p, '.said')), await text(p, '.said')); if (i === 2) await shot(p, `quiz-${lang}-missed`); await p.click('#wordFoot .primary');
+      }
+      await p.waitForSelector('.w-end'); check(`quiz ${lang}: the result`, (await text(p, '.w-end b')) === (en ? '8 out of 10' : '22 sur 24') && await p.locator('.w-missed > div > span').allTextContents().then(l => l.join()) === missed.join() && seen.size > n - 4 && sound(await layout(p)), [await text(p, '#wordBody'), missed, seen.size]); await p.waitForTimeout(400); await shot(p, `quiz-${lang}-result`);
+      const known = (await stored(p, 'words')).known, steps = Object.values(known).map(x => x[0]); check(`quiz ${lang}: only the missed ones are learnt again`, steps.filter(x => x === 0).length === 2 && steps.filter(x => x === 2).length === n - 2 && Object.values(known).filter(x => x[1] === at + 1).length === 2, known);
+      await p.locator('#wordFoot button').first().click(); for (let i = 0; i < 2; i++) { await p.waitForSelector('.w-choices button:not(:disabled)'); check(`quiz ${lang}: those missed, again`, missed.includes(await asked())); await p.click('.w-choices [data-ok]'); await p.click('#wordFoot .primary'); }
+      await p.waitForSelector('.w-end'); await p.click('#wordFoot .primary'); check(`quiz ${lang}: still known`, await text(p, '#wordsN') === String(n));
+      await p.click('#wordsQuiz'); await p.waitForSelector('.w-choices button:not(:disabled)'); await p.click('.w-choices [data-ok]'); await p.click('#wordDlg [data-close]'); await p.waitForTimeout(900); check(`quiz ${lang}: left half way`, !await p.locator('#wordDlg').isVisible() && await text(p, '#wordsN') === String(n));
       await context.close();
     }
   },

@@ -16,6 +16,9 @@ const know = (w, id, step, today) => ({ ...w, known: { ...w.known, [id]: [step, 
 export const learnt = (w, id, today) => know(w, id, 0, today);
 export const alreadyKnown = (w, id, today) => know(w, id, SURE, today);
 export const answered = (w, id, right, today) => know(w, id, right ? w.known[id][0] + 1 : 0, today);
+export const QUIZ = 10; // words known before a quiz on all of them is offered
+/** Asked in the quiz: missed, the word is learnt again; known, its next question only moves when its day had come. */
+export const quizzed = (w, id, right, today) => (right && !(w.known[id][1] && w.known[id][1] <= today) ? w : answered(w, id, right, today));
 /** In how many days the word is asked again; 0: never. */
 export const wait = (w, id) => STEPS[w.known[id][0]] || 0;
 

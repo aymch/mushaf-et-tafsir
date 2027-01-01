@@ -9,7 +9,7 @@ import { translation } from '../reader/study.js';
 import { read, write } from '../storage.js';
 import { arabicBlock, fail, highlight, wordNodes } from '../ui/elements.js';
 import { WORDS } from './list.js';
-import { alreadyKnown, answered, due, fresh, learnt, meaning, others, toLearn, wait } from './rules.js';
+import { alreadyKnown, answered, due, fresh, learnt, meaning, others, QUIZ, quizzed, toLearn, wait } from './rules.js';
 
 const KEY = 'mushaf-words-v1', IDS = WORDS.map(x => x.id), TR = { fr: 'fr1', en: 'en1' };
 let words = fresh();
@@ -43,6 +43,7 @@ async function verseBox(v) {
 }
 
 /* ---------- learning ---------- */
+let quiz = null; // a quiz on every word known, each asked once: { all, missed }
 let queue = [], done = 0, turn = 0, sounding = null; // sounding: the verse listened to from here
 const hush = () => { if (sounding && player.status !== 'idle' && player.s === sounding.s && player.from === sounding.a) stop(); sounding = null; };
 function listener(v) {
@@ -93,7 +94,7 @@ function step() {
   })];
   show(word);
 }
-/** kind: 'first', a new word; 'due', one learnt before; 'again', one missed a moment ago. */
+/** kind: 'first', a new word; 'due', one learnt before; 'again', one missed a moment ago; 'quiz', see startQuiz. */
 function ask(word, kind) {
   const v = word.verses[0], code = lang();
   draw(async () => {
@@ -106,13 +107,15 @@ function ask(word, kind) {
         const right = x === word;
         if (kind === 'first' && right) set(learnt(words, word.id, today()));
         if (kind === 'due') set(answered(words, word.id, right, today()));
-        if (!right) queue.push({ id: word.id, kind: kind === 'first' ? 'first' : 'again' }); else buzz();
+        if (kind === 'quiz') set(quizzed(words, word.id, right, today()));
+        if (right) buzz(); else if (kind === 'quiz') quiz.missed.push(word.id); else queue.push({ id: word.id, kind: kind === 'first' ? 'first' : 'again' });
         b.classList.add(right ? 'ok' : 'no');
         for (const y of [...choices.children]) { y.disabled = true; if (y.dataset.ok) y.classList.add('ok'); else if (y !== b) y.remove(); }
         top.classList.add('less'); // room for the verse
-        said.textContent = right ? t('wordsRight')(wait(words, word.id)) : t('wordsWrong');
-        $('wordFoot').replaceChildren(button('primary', t('btnContinue'), next));
+        said.textContent = kind === 'quiz' ? t(right ? 'wordsYes' : 'wordsNo') : right ? t('wordsRight')(wait(words, word.id)) : t('wordsWrong');
         const mine = turn;
+        if (kind === 'quiz' && right) { setTimeout(() => { if (mine === turn) next(); }, 700); return; } // the quiz goes on by itself
+        $('wordFoot').replaceChildren(button('primary', t('btnContinue'), next));
         try { const box = await verseBox(v); if (mine === turn) { $('wordBody').append(box); $('wordBody').scrollTo({ top: 1e4, behavior: 'smooth' }); } } catch (e) { console.warn(e); }
       });
       b.append(el('span', '', meaning(x.verses[0][code])));
@@ -122,7 +125,18 @@ function ask(word, kind) {
     return [[top, choices, said], []];
   });
 }
+/** The result of the quiz, and the words to see again. */
+function score({ all, missed }) {
+  draw(async () => {
+    const top = el('div', `w-word w-end${missed.length ? ' w-score' : ''}`), list = el('div', 'w-missed');
+    top.append(el('b', '', t('wordsScore')(all - missed.length, all)), el('p', '', t(missed.length ? 'wordsMissed' : 'wordsPerfect')));
+    list.append(...await Promise.all(missed.map(async id => { const row = el('div'), v = wordOf(id).verses[0]; row.append(el('span', '', meaning(v[lang()])), await arabicWord(v, 'w-ar')); return row; })));
+    const again = () => { quiz = null; queue = missed.map(id => ({ id, kind: 'again' })); done = 0; step(); };
+    return [[top, ...(missed.length ? [list] : [])], [...(missed.length ? [button('', t('wordsAgain')(missed.length), again)] : []), button('primary', t('btnDone'), () => $('wordDlg').close())]];
+  });
+}
 function finish() {
+  if (quiz) return score(quiz);
   draw(async () => {
     const n = known().length, top = el('div', 'w-word w-end'), rest = toLearn(words, IDS).length;
     top.append(el('b', '', t('wordsDone')), el('p', '', t('wordsSum')(n)), ...(rest ? [] : [el('small', '', t('wordsAll'))]));
@@ -132,8 +146,14 @@ function finish() {
 /** The next new words, then a first question on each of them; review: those to ask again. */
 function start(review) {
   const list = toLearn(words, IDS);
-  queue = review ? dueNow().map(id => ({ id, kind: 'due' })) : ['show', 'first'].flatMap(kind => list.map(id => ({ id, kind })));
-  done = 0;
+  run(review ? dueNow().map(id => ({ id, kind: 'due' })) : ['show', 'first'].flatMap(kind => list.map(id => ({ id, kind }))));
+}
+function startQuiz() {
+  const list = known().map(id => [Math.random(), id]).sort((a, b) => a[0] - b[0]);
+  run(list.map(([, id]) => ({ id, kind: 'quiz' })), { all: list.length, missed: [] });
+}
+function run(list, asQuiz = null) {
+  queue = list; quiz = asQuiz; done = 0;
   if (!$('wordDlg').open) $('wordDlg').showModal();
   step();
 }
@@ -149,7 +169,7 @@ function rows() {
     try { x.target.append(await arabicWord(wordOf(x.target.dataset.word).verses[0], 'w-ar')); } catch (e) { console.warn(e); }
   }), { root: $('words'), rootMargin: '300px' });
   return known().reverse().map(id => {
-    const b = button('', '', () => { queue = []; foot = listen => [listen, button('primary', t('btnDone'), () => $('wordDlg').close())]; if (!$('wordDlg').open) $('wordDlg').showModal(); show(wordOf(id)); });
+    const b = button('', '', () => { queue = []; quiz = null; foot = listen => [listen, button('primary', t('btnDone'), () => $('wordDlg').close())]; if (!$('wordDlg').open) $('wordDlg').showModal(); show(wordOf(id)); });
     b.dataset.word = id; b.append(el('span', '', meaning(wordOf(id).verses[0][lang()]))); seen.observe(b);
     return b;
   });
@@ -168,6 +188,7 @@ function paint() {
   go.textContent = old ? t('wordsReview')(old) : t('wordsGo')(news, n > 0);
   $('wordsOk').hidden = !go.hidden;
   $('wordsMore').hidden = !old || !news; $('wordsMore').textContent = t('wordsMore')(news);
+  $('wordsQuiz').hidden = n < QUIZ; $('wordsQuiz').textContent = t('wordsQuiz')(n);
   const key = [lang(), ...known()].join();
   if (key === drawn) return;
   drawn = key;
@@ -187,6 +208,7 @@ export async function wireWords() {
   $('goWords').onclick = () => showScreen('words');
   $('wordsGo').onclick = () => start(dueNow().length > 0);
   $('wordsMore').onclick = () => start();
+  $('wordsQuiz').onclick = startQuiz;
   $('wordDlg').addEventListener('close', () => { turn++; hush(); listening = null; paint(); });
   document.addEventListener('screen', e => { if (e.detail === 'home' || e.detail === 'words') paint(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paint(); }); // another day

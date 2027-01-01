@@ -37,7 +37,7 @@ import { runs, share } from '../src/memo/share.js';
 import { MUEZZINS, muezzinOf, voiceFor } from '../src/prayer/voices.js';
 import { RECITERS, RENAMED } from '../src/listen/reciters.js';
 import { WORDS } from '../src/words/list.js';
-import { STEPS, alreadyKnown, answered, due, fresh, learnt, meaning, others, toLearn, wait } from '../src/words/rules.js';
+import { STEPS, alreadyKnown, answered, due, fresh, learnt, meaning, others, quizzed, toLearn, wait } from '../src/words/rules.js';
 import { FORMS, count, isForm } from '../scripts/words.mjs';
 import { pack } from '../scripts/pack.mjs';
 
@@ -527,6 +527,9 @@ import { pack } from '../scripts/pack.mjs';
   assert.deepEqual(waits, [...STEPS.slice(1), 0]); assert.ok(!due(w, day + 9999).includes(ids[0]), 'known for good');
   w = answered(answered(w, ids[1], true, day + 1), ids[1], false, day + 4); assert.deepEqual([wait(w, ids[1]), due(w, day + 5).includes(ids[1])], [1, true], 'missed: from the start');
   w = alreadyKnown(w, ids[7], day); assert.deepEqual([wait(w, ids[7]), toLearn(w, ids).includes(ids[7])], [14, false], 'already known: not a new one');
+  const q = { known: { a: [2, day + 5], b: [1, day], c: [5, 0] } };
+  assert.equal(quizzed(q, 'a', true, day), q, 'the quiz: known before its day, nothing moves');
+  assert.deepEqual([quizzed(q, 'b', true, day).known.b, quizzed(q, 'a', false, day).known.a, quizzed(q, 'c', false, day).known.c], [[2, day + 7], [0, day + 1], [0, day + 1]], 'due or missed: as any question');
   let away = fresh(); for (const id of ids) away = learnt(away, id, day);
   assert.equal(due(away, day + 60).length, 30, 'after days away: not everything at once'); assert.deepEqual(toLearn(away, ids), []);
 }
