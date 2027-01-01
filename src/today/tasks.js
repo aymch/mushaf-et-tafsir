@@ -31,9 +31,9 @@ export function surahTask(g) {
   const where = [t('readPages')(total), g.every !== 'once' && low(t(`every_${g.every}`))].filter(Boolean).join(' · ');
   return { kind: 'surah', g, later, done: g.done, part: later ? 0 : n / total, count: count(n, total), what: t('taskSurah')(surahLabel(g)), where: later ? t('surahFriday') : where, next: where };
 }
-/** Those of today in one line, for the home screen, where there is no room for more; null without any. */
+/** Those of today in one line, for the home screen, where there is no room for more: counted and all named; null without any. */
 export function surahsTask() {
-  const due = surahs().filter(g => surahDue(g, today())), left = due.filter(g => !g.done), n = due.length - left.length;
+  const due = surahs().filter(g => surahDue(g, today())), n = due.filter(g => g.done).length;
   if (due.length < 2) return due.length ? surahTask(due[0]) : null;
-  return { kind: 'surah', g: left.length === 1 && left[0], done: !left.length, part: n / due.length, count: count(n, due.length), what: t('taskSurahs')(due.length), where: listed(left.map(surahLabel)) };
+  return { kind: 'surah', done: n === due.length, part: n / due.length, count: count(n, due.length), what: t('taskSurahs')(due.length), where: listed(due.map(surahLabel)) };
 }

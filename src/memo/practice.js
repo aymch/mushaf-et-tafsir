@@ -5,7 +5,7 @@ import { t } from '../i18n.js';
 import { stop, toggleParts } from '../listen/player.js';
 import { showScreen } from '../listen/screen.js';
 import { showBar, wireBar } from './bar.js';
-import { doneShort, nextPage, offerNext, openKnow, openPage, refreshMemo, wireAdd, wireKnow } from './dashboard.js';
+import { dayText, doneShort, nextPage, offerNext, openKnow, openPage, refreshMemo, wireAdd, wireKnow } from './dashboard.js';
 import { closeEar, dropEar, follow, isListening, openEar, warmEar } from './ear/ear.js';
 import { byPage, label, pagesOf, partVerses, span, surahsOf } from './passage.js';
 import { hifz } from './store.js';
@@ -136,7 +136,9 @@ export function paintMask() {
   const what = practice.free || (r.u === 'page' && r.p === r.q) ? surahsOn(current.n) : label(r), at = `${t('pageWord')} ${current.n}`;
   $('memoTitle').textContent = what;
   $('memoSub').textContent = `${at} · ${practice.free ? t('revise') : doneShort(r)}`;
-  $('memoPick').setAttribute('aria-label', `${what}, ${at}. ${t(practice.free ? 'revisePick' : 'passagePick')}`);
+  const now = practice.free ? '' : dayText(r); // the verses or the page of the day, as on the line that opened it
+  $('memoDay').textContent = now; $('memoDay').hidden = !now;
+  $('memoPick').setAttribute('aria-label', `${[what, now, at].filter(Boolean).join(', ')}. ${t(practice.free ? 'revisePick' : 'passagePick')}`);
   $('memoNextPage').disabled = idx >= practice.pages.length - 1;
   $('memoPrevPage').disabled = idx <= 0;
   const again = !left && practice.level > 0; // everything is uncovered: the same button covers it all again

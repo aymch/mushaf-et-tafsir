@@ -278,6 +278,7 @@ body:has(#memoVoice[aria-pressed=true]) #memoHide{display:none} /* while recitin
 #memoPick>span{min-width:0}
 #memoPick b{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #memoPick small{display:block;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#memoPick #memoDay{color:var(--green);font-size:13px;font-weight:600}
 #memoPick i{font-style:normal;color:var(--green)}
 #memoHead #memoPick{flex:1 1 0}
 #memoNextPage,#memoPrevPage{min-width:42px}

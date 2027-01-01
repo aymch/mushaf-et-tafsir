@@ -5,7 +5,7 @@ import { applyLang, applyLangDefaults, currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { chrome, drawn, redraw, show, syncStudyMode } from '../reader/pages.js';
 import { translation } from '../reader/study.js';
-import { memoTask, openAdd, refreshMemo } from '../memo/dashboard.js';
+import { memoShort, openAdd, refreshMemo } from '../memo/dashboard.js';
 import { startPractice, stopPractice } from '../memo/practice.js';
 import { dayPrayers, findPlace, isLocating, pickCity, placeTrouble, searchAgain, setPrayerTab } from '../prayer/screen.js';
 import { KAHF, covers, isFriday, surahKey } from '../today/logic.js';
@@ -42,6 +42,9 @@ function chooseLang(code) {
   showScreen('home');
 }
 
+// one line for each passage, as in the programme: four lines in all at most, for the screen must stay on one page
+const MEMO = ['dailyMemo', 'dailyMemo2', 'dailyMemo3'];
+const passages = surah => memoShort(surah ? 2 : 3);
 /** A line of the programme (today/tasks.js): what to do, where and how far; once it is done, only what matters for tomorrow. */
 function paintLine(b, x) {
   b.hidden = !x;
@@ -63,7 +66,7 @@ function paintDaily() {
   const now = new Date(), days = [civilDate(now, currentLang()), hijriDate(now, currentLang())].filter(Boolean);
   if ($('homeDate').textContent !== days.join('')) $('homeDate').replaceChildren(...(days[1] ? [icon('date')] : []), ...days.map(d => el('span', '', d)));
   $('homeDate').disabled = !days[1]; // no calendar where the phone does not know the Hijri one
-  const lines = { dailyRead: readingTask(), dailySurah: surahsTask(), dailyMemo: memoTask() };
+  const surah = surahsTask(), memo = passages(surah), lines = { dailyRead: readingTask(), dailySurah: surah, ...Object.fromEntries(MEMO.map((id, i) => [id, memo[i]])) };
   for (const id in lines) paintLine($(id), lines[id]);
   const pr = dayPrayers();
   paintHero(pr);
@@ -174,12 +177,14 @@ export function wireHome() {
   $('dailyOpen').onclick = () => showScreen('today');
   $('dailyRead').onclick = () => (reading().set ? readNow() : showScreen('today'));
   $('dailySurah').onclick = () => { const { g } = surahsTask() || {}; if (g) readSurah(surahKey(g)); else showScreen('today'); };
-  $('dailyMemo').onclick = () => {
-    const x = memoTask();
-    if (x.id && !x.done) return startPractice(x.id);
-    showScreen('today');
-    if (x.add) openAdd();
-  };
+  MEMO.forEach((id, i) => {
+    $(id).onclick = () => {
+      const x = passages(surahsTask())[i];
+      if (x.id && !x.done) return startPractice(x.id);
+      showScreen('today');
+      if (x.add) openAdd();
+    };
+  });
   for (const [id, tab] of [['homePrayer', 'times'], ['homeNext', 'times'], ['homeQibla', 'qibla'], ['homeMosques', 'mosques']]) $(id).onclick = () => { setPrayerTab(tab); showScreen('prayer'); };
   $('cityPick').onclick = pickCity; $('cityFind').onclick = searchAgain; // in the place of the times, until a town is known
   // the phone is asked where it is on the home screen, where the prayer times are

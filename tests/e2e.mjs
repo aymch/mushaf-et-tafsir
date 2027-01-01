@@ -1257,7 +1257,7 @@ const tests = {
     await home(p); check('on the home screen', (await text(p, '#dailySurah')).includes('Al-Mulk') && await layout(p).then(sound), await text(p, '#dailySurah'));
     await p.click('#dailyOpen'); await p.locator(SURAH).nth(1).locator('.edit').click(); await p.selectOption('#taskEvery', 'day'); await p.click('#taskDlg [data-close]'); await plus(p, 0); await p.selectOption('#readSurah', '36'); await p.click('#readSave');
     check('three surahs, one every day', await num(p, SURAH) === 3 && (await p.locator(SURAH).nth(1).innerText()).includes('chaque jour'), await text(p, '#dayList'));
-    await home(p); check('all named on the home screen', /^Lire 3 sourates \| Al-Mulk, .+ \| 1 sur 3$/.test(await words(p.locator('#dailySurah'))), await words(p.locator('#dailySurah')));
+    await home(p); check('all named on the home screen', await words(p.locator('#dailySurah')) === 'Lire 3 sourates | Al-Kahf, Al-Mulk, Ya-Sin | 1 sur 3', await words(p.locator('#dailySurah')));
     await p.click('#dailySurah'); check('several: the list opens', await screen(p) === 'today');
     await remove(p.locator(SURAH).nth(2)); await remove(p.locator(SURAH).nth(1));
     check('removed', await num(p, SURAH) === 1);
@@ -1288,7 +1288,7 @@ const tests = {
     await context.close();
   },
   async 'memorising by page, hizb or juz'() {
-    const { page: p, context, audio } = await open({ page: 604 });
+    const { page: p, context, audio } = await open({ page: 604 }, { hour: 10 }); // a Thursday: no surah of Friday beside
     const add = async (unit, fill) => { await passage(p); await p.selectOption('#mU', unit); await fill?.(); };
     const goal = i => p.locator(MEMO).nth(i), open_ = i => words(goal(i)), know = line => change(line, 'J’ai appris'), total = async line => { await line.locator('.edit').click(); const x = await text(p, '#taskState'); await p.click('#taskDlg [data-close]'); return x; }, known = '#knowChips button', shut = async () => { await p.click('#knowDlg [data-close]'); await until(() => p.locator('#knowDlg').isHidden()); };
     await p.click('#dailyOpen');
@@ -1319,7 +1319,7 @@ const tests = {
     const l = await layout(p); check('fits', sound(l), l);
     await p.click('#hubMemo'); check('Hifz, from the session', await screen(p) === 'hifz' && await num(p, '#memoDue .goal') === 3);
     await p.click('#hubRead'); check('the mushaf is still where it was read', await until(async () => await text(p, '.leaf-foot') === '604'), await text(p, '.leaf-foot')); await home(p);
-    check('home: verses and pages together are counted in verses', /^Mémoriser \d+ versets \| Page 604, Hizb 1 \| \d+ sur \d+$/.test(await words(p.locator('#dailyMemo'))), await words(p.locator('#dailyMemo')));
+    const rows = [await words(p.locator('#dailyMemo')), await words(p.locator('#dailyMemo2')), await words(p.locator('#dailyMemo3'))]; check('home: a line each, verses and pages never added up', rows.length === 3 && /^Mémoriser \d versets \| Page 604 · /.test(rows[0]) && /^Mémoriser \d pages? \| Hizb 1 · /.test(rows[1]) && rows[2] === 'Mémoriser 1 page | Juz’ 30 · Demain : page 583', rows);
     await p.click('#dailyOpen'); await know(juz); await p.click('#knowAll'); check('the juz’ before is offered', await until(async () => await text(p, '#nextWhat') === 'Juz’ 29'), await text(p, '#nextWhat')); await p.click('#nextDlg [data-close]'); await until(() => p.locator('#nextDlg').isHidden());
     check('acquired: reviewed later', (await items())['juz-30'].lvl === 1 && (await text(p, '#goalMsg')).includes('Juz’ 30'), await text(p, '#goalMsg'));
     await home(p); await p.click('#hubMemo'); check('its 564 verses are counted', await p.locator('#stDone').textContent() === '564', await p.locator('#stDone').textContent());
@@ -1599,7 +1599,7 @@ const tests = {
     await on(30); check('kept when the app is opened again', await tile() === 'Mémoriser 2 versets | Ali \'Imran · versets 190 et 191 | 1 sur 2' && await part('#dailyMemo') === '50%', await tile());
     await p.click('#dailyOpen'); await mark(0, 2);
     check('done, and what comes tomorrow', await said(0) === 'Mémoriser 2 versets | Ali \'Imran · Demain : versets 192 et 193' && await ticked(p, MEMO), await said(0)); await goal(0).locator('.edit').click(); check('one may go further', (await text(p, '#taskActs')).startsWith('Prendre de l’avance'), await text(p, '#taskActs')); await p.click('#taskDlg [data-close]');
-    await goal(0).scrollIntoViewIfNeeded(); await shot(p, 'share-done'); await home(p); check('home: done', await tile() === 'Mémoriser 2 versets' && await ticked(p, '#dailyMemo'), await tile()); await shot(p, 'share-home-done');
+    await goal(0).scrollIntoViewIfNeeded(); await shot(p, 'share-done'); await home(p); check('home: done, and what comes tomorrow', await tile() === 'Mémoriser 2 versets | Ali \'Imran · Demain : versets 192 et 193' && await ticked(p, '#dailyMemo'), await tile()); await shot(p, 'share-home-done');
     // the day after, then two days missed
     await on(31); check('the next day, the next verses', await tile() === 'Mémoriser 2 versets | Ali \'Imran · versets 192 et 193', await tile());
     await p.click('#dailyOpen'); await mark(0, 3, 4, 5, 6, 7); check('ahead: less tomorrow', (await said(0)).endsWith('Demain : verset 197') && (await total(0)).includes('7 versets acquis sur 11'), await said(0));
@@ -1610,9 +1610,9 @@ const tests = {
     // two pages in a week: a page every few days; beside the verses, only what is for today is counted
     await add(async () => { await p.selectOption('#mU', 'page'); await p.fill('#mP', '582'); await p.locator('#mP').blur(); await p.fill('#mQ', '583'); }, '2027-01-16');
     check('pages: the pace', await text(p, '#mSum') === 'Pages 582 à 583 · 2 pages · 1 page tous les 4 jours', await text(p, '#mSum')); await p.click('#addForm .primary');
-    check('a page under way', (await said(1)).startsWith('Mémoriser 1 page | Pages 582 à 583 · page 582 · 1 page tous les 4 jours |'), await said(1)); await home(p); check('home: what is for today first', await tile() === 'Mémoriser 1 verset | Ali \'Imran · verset 197', await tile()); await p.click('#dailyOpen');
-    await mark(0, 8); await home(p); check('only the page is left: home says it', await tile() === 'Mémoriser 1 page | Pages 582 à 583 · page 582 · 1 page tous les 4 jours', await tile());
-    await p.click('#dailyOpen'); await mark(1, 1); check('the page after', (await said(1)).includes('Ensuite : page 583') && await ticked(p, MEMO), await said(1)); await home(p); check('home: all of it done', await ticked(p, '#dailyMemo'), await tile()); await p.click('#dailyOpen');
+    check('a page under way', (await said(1)).startsWith('Mémoriser 1 page | Pages 582 à 583 · page 582 · 1 page tous les 4 jours |'), await said(1)); await home(p); const other = () => words(p.locator('#dailyMemo2')); check('home: a line each', await tile() === 'Mémoriser 1 verset | Ali \'Imran · verset 197' && await other() === 'Mémoriser 1 page | Pages 582 à 583 · page 582 · 1 page tous les 4 jours', [await tile(), await other()]); await p.click('#dailyOpen');
+    await mark(0, 8); await home(p); check('only the page is left', await ticked(p, '#dailyMemo') && !await ticked(p, '#dailyMemo2') && (await tile()).startsWith('Mémoriser 1 verset | Ali \'Imran · '), await tile());
+    await p.click('#dailyOpen'); await mark(1, 1); check('the page after', (await said(1)).includes('Ensuite : page 583') && await ticked(p, MEMO), await said(1)); await home(p); check('home: all of it done', await ticked(p, '#dailyMemo') && await ticked(p, '#dailyMemo2') && (await other()).endsWith('Ensuite : page 583'), [await tile(), await other()]); await p.click('#dailyOpen');
     // acquired, then to be reviewed the day after
     await change(goal(0), 'J’ai appris'); await p.click('#knowAll'); await p.click('#nextDlg [data-close]'); await until(() => p.locator('#nextDlg').isHidden()); const kept = Object.values((await stored(p, 'hifz')).items).find(x => x.s === 3);
     check('acquired: nothing left of the days', kept.lvl === 1 && !('had' in kept) && !('on' in kept) && !('ok' in kept), kept);
@@ -1622,6 +1622,40 @@ const tests = {
     await on(31 + 10); check('saved by an older version', await tile() === 'Mémoriser 2 versets | Ali \'Imran · versets 192 et 194', await tile());
     for (const [lang, now] of [['en', 'Memorise 2 verses | Ali \'Imran · verses 192 and 194'], ['ar', 'حفظ آيتين | آل عمران · الآيات 192 و194']]) { await on(31 + 10, lang); check(`in ${lang}`, await tile() === now, await tile()); await p.click('#dailyOpen'); await goal(0).scrollIntoViewIfNeeded(); const l = await layout(p); check(`${lang}: fits`, sound(l), l); await shot(p, `share-${lang}`); }
     await context.close();
+  },
+  // the author's own case: the home screen added up two passages and named one (« Mémoriser 7 versets, Qaf, 5 sur 7 »), and opened a third thing
+  async 'several passages, a line each'() {
+    const date = '2027-01-01', put = { lvl: 0, last: '', n: 0, due: date, hes: [] }, qaf = { ...put, s: 50, a: 1, b: 5, by: '2027-01-03', ok: [] }, imran = { ...put, s: 3, a: 190, b: 200, by: '2027-01-08', ok: [190, 191, 192, 193, 194], on: date, had: [] };
+    const two = { '50-1-5': qaf, '3-190-200': imran }, four = { ...two, '112-1-4': { ...put, s: 112, a: 1, b: 4, lvl: 1, n: 1, last: '2026-12-31' }, 'juz-30': { ...put, u: 'juz', i: 30, by: '2027-01-23', ok: [] } };
+    const reading = { set: true, date, from: 91, at: 96, goal: 5 }, kahf = { s: 18, every: 'friday', date, at: 304, done: true };
+    await Promise.all([['fr', 320, 568], ['fr', 384, 832], ['fr', 480, 1060], ['en', 360, 740], ['ar', 360, 740]].map(async ([lang, w, h]) => {
+      const { page: p, context } = await open({ page: 50, prayerCity: 'paris', weather: false, lang }, { w, h, hour: 10, day: 32 }), at = `${lang} ${w}`;
+      const rows = () => p.locator('.daily .todo:not([hidden])').evaluateAll(all => all.map(x => x.id).join()), line = i => words(p.locator(`#dailyMemo${i || ''}`));
+      const set = async (items, surahs = [kahf]) => { await p.evaluate(([k, j, i]) => { localStorage.setItem(k + 'journey-v1', j); localStorage.setItem(k + 'hifz-v1', i); }, [K, JSON.stringify({ reading, surahs, noKahf: !surahs.length }), JSON.stringify({ items })]); await p.reload(); await p.waitForSelector('#splash', { state: 'detached' }); await until(async () => await text(p, '#dailyMemo')); await p.waitForTimeout(300); };
+      const fits = async name => { const l = await layout(p), more = () => p.evaluate(() => { const n = document.querySelector('#home'); return n.scrollHeight - n.clientHeight; }); check(`${at}, ${name}: it fits, nothing to scroll`, sound(l) && await until(async () => await more() <= 1), [l, await more()]); await shot(p, `lines-${name}-${lang}-${w}`); };
+      await set(two); await fits('two');
+      if (lang === 'fr') check(`${at}: each passage with its own verses`, await line() === 'Mémoriser 2 versets | Qaf · versets 1 et 2' && await line(2) === 'Mémoriser 5 versets | Ali \'Imran · Demain : verset 195' && !await ticked(p, '#dailyMemo') && await ticked(p, '#dailyMemo2'), [await line(), await line(2)]);
+      const home_ = [await line(), await line(2)]; await p.click('#dailyOpen');
+      check(`${at}: the same words in the programme`, (await words(p.locator(MEMO).first())).startsWith(home_[0]) && await words(p.locator(MEMO).nth(1)) === home_[1], [home_, await words(p.locator('#dayList'))]); await home(p);
+      await p.click('#dailyMemo'); await until(() => p.locator('#memoBar').isVisible()); await p.waitForTimeout(400);
+      const day = { fr: 'Aujourd’hui : versets 1 et 2', en: 'Today: verses 1 and 2', ar: 'اليوم: الآيات 1 و2' }[lang]; check(`${at}: the session says the verses of the line`, await text(p, '#memoDay') === day && (await text(p, '#memoTitle')).includes('50:1–5'), await text(p, '#memoPick'));
+      check(`${at}: the name of the surah is whole`, await p.evaluate(() => document.querySelector('#leafWrap').scrollTop) === 0);
+      const l = await layout(p); check(`${at}: the session fits`, sound(l), l); await shot(p, `lines-session-${lang}-${w}`);
+      if (w === 384) {
+        await p.click('#memoKnow'); for (const n of [1, 2]) await p.click(`#knowChips button:nth-child(${n})`); await p.click('#knowDlg [data-close]'); await until(() => p.locator('#knowDlg').isHidden());
+        check('learned: what comes tomorrow', await text(p, '#memoDay') === 'Demain : versets 3 et 4' && (await text(p, '#memoSub')).endsWith('2/5 acquis'), await text(p, '#memoPick')); await shot(p, 'lines-session-done'); await p.keyboard.press('Escape'); await until(async () => await screen(p) === 'home');
+        check('home: both done', await line() === 'Mémoriser 2 versets | Qaf · Demain : versets 3 et 4' && await ticked(p, '#dailyMemo') && await ticked(p, '#dailyMemo2'), await line()); await fits('done');
+        await p.click('#dailyMemo2'); check('done: the programme', await screen(p) === 'today'); await home(p);
+      }
+      // more than there is room for: the next one, and how many others
+      await set(four); await fits('four'); check(`${at}: four lines at most`, await rows() === 'dailyRead,dailySurah,dailyMemo,dailyMemo2', await rows());
+      if (lang === 'fr') check(`${at}: the others are counted, not added up`, await line() === 'Réviser 4 versets | Al-Ikhlas · versets 1 à 4' && await line(2) === '3 autres passages | Qaf, Ali \'Imran, Juz’ 30 | 1 sur 3', [await line(), await line(2)]);
+      if (w === 384) { await p.click('#dailyMemo2'); check('the others: the programme', await screen(p) === 'today' && await num(p, MEMO) === 4); await home(p); }
+      await set(four, []); await fits('four-alone'); check(`${at}: without a surah, three passages`, await rows() === 'dailyRead,dailyMemo,dailyMemo2,dailyMemo3', await rows());
+      await set(Object.fromEntries(Object.entries(four).filter(([k]) => k !== 'juz-30').map(([k, r]) => [k, r.by ? { ...r, on: date, had: [], ok: [r.a, r.a + 1] } : { ...r, on: date, had: [], ok: [1, 2, 3, 4] }])));
+      await fits('all-done'); if (lang === 'fr') check(`${at}: all done: one line`, await line() === '3 passages | Al-Ikhlas, Qaf, Ali \'Imran' && await ticked(p, '#dailyMemo') && await rows() === 'dailyRead,dailySurah,dailyMemo', [await line(), await rows()]);
+      await context.close();
+    }));
   },
   async 'the programme of the day, line by line'() {
     const date = '2026-12-25', learning = { s: 50, a: 1, b: 45, lvl: 0, last: '', n: 0, due: date, by: '2027-01-08', ok: [1], hes: [], on: date, had: [] }, review = { s: 112, a: 1, b: 4, lvl: 1, last: '2026-12-24', n: 1, due: date };
@@ -1634,9 +1668,9 @@ const tests = {
       await put({ reading, surahs: [kahf] }, { '50-1-45': learning, '112-1-4': review });
       await fits('home'); check(`${at}: nothing to scroll`, await until(async () => await room() <= 1), await room());
       if (lang === 'fr') {
-        check(`${at}: what to do, one line each`, [await words(p.locator('#dailyRead')), await words(p.locator('#dailySurah')), await words(p.locator('#dailyMemo'))].join(' / ') === 'Lire 5 pages | Page 98 · An-Nisa | 2 sur 5 / Lire Al-Kahf | 12 pages · chaque vendredi | 3 sur 12 / Mémoriser et réviser | Al-Ikhlas, Qaf | 1 sur 7', await words(p.locator('section.daily')));
+        check(`${at}: what to do, one line each`, [await words(p.locator('#dailyRead')), await words(p.locator('#dailySurah')), await words(p.locator('#dailyMemo')), await words(p.locator('#dailyMemo2'))].join(' / ') === 'Lire 5 pages | Page 98 · An-Nisa | 2 sur 5 / Lire Al-Kahf | 12 pages · chaque vendredi | 3 sur 12 / Réviser 4 versets | Al-Ikhlas · versets 1 à 4 / Mémoriser 3 versets | Qaf · versets 1 à 3 | 1 sur 3', await words(p.locator('section.daily')));
         check(`${at}: the circle fills up`, await p.$eval('#dailyRead .tick', x => x.style.getPropertyValue('--part')) === '40%' && !await p.locator('#dailyRead .tick').getAttribute('role'));
-        await p.click('#dailyMemo'); check(`${at}: several passages: the programme`, await screen(p) === 'today');
+        await p.click('#dailyMemo2'); check(`${at}: a touch opens the passage of the line`, await until(async () => await p.locator('#memoBar').isVisible() && (await text(p, '#memoTitle')).startsWith('Qaf')), await text(p, '#memoPick')); await p.keyboard.press('Escape'); await until(async () => await screen(p) === 'home'); await p.click('#dailyOpen');
       } else await p.click('#dailyOpen');
       check(`${at}: a line for each thing, in the same order`, await p.locator('#dayList > *').evaluateAll(all => all.map(x => x.dataset.kind).join()) === 'read,surah,memo,memo'); await fits('programme');
       // everything that could be done before is behind « Modifier »
@@ -1653,7 +1687,7 @@ const tests = {
       await home(p); check('only a review: said so, and a touch opens it', await words(p.locator('#dailyMemo')) === 'Réviser 4 versets | Al-Ikhlas · versets 1 à 4', await words(p.locator('#dailyMemo'))); await p.click('#dailyMemo'); check('its session', await until(() => p.locator('#memoBar').isVisible()));
       // everything done: the home screen only ticks, and says where the reading goes on
       await put({ reading, surahs: [{ ...kahf, at: 304, done: true }] }, { '50-1-45': { ...learning, ok: [1, 2, 3, 4] } });
-      check('all done', await words(p.locator('section.daily')) === 'Mon programme du jour | Lire 5 pages | Demain : page 98 · An-Nisa | Lire Al-Kahf | Mémoriser 4 versets' && (await Promise.all(['#dailyRead', '#dailySurah', '#dailyMemo'].map(x => ticked(p, x)))).every(Boolean), await words(p.locator('section.daily'))); await fits('home done');
+      check('all done', await words(p.locator('section.daily')) === 'Mon programme du jour | Lire 5 pages | Demain : page 98 · An-Nisa | Lire Al-Kahf | Mémoriser 4 versets | Qaf · Demain : versets 5 à 7' && (await Promise.all(['#dailyRead', '#dailySurah', '#dailyMemo'].map(x => ticked(p, x)))).every(Boolean), await words(p.locator('section.daily'))); await fits('home done');
       check('read aloud as done', await p.locator('#dailyRead .tick').getAttribute('aria-label') === 'Fait' && await p.locator('#dailyRead .tick').getAttribute('role') === 'img');
       await p.click('#dailyOpen'); check('the programme says why', (await text(p, READ)).includes('Grâce à Al-Kahf. Demain : page 98 · An-Nisa') && !await num(p, '#dayList .go'), await text(p, '#dayList')); await fits('programme done');
       // a surah of another day is not in what there is to do today

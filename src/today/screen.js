@@ -3,7 +3,7 @@ import { $, el } from '../dom.js';
 import { core, surah } from '../data.js';
 import { t } from '../i18n.js';
 import { prefs } from '../state.js';
-import { aimText, fillSurahSelect, fillUnits, memoTask, niceDay, openAdd, openEdit, openKnow, passageTask, todo, work } from '../memo/dashboard.js';
+import { aimText, fillSurahSelect, fillUnits, memoLines, niceDay, openAdd, openEdit, openKnow, work } from '../memo/dashboard.js';
 import { tally } from '../parcours/log.js';
 import { label } from '../memo/passage.js';
 import { store } from '../memo/store.js';
@@ -86,15 +86,15 @@ function renderReading() {
   const r = reading(), any = r.set || surahs().some(g => !g.auto);
   if (!any && !editing) openForm('page');
   $('readBox').hidden = !editing; $('readCancel').hidden = !any;
-  $('dayList').hidden = editing && any; $('dayAdd').hidden = editing && (any || Boolean(memoTask().add)); // at first, the form and the line of the passages are enough
+  $('dayList').hidden = editing && any; $('dayAdd').hidden = editing && (any || Boolean(memoLines()[0].add)); // at first, the form and the line of the passages are enough
   $('eveAsk').hidden = !refused || editing;
   $('eveAsk').textContent = t('eveAsk')(journey.evening.time);
 }
 
 /* The list: what to do today, one line each (tasks.js), with one button; all the rest is behind "Modifier" (asked by the author). */
 function renderList() {
-  const read = readingTask(), passages = todo().map(([id, r]) => passageTask(id, r)), beside = surahs().map(surahTask);
-  const lines = [...(read.add && editing ? [] : [read]), ...beside.filter(x => !x.later), ...(passages.length ? passages : [memoTask()]), ...beside.filter(x => x.later)];
+  const read = readingTask(), beside = surahs().map(surahTask);
+  const lines = [...(read.add && editing ? [] : [read]), ...beside.filter(x => !x.later), ...memoLines(), ...beside.filter(x => x.later)];
   const first = lines.find(x => !x.done && !x.add && !x.later);
   $('dayList').replaceChildren(...lines.map(x => line(x, x === first)));
 }

@@ -46,7 +46,7 @@ export function fillSurahSelect(sel) {
   if (val) sel.value = val;
 }
 // what is left to work on: passages with a deadline (by) until they are known, and reviews of the day
-export const todo = () => records().filter(([, r]) => r.by || r.due <= day()).sort((x, y) => (x[1].by || x[1].due).localeCompare(y[1].by || y[1].due) || span(x[1])[0] - span(y[1])[0]);
+const todo = () => records().filter(([, r]) => r.by || r.due <= day()).sort((x, y) => (x[1].by || x[1].due).localeCompare(y[1].by || y[1].due) || span(x[1])[0] - span(y[1])[0]);
 // Parts of a passage (verses or pages, see passage.js) already known: r.ok while it is being learned, all of them once it is acquired.
 // r.hes: parts still hesitant.
 const acquired = r => !r.by && r.lvl > 0 && r.due > day();
@@ -65,30 +65,30 @@ const knownBefore = r => (r.on === day() && Array.isArray(r.had) ? r.had : learn
 const daysFor = r => (r.by ? daysTo(r.by) + 1 : r.lvl > 0 ? 1 : 0); // a review is for today; a page marked freely has no date
 const shareOf = r => share(parts(r), learned(r), knownBefore(r), daysFor(r), byPage(r));
 const nextShare = r => share(parts(r), learned(r), learned(r), daysFor(r) - 1, byPage(r));
-const versesIn = (r, xs) => xs.reduce((n, x) => n + partVerses(r, x).length, 0);
 const toLearn = (review, n, pages) => t(review ? 'taskReview' : 'taskLearn')(n, pages);
 const begun = (n, total) => (n && n < total ? t('taskCount')(n, total) : '');
 /** What a passage asks for today, as a line of the programme (see today/tasks.js). */
-export function passageTask(id, r) {
+function passageTask(id, r) {
   const x = shareOf(r), total = x.today.length, n = total - x.left.length, done = !x.left.length, next = done && nextShare(r);
+  const where = shortLabel(r), then = next && next.today.length && t(next.every > 1 ? 'shareAfter' : 'shareNext')(partsText(r, next.today)), soon = [where, then].filter(Boolean).join(' · ');
   return {
     kind: 'memo', id, r, done, part: total ? n / total : 1, count: begun(n, total), what: total ? toLearn(isReview(r), total, byPage(r)) : t('memoTitle'),
-    where: [shortLabel(r), partsText(r, x.today), x.every > 1 && t('memoRhythm')(1, x.every)].filter(Boolean).join(' · '),
-    next: [shortLabel(r), next && next.today.length && t(next.every > 1 ? 'shareAfter' : 'shareNext')(partsText(r, next.today))].filter(Boolean).join(' · '),
+    where: [where, partsText(r, x.today), x.every > 1 && t('memoRhythm')(1, x.every)].filter(Boolean).join(' · '), soon, next: soon,
   };
 }
-/** All the passages of the day in one line, for the home screen. A page that has several days comes once the rest is done. */
-export function memoTask() {
-  const all = todo().map(([id, r]) => ({ id, r, x: shareOf(r) })), open = all.filter(o => o.x.left.length), daily = all.filter(o => o.x.every === 1);
-  if (!all.length) return records().length ? { kind: 'memo', done: true, part: 1, what: t('memoTitle'), soon: t('resumeUpToDate'), next: t('resumeUpToDate') } : { kind: 'memo', add: true, what: t('dailyChoose') };
-  const some = !open.length ? all : daily.some(o => o.x.left.length) ? daily : open;
-  if (some.length === 1) return passageTask(some[0].id, some[0].r);
-  const pages = some.every(o => byPage(o.r)), sum = kind => some.reduce((n, { r, x }) => n + (pages ? x[kind].length : versesIn(r, x[kind])), 0);
-  const total = sum('today'), n = total - sum('left'), left = some.filter(o => o.x.left.length), reviews = some.filter(o => isReview(o.r)).length;
-  return {
-    kind: 'memo', id: left.length === 1 && left[0].id, done: !open.length, part: n / total, count: begun(n, total),
-    what: reviews && reviews < some.length ? t('taskBoth') : toLearn(reviews, total, pages), where: listed([...new Set(left.map(o => shortLabel(o.r)))]),
-  };
+/** The passages of the day, a line each: two passages are never added up (the home screen said « 7 versets » for Qaf and Ali 'Imran together). */
+export function memoLines() {
+  const lines = todo().map(([id, r]) => passageTask(id, r));
+  if (lines.length) return lines;
+  return [records().length ? { kind: 'memo', done: true, part: 1, what: t('memoTitle'), soon: t('resumeUpToDate'), next: t('resumeUpToDate') } : { kind: 'memo', add: true, what: t('dailyChoose') }];
+}
+/** The same for the home screen, in so many lines: what is left to do first; the passages there is no room for are only counted. */
+export function memoShort(room) {
+  const lines = memoLines();
+  if (lines.length <= room) return lines;
+  const first = lines.filter(x => !x.done).slice(0, room - 1), others = lines.filter(x => !first.includes(x)), n = others.filter(x => x.done).length;
+  const names = [...new Set(others.map(x => shortLabel(x.r)))], where = listed(names.slice(0, 3)) + (names.length > 3 ? '…' : '');
+  return [...first, { kind: 'memo', done: n === others.length, part: n / others.length, count: begun(n, others.length), what: t(first.length ? 'taskOthers' : 'taskPassages')(others.length), where, soon: where }];
 }
 
 /** The verses known, each once whatever the passages, by their rank. */
@@ -205,6 +205,11 @@ function shareText(r, x) {
   if (next?.today.length) return t(next.every > 1 ? 'shareAfter' : 'shareNext')(partsText(r, next.today));
   const what = partsText(r, x.today);
   return x.every > 1 ? t('shareSlow')(what, t('memoRhythm')(1, x.every)) : t(r.by || !r.lvl ? 'shareNow' : 'shareReview')(what);
+}
+/** The same above the page, during the session; nothing when all of the passage is for today. */
+export function dayText(r) {
+  const x = shareOf(r);
+  return acquired(r) || x.today.length === parts(r).length ? '' : shareText(r, x);
 }
 /** How far the whole passage is, and its date. */
 export function aimText(r) {

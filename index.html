@@ -152,6 +152,8 @@
       <button type="button" id="dailyRead" class="todo"></button>
       <button type="button" id="dailySurah" class="todo" hidden></button>
       <button type="button" id="dailyMemo" class="todo"></button>
+      <button type="button" id="dailyMemo2" class="todo" hidden></button>
+      <button type="button" id="dailyMemo3" class="todo" hidden></button>
     </section>
     <!-- plus -->
     <div id="homeGo">
@@ -585,7 +587,7 @@
   <div class="mrow" id="memoHead">
     <button id="memoNextPage" class="narrow" aria-label="Page suivante du passage">‹</button>
     <!-- what is being worked on, between the arrows; a touch changes it: another passage, or the index in a free revision -->
-    <button type="button" id="memoPick"><span><b id="memoTitle"></b><small id="memoSub"></small></span><i aria-hidden="true">▾</i></button>
+    <button type="button" id="memoPick"><span><b id="memoTitle"></b><small id="memoDay" hidden></small><small id="memoSub"></small></span><i aria-hidden="true">▾</i></button>
     <button id="memoPrevPage" class="narrow" aria-label="Page précédente du passage">›</button>
   </div>
   <div id="memoHide" role="group" aria-labelledby="memoHideName">

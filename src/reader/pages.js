@@ -37,6 +37,13 @@ export function chrome() {
   $('next').disabled = page >= 604; $('prev').disabled = page <= 1;
   paintBookmarks();
 }
+// a session: down to the first word of the passage, unless all of it is in sight from the top (the name of its surah was cut for nothing)
+function toPassage() {
+  const words = leafWrap.querySelectorAll('.ln .g:not(.dim)'), bottom = n => n.getBoundingClientRect().bottom;
+  if (!words.length) return;
+  leafWrap.scrollTop = 0;
+  if (bottom(words[words.length - 1]) > Math.min(bottom(leafWrap), bottom(stage))) words[0].scrollIntoView({ block: 'start' });
+}
 export async function show(p, { top = true } = {}) {
   const was = drawn;
   page = Math.min(604, Math.max(1, Math.round(p) || 1));
@@ -57,7 +64,7 @@ export async function show(p, { top = true } = {}) {
     if (mine !== token) return;
     slide($('cards'), way);
     if (top) [stage, leafWrap, $('study')].forEach(n => n.scrollTop = 0);
-    if (practice) leafWrap.querySelector('.ln .g:not(.dim)')?.scrollIntoView({ block: 'start' });
+    if (practice) toPassage();
     for (const q of [page + 1, page - 1]) if (q >= 1 && q <= 604) { getPage(q).catch(() => {}); if (tj) tajweedFont(q, true); }
   } catch (e) {
     console.error(e);
