@@ -1413,6 +1413,29 @@ const tests = {
     await p.clock.setSystemTime(new Date(2026, 11, 26, 9)); await hide(false); check('another day: everything to read', await until(async () => (await text(p, '#dailyRead')).includes('Il vous reste 10 pages')), await text(p, '#dailyRead'));
     await context.close();
   },
+  async 'Al-Kahf finished is enough for the day'() {
+    const says = { fr: ['Il vous reste 5 pages', 'Fait pour aujourd’hui', 'objectif du jour atteint', 'Lue'], en: ['5 pages left', 'Done for today', 'goal of the day reached', 'Read'], ar: ['الصفحات المتبقية: 5', 'اكتمل هدف اليوم', 'واكتمل هدف اليوم', 'قُرئت'] };
+    await Promise.all(Object.entries(says).map(async ([lang, [left, done, goal, read]]) => {
+      const { page: p, context } = await open({ page: 200, prayerCity: 'paris', weather: false, lang }, { w: 360, h: 720, hour: 10, day: 25 }), tile = () => text(p, '#dailyRead'), line = () => text(p, '#dailySurah');
+      const foot = n => p.waitForFunction(x => document.querySelector('.leaf-foot').textContent === x, String(n)), toast = () => p.locator('#toast').textContent();
+      const put = async surahs => { await p.evaluate(([k, v]) => localStorage.setItem(k, v), [`${K}journey-v1`, JSON.stringify({ reading: { set: true, date: '2026-12-25', from: 91, at: 91, goal: 5 }, surahs })]); await p.reload(); await p.waitForSelector('#splash', { state: 'detached' }); };
+      const day = { every: 'once', date: '2026-12-25' };
+      await put([{ ...day, s: 18, at: 304, done: false }]); check(`${lang}, its last page still to read: not yet`, (await tile()).includes(left), await tile());
+      await p.click('#dailySurah'); await foot(304); await p.click('#next'); await foot(305); check(`${lang}, finished: said at once`, await until(async () => (await toast()).includes(goal)), await toast());
+      await home(p); check(`${lang}, the home screen: done, the place does not move`, (await tile()).includes(done) && (await tile()).includes('91') && !(await tile()).includes(left) && (await line()).includes(read) && await p.evaluate(() => { const b = document.querySelector('#dailyReadBar'); return b.value === b.max; }), [await tile(), await line()]);
+      let l = await layout(p); check(`${lang}, home: it fits`, sound(l), l); await shot(p, `enough-home-${lang}`);
+      await p.click('#dailyOpen'); const plan = await text(p, '#readPlan'); check(`${lang}, the programme: done, thanks to which surah`, plan.includes(done) && (await text(p, '#readState')).includes(read) && await p.locator('#readMark').isHidden(), plan); l = await layout(p); check(`${lang}, programme: it fits`, sound(l), l); await shot(p, `enough-programme-${lang}`);
+      await p.click('#readAdd'); l = await layout(p); check(`${lang}, adding a surah says it`, sound(l) && (await text(p, '#readHint')).includes('5'), [l, await text(p, '#readHint')]); await shot(p, `enough-add-${lang}`); await p.click('#readCancel');
+      if (lang === 'fr') {
+        await p.clock.setSystemTime(new Date(2026, 11, 26, 9)); await home(p); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); check('the day after: everything to read', await until(async () => (await tile()).includes(left)), await tile());
+        await p.clock.setSystemTime(new Date(2026, 11, 25, 10)); await put([{ ...day, s: 67, at: 562, done: true }]); check('a short surah, finished: not enough', (await tile()).includes(left), await tile());
+        // the one of the Friday, in the programme by itself, ticked as read
+        await put([]); await p.click('#dailyOpen'); await p.locator('#surahList .goal.surah .row button').nth(1).click(); check('ticked as read: the same', (await text(p, '#readPlan')).includes(done) && (await text(p, '#readState')).includes('Al-Kahf'), await text(p, '#readPlan'));
+        await p.click('#readGo'); await foot(91); await p.click('#next'); await foot(92); await home(p); check('the daily reading still goes on for whoever wants', (await tile()).includes('Page 92') && (await tile()).includes(done), await tile());
+      }
+      await context.close();
+    }));
+  },
   async 'six pages read freely, with and without a programme'() {
     await Promise.all([false, true].map(async set => {
       const { page: p, context } = await open({ page: 200, prayerCity: 'paris', weather: false }, { w: 360, h: 720, hour: 10, day: 24 }), at = set ? 'page 100 chosen' : 'nothing chosen', tile = () => text(p, '#dailyRead'), name = set ? 'six-set' : 'six-none';

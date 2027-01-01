@@ -26,7 +26,7 @@ export function portion(r) {
 }
 // Read freely, in any order (Al-Kahf on a Friday, what one knows by heart): from FREE pages in a day they count, and the goal of
 // the day is reached, whatever it is; the place of the daily reading does not move. Asked by the author; both numbers are said in
-// i18n.js (readOnly, tipFree, pcNote).
+// i18n.js (readOnly, tipFree, pcNote, surahHint). A surah of the programme with as many pages, once finished, reaches it too.
 export const FREE = 5;
 export const STAY = 60000; // ms before the reader, at least: a page only passed by is not read
 export const freeCount = n => (n < FREE ? 0 : n);

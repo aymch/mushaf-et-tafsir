@@ -89,7 +89,7 @@ function renderReading() {
   $('readBox').classList.toggle('done', Boolean(r.set && p.done)); // without a yes or a no, toggle() would change it each time
   $('readLeft').textContent = p.done ? t('dayDone') : t('readLeft')(p.pages.length - p.count);
   $('readBar').max = p.pages.length; $('readBar').value = p.done ? p.pages.length : p.count;
-  $('readState').textContent = [r.u && unitName(r), t('readRange')(p.pages[0], p.to), (p.count || !p.free) && t('readCount')(p.count, p.pages.length), p.free && t('readFreely')(p.free)].filter(Boolean).join(' · ');
+  $('readState').textContent = [r.u && unitName(r), t('readRange')(p.pages[0], p.to), (p.count || !p.done) && t('readCount')(p.count, p.pages.length), p.free ? t('readFreely')(p.free) : p.beside.map(g => `${surahLabel(g)} ${t('surahRead')}`).join(' · ')].filter(Boolean).join(' · ');
   $('readGo').textContent = p.done ? t('readMore')(next) : t('readGo')(next);
   $('readMark').hidden = p.done;
   $('eveAsk').hidden = !refused;

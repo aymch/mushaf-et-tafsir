@@ -34,8 +34,9 @@ function advance(from) {
   }
   const g = surahOf(only), after = g && moveSurah(g, page, from, span(g));
   if (after === g) return;
+  const reached = dayGoal().done;
   setSurah(only, after);
-  if (after.done) toast(t('surahToast')(surahLabel(g)));
+  if (after.done) toast(t(!reached && reading().set && dayGoal().done ? 'surahGoalToast' : 'surahToast')(surahLabel(g)));
 }
 function inside() {
   if (only === 'daily') { const r = reading(); return r.at === page || portion(r).pages.includes(page); }

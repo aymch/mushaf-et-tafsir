@@ -52,10 +52,11 @@ export function setReading(change) {
 
 // the pages read freely today (track.js), saved as { date, pages }
 export const freePages = () => (journey.free?.date === day() ? journey.free.pages : []);
-/** The goal of the day as it stands: portion() of the daily reading, and `free`, the pages read freely once they count. */
+/** The goal of the day as it stands: portion() of the daily reading, `free`, the pages read freely once they count, and `beside`,
+    the surahs of the programme finished today that are long enough (asked by the author: Al-Kahf on a Friday). */
 export function dayGoal() {
-  const p = portion(reading()), free = freeCount(freePages().length);
-  return { ...p, free, done: p.done || free > 0 };
+  const p = portion(reading()), free = freeCount(freePages().length), beside = surahs().filter(g => g.done && freeCount(surahPages(g)));
+  return { ...p, free, beside, done: p.done || free > 0 || beside.length > 0 };
 }
 export function addFree(page) {
   const before = freePages(), pages = [...before, page];
