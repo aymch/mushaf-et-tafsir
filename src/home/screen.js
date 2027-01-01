@@ -198,11 +198,8 @@ export function wireHome() {
       redraw();
     };
   }
-  // Reading opens at the latest bookmarked verse if any. Tafsir is switched on or off under the page.
-  $('hubRead').onclick = () => {
-    const [s, a] = (prefs.verseMarks?.at(-1) || '').split(':').map(Number);
-    openReader(core.vp[s - 1]?.[a - 1]);
-  };
+  // Always the page where the reader stopped, never a marked verse: those are in the list opened from the title (nav.js).
+  $('hubRead').onclick = () => openReader();
   $('hubMemo').onclick = () => { refreshMemo(); showScreen('hifz'); };
   $('hubListen').onclick = () => showScreen('listen');
 

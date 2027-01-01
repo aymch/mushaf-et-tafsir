@@ -1,8 +1,9 @@
 // Keeps the place of the daily reading, and of the surahs beside it, on the page where the reader stops. Only what was opened
 // from its own button moves: opened any other way, the mushaf is read freely, and only reaches the goal of the day from a few pages
-// on (FREE in logic.js). #readMode says which.
+// on (FREE in logic.js). #readMode says which, and its button goes from one to the other (asked for by a tester, lost between the two).
 import { $ } from '../dom.js';
-import { page, setPage } from '../reader/pages.js';
+import { page, setPage, show } from '../reader/pages.js';
+import { closeTafsir } from '../reader/tafsir.js';
 import { practice } from '../memo/practice.js';
 import { prefs } from '../state.js';
 import { t } from '../i18n.js';
@@ -14,7 +15,8 @@ import { addFree, dayGoal, freePages, reading, setReading, setSurah, span, surah
 let last = 0;
 let only = null; // what is being read: 'daily', a surah (surahKey), or null when reading freely
 let left = null; // what was being read before going elsewhere in the mushaf
-export const follow = what => { only = what; left = null; };
+let base = null; // the reading, 'free' or as `only`, in which the button of #readMode was touched: back returns there first
+export const follow = what => { only = what; left = base = null; };
 const surahOf = k => surahs().find(g => surahKey(g) === k);
 /** What the button of #readMode opens: what was left, otherwise the daily reading while it is not finished. */
 export function resumable() {
@@ -22,6 +24,14 @@ export function resumable() {
   return reading().set && (left === 'daily' || !dayGoal().done) ? 'daily' : null;
 }
 
+/** From the free reading to the one of the programme, or back to the page read freely. open(k): opens the daily reading or a surah. */
+function swap(open, to = only ? 'free' : resumable()) {
+  if (!to) return;
+  const from = only || 'free', first = base;
+  closeTafsir();
+  if (to === 'free') { left = only; only = null; show(prefs.page); } else open(to);
+  base = first === to ? null : first ?? from;
+}
 function advance(from) {
   if (only === 'daily') {
     const before = reading(), after = moveTo(before, page, from);
@@ -50,7 +60,7 @@ function turned(e) {
   if (only && page !== from) {
     advance(from);
     // turning a page keeps to the reading; going elsewhere (index, search, bookmark, slider) leaves it
-    if (Math.abs(page - from) !== 1 && !inside()) { left = only; only = null; }
+    if (Math.abs(page - from) !== 1 && !inside()) { left = only; only = base = null; }
   }
   if (only) e.preventDefault(); // the place of the free reading stays where it was
   paintMode();
@@ -75,16 +85,16 @@ function stayed() {
 }
 function paintMode() {
   if (document.body.dataset.screen !== 'read') return;
-  const g = only && only !== 'daily' ? surahOf(only) : null, r = reading(), p = portion(r), next = only ? null : resumable(), free = r.set && !only ? freePages().length : 0;
+  const g = only && only !== 'daily' ? surahOf(only) : null, r = reading(), p = portion(r), next = only ? 'free' : resumable(), free = r.set && !only ? freePages().length : 0;
   $('readMode').hidden = !only && !next && free < FREE;
   $('readMode').dataset.free = String(!only);
-  $('modeGo').hidden = $('modeBar').hidden = true;
+  $('modeBar').hidden = true;
+  $('modeGo').hidden = !next;
+  $('modeGo').textContent = `${next === 'free' ? t('hubRead') : next && next !== 'daily' ? surahLabel(surahOf(next)) : t('readTitle')} ›`;
   $('modeState').textContent = '';
   if (!only) {
     $('modeName').textContent = t('hubRead');
     if (free) $('modeState').textContent = free < FREE ? t('modeCount')(free, FREE) : t('modeDone');
-    $('modeGo').hidden = !next;
-    $('modeGo').textContent = `${next && next !== 'daily' ? surahLabel(surahOf(next)) : t('readTitle')} ›`;
     return;
   }
   const [first, end] = g ? span(g) : [], total = g ? end - first + 1 : p.pages.length, n = g ? (g.done ? total : g.at - first) : p.count;
@@ -92,12 +102,18 @@ function paintMode() {
   $('modeState').textContent = n >= total ? t(g ? 'surahRead' : 'modeDone') : t('modeCount')(n, total);
   $('modeBar').hidden = false; $('modeBar').max = total; $('modeBar').value = n;
 }
-export function wireTracking() {
+export function wireTracking(open) {
+  $('modeGo').onclick = () => swap(open);
+  document.addEventListener('back', e => {
+    if (base === null || practice || document.body.dataset.screen !== 'read' || (base !== 'free' && base !== 'daily' && !surahOf(base))) return;
+    e.preventDefault();
+    swap(open, base);
+  });
   document.addEventListener('page', turned);
   document.addEventListener('screen', e => {
     if (e.detail === 'read') return;
     if (only) setPage(prefs.page); // the mushaf opens again where it was read freely
-    only = left = null;
+    only = left = base = null;
   });
   for (const name of ['reading', 'langchange']) document.addEventListener(name, paintMode);
   for (const name of ['page', 'screen', 'visibilitychange']) document.addEventListener(name, watch); // after the ones above: they say what is being read

@@ -12,7 +12,7 @@ import { showScreen } from '../listen/screen.js';
 import { SIZE, addSurah, bounds, dayGoal, journey, reading, saveJourney, setReading, span, surahLabel, surahs, unitName } from './store.js';
 import { KAHF, PAGES, finish, portion } from './logic.js';
 import { wireNote } from './journal.js';
-import { follow, resumable, wireTracking } from './track.js';
+import { follow, wireTracking } from './track.js';
 import { readSurah, renderSurahs } from './surahs.js';
 import { toast } from '../ui/elements.js';
 import { practice } from '../memo/practice.js';
@@ -125,7 +125,6 @@ export function readNow() { const p = reading().at; showScreen('read'); syncStud
 function wireReading() {
   $('readGo').onclick = readNow;
   $('readMark').onclick = () => { const r = reading(), p = portion(r); tally({ p: p.pages.length - p.count }); setReading(finish(r)); };
-  $('modeGo').onclick = () => { const k = resumable(); if (k === 'daily') readNow(); else if (k) readSurah(k); };
   const close = () => { editing = false; renderToday(); };
   $('readEdit').onclick = () => { openForm(reading().u || 'page'); renderToday(); };
   $('readAdd').onclick = () => { openForm(reading().set ? 'surah' : 'page'); renderToday(); };
@@ -156,7 +155,7 @@ function wireReading() {
 export const openReminder = id => { if (isReadingReminder(id) && !practice && document.body.dataset.screen !== 'lang') showScreen('today'); };
 
 export function wireToday() {
-  wireNote(); wireReading(); wireTracking();
+  wireNote(); wireReading(); wireTracking(k => (k === 'daily' ? readNow() : readSurah(k)));
   $('eveOn').onchange = $('eveAt').onchange = () => {
     journey.evening = { on: $('eveOn').checked, time: $('eveAt').value || '21:00' };
     saveJourney(); setEvenings({ ask: journey.evening.on, again: true });

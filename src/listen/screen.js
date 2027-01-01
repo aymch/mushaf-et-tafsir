@@ -24,6 +24,13 @@ let readFrom = 'home'; // the reader goes back to the screen it was opened from
 const above = name => (name === 'home' || name === 'lang' ? null : name === 'read' ? readFrom : name === 'parcours' ? 'today' : name === 'duas' ? 'dua' : name === 'moods' ? 'mood' : name === 'tasbih' ? beadsFrom : LIBRARY.includes(name) ? 'more' : 'home');
 /** Where the back arrow, or the back button of the phone, leads; null: out of the app. */
 export const up = (name = document.body.dataset.screen) => (name === shortcut ? 'home' : above(name));
+/** The back arrow of the reader, and the back button of the phone. False: nowhere to go back to. */
+export function back() {
+  if (!document.dispatchEvent(new Event('back', { cancelable: true }))) return true; // to the other reading, on the same screen (track.js)
+  const to = up();
+  if (to) showScreen(to);
+  return Boolean(to);
+}
 /** The section a screen belongs to, lit in the bar: the last one before the home screen. */
 const section = name => { const p = above(name); return !p || p === 'home' ? name : section(p); };
 const TABS = { hifz: 'hubMemo', listen: 'hubListen', more: 'hubMore' };
@@ -233,6 +240,7 @@ export function wireListen() {
 
   document.addEventListener('langchange', paintTopbar);
   document.querySelectorAll('button[data-screen]').forEach(b => b.onclick = () => showScreen(b.dataset.screen));
+  $('homeBtn').onclick = back;
   const toVerse = async () => {
     const { s, a } = player;
     showScreen('read');

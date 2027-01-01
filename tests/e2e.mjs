@@ -1374,12 +1374,12 @@ const tests = {
     await goto(57); await p.click('#next'); await foot(58); await p.click('#next'); await foot(59);
     check('the same pages read freely do not move it', await at() === 57, await at());
     await goto(201); await p.click('#modeGo'); await foot(57);
-    check('the daily reading: how far it is', (await mode()).includes('Lecture du jour') && (await mode()).includes('0 / 5 pages') && await p.locator('#modeBar').isVisible() && await p.locator('#modeGo').isHidden(), await mode());
+    check('the daily reading: how far it is', (await mode()).includes('Lecture du jour') && (await mode()).includes('0 / 5 pages') && await p.locator('#modeBar').isVisible() && await text(p, '#modeGo') === 'Lecture libre ›', await mode());
     await p.click('#next'); await foot(58); check('it counts', await at() === 58 && (await mode()).includes('1 / 5 pages'), await mode());
     await p.click('#fsBtn'); await p.waitForTimeout(300); check('nothing above the page in full screen', await p.locator('#readMode').isHidden());
     await p.touchscreen.tap(180, 14); await p.waitForTimeout(300);
     const l = await layout(p); check('fits', sound(l) && await p.evaluate(() => document.querySelector('footer').getBoundingClientRect().bottom <= innerHeight + 1), l);
-    await goto(300); check('elsewhere: reading freely', (await mode()).includes('Lecture libre'), await mode());
+    await goto(300); check('elsewhere: reading freely', await text(p, '#modeName') === 'Lecture libre' && await text(p, '#modeGo') === 'Lecture du jour ›', await mode());
     await p.click('#next'); await foot(301); check('the place is kept', await at() === 58);
     await p.click('#modeGo'); await foot(58); check('and taken up again', (await mode()).includes('1 / 5 pages'), await mode());
     for (const n of [59, 60, 61, 62]) { await p.click('#next'); await foot(n); }
@@ -1433,6 +1433,36 @@ const tests = {
         await put([]); await p.click('#dailyOpen'); await p.locator('#surahList .goal.surah .row button').nth(1).click(); check('ticked as read: the same', (await text(p, '#readPlan')).includes(done) && (await text(p, '#readState')).includes('Al-Kahf'), await text(p, '#readPlan'));
         await p.click('#readGo'); await foot(91); await p.click('#next'); await foot(92); await home(p); check('the daily reading still goes on for whoever wants', (await tile()).includes('Page 92') && (await tile()).includes(done), await tile());
       }
+      await context.close();
+    }));
+  },
+  async 'from one reading to the other, and back'() {
+    const names = { fr: ['Lecture libre', 'Lecture du jour'], en: ['Free reading', 'Daily reading'], ar: ['قراءة حرّة', 'قراءة اليوم'] };
+    await Promise.all([['fr', 384, 832], ['fr', 320, 568], ['en', 360, 740], ['ar', 360, 740]].map(async ([lang, w, h]) => {
+      const { page: p, context } = await open({ page: 50, verseMarks: ['18:10'], prayerCity: 'paris', weather: false, lang }, { w, h, hour: 10, day: 25, ...(lang === 'en' && { android: { display: 'granted', exact: 'granted' } }) }), at = `${lang} ${w}`, [free, daily] = names[lang];
+      // in English, the button of the Android phone in place of the arrow
+      const goBack = () => (lang === 'en' ? p.evaluate(() => Capacitor.fromNative({ callbackId: phone.listeners['App:backButton'], pluginId: 'App', methodName: 'addListener', success: true, save: true, data: { canGoBack: false } })) : p.click('#homeBtn'));
+      await p.evaluate(([k, v]) => localStorage.setItem(k, v), [`${K}journey-v1`, JSON.stringify({ reading: { set: true, date: '2026-12-25', from: 91, at: 91, goal: 5 }, surahs: [] })]); await p.reload(); await p.waitForSelector('#splash', { state: 'detached' });
+      const foot = n => p.waitForFunction(x => document.querySelector('.leaf-foot')?.textContent === x, String(n)), turn = async n => { await p.click('#next'); await foot(n); };
+      const is = async (n, name, button) => { await foot(n); return await screen(p) === 'read' && (await text(p, '#modeName')).startsWith(name) && await text(p, '#modeGo') === `${button} ›`; }, seen = () => text(p, '#readMode');
+      await p.click('#hubRead'); check(`${at}: the page where the reader stopped, not the marked verse`, await is(50, free, daily), await seen()); await turn(51); await turn(52);
+      await p.click('#modeGo'); check(`${at}: to the daily reading`, await is(91, daily, free), await seen()); let l = await layout(p); check(`${at}: it fits`, sound(l), l); await shot(p, `swap-daily-${lang}-${w}`);
+      await goBack(); check(`${at}: back to the page read freely, not to the home screen`, await is(52, free, daily), await seen()); l = await layout(p); check(`${at}: it fits too`, sound(l), l); await shot(p, `swap-free-${lang}-${w}`);
+      await goBack(); check(`${at}: then to the home screen`, await until(async () => await screen(p) === 'home'));
+      if (lang === 'en') { const out = () => p.evaluate(() => phone.calls.some(c => c[1] === 'exitApp')); check('not out of the app yet', !await out()); await goBack(); check('once more: out of the app', await until(out)); }
+      await p.click('#hubRead'); check(`${at}: opened again, the same page`, await is(52, free, daily), await seen());
+      if (w !== 384) return context.close();
+      await turn(53); await p.click('#modeGo'); await is(91, daily, free); await turn(92); await p.click('#modeGo'); check('the button leads back to the free reading too', await is(53, free, daily), await seen());
+      await p.click('#homeBtn'); check('there and back: then out', await screen(p) === 'home'); check('each has kept its place', (await stored(p, 'prefs')).page === 53 && (await stored(p, 'journey')).reading.at === 92);
+      // from the programme
+      await p.click('#dailyRead'); check('opened from the programme: the way to the free reading is there', await is(92, daily, free), await seen()); await p.click('#modeGo'); await is(53, free, daily); await p.click('#homeBtn'); check('back: to the daily reading', await is(92, daily, free), await seen()); await p.click('#homeBtn'); check('then home', await screen(p) === 'home');
+      await p.click('#dailySurah'); await foot(293); check('a surah of the programme: the same', await is(293, 'Al-Kahf', free), await seen()); await p.click('#modeGo'); check('and back to it', await is(53, free, 'Al-Kahf'), await seen()); await p.click('#modeGo'); check('by the button', await is(293, 'Al-Kahf', free), await seen()); await p.click('#homeBtn'); check('home', await screen(p) === 'home');
+      // elsewhere in the mushaf from the daily reading: reading freely, back leads out
+      await p.click('#hubRead'); await foot(53); await p.click('#modeGo'); await foot(92); await p.evaluate(() => { location.hash = '#page-300'; }); check('elsewhere: reading freely', await is(300, free, daily), await seen()); await p.click('#homeBtn'); check('and back leads out', await screen(p) === 'home');
+      // the marked verse: in the list opened from the title
+      await p.click('#hubRead'); await foot(300); await p.click('#navBtn'); await p.click('[data-tab=marks]'); await p.locator('#navList .item').first().click(); check('the marked verse is in the list', await is(294, free, daily), await seen());
+      // the goal reached: the longest line
+      await p.click('#modeGo'); await foot(92); for (const n of [93, 94, 95, 96]) await turn(n); check('the goal reached: still readable', (await seen()).includes('Objectif atteint') && await text(p, '#modeGo') === 'Lecture libre ›', await seen()); l = await layout(p); check('it fits once more', sound(l), l); await shot(p, 'swap-done');
       await context.close();
     }));
   },

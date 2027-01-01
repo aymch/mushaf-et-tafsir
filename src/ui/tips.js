@@ -16,7 +16,7 @@ function wanted() {
   const fresh = id => !prefs.tips.includes(id);
   if (practice) return fresh('memo') ? { id: 'memo', text: t('tipMemo') } : null;
   // read freely while a daily reading is waiting: #readMode offers to go to it (track.js)
-  if (fresh('free') && !$('readMode').hidden && !$('modeGo').hidden) return { id: 'free', text: t('tipFree'), act: $('modeGo').textContent, go: () => $('modeGo').click() };
+  if (fresh('free') && !$('readMode').hidden && $('readMode').dataset.free === 'true' && !$('modeGo').hidden) return { id: 'free', text: t('tipFree'), act: $('modeGo').textContent, go: () => $('modeGo').click() };
   return null;
 }
 // just above what is at the bottom of the screen, so that nothing to touch is covered

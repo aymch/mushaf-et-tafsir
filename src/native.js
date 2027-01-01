@@ -6,7 +6,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { StatusBar } from '@capacitor/status-bar';
 import { $ } from './dom.js';
 import { t } from './i18n.js';
-import { showScreen, up } from './listen/screen.js';
+import { back } from './listen/screen.js';
 import { barHidden, showBar } from './memo/bar.js';
 import { practice, stopPractice } from './memo/practice.js';
 import { closeTafsir } from './reader/tafsir.js';
@@ -80,8 +80,6 @@ export function wireNative() {
     if (practice) { stopPractice(); return; }
     if (!$('tafsir').hidden) return closeTafsir();
     if (document.body.classList.contains('chrome-hidden')) return toggleChrome();
-    const back = up();
-    if (back) return showScreen(back);
-    App.exitApp();
+    if (!back()) App.exitApp();
   });
 }
