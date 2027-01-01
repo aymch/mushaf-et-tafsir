@@ -3,6 +3,7 @@ export const METHODS = [
   { id: 'FR16', fr: 'France (16°)', en: 'France (16°)', ar: 'فرنسا (16°)' },
   { id: 'UOIF', fr: 'France (UOIF · 12°)', en: 'France (UOIF · 12°)', ar: 'فرنسا (12°)' },
   { id: 'BEL', fr: 'Belgique (18° / 17°)', en: 'Belgium (18° / 17°)', ar: 'بلجيكا (18° / 17°)' },
+  { id: 'Tunisia', fr: 'Tunisie (18°)', en: 'Tunisia (18°)', ar: 'تونس (18°)' },
   { id: 'A15', fr: 'Angle de 15°', en: '15° angle', ar: 'زاوية 15°' },
   { id: 'MWL', fr: 'Ligue Islamique Mondiale (MWL)', en: 'Muslim World League (MWL)', ar: 'رابطة العالم الإسلامي' },
   { id: 'Egyptian', fr: 'Autorité égyptienne', en: 'Egyptian General Authority', ar: 'الهيئة المصرية العامة' },
@@ -31,7 +32,7 @@ export const CITIES = [
   { id: 'luxembourg', fr: 'Luxembourg', en: 'Luxembourg', ar: 'لوكسمبورغ', cc: 'LU', lat: 49.6116, lng: 6.1319, method: 'A15' },
   { id: 'london', fr: 'Londres', en: 'London', ar: 'لندن', cc: 'GB', lat: 51.5072, lng: -0.1276, method: 'MWL' },
   { id: 'montreal', fr: 'Montréal', en: 'Montreal', ar: 'مونتريال', cc: 'CA', lat: 45.5017, lng: -73.5673, method: 'NorthAmerica' },
-  { id: 'tunis', fr: 'Tunis', en: 'Tunis', ar: 'تونس', cc: 'TN', lat: 36.8065, lng: 10.1815, method: 'MWL' },
+  { id: 'tunis', fr: 'Tunis', en: 'Tunis', ar: 'تونس', cc: 'TN', lat: 36.8065, lng: 10.1815, method: 'Tunisia' },
   { id: 'algiers', fr: 'Alger', en: 'Algiers', ar: 'الجزائر', cc: 'DZ', lat: 36.7538, lng: 3.0588, method: 'MWL' },
   { id: 'casablanca', fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء', cc: 'MA', lat: 33.5731, lng: -7.5898, method: 'MWL' },
   { id: 'cairo', fr: 'Le Caire', en: 'Cairo', ar: 'القاهرة', cc: 'EG', lat: 30.0444, lng: 31.2357, method: 'Egyptian' },
@@ -49,7 +50,7 @@ export function methodNear(lat, lng, cc) {
   const home = CITIES.find(c => c.cc === cc);
   if (home) return home.method;
   const [km, city] = CITIES.map(c => [distanceKm(lat, lng, c.lat, c.lng), c]).sort((a, b) => a[0] - b[0])[0];
-  return km < 700 ? city.method : 'MWL';
+  return km < 700 && city.cc !== 'TN' ? city.method : 'MWL'; // the minutes added in Tunisia are its own: not for Malta or Sicily
 }
 
 export function distanceKm(lat1, lng1, lat2 = KAABA.lat, lng2 = KAABA.lng) {

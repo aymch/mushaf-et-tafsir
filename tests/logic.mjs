@@ -609,6 +609,18 @@ assert.ok((AWAY * Math.SQRT2 / 1000) ** 2 > 3);
   assert.deepEqual(six.map(k => clock(x[k], 'Europe/Istanbul')), ['06:50', '08:22', '13:13', '15:32', '17:53', '19:20'], 'Istanbul');
 }
 
+// Tunisia: January 2027 as Tunisie Numérique and Muslim Pro give it, December 2026 (Assabile), Ramadan 2026 (Mosaïque FM: ten minutes before Fajr, then Maghrib)
+{
+  const clock = d => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Tunis' }), minutes = t => +t.slice(0, 2) * 60 + +t.slice(3), tunis = [36.8065, 10.1815];
+  assert.equal(methodNear(...tunis, 'TN'), 'Tunisia'); assert.equal(methodNear(33.88, 10.1, 'TN'), 'Tunisia', 'Gabès');
+  assert.equal(methodNear(35.9, 14.5, 'MT'), 'MWL', 'Malta does not take the minutes of Tunisia'); assert.equal(methodNear(36.75, 3.06, 'DZ'), 'MWL', 'nor Algiers');
+  const near = (day, keys, times) => { const x = timesOf(...tunis, new Date(`${day}T12:00`), { prayerMethod: 'Tunisia', prayerMadhab: 'shafi' }); keys.forEach((k, i) => assert.ok(Math.abs(minutes(clock(x[k])) - minutes(times[i])) <= 1, `Tunis ${day} ${k}: ${clock(x[k])} / ${times[i]}`)); };
+  for (const line of ['2027-01-01 05:59 12:30 14:55 17:16 18:47', '2027-01-09 06:00 12:33 15:02 17:23 18:53', '2027-01-15 05:59 12:36 15:07 17:29 18:58', '2027-01-22 05:57 12:38 15:13 17:37 19:05', '2027-01-31 05:53 12:40 15:22 17:46 19:13', '2026-12-01 05:41 12:15 14:45 17:06 18:35', '2026-12-06 05:45 12:17 14:44 17:05 18:36']) {
+    const [day, ...times] = line.split(' '); near(day, ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'], times);
+  }
+  for (const line of ['2026-02-19 05:36 18:06', '2026-02-28 05:25 18:15', '2026-03-10 05:11 18:24', '2026-03-20 04:56 18:33']) { const [day, ...times] = line.split(' '); near(day, ['fajr', 'maghrib'], times); }
+}
+
 // prayer reminders: each one at the time of its own day, none in the past
 {
   const paris = new Coordinates(48.8566, 2.3522), now = new Date(2026, 11, 24, 15, 0);

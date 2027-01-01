@@ -8,6 +8,10 @@ export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 // sunset to the minute showed Maghrib four minutes before the other apps and the mosques.
 const FRANCE = { dhuhr: 5, maghrib: 4 };
 
+// In Tunisia, 18° for both, and these minutes: read on the times of the Ministry of Religious Affairs as Muslim Pro, Tunisie
+// Numérique, Assabile and Pagex give them for January 2027, and on two calendars of Ramadan 2026 for Fajr and Maghrib.
+const TUNISIA = { dhuhr: 7, maghrib: 3, isha: 1 };
+
 // In the north of Europe, the Diyanet does not use the angles of Turkey: 16° for ‘Isha, and in summer, when the night is never
 // dark, a part of how low the sun goes at midnight. Measured on its calendars of 2027, every day, for Amsterdam, Rotterdam,
 // Berlin, Hamburg, Cologne, Frankfurt and Munich: 3 minutes at most, and 10 in summer for Fajr and ‘Isha.
@@ -43,6 +47,9 @@ function buildParams(s, lat, date) {
     params = new CalculationParameters('Other', 18, 17);
     params.methodAdjustments = { ...params.methodAdjustments, maghrib: 2 };
     params.highLatitudeRule = HighLatitudeRule.TwilightAngle;
+  } else if (id === 'Tunisia') {
+    params = new CalculationParameters('Other', 18, 18);
+    params.methodAdjustments = { ...params.methodAdjustments, ...TUNISIA };
   } else if (id === 'A15') params = new CalculationParameters('Other', 15, 15);
   else if (id === 'Egyptian') params = CalculationMethod.Egyptian();
   else if (id === 'UmmAlQura') params = CalculationMethod.UmmAlQura();

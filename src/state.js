@@ -31,7 +31,7 @@ export async function loadPrefs() {
   if (tuned) { prefs.prayerMethodCustom = false; prefs.prayerMethod = 'BEL'; }
   for (const k of ['prayerAngles', 'prayerAdjust', 'woke']) delete prefs[k];
   // before rev 4, France was at 12° and a border town could have the method of the country next to it; before rev 6, the Netherlands
-  // and Germany had that of Belgium: only a method the reader chose stays
+  // and Germany had that of Belgium, and Tunisia the most common one: only a method the reader chose stays
   if (!(saved.rev >= 6) && !prefs.prayerMethodCustom) {
     const gps = prefs.prayerGps, city = CITIES.find(c => c.id === prefs.prayerCity), own = prefs.prayerTown;
     if (gps) prefs.prayerMethod = methodNear(gps.lat, gps.lng, gps.town?.cc);
