@@ -64,7 +64,7 @@ function begin(r, id, first) {
   if (prefs.recites) setTimeout(() => { if (practice) warmEar(); }, 600); // once the page is there
 }
 // goes back to where the session was started
-export function stopPractice(toScreen = practice?.from === 'today' ? 'today' : 'hifz') {
+export function stopPractice(toScreen = ['home', 'today'].includes(practice?.from) ? practice.from : 'hifz') {
   if (!practice) return;
   setPage(prefs.page); // the reader is still where it was
   practice = null;

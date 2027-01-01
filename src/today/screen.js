@@ -1,26 +1,27 @@
-// "Mon quotidien coranique": the reading of the day and the passages to memorise.
+// "Mon programme du jour": what to read and to memorise today, as a list; and the form of the reading.
 import { $, el } from '../dom.js';
 import { core, surah } from '../data.js';
 import { t } from '../i18n.js';
 import { prefs } from '../state.js';
-import { dayWork, fillSurahSelect, fillUnits, goalRow, niceDay, todo, work } from '../memo/dashboard.js';
+import { aimText, fillSurahSelect, fillUnits, memoTask, niceDay, openAdd, openEdit, openKnow, passageTask, todo, work } from '../memo/dashboard.js';
 import { tally } from '../parcours/log.js';
 import { label } from '../memo/passage.js';
-import { hifz } from '../memo/store.js';
+import { store } from '../memo/store.js';
 import { show, syncStudyMode } from '../reader/pages.js';
 import { showScreen } from '../listen/screen.js';
-import { SIZE, addSurah, bounds, dayGoal, journey, reading, saveJourney, setReading, span, surahLabel, surahs, unitName } from './store.js';
-import { KAHF, PAGES, finish, portion } from './logic.js';
+import { SIZE, addSurah, bounds, dayGoal, journey, reading, removeSurah, saveJourney, setReading, setSurah, span, surahLabel, surahs, unitName } from './store.js';
+import { KAHF, PAGES, finish, portion, surahKey } from './logic.js';
 import { wireNote } from './journal.js';
 import { follow, wireTracking } from './track.js';
-import { readSurah, renderSurahs } from './surahs.js';
-import { toast } from '../ui/elements.js';
-import { practice } from '../memo/practice.js';
+import { readSurah } from './surahs.js';
+import { readingTask, surahTask } from './tasks.js';
+import { tick, toast } from '../ui/elements.js';
+import { practice, startPractice } from '../memo/practice.js';
 import { openPlaceSettings } from '../prayer/place.js';
 import { askEvenings, canRemind, isReadingReminder, refused, setEvenings } from './reminder.js';
 
 // What to read: one question, the same way as for the memorisation. By pages, hizb or juz’, it is the daily reading, which
-// goes on from day to day; surahs or verses come beside it. Asked first, then behind "Modifier" and "+ Ajouter une lecture".
+// goes on from day to day; surahs or verses come beside it. Asked first, then behind "Modifier" and "+ Ajouter".
 let editing = false;
 const AMOUNTS = { hizb: [1, 2, 4, 8, 12, 16], juz: [4, 8, 16, 24, 40] }; // a day, in quarters of hizb
 const option = (value, text) => Object.assign(el('option', '', text), { value });
@@ -80,28 +81,88 @@ function sumUp() {
   $('readSum').textContent = out.join(' · ');
 }
 function openForm(u) { editing = true; fillForm(u); }
+function startForm(u) { openForm(u); renderToday(); $('today').scrollTop = 0; }
 function renderReading() {
-  const r = reading(), p = dayGoal(), next = r.at, any = r.set || surahs().some(g => !g.auto);
+  const r = reading(), any = r.set || surahs().some(g => !g.auto);
   if (!any && !editing) openForm('page');
-  $('readFree').hidden = r.set || !p.free; $('readFree').textContent = p.free ? t('freeDone')(p.free) : ''; // nothing chosen: what was read freely is still said
-  $('readForm').hidden = !editing; $('readPlan').hidden = editing || !r.set;
-  $('surahList').hidden = editing && any; $('readAdd').hidden = editing; $('readCancel').hidden = !any;
-  $('readBox').classList.toggle('done', Boolean(r.set && p.done)); // without a yes or a no, toggle() would change it each time
-  $('readLeft').textContent = p.done ? t('dayDone') : t('readLeft')(p.pages.length - p.count);
-  $('readBar').max = p.pages.length; $('readBar').value = p.done ? p.pages.length : p.count;
-  $('readState').textContent = [r.u && unitName(r), t('readRange')(p.pages[0], p.to), (p.count || !p.done) && t('readCount')(p.count, p.pages.length), p.free ? t('readFreely')(p.free) : p.beside.map(g => `${surahLabel(g)} ${t('surahRead')}`).join(' · ')].filter(Boolean).join(' · ');
-  $('readGo').textContent = p.done ? t('readMore')(next) : t('readGo')(next);
-  $('readMark').hidden = p.done;
-  $('eveAsk').hidden = !refused;
+  $('readBox').hidden = !editing; $('readCancel').hidden = !any;
+  $('dayList').hidden = editing && any; $('dayAdd').hidden = editing && (any || Boolean(memoTask().add)); // at first, the form and the line of the passages are enough
+  $('eveAsk').hidden = !refused || editing;
   $('eveAsk').textContent = t('eveAsk')(journey.evening.time);
 }
 
-function renderMemo() {
-  const list = todo(), memo = dayWork(list);
-  $('goalLeft').closest('.box').classList.toggle('done', list.length > 0 && memo.done);
-  $('goalLeft').textContent = list.length ? memo.text : t(Object.keys(hifz.items).length ? 'memoNothingDue' : 'goalNone');
-  $('goalList').replaceChildren(...list.map(([id, r]) => goalRow(id, r)));
+/* The list: what to do today, one line each (tasks.js), with one button; all the rest is behind "Modifier" (asked by the author). */
+function renderList() {
+  const read = readingTask(), passages = todo().map(([id, r]) => passageTask(id, r)), beside = surahs().map(surahTask);
+  const lines = [...(read.add && editing ? [] : [read]), ...beside.filter(x => !x.later), ...(passages.length ? passages : [memoTask()]), ...beside.filter(x => x.later)];
+  const first = lines.find(x => !x.done && !x.add && !x.later);
+  $('dayList').replaceChildren(...lines.map(x => line(x, x === first)));
 }
+const start = x => { if (x.set) readNow(); else if (x.g) readSurah(surahKey(x.g)); else startPractice(x.id); };
+function line(x, first) {
+  const button = (kind, name, act) => { const b = el('button', kind, name); b.type = 'button'; b.onclick = act; return b; };
+  if (x.add) {
+    const b = button('task add', '', () => { if (x.kind === 'read') startForm('page'); else openAdd(); }), go = el('i', '', '›');
+    b.dataset.kind = x.kind; go.setAttribute('aria-hidden', 'true'); b.append(tick(x), el('b', '', x.what), go);
+    return b;
+  }
+  const box = el('div', `task${x.done ? ' done' : ''}${x.later ? ' later' : ''}`), small = el('small', '', x.done ? x.next : x.where);
+  box.dataset.kind = x.kind;
+  if (!x.done && x.count) small.append(' · ', el('span', '', x.count));
+  box.append(tick(x), el('b', '', x.what), small);
+  if (!x.set && !x.g && !x.id) return box; // read freely, or nothing to review: only said
+  const edit = button('edit', t('btnEdit'), () => openTask(x));
+  edit.setAttribute('aria-label', `${t('btnEdit')} : ${x.what}`); edit.setAttribute('aria-haspopup', 'dialog'); small.before(edit);
+  if (x.later) return box;
+  if (!x.done) box.append(button(first ? 'primary go' : 'go', t(x.part ? 'goOn' : 'goStart'), () => start(x)));
+  box.classList.add('open'); box.onclick = e => { if (!e.target.closest('button')) start(x); }; // the whole line opens it, done or not
+  return box;
+}
+/** "Modifier" on a line, or "+ Ajouter": everything that can be done, one under the other. sure: asked twice. */
+function ask(title, state, acts, { note = '', every = '' } = {}) {
+  $('taskTitle').textContent = title;
+  $('taskState').textContent = state; $('taskState').hidden = !state;
+  $('taskNote').textContent = note; $('taskNote').hidden = !note;
+  $('taskWhen').hidden = !every; if (every) $('taskEvery').value = every;
+  $('taskActs').replaceChildren(...acts.filter(Boolean).map(({ name, hint, run, sure }) => {
+    const b = el('button'), what = el('b', '', name);
+    b.type = 'button'; b.append(what); if (hint) b.append(el('small', '', t(hint)));
+    b.onclick = () => {
+      if (sure && !b.dataset.sure) { b.dataset.sure = '1'; what.textContent = t('btnConfirm'); return; }
+      $('taskDlg').close(); run();
+    };
+    return b;
+  }));
+  $('taskDlg').showModal();
+}
+function openTask(x) {
+  const act = (name, run, more) => ({ name: t(name), run, ...more }), remove = run => act('taskRemove', run, { sure: true });
+  if (x.set) {
+    const r = reading(), p = dayGoal();
+    ask(t('readTitle'), [r.u && unitName(r), t('readRange')(p.pages[0], p.to), t('readCount')(p.count, p.pages.length), p.free && t('readFreely')(p.free)].filter(Boolean).join(' · '), [
+      x.done && { name: t('readMore')(r.at), run: readNow },
+      act('readEdit', () => startForm(r.u || 'page'), { hint: 'readEditHint' }),
+      !x.done && act('readMark', () => { const now = reading(), { pages, count } = portion(now); tally({ p: pages.length - count }); setReading(finish(now)); }, { hint: 'elsewhere' }),
+      remove(() => setReading({ set: false })),
+    ], { note: t('readOnly') });
+  } else if (x.g) {
+    const k = surahKey(x.g);
+    $('taskEvery').onchange = () => setSurah(k, { every: $('taskEvery').value });
+    ask(surahLabel(x.g), x.later ? x.where : x.done ? x.next : [x.where, x.count].filter(Boolean).join(' · '), [
+      !x.done && !x.later && act('surahFinish', () => setSurah(k, { done: true }), { hint: 'elsewhere' }),
+      remove(() => removeSurah(k)),
+    ], { every: x.g.every });
+  } else ask(label(x.r), aimText(x.r), [
+    x.done && act('goAhead', () => startPractice(x.id)),
+    act('knowBtn', () => openKnow(x.id), { hint: 'knowHint' }),
+    act('editMemo', () => openEdit(x.id)),
+    remove(() => store(x.id, null)),
+  ]);
+}
+const openPlus = () => ask(t('addAsk'), '', [
+  { name: t('addRead'), hint: reading().set ? 'addReadBeside' : 'addReadFirst', run: () => startForm(reading().set ? 'surah' : 'page') },
+  { name: t('addMemo'), hint: 'addMemoHint', run: openAdd },
+]);
 function sayAcquired({ detail: { id, previous, next } }) {
   if (document.body.dataset.screen !== 'today') return;
   const undo = el('button', 'quiet', t('goalUndo'));
@@ -112,8 +173,7 @@ function sayAcquired({ detail: { id, previous, next } }) {
 export function renderToday() {
   if (!core || document.body.dataset.screen !== 'today') return;
   renderReading();
-  renderSurahs();
-  renderMemo();
+  renderList();
 }
 function renderReminder() {
   $('eveOn').checked = journey.evening.on; $('eveAt').value = journey.evening.time;
@@ -123,18 +183,9 @@ function renderReminder() {
 
 export function readNow() { const p = reading().at; showScreen('read'); syncStudyMode(); follow('daily'); show(p); }
 function wireReading() {
-  $('readGo').onclick = readNow;
-  $('readMark').onclick = () => { const r = reading(), p = portion(r); tally({ p: p.pages.length - p.count }); setReading(finish(r)); };
+  $('dayAdd').onclick = openPlus;
   const close = () => { editing = false; renderToday(); };
-  $('readEdit').onclick = () => { openForm(reading().u || 'page'); renderToday(); };
-  $('readAdd').onclick = () => { openForm(reading().set ? 'surah' : 'page'); renderToday(); };
   $('readCancel').onclick = close;
-  $('readStop').onclick = e => {
-    const b = e.currentTarget;
-    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = t('btnConfirm'); return; }
-    delete b.dataset.sure; b.textContent = t('btnRemove');
-    setReading({ set: false });
-  };
   $('readBy').onchange = () => fillForm($('readBy').value);
   $('readSurah').onchange = () => { wholeSurah(); sumUp(); };
   $('readUnit').onchange = $('readAmount').onchange = $('readFrom').oninput = $('readGoal').oninput = $('readA').oninput = $('readB').oninput = sumUp;

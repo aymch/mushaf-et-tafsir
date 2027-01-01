@@ -3,7 +3,7 @@ import { $, el } from '../dom.js';
 import { startPractice } from './practice.js';
 import { openQuiz } from '../quiz/view.js';
 import { hizbInfo } from '../hizb.js';
-import { currentLang, t } from '../i18n.js';
+import { currentLang, listed, t } from '../i18n.js';
 import { UNITS, byPage, carry, exists, following, idOf, label, pagesOf, partName, partPage, partVerses, parts, partsText, shortLabel, span, startOf, surahsOf } from './passage.js';
 import { share } from './share.js';
 import { prefs, save } from '../state.js';
@@ -66,14 +66,28 @@ const daysFor = r => (r.by ? daysTo(r.by) + 1 : r.lvl > 0 ? 1 : 0); // a review 
 const shareOf = r => share(parts(r), learned(r), knownBefore(r), daysFor(r), byPage(r));
 const nextShare = r => share(parts(r), learned(r), learned(r), daysFor(r) - 1, byPage(r));
 const versesIn = (r, xs) => xs.reduce((n, x) => n + partVerses(r, x).length, 0);
-/** The memorisation of the day, for these passages: the one to go on with, its share in words, what is left of all of them, and how far (in verses). */
-export function dayWork(list, short = false) {
-  const all = list.map(([, r]) => [r, shareOf(r)]), open = all.filter(([, x]) => x.left.length), now = open.filter(([, x]) => x.every === 1);
-  const sum = (some, kind) => some.reduce((n, [r, x]) => n + versesIn(r, x[kind]), 0), pages = now.every(([r]) => byPage(r));
-  const n = pages ? now.reduce((k, [, x]) => k + x.left.length, 0) : sum(now, 'left'), max = sum(all, 'today'), [r, x] = open[0] || all[0] || [];
+const toLearn = (review, n, pages) => t(review ? 'taskReview' : 'taskLearn')(n, pages);
+const begun = (n, total) => (n && n < total ? t('taskCount')(n, total) : '');
+/** What a passage asks for today, as a line of the programme (see today/tasks.js). */
+export function passageTask(id, r) {
+  const x = shareOf(r), total = x.today.length, n = total - x.left.length, done = !x.left.length, next = done && nextShare(r);
   return {
-    name: r ? shortLabel(r) : '', what: r ? partsText(r, x.today) : '', max, value: max - sum(all, 'left'), done: !open.length,
-    text: !open.length ? t('dayDone') : !n ? t('memoRhythm')(1, Math.min(...open.map(([, o]) => o.every))) : t(pages ? (short ? 'readLeftShort' : 'pagesToday') : short ? 'versesLeftShort' : 'versesToday')(n),
+    kind: 'memo', id, r, done, part: total ? n / total : 1, count: begun(n, total), what: total ? toLearn(isReview(r), total, byPage(r)) : t('memoTitle'),
+    where: [shortLabel(r), partsText(r, x.today), x.every > 1 && t('memoRhythm')(1, x.every)].filter(Boolean).join(' · '),
+    next: [shortLabel(r), next && next.today.length && t(next.every > 1 ? 'shareAfter' : 'shareNext')(partsText(r, next.today))].filter(Boolean).join(' · '),
+  };
+}
+/** All the passages of the day in one line, for the home screen. A page that has several days comes once the rest is done. */
+export function memoTask() {
+  const all = todo().map(([id, r]) => ({ id, r, x: shareOf(r) })), open = all.filter(o => o.x.left.length), daily = all.filter(o => o.x.every === 1);
+  if (!all.length) return records().length ? { kind: 'memo', done: true, part: 1, what: t('memoTitle'), soon: t('resumeUpToDate'), next: t('resumeUpToDate') } : { kind: 'memo', add: true, what: t('dailyChoose') };
+  const some = !open.length ? all : daily.some(o => o.x.left.length) ? daily : open;
+  if (some.length === 1) return passageTask(some[0].id, some[0].r);
+  const pages = some.every(o => byPage(o.r)), sum = kind => some.reduce((n, { r, x }) => n + (pages ? x[kind].length : versesIn(r, x[kind])), 0);
+  const total = sum('today'), n = total - sum('left'), left = some.filter(o => o.x.left.length), reviews = some.filter(o => isReview(o.r)).length;
+  return {
+    kind: 'memo', id: left.length === 1 && left[0].id, done: !open.length, part: n / total, count: begun(n, total),
+    what: reviews && reviews < some.length ? t('taskBoth') : toLearn(reviews, total, pages), where: listed([...new Set(left.map(o => shortLabel(o.r)))]),
   };
 }
 
@@ -192,11 +206,12 @@ function shareText(r, x) {
   const what = partsText(r, x.today);
   return x.every > 1 ? t('shareSlow')(what, t('memoRhythm')(1, x.every)) : t(r.by || !r.lvl ? 'shareNow' : 'shareReview')(what);
 }
-function aimText(r) {
+/** How far the whole passage is, and its date. */
+export function aimText(r) {
   const late = r.by ? -daysTo(r.by) : 0;
   return [doneText(r), r.by && `${t('memoFor')} ${niceDay(r.by)}`, late > 0 && t('memoLate')(late)].filter(Boolean).join(' · ');
 }
-// a passage to work on, the same in the daily screen and in the memorisation window
+// a passage to work on, in Hifz
 export function goalRow(id, r) {
   const row = el('div', 'goal' + (r.by && r.by < day() ? ' late' : '')), acts = el('div', 'row'), text = el('div'), bar = el('progress');
   const button = (kind, name, act) => { const b = el('button', kind, name); b.type = 'button'; b.onclick = act; return b; };
@@ -287,7 +302,7 @@ function showForm(id) {
   $('addDlg').showModal();
 }
 /** The same form as for a new passage, filled with this one. */
-function openEdit(id) {
+export function openEdit(id) {
   const r = hifz.items[id], u = r.u || 'verses', pages = pagesOf(r), [s, a, b] = surahsOf(...span(r))[0];
   around = pages[0];
   fillSurahSelect($('mS'));
@@ -300,7 +315,7 @@ function openEdit(id) {
   $('mBy').value = date >= day() ? date : day();
   showForm(id);
 }
-function openAdd() {
+export function openAdd() {
   around = page;
   const picked = selected && core.vp[selected.s - 1][selected.a - 1] === page ? selected : null;
   const s = picked ? picked.s : core.first[page - 1][0], [first, last] = pageRange(s), a = picked ? picked.a : first;

@@ -46,14 +46,15 @@ for (const lang of ['fr', 'en', 'ar']) {
   mkdirSync(`store/${lang}`, { recursive: true });
   const shot = async name => { await p.waitForTimeout(700); await p.evaluate(() => { document.querySelector('#toast').hidden = true; document.activeElement?.blur(); }); await p.screenshot({ path: `store/${lang}/${name}.png` }); };
   const home = async () => { for (let i = 0; i < 4 && await p.evaluate(() => document.body.dataset.screen) !== 'home'; i++) await p.locator('#backBtn:visible, #homeBtn:visible').first().click(); };
+  const passage = async () => { const first = p.locator('#dayList .add[data-kind=memo]'); if (await first.count()) await first.click(); else { await p.click('#dayAdd'); await p.locator('#taskActs button').last().click(); } };
   await p.click('#dailyOpen'); await p.fill('#readFrom', '293'); await p.fill('#readGoal', '5'); await p.click('#readSave');
-  await p.click('#today [data-add]'); await p.selectOption('#mS', '67'); await p.fill('#mA', '1'); await p.fill('#mB', '11'); await p.click('#addForm .primary'); await home();
+  await passage(); await p.selectOption('#mS', '67'); await p.fill('#mA', '1'); await p.fill('#mB', '11'); await p.click('#addForm .primary'); await home();
   await shot('1-accueil');
   await p.click('#hubRead'); await p.waitForSelector('.leaf .g'); await p.click('#fsBtn'); await shot('2-lecture');
   await p.locator('.leaf .ln .g').nth(40).tap(); await shot('3-tafsir');
   await p.click('#tfClose'); await p.touchscreen.tap(216, 14); await p.waitForTimeout(300); await home();
-  await p.click('#dailyOpen'); await p.click('#today [data-add]'); await p.selectOption('#mS', '112'); await p.fill('#mA', '1'); await p.fill('#mB', '4'); await p.click('#addForm .primary');
-  await p.locator('#goalList .go').last().click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.locator('#memoBar .seg button').nth(1).click(); await shot('4-memorisation');
+  await p.click('#dailyOpen'); await passage(); await p.selectOption('#mS', '112'); await p.fill('#mA', '1'); await p.fill('#mB', '4'); await p.click('#addForm .primary');
+  await p.locator('#dayList [data-kind=memo] .go').last().click(); await p.waitForSelector('#memoBar:not([hidden])'); await p.locator('#memoBar .seg button').nth(1).click(); await shot('4-memorisation');
   await p.click('#tabs [data-screen=home]');
   await p.click('#hubListen'); await shot('5-ecoute'); await home();
   await p.click('#homePrayer'); await shot('6-priere'); await home();

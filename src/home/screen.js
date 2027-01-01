@@ -5,20 +5,20 @@ import { applyLang, applyLangDefaults, currentLang, t } from '../i18n.js';
 import { showScreen } from '../listen/screen.js';
 import { chrome, drawn, redraw, show, syncStudyMode } from '../reader/pages.js';
 import { translation } from '../reader/study.js';
-import { dayWork, refreshMemo, todo } from '../memo/dashboard.js';
-import { stopPractice } from '../memo/practice.js';
-import { hifz } from '../memo/store.js';
+import { memoTask, openAdd, refreshMemo } from '../memo/dashboard.js';
+import { startPractice, stopPractice } from '../memo/practice.js';
 import { dayPrayers, findPlace, isLocating, pickCity, placeTrouble, searchAgain, setPrayerTab } from '../prayer/screen.js';
-import { KAHF, covers, isFriday } from '../today/logic.js';
+import { KAHF, covers, isFriday, surahKey } from '../today/logic.js';
 import { readNow } from '../today/screen.js';
-import { dayGoal, freePages, reading, span, surahs, today, unitName } from '../today/store.js';
-import { readSurah, surahsLine } from '../today/surahs.js';
+import { freePages, reading, span, surahs, today } from '../today/store.js';
+import { readSurah } from '../today/surahs.js';
+import { readingTask, surahsTask } from '../today/tasks.js';
 import { wireCalendar } from './calendar.js';
 import { civilDate, hijriDate } from './date.js';
 import { paintHero, wireHero } from './hero.js';
 import { FRIDAY_HADITH } from './friday.js';
 import { prefs } from '../state.js';
-import { arabicBlock } from '../ui/elements.js';
+import { arabicBlock, tick } from '../ui/elements.js';
 import { tafsirOf, think } from './think.js';
 import { verseNow, verseTitle } from './verses.js';
 
@@ -42,27 +42,29 @@ function chooseLang(code) {
   showScreen('home');
 }
 
+/** A line of the programme (today/tasks.js): what to do, where and how far; once it is done, only what matters for tomorrow. */
+function paintLine(b, x) {
+  b.hidden = !x;
+  if (!x) return;
+  const small = x.done ? x.soon : x.where, state = [x.what, small, x.count, x.done, x.part, prefs.lang].join('|');
+  if (b.dataset.state === state) return; // painted every 30 seconds: left alone under the finger
+  b.dataset.state = state;
+  b.className = `todo${x.done ? ' done' : ''}`;
+  const text = el('span', 'todo-text');
+  text.append(el('b', '', x.what)); if (small) text.append(el('small', '', small));
+  b.replaceChildren(tick(x), text);
+  if (x.done) return;
+  if (x.count) b.append(el('em', '', x.count));
+  const go = el('i', '', '›'); go.setAttribute('aria-hidden', 'true'); b.append(go);
+}
 // the daily goals as they stand, and the next prayer
 function paintDaily() {
   if (!core || document.body.dataset.screen !== 'home') return;
   const now = new Date(), days = [civilDate(now, currentLang()), hijriDate(now, currentLang())].filter(Boolean);
   if ($('homeDate').textContent !== days.join('')) $('homeDate').replaceChildren(...(days[1] ? [icon('date')] : []), ...days.map(d => el('span', '', d)));
   $('homeDate').disabled = !days[1]; // no calendar where the phone does not know the Hijri one
-  const r = reading(), p = dayGoal(), list = todo();
-  $('dailyPage').textContent = !r.set ? t(p.free ? 'hubRead' : 'resumeStart') : r.u ? unitName(r, true) : `${t('pageWord')} ${r.at}`;
-  $('dailyPlace').textContent = r.set ? surahName(core.first[r.at - 1][0]) : '';
-  $('dailyReadBar').hidden = !r.set && !p.free;
-  $('dailyReadBar').max = p.pages.length; $('dailyReadBar').value = p.done ? p.pages.length : p.count;
-  $('dailyReadLeft').textContent = !r.set ? (p.free ? t('freeShort')(p.free) : t('readChoose')) : p.done ? t('dayDone') : t('readLeftShort')(p.pages.length - p.count);
-  const surah = surahsLine();
-  $('dailySurah').hidden = !surah;
-  if (surah) { $('dailySurahName').textContent = surah.name; $('dailySurahLeft').textContent = surah.state; }
-  const memo = dayWork(list, true);
-  $('dailyVerses').textContent = memo.what;
-  $('dailyPassage').textContent = memo.name || t(Object.keys(hifz.items).length ? 'resumeUpToDate' : 'resumeStart');
-  $('dailyMemoBar').hidden = !list.length;
-  $('dailyMemoBar').max = memo.max || 1; $('dailyMemoBar').value = memo.value;
-  $('dailyMemoLeft').textContent = list.length ? memo.text : t('dailyChoose');
+  const lines = { dailyRead: readingTask(), dailySurah: surahsTask(), dailyMemo: memoTask() };
+  for (const id in lines) paintLine($(id), lines[id]);
   const pr = dayPrayers();
   paintHero(pr);
   queueMicrotask(fitCard); // once all of it is written
@@ -113,7 +115,7 @@ export function fitCard() {
   const give = (name, now, most, times) => { const more = Math.floor(Math.min(most - now, free / times)); if (more > 0) { wrap.style.setProperty(name, `${now + more}px`); free -= more * times; } };
   give('--gap', gap, roomy ? 22 : 18, parts.length - 2); // the times sit on the sky: no space there
   if (!roomy) return;
-  give('--sky', 0, 60, 1); give('--tile', 0, 9, 2); give('--air', 0, 16, 2); give('--gap', parseFloat(wrap.style.getPropertyValue('--gap')) || gap, 34, parts.length - 2);
+  give('--sky', 0, 60, 1); give('--tile', 0, 5, 2 * home.querySelectorAll('.todo:not([hidden])').length); give('--air', 0, 16, 2); give('--gap', parseFloat(wrap.style.getPropertyValue('--gap')) || gap, 34, parts.length - 2);
 }
 function putCard(c) {
   shown = c;
@@ -168,9 +170,16 @@ function openReader(p = prefs.page) {
 export function wireHome() {
   wireHero(() => { paintDaily(); paintCard(); });
   wireCalendar();
-  $('dailyOpen').onclick = $('dailyMemo').onclick = () => showScreen('today');
+  // each line opens what it says; several at once, or done: the whole programme
+  $('dailyOpen').onclick = () => showScreen('today');
   $('dailyRead').onclick = () => (reading().set ? readNow() : showScreen('today'));
-  $('dailySurah').onclick = () => { surahsLine()?.open(); };
+  $('dailySurah').onclick = () => { const { g } = surahsTask() || {}; if (g) readSurah(surahKey(g)); else showScreen('today'); };
+  $('dailyMemo').onclick = () => {
+    const x = memoTask();
+    if (x.id && !x.done) return startPractice(x.id);
+    showScreen('today');
+    if (x.add) openAdd();
+  };
   for (const [id, tab] of [['homePrayer', 'times'], ['homeNext', 'times'], ['homeQibla', 'qibla'], ['homeMosques', 'mosques']]) $(id).onclick = () => { setPrayerTab(tab); showScreen('prayer'); };
   $('cityPick').onclick = pickCity; $('cityFind').onclick = searchAgain; // in the place of the times, until a town is known
   // the phone is asked where it is on the home screen, where the prayer times are

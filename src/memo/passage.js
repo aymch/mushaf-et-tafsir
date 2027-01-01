@@ -6,7 +6,7 @@
 // A verse is known here by its rank in the Quran, from 0 to 6235.
 import { core, surah, surahName, verseIndex } from '../data.js';
 import { HIZB_QUARTERS } from '../hizb.js';
-import { currentLang, t } from '../i18n.js';
+import { currentLang, listed, t } from '../i18n.js';
 import { runs } from './share.js';
 
 export const UNITS = ['verses', 'page', 'hizb', 'juz'];
@@ -86,7 +86,7 @@ const ref = r => { const x = `${r.s}:${r.a}${r.b > r.a ? '–' + r.b : ''}`; ret
 export function partsText(r, xs) {
   if (r.u && !byPage(r)) return runs(xs).flatMap(([a, b]) => surahsOf(a - 1, b - 1)).map(([s, a, b]) => label({ s, a, b })).join(' · ');
   const names = runs(xs).flatMap(([a, b]) => (b > a + 1 ? [`${a}${t('toWord')}${b}`] : b > a ? [a, b] : [a])), last = names.pop();
-  return t(r.u ? 'somePages' : 'someVerses')(names.length ? names.join(currentLang() === 'ar' ? '، ' : ', ') + t('andWord') + last : last, xs.length);
+  return t(r.u ? 'somePages' : 'someVerses')(names.length ? listed(names) + t('andWord') + last : last, xs.length);
 }
 /** The passage without its verses: its surah, or its name. */
 export const shortLabel = r => (r.u ? label(r) : surahName(r.s));

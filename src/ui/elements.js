@@ -1,5 +1,5 @@
 import { pageFont, surah, wordCut } from '../data.js';
-import { $, el } from '../dom.js';
+import { $, el, icon } from '../dom.js';
 import { t } from '../i18n.js';
 import { colouredLetters } from '../reader/tajweed.js';
 
@@ -43,6 +43,13 @@ export function fail(host, retry, text = t('loadFailed')) {
   const box = el('div', 'msg', `${text} `);
   const b = el('button', '', t('retry')); b.onclick = retry; box.append(b);
   host.replaceChildren(box);
+}
+/** In front of something to do today (today/tasks.js): a circle that fills up, a tick once it is done, a + where nothing is chosen yet. */
+export function tick({ done, add, part = 0 }) {
+  const n = el('span', `tick${done ? ' ok' : add ? ' add' : ''}`);
+  if (done) { n.setAttribute('role', 'img'); n.setAttribute('aria-label', t('taskDone')); n.append(icon('check')); }
+  else { n.setAttribute('aria-hidden', 'true'); if (add) n.append(icon('plus')); else n.style.setProperty('--part', `${Math.round(part * 100)}%`); }
+  return n;
 }
 let toastTimer = 0;
 export function toast(msg, ms = 2200) {

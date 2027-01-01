@@ -364,18 +364,24 @@ body.chrome-hidden main[data-mode=page] #study{display:none!important}
 #dailyOpen{display:flex;gap:8px;align-items:center;flex:1;min-width:0;min-height:36px;padding:0 6px 6px;background:transparent;border:0;color:inherit;text-align:start}
 #dailyOpen b{font-size:18px;font-weight:600}
 #dailyOpen span{font-size:22px;line-height:1}
-.daily-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.daily-tiles button{background:rgba(255,255,255,.1);color:#fff;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;min-width:0;padding:calc(clamp(8px,1.9vh,16px) + var(--tile,0px)) 10px;border-radius:12px;border:0;text-align:start}
-.daily-tiles small{font-size:12px;color:#d5e6dd}
-.daily-tiles em{font-style:normal;font-size:13px;line-height:1.3;color:#e6f0ea}
-.daily-tiles em:empty{display:none}
-#dailyVerses::first-letter{text-transform:uppercase}
-.daily-tiles b{font-size:17px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
-.daily-tiles span{font-size:12px;color:#f5dfa0;font-weight:600}
-.daily-tiles progress{-webkit-appearance:none;appearance:none;height:5px;margin:auto 0 1px;border:0;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.22)}
-.daily-tiles progress::-webkit-progress-bar{background:rgba(255,255,255,.22)}
-.daily-tiles progress::-webkit-progress-value{background:#e6c56c}
-.daily-tiles progress::-moz-progress-bar{background:#e6c56c}
+/* what to do today (today/tasks.js): a circle that fills up, then a tick; on the home screen .todo, in the programme .task */
+.tick{--on:var(--gold);--off:var(--rule);flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px;border-radius:50%}
+.tick:not(.ok,.add)::before{content:"";width:100%;height:100%;border-radius:50%;background:conic-gradient(var(--on) var(--part,0%),var(--off) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.4px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.4px))}
+.tick.ok{background:var(--green);color:var(--on-green)}
+.tick.ok .ico{width:22px;height:22px;stroke-width:2.6}
+.tick.add .ico{width:28px;height:28px}
+.daily .tick{--on:#e6c56c;--off:rgba(255,255,255,.38);--gold:#f5dfa0}
+.daily .tick.ok{background:#e6c56c;color:#083c2f}
+.todo{display:flex;align-items:center;gap:12px;width:100%;min-height:calc(50px + 2*var(--tile,0px));padding:5px 6px;border:0;border-radius:0;background:none;color:#fff;text-align:start}
+.todo+.todo{border-top:1px solid rgba(255,255,255,.14)}
+.todo.done{min-height:calc(44px + 2*var(--tile,0px))}
+.todo-text{flex:1;min-width:0}
+.todo b,.todo small{display:block;overflow-wrap:anywhere}
+.todo b{font-size:17px;line-height:1.3;font-weight:600}
+.todo.done b{font-weight:500;color:#d5e6dd}
+.todo small{font-size:13px;line-height:1.35;color:#d5e6dd}
+.todo em{font-style:normal;font-size:13px;font-weight:600;color:#f5dfa0;white-space:nowrap}
+.todo i{font-style:normal;font-size:22px;line-height:1}
 .hub-card.two{grid-column:span 2}
 .hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;flex:0 0 auto;grid-auto-rows:clamp(80px,12.5vh,110px)}
 .hub-grid.more-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(104px,auto)}
@@ -521,26 +527,34 @@ input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px
 .box h2{margin:0 0 8px;font-size:16px}
 .box p{margin:0 0 8px}
 .main-box{border-color:var(--gold)}
-.main-box>button,#readGo,#readSave{width:100%;min-height:46px}
-#readPlan .row{margin-top:8px}#readPlan .row button{margin:0}
+.main-box>button,#readSave{width:100%;min-height:46px}
+.task{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:0 12px;align-items:start;width:100%;padding:14px 0;border-radius:0}
+.task.open{cursor:pointer}
+.task+.task{border-top:1px solid var(--rule)}
+button.task{border:0;background:none;text-align:start;align-items:center;color:var(--green)}
+.task b,.task small{display:block;overflow-wrap:anywhere}
+.task>b{min-width:0;font-size:18px;line-height:1.45;font-weight:600}
+.task small{grid-column:2/-1;margin-top:2px;font-size:14px;color:var(--muted)}
+.task small span{white-space:nowrap}
+.task.done b,.task.later b{font-weight:500;color:var(--muted)}
+.task i{font-style:normal;font-size:22px;line-height:1}
+.task .edit{min-height:44px;margin-block:-9px;margin-inline-end:-8px;padding:0 8px;border:0;background:none;color:var(--green);font-size:14px;font-weight:600}
+.task .go{grid-column:2/-1;justify-self:start;min-height:44px;margin-top:10px;padding:0 26px;border-radius:999px;font-weight:600}
+#dayList{padding-block:0}
+#dayAdd{margin-bottom:18px}
+#taskActs button{display:block;width:100%;min-height:56px;padding:8px 0;border:0;border-top:1px solid var(--rule);border-radius:0;background:none;text-align:start;white-space:normal}
+#taskDlg:has(#taskState[hidden]) #taskActs button:first-child{border-top:0}
+#taskActs b,#taskActs small{display:block}
+#taskActs b{font-size:17px;font-weight:600}
+#taskActs small{font-size:13px;color:var(--muted)}
+#taskNote{margin:0;padding-top:12px;border-top:1px solid var(--rule)}
 .main-box>.newp{margin-top:12px}
 .box .big{font-size:20px;font-weight:600;margin:0 0 6px}
-.box.done{border-color:var(--green)}
-.box.done #readState,#readFree{color:var(--green);font-weight:600}
 .goal{border:1px solid var(--rule);border-inline-start:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}
-.goal.surah small{display:block;color:var(--muted);font-size:13px}
-.goal.surah progress{margin:0}
-.goal.surah .row{flex-wrap:wrap}.goal.surah .row .primary{flex:1 1 130px}
 #surahKahf{min-height:42px;border-color:var(--gold)}
-#surahList:not(:empty){margin-top:12px}
-#readAdd{margin-top:8px}
 #readMsg:empty,#readSum:empty{display:none}
 #readForm .newp button{margin:0}
 #surahPick{width:100%;min-height:42px}
-.goal.surah .row select{flex:1 1 130px;min-width:0}
-#dailySurah{background:rgba(255,255,255,.1);width:100%;display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 12px;min-height:40px;border:0;border-radius:12px;color:#fff;text-align:start}
-#dailySurah b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#dailySurah span{white-space:nowrap;font-size:12.5px;color:#f5dfa0;font-weight:600}
 .goal.late{border-inline-start-color:#dc2626}
 .goal.late .aim{color:#b91c1c}
 .goal.done{border-inline-start-color:var(--green)}
@@ -565,8 +579,7 @@ input[type=time]{font:inherit;color:inherit;background:var(--surface);border:1px
 button.add{width:100%;min-height:44px;margin-top:4px;border:1px dashed var(--green);color:var(--green);font-weight:600}
 :is(.dbody,#hifz) details{margin-top:14px}
 :is(.dbody,.box,#hifz) summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:34px;line-height:34px}
-.goal button.quiet{margin-top:0}
-.goal:not(.surah) button.quiet{background:none;border-color:transparent;color:var(--green)}
+.goal button.quiet{margin-top:0;background:none;border-color:transparent;color:var(--green)}
 input[type=date]{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:8px;min-height:38px;padding:0 8px;width:100%;min-width:0}
 :root[data-theme="dark"] .goal.late .aim{color:#fca5a5}
 button.quiet{margin-top:12px}
@@ -1051,7 +1064,8 @@ html:not([lang=ar]) #homeGo #goAdhkar{padding-inline:3px}
 #home.snug{padding-bottom:8px}
 #home.snug .home-wrap{--gap:9px}
 #home.snug .daily{padding:8px}
-#home.snug .daily-tiles button{padding-block:7px;gap:2px}
+#home.snug .todo{min-height:46px;padding-block:3px}
+#home.snug .todo.done{min-height:40px}
 #home.snug #homeGo button{min-height:38px}
 #home.snug #homeGo .ring{width:17px;height:17px}
 #home.snug #homeGo .names-count{gap:1px}
@@ -1063,8 +1077,12 @@ html:not([lang=ar]) #homeGo #goAdhkar{padding-inline:3px}
 #home.slim .hs-land{height:28px}
 #home.least #homeNext{display:flex;align-items:baseline;gap:8px}
 #home.least .hp-go button{min-height:30px}
-#home.least .daily-tiles em{display:none}
-#home.least #dailySurah{min-height:32px;margin-top:6px;padding-block:3px}
+/* what and where on the same line */
+#home.least .todo,#home.least .todo.done{min-height:36px;padding-block:2px}
+#home.least .todo-text{display:flex;align-items:baseline;gap:8px}
+#home.least .todo b{flex:0 1 auto;font-size:16px}
+#home.least .todo small{flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#home.least .tick{width:22px;height:22px}
 
 /* tasbih */
 #tasbih .wrap{display:flex;flex-direction:column;gap:12px}

@@ -149,11 +149,9 @@
       <div class="daily-head">
         <button type="button" id="dailyOpen"><b data-i18n="todayTitle">Mon programme du jour</b><span aria-hidden="true">›</span></button>
       </div>
-      <div class="daily-tiles">
-        <button type="button" id="dailyRead"><small data-i18n="toRead">À lire</small><b id="dailyPage"></b><em id="dailyPlace"></em><progress id="dailyReadBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyReadLeft"></span></button>
-        <button type="button" id="dailyMemo"><small data-i18n="toLearn">À mémoriser</small><b id="dailyPassage"></b><em id="dailyVerses"></em><progress id="dailyMemoBar" max="1" value="0" aria-hidden="true"></progress><span id="dailyMemoLeft"></span></button>
-      </div>
-      <button type="button" id="dailySurah" hidden><b id="dailySurahName"></b><span id="dailySurahLeft"></span></button>
+      <button type="button" id="dailyRead" class="todo"></button>
+      <button type="button" id="dailySurah" class="todo" hidden></button>
+      <button type="button" id="dailyMemo" class="todo"></button>
     </section>
     <!-- plus -->
     <div id="homeGo">
@@ -200,10 +198,8 @@
 <section id="today" class="gutter screen" hidden aria-label="Mon programme du jour">
   <div class="wrap">
     <h1 data-i18n="todayTitle">Mon programme du jour</h1>
-    <article class="box main-box" id="readBox">
-      <h2 data-i18n="readTitle">Lecture du jour</h2>
-      <p id="readFree" aria-live="polite" hidden></p>
-      <form id="readForm" hidden novalidate>
+    <article class="box main-box" id="readBox" hidden>
+      <form id="readForm" novalidate>
         <p class="big" data-i18n="readAsk">Que souhaitez-vous lire ?</p>
         <p id="readHint" class="hint"></p>
         <div class="newp">
@@ -223,25 +219,11 @@
           <button type="button" id="readCancel" class="quiet wide" data-i18n="goalUndo">Annuler</button>
         </div>
       </form>
-      <div id="readPlan">
-        <p class="big" id="readLeft" aria-live="polite"></p>
-        <progress id="readBar" max="1" value="0" aria-labelledby="readState"></progress>
-        <p id="readState" class="hint"></p>
-        <button type="button" id="readGo" class="primary"></button>
-        <p class="hint" data-i18n="readOnly">Vous pouvez aussi lire librement, depuis l’onglet « Coran » : dès 5 pages, 1 minute au moins sur chacune, l’objectif du jour est atteint. Votre place ici ne change pas.</p>
-        <button type="button" id="eveAsk" class="add" hidden></button>
-        <div class="row wrap-row"><button type="button" id="readEdit" data-i18n="readEdit">Modifier ma lecture</button><button type="button" id="readMark" class="quiet" data-i18n="readMark">Je les ai lues ailleurs</button><button type="button" id="readStop" class="quiet" data-i18n="btnRemove">Retirer</button></div>
-      </div>
-      <div id="surahList"></div>
-      <button type="button" id="readAdd" class="add" data-i18n="readAdd">+ Ajouter une lecture</button>
     </article>
-    <article class="box main-box">
-      <h2 data-i18n="memoTitle">Mémorisation</h2>
-      <p class="big" id="goalLeft" aria-live="polite"></p>
-      <div id="goalList"></div>
-      <p id="goalMsg" class="hint" aria-live="polite"></p>
-      <button type="button" class="add" data-add data-i18n="goalAdd">+ Ajouter un passage à mémoriser</button>
-    </article>
+    <div id="dayList" class="box"></div>
+    <p id="goalMsg" class="hint" aria-live="polite"></p>
+    <button type="button" id="eveAsk" class="add" hidden></button>
+    <button type="button" id="dayAdd" class="add" aria-haspopup="dialog" data-i18n="dayAdd">+ Ajouter</button>
     <button type="button" id="todayStreak"><span><b data-i18n="pcTitle">Mon bilan</b><small id="todayStreakN"></small></span><i aria-hidden="true">›</i></button>
   </div>
 </section>
@@ -647,6 +629,17 @@
     <div id="knowChips" class="chips"></div>
     <p class="know-key"><i data-state="ok"></i><span data-i18n="markOk">Acquis</span><i data-state="hes"></i><span data-i18n="markHes">Hésitant</span></p>
     <button type="button" id="knowAll" class="primary" data-i18n="allKnown">Tout est acquis</button>
+  </div>
+</dialog>
+
+<!-- a line of the programme: all that can be done with it; also what to add -->
+<dialog id="taskDlg" aria-labelledby="taskTitle">
+  <div class="dhead"><div class="row"><h2 id="taskTitle"></h2><button type="button" class="round" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+  <div class="dbody">
+    <p id="taskState" class="hint"></p>
+    <label id="taskWhen" class="field"><span data-i18n="surahWhen">Quand</span><select id="taskEvery"><option value="once" data-i18n="every_once">Une fois</option><option value="day" data-i18n="every_day">Chaque jour</option><option value="friday" data-i18n="every_friday">Chaque vendredi</option></select></label>
+    <div id="taskActs"></div>
+    <p id="taskNote" class="hint"></p>
   </div>
 </dialog>
 
