@@ -8,13 +8,18 @@ export const METHODS = [
   { id: 'Egyptian', fr: 'Autorité égyptienne', en: 'Egyptian General Authority', ar: 'الهيئة المصرية العامة' },
   { id: 'UmmAlQura', fr: 'Umm al-Qura (La Mecque)', en: 'Umm al-Qura (Makkah)', ar: 'أم القرى (مكة)' },
   { id: 'NorthAmerica', fr: 'ISNA (Amérique du Nord)', en: 'ISNA (North America)', ar: 'إسنا (أمريكا الشمالية)' },
-  { id: 'Turkey', fr: 'Diyanet (Turquie)', en: 'Diyanet (Turkey)', ar: 'رئاسة الشؤون الدينية (تركيا)' },
+  { id: 'Turkey', fr: 'Diyanet (Turquie, Allemagne, Pays-Bas)', en: 'Diyanet (Turkey, Germany, Netherlands)', ar: 'رئاسة الشؤون الدينية (تركيا وألمانيا وهولندا)' },
 ];
 
 export const CITIES = [
   { id: 'brussels', fr: 'Bruxelles', en: 'Brussels', ar: 'بروكسل', cc: 'BE', lat: 50.8503, lng: 4.3517, method: 'BEL' },
   { id: 'antwerp', fr: 'Anvers', en: 'Antwerp', ar: 'أنتويرب', cc: 'BE', lat: 51.2194, lng: 4.4025, method: 'BEL' },
   { id: 'liege', fr: 'Liège', en: 'Liège', ar: 'لييج', cc: 'BE', lat: 50.6326, lng: 5.5797, method: 'BEL' },
+  { id: 'amsterdam', fr: 'Amsterdam', en: 'Amsterdam', ar: 'أمستردام', cc: 'NL', lat: 52.3676, lng: 4.9041, method: 'Turkey' },
+  { id: 'rotterdam', fr: 'Rotterdam', en: 'Rotterdam', ar: 'روتردام', cc: 'NL', lat: 51.9225, lng: 4.4792, method: 'Turkey' },
+  { id: 'berlin', fr: 'Berlin', en: 'Berlin', ar: 'برلين', cc: 'DE', lat: 52.52, lng: 13.405, method: 'Turkey' },
+  { id: 'cologne', fr: 'Cologne', en: 'Cologne', ar: 'كولونيا', cc: 'DE', lat: 50.9375, lng: 6.9603, method: 'Turkey' },
+  { id: 'frankfurt', fr: 'Francfort', en: 'Frankfurt', ar: 'فرانكفورت', cc: 'DE', lat: 50.1109, lng: 8.6821, method: 'Turkey' },
   { id: 'paris', fr: 'Paris', en: 'Paris', ar: 'باريس', cc: 'FR', lat: 48.8566, lng: 2.3522, method: 'FR16' },
   { id: 'lyon', fr: 'Lyon', en: 'Lyon', ar: 'ليون', cc: 'FR', lat: 45.764, lng: 4.8357, method: 'FR16' },
   { id: 'marseille', fr: 'Marseille', en: 'Marseille', ar: 'مارسيليا', cc: 'FR', lat: 43.2965, lng: 5.3698, method: 'FR16' },

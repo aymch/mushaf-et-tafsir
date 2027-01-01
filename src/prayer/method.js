@@ -8,8 +8,27 @@ export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 // sunset to the minute showed Maghrib four minutes before the other apps and the mosques.
 const FRANCE = { dhuhr: 5, maghrib: 4 };
 
+// In the north of Europe, the Diyanet does not use the angles of Turkey: 16° for ‘Isha, and in summer, when the night is never
+// dark, a part of how low the sun goes at midnight. Measured on its calendars of 2027, every day, for Amsterdam, Rotterdam,
+// Berlin, Hamburg, Cologne, Frankfurt and Munich: 3 minutes at most, and 10 in summer for Fajr and ‘Isha.
+const NORTH = 47;
+const rad = Math.PI / 180;
+/** How far the sun is from the equator on that day, in degrees. */
+function declination(date) {
+  const n = (date - Date.UTC(2000, 0, 1, 12)) / 864e5, g = (357.528 + 0.9856003 * n) * rad;
+  const l = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad;
+  return Math.asin(Math.sin(23.439 * rad) * Math.sin(l)) / rad;
+}
+function diyanet(lat, date) {
+  const params = CalculationMethod.Turkey();
+  if (lat < NORTH) return params;
+  const low = 90 - lat - declination(date); // of the sun under the horizon at midnight
+  params.fajrAngle = Math.min(18, low * 2 / 3); params.ishaAngle = Math.min(16, low * 5 / 8);
+  return params;
+}
+
 /** s: prayerMethod, prayerMadhab. */
-export function buildParams(s) {
+function buildParams(s, lat, date) {
   const id = s.prayerMethod;
   let params;
   if (id === 'UOIF') params = new CalculationParameters('Other', 12, 12);
@@ -28,10 +47,10 @@ export function buildParams(s) {
   else if (id === 'Egyptian') params = CalculationMethod.Egyptian();
   else if (id === 'UmmAlQura') params = CalculationMethod.UmmAlQura();
   else if (id === 'NorthAmerica') params = CalculationMethod.NorthAmerica();
-  else if (id === 'Turkey') params = CalculationMethod.Turkey();
+  else if (id === 'Turkey') params = diyanet(lat, date);
   else params = CalculationMethod.MuslimWorldLeague();
   if (id === 'FR16' || id === 'UOIF') params.methodAdjustments = { ...params.methodAdjustments, ...FRANCE };
   params.madhab = s.prayerMadhab === 'hanafi' ? Madhab.Hanafi : Madhab.Shafi;
   return params;
 }
-export const timesOf = (lat, lng, date, s) => new PrayerTimes(new Coordinates(lat, lng), date, buildParams(s));
+export const timesOf = (lat, lng, date, s) => new PrayerTimes(new Coordinates(lat, lng), date, buildParams(s, lat, date));

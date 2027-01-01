@@ -471,7 +471,7 @@ const tests = {
     await context.close();
   },
   async 'position'() {
-    for (const [name, latitude, longitude, method, town] of [['Cairo', 30.05, 31.24, 'Egyptian', 'Le Caire (EG)'], ['Jakarta', -6.2, 106.8, 'MWL', '(ID)'], ['Namur', 50.467, 4.867, 'BEL', 'Namur (BE)'], ['Metz', 49.119, 6.176, 'FR16', 'Metz (FR)']]) {
+    for (const [name, latitude, longitude, method, town] of [['Cairo', 30.05, 31.24, 'Egyptian', 'Le Caire (EG)'], ['Jakarta', -6.2, 106.8, 'MWL', '(ID)'], ['Namur', 50.467, 4.867, 'BEL', 'Namur (BE)'], ['Metz', 49.119, 6.176, 'FR16', 'Metz (FR)'], ['Utrecht', 52.0907, 5.1214, 'Turkey', '(NL)'], ['Aachen, next to Belgium', 50.7753, 6.0839, 'Turkey', '(DE)']]) {
       const { page: p, context, outside, weather } = await open({}, { geolocation: { latitude, longitude }, permissions: ['geolocation'] });
       await p.waitForSelector('#prayerDay > span');
       check(`town found by itself near ${name}`, (await text(p, '#prayerPlace')).includes(town), await text(p, '#prayerPlace'));
@@ -559,7 +559,7 @@ const tests = {
     check('unknown city is asked again', !await place({ prayerCity: 'nowhere' }));
     const method = async prefs => { const { page: p, context } = await open(prefs); await p.waitForSelector('#prayerDay > span'); await p.click('#homePrayer'); const x = await p.locator('#prayerContent select').evaluateAll(all => all.map(s => s.value)); await context.close(); return x; };
     const gps = { lat: 48.692, lng: 6.184, town: { cc: 'FR', name: 'Nancy' } };
-    for (const [name, prefs, id] of [['set on a mosque: back to the calculation', { rev: 4, prayerCity: 'paris', prayerMethod: 'Custom', prayerMethodCustom: true, prayerAngles: [13, 13], prayerAdjust: { asr: 2 } }, 'FR16'], ['France goes from 12° to 16°', { prayerCity: 'paris', prayerMethod: 'UOIF' }, 'FR16'], ['12° chosen stays', { prayerCity: 'paris', prayerMethod: 'UOIF', prayerMethodCustom: true }, 'UOIF'], ['a French town near Luxembourg', { prayerGps: gps, prayerMethod: 'A15' }, 'FR16']]) {
+    for (const [name, prefs, id] of [['the Netherlands, from the method of Belgium to their own', { rev: 5, prayerMethod: 'BEL', prayerGps: { lat: 52.09, lng: 5.12, town: { cc: 'NL', name: 'Utrecht' } } }, 'Turkey'], ['Belgium chosen there stays', { rev: 5, prayerMethod: 'BEL', prayerMethodCustom: true, prayerGps: { lat: 52.09, lng: 5.12, town: { cc: 'NL', name: 'Utrecht' } } }, 'BEL'], ['set on a mosque: back to the calculation', { rev: 4, prayerCity: 'paris', prayerMethod: 'Custom', prayerMethodCustom: true, prayerAngles: [13, 13], prayerAdjust: { asr: 2 } }, 'FR16'], ['France goes from 12° to 16°', { prayerCity: 'paris', prayerMethod: 'UOIF' }, 'FR16'], ['12° chosen stays', { prayerCity: 'paris', prayerMethod: 'UOIF', prayerMethodCustom: true }, 'UOIF'], ['a French town near Luxembourg', { prayerGps: gps, prayerMethod: 'A15' }, 'FR16']]) {
       const all = await method(prefs); check(name, all.includes(id), all);
     }
   },

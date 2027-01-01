@@ -18,7 +18,7 @@ export const prefs = {
   revise: 0, // the page of the free revision; 0: where one reads
   names: { known: [], on: '' }, // the names of Allah learnt (their transliteration), and the day of the last one
   compass: false, // iPhone: allowed once, asked again without our button
-  rev: 5,
+  rev: 6,
 };
 export async function loadPrefs() {
   const saved = await read(KEY, {});
@@ -30,8 +30,9 @@ export async function loadPrefs() {
   const tuned = !(saved.rev >= 5) && (prefs.prayerMethod === 'Custom' || Object.keys(prefs.prayerAdjust || {}).length > 0);
   if (tuned) { prefs.prayerMethodCustom = false; prefs.prayerMethod = 'BEL'; }
   for (const k of ['prayerAngles', 'prayerAdjust', 'woke']) delete prefs[k];
-  // before rev 4, France was at 12° and a border town could have the method of the country next to it: only a method the reader chose stays
-  if ((!(saved.rev >= 4) || tuned) && !prefs.prayerMethodCustom) {
+  // before rev 4, France was at 12° and a border town could have the method of the country next to it; before rev 6, the Netherlands
+  // and Germany had that of Belgium: only a method the reader chose stays
+  if (!(saved.rev >= 6) && !prefs.prayerMethodCustom) {
     const gps = prefs.prayerGps, city = CITIES.find(c => c.id === prefs.prayerCity), own = prefs.prayerTown;
     if (gps) prefs.prayerMethod = methodNear(gps.lat, gps.lng, gps.town?.cc);
     else if (city) prefs.prayerMethod = city.method;
@@ -40,7 +41,7 @@ export async function loadPrefs() {
   if (Object.hasOwn(RENAMED, prefs.reciter)) prefs.reciter = RENAMED[prefs.reciter];
   if (!isTown(prefs.prayerTown)) prefs.prayerTown = {};
   repairAdhan();
-  prefs.rev = 5;
+  prefs.rev = 6;
 }
 // a muezzin taken out of the list: the first one instead
 function repairAdhan() {
