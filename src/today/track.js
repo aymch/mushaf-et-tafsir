@@ -1,6 +1,6 @@
 // Keeps the place of the daily reading, and of the surahs beside it, on the page where the reader stops. Only what was opened
 // from its own button moves: opened any other way, the mushaf is read freely, and only reaches the goal of the day from a few pages
-// on (FREE in logic.js). #readMode says which, and its button goes from one to the other (asked for by a tester, lost between the two).
+// on (FREE in logic.js). #readMode says which: two tabs, to go from one to the other (asked for by a tester, lost between the two).
 import { $ } from '../dom.js';
 import { page, setPage, show } from '../reader/pages.js';
 import { closeTafsir } from '../reader/tafsir.js';
@@ -10,25 +10,25 @@ import { t } from '../i18n.js';
 import { toast } from '../ui/elements.js';
 import { tally } from '../parcours/log.js';
 import { FREE, STAY, moveSurah, moveTo, portion, read, readToday, surahKey } from './logic.js';
-import { addFree, dayGoal, freePages, reading, setReading, setSurah, span, surahLabel, surahs, today, unitName } from './store.js';
+import { addFree, dayGoal, freePages, reading, setReading, setSurah, span, surahLabel, surahs, today } from './store.js';
 
 let last = 0;
 let only = null; // what is being read: 'daily', a surah (surahKey), or null when reading freely
 let left = null; // what was being read before going elsewhere in the mushaf
-let base = null; // the reading, 'free' or as `only`, in which the button of #readMode was touched: back returns there first
+let base = null; // the reading, 'free' or as `only`, in which a tab of #readMode was touched: back returns there first
 export const follow = what => { only = what; left = base = null; };
 const surahOf = k => surahs().find(g => surahKey(g) === k);
-/** What the button of #readMode opens: the surah that was left, otherwise the daily reading, if there is one. Also once the goal is
- * reached: a button there on some days only looked like a fault (asked for by the author). */
+/** The second tab: the surah that was left, otherwise the daily reading, if there is one. Also once the goal is reached: there on
+ * some days only, it looked like a fault (asked for by the author). */
 function resumable() {
   if (left && left !== 'daily' && surahOf(left)) return left;
   return reading().set ? 'daily' : null;
 }
 
 /** From the free reading to the one of the programme, or back to the page read freely. open(k): opens the daily reading or a surah. */
-function swap(open, to = only ? 'free' : resumable()) {
-  if (!to) return;
+function swap(open, to) {
   const from = only || 'free', first = base;
+  if (!to || to === from) return;
   closeTafsir();
   if (to === 'free') { left = only; only = null; show(prefs.page); } else open(to);
   base = first === to ? null : first ?? from;
@@ -84,30 +84,38 @@ function stayed() {
   const now = dayGoal();
   if (!before && now.done) toast(reading().set ? t('readGoalToast') : t('freeDone')(now.free));
 }
+/** Is the name of a tab cut? To a fraction of a pixel: scrollWidth rounds, and « … » comes for less. */
+function isCut(id) {
+  const name = $(id).firstChild, text = document.createRange();
+  text.selectNodeContents(name);
+  return text.getBoundingClientRect().width > name.getBoundingClientRect().width + 0.01;
+}
 function paintMode() {
   if (document.body.dataset.screen !== 'read') return;
-  const g = only && only !== 'daily' ? surahOf(only) : null, r = reading(), p = portion(r), next = only ? 'free' : resumable(), free = r.set && !only ? freePages().length : 0;
-  $('readMode').hidden = !next;
+  const second = only || resumable(), g = only && only !== 'daily' ? surahOf(only) : null, r = reading(), p = portion(r);
+  $('readMode').hidden = !second;
   $('readMode').dataset.free = String(!only);
   $('modeBar').hidden = true;
-  $('modeGo').hidden = !next;
-  $('modeGo').textContent = `${next === 'free' ? t('hubRead') : next && next !== 'daily' ? surahLabel(surahOf(next)) : t('readTitle')} ›`;
-  $('modeState').textContent = '';
+  const tabs = { modeFree: t('hubRead'), modeDay: second && surahOf(second) ? surahLabel(surahOf(second)) : t('readTitle') };
+  for (const [id, name] of Object.entries(tabs)) { $(id).firstChild.textContent = name; $(id).setAttribute('aria-pressed', String((id === 'modeDay') === Boolean(only))); }
+  // the whole sentence, or only its numbers where the tabs need the room (narrow screen, large text)
+  const say = (long, short) => { $('modeState').textContent = long; if (isCut('modeFree') || isCut('modeDay')) $('modeState').textContent = short; };
+  const count = (n, total) => say(t('modeCount')(n, total), `${n} / ${total}`);
   if (!only) {
-    $('modeName').textContent = t('hubRead');
-    if (r.set && dayGoal().done) {
-      $('modeState').textContent = t('modeDone');
-      if ($('modeName').scrollWidth > $('modeName').clientWidth) $('modeState').textContent = '✓'; // narrow screen, or large text
-    } else if (free) $('modeState').textContent = t('modeCount')(free, FREE);
+    const free = r.set ? freePages().length : 0;
+    if (r.set && dayGoal().done) say(t('modeDone'), '✓');
+    else if (free) count(free, FREE);
+    else say('', '');
     return;
   }
   const [first, end] = g ? span(g) : [], total = g ? end - first + 1 : p.pages.length, n = g ? (g.done ? total : g.at - first) : p.count;
-  $('modeName').textContent = g ? surahLabel(g) : only === 'daily' ? [t('readTitle'), r.u && unitName(r, true)].filter(Boolean).join(' · ') : '';
-  $('modeState').textContent = n >= total ? t(g ? 'surahRead' : 'modeDone') : t('modeCount')(n, total);
+  if (n >= total) say(t(g ? 'surahRead' : 'modeDone'), '✓'); else count(n, total);
   $('modeBar').hidden = false; $('modeBar').max = total; $('modeBar').value = n;
 }
 export function wireTracking(open) {
-  $('modeGo').onclick = () => swap(open);
+  $('modeFree').onclick = () => swap(open, 'free');
+  $('modeDay').onclick = () => swap(open, only || resumable());
+  new ResizeObserver(paintMode).observe($('readMode')); // out of full screen, or the phone turned: the room is measured again
   document.addEventListener('back', e => {
     if (base === null || practice || document.body.dataset.screen !== 'read' || (base !== 'free' && base !== 'daily' && !surahOf(base))) return;
     e.preventDefault();

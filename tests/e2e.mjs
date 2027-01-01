@@ -111,6 +111,9 @@ const asAndroid = (context, granted) => context.addInitScript({ content: `
   window.Capacitor = { DEBUG: false, isLoggingEnabled: false, Plugins: {}, PluginHeaders: Object.entries(answers).map(([name, m]) => ({ name, methods: Object.keys(m).map(x => ({ name: x, rtype: x === 'addListener' ? 'callback' : 'promise' })) })) };
 ` + bridge });
 const text = (p, s) => p.locator(s).innerText();
+const HERE = '#modeTabs [aria-pressed=true]', OTHER = '#modeTabs [aria-pressed=false]'; // what is being read, and the other tab
+// their names in full: each as wide as a copy of it that has all the room
+const whole = p => p.locator('#modeTabs span').evaluateAll(all => all.every(n => { const c = n.cloneNode(true); c.style.cssText = 'position:fixed;top:0;left:0;width:max-content;max-width:none'; n.parentNode.append(c); const w = c.getBoundingClientRect().width; c.remove(); return w <= n.getBoundingClientRect().width + 0.02; }));
 const num = (p, s) => p.locator(s).count();
 const screen = p => p.evaluate(() => document.body.dataset.screen);
 const tab = p => p.locator('#prayerTabs [aria-pressed=true]').innerText();
@@ -1370,21 +1373,22 @@ const tests = {
     await p.click('#dailyOpen'); await p.fill('#readFrom', '57'); await p.fill('#readGoal', '5'); await p.click('#readSave');
     check('it is said what counts', (await text(p, '#readPlan')).includes('onglet «\u00a0Coran\u00a0»'));
     await home(p); await p.click('#hubRead'); await foot(200);
-    check('read freely: said, with the way to the daily reading', (await mode()).includes('Lecture libre') && (await mode()).includes('Lecture du jour ›') && await p.locator('#modeBar').isHidden(), await mode());
+    check('read freely: said, with the way to the daily reading', await text(p, HERE) === 'Lecture libre' && await text(p, OTHER) === 'Lecture du jour' && await p.locator('#modeBar').isHidden(), await mode());
     await goto(57); await p.click('#next'); await foot(58); await p.click('#next'); await foot(59);
     check('the same pages read freely do not move it', await at() === 57, await at());
-    await goto(201); await p.click('#modeGo'); await foot(57);
-    check('the daily reading: how far it is', (await mode()).includes('Lecture du jour') && (await mode()).includes('0 / 5 pages') && await p.locator('#modeBar').isVisible() && await text(p, '#modeGo') === 'Lecture libre ›', await mode());
+    await goto(201); await p.click(OTHER); await foot(57);
+    check('the daily reading: how far it is', await text(p, HERE) === 'Lecture du jour' && (await mode()).includes('0 / 5 pages') && await p.locator('#modeBar').isVisible() && await text(p, OTHER) === 'Lecture libre', await mode());
     await p.click('#next'); await foot(58); check('it counts', await at() === 58 && (await mode()).includes('1 / 5 pages'), await mode());
     await p.click('#fsBtn'); await p.waitForTimeout(300); check('nothing above the page in full screen', await p.locator('#readMode').isHidden());
     await p.touchscreen.tap(180, 14); await p.waitForTimeout(300);
     const l = await layout(p); check('fits', sound(l) && await p.evaluate(() => document.querySelector('footer').getBoundingClientRect().bottom <= innerHeight + 1), l);
-    await goto(300); check('elsewhere: reading freely', await text(p, '#modeName') === 'Lecture libre' && await text(p, '#modeGo') === 'Lecture du jour ›', await mode());
+    await goto(300); check('elsewhere: reading freely', await text(p, HERE) === 'Lecture libre' && await text(p, OTHER) === 'Lecture du jour', await mode());
+    await p.click('#fsBtn'); await p.waitForTimeout(300); check('the tabs are not there in full screen either', await p.locator('#readMode').isHidden() && await p.locator('#modeTabs').isHidden()); await p.touchscreen.tap(180, 14); await p.waitForTimeout(300); check('and come back with the menus', await p.locator('#modeTabs').isVisible());
     await p.click('#next'); await foot(301); check('the place is kept', await at() === 58);
-    await p.click('#modeGo'); await foot(58); check('and taken up again', (await mode()).includes('1 / 5 pages'), await mode());
+    await p.click(OTHER); await foot(58); check('and taken up again', (await mode()).includes('1 / 5 pages'), await mode());
     for (const n of [59, 60, 61, 62]) { await p.click('#next'); await foot(n); }
     check('goal reached', (await mode()).includes('Objectif atteint') && (await p.locator('#toast').textContent()).includes('Objectif'), await mode());
-    await home(p); await p.click('#hubRead'); await foot(301); check('the free reading has its own place; the goal is reached, the way to the daily reading stays', (await mode()).includes('Objectif atteint') && await text(p, '#modeGo') === 'Lecture du jour ›', await mode());
+    await home(p); await p.click('#hubRead'); await foot(301); check('the free reading has its own place; the goal is reached, the way to the daily reading stays', (await mode()).includes('Objectif atteint') && await text(p, OTHER) === 'Lecture du jour', await mode());
     await home(p); await p.evaluate(() => document.dispatchEvent(new Event('langchange'))); check('kept', (await stored(p, 'prefs')).page === 301 && await at() === 62);
     await context.close();
   },
@@ -1398,11 +1402,11 @@ const tests = {
     await p.click('#readAdd'); await p.click('#surahKahf'); await home(p);
     check('the Friday card', await until(async () => (await text(p, '#homeVerse')).includes('entre les deux vendredis')), await text(p, '#homeVerse'));
     await p.click('#hubRead'); await foot(293); await stay(50); check('not yet a minute', await pages() === '');
-    await turn(294); await turn(293, '#prev'); await stay(12); check('a minute in two times', await until(async () => await pages() === '293') && (await mode()).includes('1 / 5 pages') && (await mode()).includes('Lecture du jour ›'), [await pages(), await mode()]);
+    await turn(294); await turn(293, '#prev'); await stay(12); check('a minute in two times', await until(async () => await pages() === '293') && (await mode()).includes('1 / 5 pages') && await text(p, OTHER) === 'Lecture du jour', [await pages(), await mode()]);
     const l = await layout(p); check('it fits', sound(l), l); await shot(p, 'free-count');
     await turn(294); await hide(true); await stay(180); check('the phone asleep: nothing', await pages() === '293', await pages()); await hide(false); await stay(61);
     await turn(295); await stay(61); await turn(296); await stay(61); check('four pages: not yet', await pages() === '293,294,295,296' && await read() === 0 && (await mode()).includes('4 / 5 pages'), [await pages(), await read(), await mode()]);
-    await turn(297); await stay(61); check('the fifth: the goal, whatever it is', await until(async () => (await mode()).includes('Objectif atteint')) && (await p.locator('#toast').textContent()).includes('Objectif') && await text(p, '#modeGo') === 'Lecture du jour ›' && await read() === 5, [await mode(), await read()]); await shot(p, 'free-done');
+    await turn(297); await stay(61); check('the fifth: the goal, whatever it is', await until(async () => (await mode()).includes('Objectif atteint')) && (await p.locator('#toast').textContent()).includes('Objectif') && await text(p, OTHER) === 'Lecture du jour' && await read() === 5, [await mode(), await read()]); await shot(p, 'free-done');
     await turn(296, '#prev'); await stay(61); check('the same page again: once', await read() === 5, await read());
     await home(p); check('the home screen says so; the surah goes on', (await text(p, '#dailyRead')).includes('Fait pour aujourd’hui') && (await text(p, '#dailyRead')).includes('Page 57') && await p.evaluate(() => { const b = document.querySelector('#dailyReadBar'); return b.value === b.max; }) && (await journey()).reading.at === 57 && (await text(p, '#homeVerse')).includes('vendredis'), await text(p, '#dailyRead')); await shot(p, 'free-home');
     await p.click('#dailyOpen'); check('and the programme', (await text(p, '#readPlan')).includes('5 pages lues librement') && await p.locator('#readMark').isHidden(), await text(p, '#readPlan')); await shot(p, 'free-programme'); await home(p);
@@ -1424,7 +1428,7 @@ const tests = {
       await p.click('#dailySurah'); await foot(304); await p.click('#next'); await foot(305); check(`${lang}, finished: said at once`, await until(async () => (await toast()).includes(goal)), await toast());
       await home(p); check(`${lang}, the home screen: done, the place does not move`, (await tile()).includes(done) && (await tile()).includes('91') && !(await tile()).includes(left) && (await line()).includes(read) && await p.evaluate(() => { const b = document.querySelector('#dailyReadBar'); return b.value === b.max; }), [await tile(), await line()]);
       let l = await layout(p); check(`${lang}, home: it fits`, sound(l), l); await shot(p, `enough-home-${lang}`);
-      await p.click('#hubRead'); await foot(200); check(`${lang}, in the mushaf: said too, and the way to the daily reading is there`, (await text(p, '#modeState')).includes('✓') && await p.locator('#modeGo').isVisible(), await text(p, '#readMode')); await p.click('#modeGo'); await foot(91); await p.click('#homeBtn'); await foot(200); await home(p);
+      await p.click('#hubRead'); await foot(200); check(`${lang}, in the mushaf: said too, and the way to the daily reading is there`, (await text(p, '#modeState')).includes('✓') && await p.locator(OTHER).isVisible(), await text(p, '#readMode')); await p.click(OTHER); await foot(91); await p.click('#homeBtn'); await foot(200); await home(p);
       await p.click('#dailyOpen'); const plan = await text(p, '#readPlan'); check(`${lang}, the programme: done, thanks to which surah`, plan.includes(done) && (await text(p, '#readState')).includes(read) && await p.locator('#readMark').isHidden(), plan); l = await layout(p); check(`${lang}, programme: it fits`, sound(l), l); await shot(p, `enough-programme-${lang}`);
       await p.click('#readAdd'); l = await layout(p); check(`${lang}, adding a surah says it`, sound(l) && (await text(p, '#readHint')).includes('5'), [l, await text(p, '#readHint')]); await shot(p, `enough-add-${lang}`); await p.click('#readCancel');
       if (lang === 'fr') {
@@ -1445,9 +1449,9 @@ const tests = {
       const goBack = () => (lang === 'en' ? p.evaluate(() => Capacitor.fromNative({ callbackId: phone.listeners['App:backButton'], pluginId: 'App', methodName: 'addListener', success: true, save: true, data: { canGoBack: false } })) : p.click('#homeBtn'));
       await p.evaluate(([k, v]) => localStorage.setItem(k, v), [`${K}journey-v1`, JSON.stringify({ reading: { set: true, date: '2026-12-25', from: 91, at: 91, goal: 5 }, surahs: [] })]); await p.reload(); await p.waitForSelector('#splash', { state: 'detached' });
       const foot = n => p.waitForFunction(x => document.querySelector('.leaf-foot')?.textContent === x, String(n)), turn = async n => { await p.click('#next'); await foot(n); };
-      const is = async (n, name, button) => { await foot(n); return await screen(p) === 'read' && (await text(p, '#modeName')).startsWith(name) && await text(p, '#modeGo') === `${button} ›`; }, seen = () => text(p, '#readMode');
+      const is = async (n, name, button) => { await foot(n); return await screen(p) === 'read' && await text(p, HERE) === name && await text(p, OTHER) === button; }, seen = () => text(p, '#readMode');
       await p.click('#hubRead'); check(`${at}: the page where the reader stopped, not the marked verse`, await is(50, free, daily), await seen()); await turn(51); await turn(52);
-      await p.click('#modeGo'); check(`${at}: to the daily reading`, await is(91, daily, free), await seen()); let l = await layout(p); check(`${at}: it fits`, sound(l), l); await shot(p, `swap-daily-${lang}-${w}`);
+      await p.click(OTHER); check(`${at}: to the daily reading`, await is(91, daily, free), await seen()); let l = await layout(p); check(`${at}: it fits`, sound(l) && await whole(p) && (await text(p, '#modeState')).startsWith('0 / 5'), [l, await seen()]); await shot(p, `swap-daily-${lang}-${w}`);
       await goBack(); check(`${at}: back to the page read freely, not to the home screen`, await is(52, free, daily), await seen()); l = await layout(p); check(`${at}: it fits too`, sound(l), l); await shot(p, `swap-free-${lang}-${w}`);
       await goBack(); check(`${at}: then to the home screen`, await until(async () => await screen(p) === 'home'));
       if (lang === 'en') { const out = () => p.evaluate(() => phone.calls.some(c => c[1] === 'exitApp')); check('not out of the app yet', !await out()); await goBack(); check('once more: out of the app', await until(out)); }
@@ -1455,20 +1459,20 @@ const tests = {
       if (w !== 384) {
         // the goal reached: the button stays, on the longest line
         await p.evaluate(([k, v]) => localStorage.setItem(k, v), [`${K}journey-v1`, JSON.stringify({ reading: { set: true, date: '2026-12-25', from: 91, at: 96, goal: 5 }, surahs: [] })]); await p.reload(); await p.waitForSelector('#splash', { state: 'detached' });
-        await p.click('#hubRead'); check(`${at}: the goal reached, the button is still there`, await is(52, free, daily) && (await seen()).includes('✓'), await seen()); l = await layout(p); check(`${at}: and it fits`, sound(l) && await p.locator('#modeName').evaluate(n => n.scrollWidth <= n.clientWidth), l); await shot(p, `swap-reached-${lang}-${w}`);
-        await p.click('#modeGo'); check(`${at}: to read further`, await is(96, daily, free), await seen()); return context.close();
+        await p.click('#hubRead'); check(`${at}: the goal reached, the button is still there`, await is(52, free, daily) && (await seen()).includes('✓'), await seen()); l = await layout(p); check(`${at}: and it fits`, sound(l) && await whole(p), l); await shot(p, `swap-reached-${lang}-${w}`);
+        await p.click(OTHER); check(`${at}: to read further`, await is(96, daily, free), await seen()); return context.close();
       }
-      await turn(53); await p.click('#modeGo'); await is(91, daily, free); await turn(92); await p.click('#modeGo'); check('the button leads back to the free reading too', await is(53, free, daily), await seen());
+      await turn(53); await p.click(OTHER); await is(91, daily, free); await turn(92); await p.click(OTHER); check('the button leads back to the free reading too', await is(53, free, daily), await seen());
       await p.click('#homeBtn'); check('there and back: then out', await screen(p) === 'home'); check('each has kept its place', (await stored(p, 'prefs')).page === 53 && (await stored(p, 'journey')).reading.at === 92);
       // from the programme
-      await p.click('#dailyRead'); check('opened from the programme: the way to the free reading is there', await is(92, daily, free), await seen()); await p.click('#modeGo'); await is(53, free, daily); await p.click('#homeBtn'); check('back: to the daily reading', await is(92, daily, free), await seen()); await p.click('#homeBtn'); check('then home', await screen(p) === 'home');
-      await p.click('#dailySurah'); await foot(293); check('a surah of the programme: the same', await is(293, 'Al-Kahf', free), await seen()); await p.click('#modeGo'); check('and back to it', await is(53, free, 'Al-Kahf'), await seen()); await p.click('#modeGo'); check('by the button', await is(293, 'Al-Kahf', free), await seen()); await p.click('#homeBtn'); check('home', await screen(p) === 'home');
+      await p.click('#dailyRead'); check('opened from the programme: the way to the free reading is there', await is(92, daily, free), await seen()); await p.click(OTHER); await is(53, free, daily); await p.click('#homeBtn'); check('back: to the daily reading', await is(92, daily, free), await seen()); await p.click('#homeBtn'); check('then home', await screen(p) === 'home');
+      await p.click('#dailySurah'); await foot(293); check('a surah of the programme: the same', await is(293, 'Al-Kahf', free), await seen()); await p.click(OTHER); check('and back to it', await is(53, free, 'Al-Kahf'), await seen()); await p.click(OTHER); check('by the button', await is(293, 'Al-Kahf', free), await seen()); await p.click('#homeBtn'); check('home', await screen(p) === 'home');
       // elsewhere in the mushaf from the daily reading: reading freely, back leads out
-      await p.click('#hubRead'); await foot(53); await p.click('#modeGo'); await foot(92); await p.evaluate(() => { location.hash = '#page-300'; }); check('elsewhere: reading freely', await is(300, free, daily), await seen()); await p.click('#homeBtn'); check('and back leads out', await screen(p) === 'home');
+      await p.click('#hubRead'); await foot(53); await p.click(OTHER); await foot(92); await p.evaluate(() => { location.hash = '#page-300'; }); check('elsewhere: reading freely', await is(300, free, daily), await seen()); await p.click('#homeBtn'); check('and back leads out', await screen(p) === 'home');
       // the marked verse: in the list opened from the title
       await p.click('#hubRead'); await foot(300); await p.click('#navBtn'); await p.click('[data-tab=marks]'); await p.locator('#navList .item').first().click(); check('the marked verse is in the list', await is(294, free, daily), await seen());
       // the goal reached: the longest line
-      await p.click('#modeGo'); await foot(92); for (const n of [93, 94, 95, 96]) await turn(n); await p.click('#modeGo'); check('the goal reached, in words, in the free reading too', await is(294, free, daily) && await text(p, '#modeState') === '✓ Objectif atteint' && await p.locator('#modeName').evaluate(n => n.scrollWidth <= n.clientWidth), await seen()); await shot(p, 'swap-reached-fr-384'); await p.click('#modeGo'); await foot(96); check('the goal reached: still readable', (await seen()).includes('Objectif atteint') && await text(p, '#modeGo') === 'Lecture libre ›', await seen()); l = await layout(p); check('it fits once more', sound(l), l); await shot(p, 'swap-done');
+      await p.click(OTHER); await foot(92); for (const n of [93, 94, 95, 96]) await turn(n); await p.click(OTHER); check('the goal reached, in words, in the free reading too', await is(294, free, daily) && await text(p, '#modeState') === '✓ Objectif atteint' && await whole(p), await seen()); await shot(p, 'swap-reached-fr-384'); await p.click(OTHER); await foot(96); check('the goal reached: still readable', (await seen()).includes('Objectif atteint') && await text(p, OTHER) === 'Lecture libre', await seen()); l = await layout(p); check('it fits once more', sound(l), l); await shot(p, 'swap-done');
       await context.close();
     }));
   },

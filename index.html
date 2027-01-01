@@ -182,7 +182,7 @@
     <button type="button" id="setBtn" class="round" aria-haspopup="dialog" data-i18n-aria="settings" aria-label="Réglages"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></button>
   </div>
 </header>
-<div id="readMode" class="gutter" hidden><b id="modeName"></b><span id="modeState"></span><button type="button" id="modeGo" hidden></button><progress id="modeBar" max="1" value="0" aria-hidden="true"></progress></div>
+<div id="readMode" class="gutter" hidden><div id="modeTabs" class="seg" role="group"><button type="button" id="modeFree" aria-pressed="true"><span></span></button><button type="button" id="modeDay" aria-pressed="false"><span></span></button></div><small id="modeState"></small><progress id="modeBar" max="1" value="0" aria-hidden="true"></progress></div>
 
 <main class="gutter" id="stage" data-mode="page" data-has-study="false">
   <section id="leafWrap" aria-label="Page du mushaf"><p class="msg">Ouverture du mushaf…</p></section>
