@@ -18,10 +18,11 @@ let left = null; // what was being read before going elsewhere in the mushaf
 let base = null; // the reading, 'free' or as `only`, in which the button of #readMode was touched: back returns there first
 export const follow = what => { only = what; left = base = null; };
 const surahOf = k => surahs().find(g => surahKey(g) === k);
-/** What the button of #readMode opens: what was left, otherwise the daily reading while it is not finished. */
-export function resumable() {
+/** What the button of #readMode opens: the surah that was left, otherwise the daily reading, if there is one. Also once the goal is
+ * reached: a button there on some days only looked like a fault (asked for by the author). */
+function resumable() {
   if (left && left !== 'daily' && surahOf(left)) return left;
-  return reading().set && (left === 'daily' || !dayGoal().done) ? 'daily' : null;
+  return reading().set ? 'daily' : null;
 }
 
 /** From the free reading to the one of the programme, or back to the page read freely. open(k): opens the daily reading or a surah. */
@@ -86,7 +87,7 @@ function stayed() {
 function paintMode() {
   if (document.body.dataset.screen !== 'read') return;
   const g = only && only !== 'daily' ? surahOf(only) : null, r = reading(), p = portion(r), next = only ? 'free' : resumable(), free = r.set && !only ? freePages().length : 0;
-  $('readMode').hidden = !only && !next && free < FREE;
+  $('readMode').hidden = !next;
   $('readMode').dataset.free = String(!only);
   $('modeBar').hidden = true;
   $('modeGo').hidden = !next;
@@ -94,7 +95,10 @@ function paintMode() {
   $('modeState').textContent = '';
   if (!only) {
     $('modeName').textContent = t('hubRead');
-    if (free) $('modeState').textContent = free < FREE ? t('modeCount')(free, FREE) : t('modeDone');
+    if (r.set && dayGoal().done) {
+      $('modeState').textContent = t('modeDone');
+      if ($('modeName').scrollWidth > $('modeName').clientWidth) $('modeState').textContent = '✓'; // narrow screen, or large text
+    } else if (free) $('modeState').textContent = t('modeCount')(free, FREE);
     return;
   }
   const [first, end] = g ? span(g) : [], total = g ? end - first + 1 : p.pages.length, n = g ? (g.done ? total : g.at - first) : p.count;
