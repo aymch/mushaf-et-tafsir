@@ -7,7 +7,6 @@ import { EVERY, surahDue, surahKey } from './logic.js';
 import { addSurah, removeSurah, setSurah, span, surahLabel, surahs, today } from './store.js';
 import { follow } from './track.js';
 
-export const KAHF = 18;
 const count = g => { const [first, last] = span(g), n = last - first + 1; return [g.done ? n : g.at - first, n]; };
 export const surahState = g => t('readCount')(...count(g));
 /** Those to read today and not finished yet. */

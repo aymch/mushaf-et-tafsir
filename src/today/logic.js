@@ -62,9 +62,13 @@ export const isFriday = date => new Date(date + 'T12:00').getDay() === 5;
 export const surahDue = (g, date) => g.every !== 'friday' || isFriday(date);
 export const newSurah = (s, every, date, first, a, b) => ({ s, every, date, at: first, done: false, ...(a && { a, b }) });
 export const surahKey = g => (g.a ? `${g.s}:${g.a}-${g.b}` : g.s);
+export const KAHF = 18;
+/** On Fridays Al-Kahf is in the programme by itself (asked by the author), `auto`: for that day only. Not for whoever took it out (off). */
+export const withKahf = (list, date, first, off) => off || !isFriday(date) || list.some(g => surahKey(g) === KAHF) ? list : [...list, { ...newSurah(KAHF, 'friday', date, first), auto: true }];
 /** The same surah on a new day: from its beginning if it is read again, gone (null) if it was to be read once and is finished. */
 export function surahDay(g, date, first) {
   if (g.date === date) return g;
+  if (g.auto) return null; // put back by withKahf on a Friday
   if (g.every === 'once') return g.done ? null : { ...g, date };
   return newSurah(g.s, g.every, date, first, g.a, g.b);
 }

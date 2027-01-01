@@ -10,10 +10,10 @@ import { hifz } from '../memo/store.js';
 import { show, syncStudyMode } from '../reader/pages.js';
 import { showScreen } from '../listen/screen.js';
 import { SIZE, addSurah, bounds, dayGoal, journey, reading, saveJourney, setReading, span, surahLabel, surahs, unitName } from './store.js';
-import { PAGES, finish, portion } from './logic.js';
+import { KAHF, PAGES, finish, portion } from './logic.js';
 import { wireNote } from './journal.js';
 import { follow, resumable, wireTracking } from './track.js';
-import { KAHF, readSurah, renderSurahs } from './surahs.js';
+import { readSurah, renderSurahs } from './surahs.js';
 import { toast } from '../ui/elements.js';
 import { practice } from '../memo/practice.js';
 import { openPlaceSettings } from '../prayer/place.js';
@@ -81,10 +81,10 @@ function sumUp() {
 }
 function openForm(u) { editing = true; fillForm(u); }
 function renderReading() {
-  const r = reading(), p = dayGoal(), next = r.at, any = r.set || surahs().length > 0;
+  const r = reading(), p = dayGoal(), next = r.at, any = r.set || surahs().some(g => !g.auto);
   if (!any && !editing) openForm('page');
   $('readForm').hidden = !editing; $('readPlan').hidden = editing || !r.set;
-  $('surahList').hidden = $('readAdd').hidden = editing; $('readCancel').hidden = !any;
+  $('surahList').hidden = editing && any; $('readAdd').hidden = editing; $('readCancel').hidden = !any;
   $('readBox').classList.toggle('done', Boolean(r.set && p.done)); // without a yes or a no, toggle() would change it each time
   $('readLeft').textContent = p.done ? t('dayDone') : t('readLeft')(p.pages.length - p.count);
   $('readBar').max = p.pages.length; $('readBar').value = p.done ? p.pages.length : p.count;

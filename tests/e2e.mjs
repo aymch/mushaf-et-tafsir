@@ -1130,6 +1130,24 @@ const tests = {
     }
     await context.close();
   },
+  async 'Al-Kahf by itself on Friday'() {
+    for (const [w, h] of [[360, 720], [412, 860]]) {
+      const { page: p, context } = await open({ prayerCity: 'brussels' }, { w, h, hour: 10, day: 25, sky: ['rain', 2, 4] }), at = `${w} × ${h}`, row = () => text(p, '#dailySurah');
+      check(`${at}: its hadith, even when it rains`, await until(async () => (await text(p, '#homeVerse')).includes('entre les deux vendredis')) && await until(async () => (await text(p, '#homeSky')).includes('4')), await text(p, '#homeVerse'));
+      check(`${at}: in the programme`, (await row()).includes('Al-Kahf') && (await row()).includes('0 page lue sur 12'), await row());
+      const room = await p.evaluate(() => { const n = document.querySelector('#home'); return [n.scrollHeight, n.clientHeight]; }); check(`${at}: all on one screen`, room[0] <= room[1] + 1, room); await shot(p, `kahf-${w}`);
+      if (w === 360) {
+        await p.click('#dailyOpen'); check('what to read is still asked, Al-Kahf under it', await p.locator('#readForm').isVisible() && await p.locator('#surahList .goal.surah').isVisible() && await p.locator('#readCancel').isHidden()); const l = await layout(p); check('fits', sound(l), l); await shot(p, 'kahf-programme');
+        await p.locator('#surahList .goal.surah .quiet').click(); await home(p); check('taken out', await p.locator('#dailySurah').isHidden()); await p.reload(); await p.waitForSelector('#dailyOpen'); check('for good', await p.locator('#dailySurah').isHidden());
+      } else {
+        await p.click('#dailySurah'); await p.waitForFunction(() => document.querySelector('.leaf-foot').textContent === '293'); await p.click('#next'); await p.waitForFunction(() => document.querySelector('.leaf-foot').textContent === '294'); await home(p);
+        check('opened from its line, it goes on', (await row()).includes('1 page lue sur 12'), await row());
+        await p.clock.setSystemTime(new Date(2026, 11, 26, 9)); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); check('not on Saturday', await until(() => p.locator('#dailySurah').isHidden()), await row());
+        await p.clock.setSystemTime(new Date(2027, 0, 1, 9)); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); check('from its beginning the Friday after', await until(async () => (await row()).includes('0 page lue sur 12')), await row());
+      }
+      await context.close();
+    }
+  },
   async 'a surah in full, on Friday'() {
     const { page: p, context } = await open({ page: 57 }, { hour: 10, day: 25 });
     const foot = n => p.waitForFunction(x => document.querySelector('.leaf-foot').textContent === x, String(n));

@@ -25,7 +25,7 @@ import { EXPLAINED } from '../src/library/explained.js';
 import { CHAPTERS, opening } from '../src/library/book-map.js';
 import { brotliDecompressSync, gunzipSync, gzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
-import { FREE, covers, evenings, finish, freeCount, isFriday, readToday, moveSurah, moveTo, newDay, newReading, newSurah, portion, surahDay, surahDue, upgrade } from '../src/today/logic.js';
+import { FREE, covers, evenings, finish, freeCount, isFriday, readToday, moveSurah, moveTo, newDay, newReading, newSurah, portion, surahDay, surahDue, upgrade, withKahf } from '../src/today/logic.js';
 import { fbank, framesOf } from '../src/memo/ear/fbank.js';
 import { BASMALA, REFUGE, makeFollower } from '../src/memo/ear/follow.js';
 import { SYMBOLS, lettersOf, makeJudge, makeTracker, written } from '../src/memo/ear/track.js';
@@ -121,6 +121,11 @@ import { pack } from '../scripts/pack.mjs';
   assert.equal(moveSurah(at294, 57, 294, kahf), at294, 'a page elsewhere does not move it');
   assert.ok(moveSurah({ ...g, at: 304 }, 305, 304, kahf).done, 'finished when the page after the last one is reached');
   assert.deepEqual(surahDay(at294, '2027-01-01', 293), newSurah(18, 'friday', '2027-01-01', 293), 'from the beginning the week after');
+  // by itself on a Friday, for that day only, once, and not for whoever took it out
+  const [own] = withKahf([], '2027-01-01', 293);
+  assert.deepEqual(own, { ...newSurah(18, 'friday', '2027-01-01', 293), auto: true });
+  assert.deepEqual([withKahf([], '2026-12-31', 293), withKahf([], '2027-01-01', 293, true), withKahf([g], '2027-01-01', 293), withKahf([newSurah(18, 'once', '2027-01-01', 293, 1, 10)], '2027-01-01', 293)].map(l => l.length), [0, 0, 1, 2]);
+  assert.deepEqual([surahDay(own, '2027-01-01', 293), surahDay(own, '2027-01-02', 293)], [own, null]);
   const once = newSurah(2, 'once', '2026-12-25', 2);
   assert.equal(surahDay({ ...once, at: 9 }, '2026-12-26', 2).at, 9, 'a long surah goes on the next day');
   assert.equal(surahDay({ ...once, done: true }, '2026-12-26', 2), null, 'and leaves the list the day after it is finished');
@@ -323,11 +328,11 @@ import { pack } from '../scripts/pack.mjs';
   assert.deepEqual(['after', 'storm'].map(k => shown(14, sky(k)).dua[1]), [2, 3]);
   assert.equal(shown(14, sky('wind')).verse, '25:48');
   assert.ok(Object.values(SKY_VERSES).concat(Object.values(TIMED)).flat().every(k => /^\d+:\d+$/.test(k)));
-  // Friday and the white days: every hour of the day but the night, one hour out of three left to the rain
+  // Friday and the white days: every hour of the day but the night; the white days leave one hour out of three to the rain, Friday none
   const white = new Date(2026, 11, 22), days = [7, 10, 14, 16, 19, 20];
   assert.ok(days.every(h => shown(h, { friday: true }).friday && shown(h, { white }).hadith === 10108));
-  assert.equal(new Set([10, 11].map(h => Boolean(shown(h, { friday: true, white }).friday))).size, 2, 'both the same day: in turn');
-  assert.deepEqual([0, 1, 2, 3].map(n => Boolean(shown(14, { friday: true, ...sky('rain', n) }).friday)), [false, true, true, false]);
+  assert.ok([10, 11].every(h => shown(h, { friday: true, white }).friday), 'both the same day: Friday');
+  assert.deepEqual([0, 1, 2, 3].map(n => [Boolean(shown(14, { friday: true, ...sky('rain', n) }).friday), shown(14, { white, ...sky('rain', n) }).hadith === 10108]), [[true, false], [true, true], [true, true], [true, false]]);
   assert.ok(!shown(21, { friday: true, white }).special);
   // when a prayer comes: before the weather and the days that stand out
   const called = (key, h, minutes, x = {}) => shown(h, { entered: { key, time: new Date(+at(h, x.day) - minutes * 60e3) }, ...x });

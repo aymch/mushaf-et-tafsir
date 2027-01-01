@@ -7,10 +7,10 @@ import { HIZB_QUARTERS } from '../hizb.js';
 import { t } from '../i18n.js';
 import { label, verseOf } from '../memo/passage.js';
 import { tally } from '../parcours/log.js';
-import { covers, freeCount, newDay, newReading, newSurah, portion, surahDay, surahDue, surahKey, upgrade } from './logic.js';
+import { KAHF, covers, freeCount, isFriday, newDay, newReading, newSurah, portion, surahDay, surahDue, surahKey, upgrade, withKahf } from './logic.js';
 
 const KEY = 'mushaf-journey-v1';
-export const emptyJourney = () => ({ reading: null, free: null, surahs: [], notes: {}, evening: { on: true, time: '21:00' } });
+export const emptyJourney = () => ({ reading: null, free: null, surahs: [], noKahf: false, notes: {}, evening: { on: true, time: '21:00' } });
 export const journey = emptyJourney();
 // Older versions also saved `days`, `path` and `khatma`: they are left as they are.
 export async function loadJourney() {
@@ -73,7 +73,8 @@ export const today = () => day();
 export const span = ({ s, a = 1, b = surah(s)[3] }) => [core.vp[s - 1][a - 1], core.vp[s - 1][b - 1]]; // first and last page
 export const surahLabel = g => (g.a ? label(g) : surahName(g.s));
 export function surahs() {
-  const now = journey.surahs.map(g => surahDay(g, day(), span(g)[0])).filter(Boolean);
+  let now = journey.surahs.map(g => surahDay(g, day(), span(g)[0])).filter(Boolean);
+  if (core) now = withKahf(now, day(), span({ s: KAHF })[0], journey.noKahf).map(g => (g.auto && !g.done && covers(freePages(), span(g)) ? { ...g, done: true } : g));
   if (now.length !== journey.surahs.length || now.some((g, i) => g !== journey.surahs[i])) { journey.surahs = now; saveJourney(); }
   return journey.surahs;
 }
@@ -84,15 +85,21 @@ function putSurahs(list) {
 }
 export function addSurah(s, every, a, b) {
   const fresh = newSurah(s, every, day(), span({ s, a, b })[0], a, b), old = surahs().find(g => surahKey(g) === surahKey(fresh));
+  if (surahKey(fresh) === KAHF) journey.noKahf = false;
   // the same again: only when it is read changes, unless it was finished
-  putSurahs(old && !old.done ? surahs().map(g => (g === old ? { ...g, every } : g)) : [...surahs().filter(g => g !== old), fresh]);
+  putSurahs(old && (!old.done || old.auto) ? surahs().map(g => (g === old ? { ...g, every, auto: undefined } : g)) : [...surahs().filter(g => g !== old), fresh]);
 }
 // k: see surahKey
-export const removeSurah = k => putSurahs(surahs().filter(g => surahKey(g) !== k));
+export function removeSurah(k) {
+  const left = surahs().filter(g => surahKey(g) !== k);
+  if (k === KAHF && (isFriday(day()) || surahs().some(g => g.s === k && g.every === 'friday'))) journey.noKahf = true; // it would come back by itself
+  putSurahs(left);
+}
 const surahPages = g => { const [first, last] = span(g); return g.done ? last - first + 1 : g.at - first; };
 export function setSurah(k, change) {
   const old = surahs().find(g => surahKey(g) === k), next = { ...old, ...change };
   if (!old) return;
+  if (next.every !== old.every) delete next.auto; // chosen by the reader from now on
   tally({ p: surahPages(next) - surahPages(old) });
   putSurahs(surahs().map(g => (g === old ? next : g)));
 }

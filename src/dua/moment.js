@@ -33,7 +33,7 @@ function ofSky(sky) {
   // two hours out of three: the rest of the day has its turn, even when it rains until the evening
   return turns ? turns()[sky.since % 3] : null;
 }
-/** `friday`: Al-Kahf is still to be read today. `white`: the first of the days to fast, when they are near (date.js).
+/** `friday`: Al-Kahf is still to be read today; its hadith then comes before the weather and the white days (asked by the author). `white`: the first of the days to fast, when they are near (date.js).
  *  `entered`: the last prayer whose time has come, { key, time }. In the answer, `special`: a day that stands out; `sky`: owed to the weather. */
 export function momentItem({ next, now, sky = null, friday = false, white = null, entered = null }) {
   const salat = entered && SALAT[entered.key];
@@ -41,9 +41,10 @@ export function momentItem({ next, now, sky = null, friday = false, white = null
   const s = slot(next, now), h = now.getHours(), any = n => { const ref = verseNow(next, now, n); return verse(ref, verseTitle(ref, next, now)); };
   if (s === 'sleep') return h === 22 ? hadith(6274, 'beforeSleep', 'bed') : any(turn(now) * 2);
   if (s === 'night') return NIGHT[h % 4] || (h ? any(turn(now) * 2) : verse(pick(VERSES, turn(now)), 'verseThink'));
-  const above = ofSky(sky), days = [friday && { friday, special: true }, white && { ...hadith(10108, 'whiteDays', 'moon'), white: +white, special: true }].filter(Boolean);
+  if (friday) return { friday, special: true };
+  const above = ofSky(sky);
   // on those days the weather keeps one hour out of three, the one of its invocation
-  if (days.length && !(above && sky.since % 3 === 0)) return pick(days, turn(now));
+  if (white && !(above && sky.since % 3 === 0)) return { ...hadith(10108, 'whiteDays', 'moon'), white: +white, special: true };
   if (above) return { ...above, sky: true };
   const n = turn(now), k = Math.floor(n / 3);
   if (n % 3 === 1) return hadith(pick(HADITHS[s], k));
