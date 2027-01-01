@@ -356,7 +356,7 @@ body.chrome-hidden main[data-mode=page] #study{display:none!important}
 #dailyOpen b{font-size:18px;font-weight:600}
 #dailyOpen span{font-size:22px;line-height:1}
 .daily-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.daily-tiles button{background:rgba(255,255,255,.1);color:#fff;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;min-width:0;padding:clamp(8px,1.9vh,16px) 10px;border-radius:12px;border:0;text-align:start}
+.daily-tiles button{background:rgba(255,255,255,.1);color:#fff;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;min-width:0;padding:calc(clamp(8px,1.9vh,16px) + var(--tile,0px)) 10px;border-radius:12px;border:0;text-align:start}
 .daily-tiles small{font-size:12px;color:#d5e6dd}
 .daily-tiles em{font-style:normal;font-size:13px;line-height:1.3;color:#e6f0ea}
 .daily-tiles em:empty{display:none}
@@ -904,7 +904,7 @@ body.memo-min:has(#memoVoice[aria-pressed=true]) #memoGrip::before{background:#d
 :root[data-cover=storm]{--s0:#16282f;--s1:#2f474f;--s2:#7f9696;--land:#0a2826;--cloud:#93a7aa;--veil:.6}
 :root[data-part=night][data-cover=storm]{--s0:#070f13;--s1:#152529;--s2:#334a4a;--land:#051715;--veil:.4}
 :root:has(body[data-screen=home]){background:linear-gradient(var(--s0) 50%,var(--desk) 50%)} /* behind the clock of the phone */
-#homeHero{position:relative;flex:0 0 auto;margin:0 calc(-1*max(16px,env(safe-area-inset-right,0px))) 0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px 16px 58px;overflow:hidden;border-radius:0 0 26px 26px;background:linear-gradient(var(--s0),var(--s1) 58%,var(--s2) 84%);color:#fff}
+#homeHero{position:relative;flex:0 0 auto;margin:0 calc(-1*max(16px,env(safe-area-inset-right,0px))) 0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px 16px calc(58px + var(--sky,0px));overflow:hidden;border-radius:0 0 26px 26px;background:linear-gradient(var(--s0),var(--s1) 58%,var(--s2) 84%);color:#fff}
 @media (min-width:700px){#homeHero{margin:10px 0 0;border-radius:22px}}
 #homeHero>:not(#homeArt){position:relative}
 #homeHero h1,#homeHero #homeDate{color:#fff;text-shadow:0 1px 5px rgba(0,20,24,.35)}
@@ -912,7 +912,7 @@ body.memo-min:has(#memoVoice[aria-pressed=true]) #memoGrip::before{background:#d
 #homeHero #homeSet{color:#fff;--gold:#fbe7ae}
 #homeNext{display:block;margin-top:10px;padding:0;border:0;background:none;color:#fff;text-align:start;text-shadow:0 1px 6px rgba(0,20,24,.45)}
 #homeNext[hidden]{display:none}
-#homeHero:has(#homeNext[hidden]){padding-bottom:98px}
+#homeHero:has(#homeNext[hidden]){padding-bottom:calc(98px + var(--sky,0px))}
 #homeNext small{display:block;font-size:14px;line-height:1.3}
 #homeNext b{display:block;min-width:4.6em;font-size:34px;line-height:1.15;font-weight:600;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 html[dir=rtl] #homeNext b{direction:ltr;text-align:right}
@@ -1033,6 +1033,11 @@ html:not([lang=ar]) #homeGo #goAdhkar{padding-inline:3px}
 .lib-name.known .lib-num{background:var(--green);color:transparent;position:relative}
 .lib-name.known .lib-num::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:var(--surface);font-size:16px}
 /* the home screen on one page: fitCard (src/home/screen.js) adds these one after the other, as long as it does not fit */
+#home.large #homeVerse{padding-block:var(--air,0px)}
+#home.large #homeVerse.special{padding-block:calc(5px + var(--air,0px)) calc(9px + var(--air,0px))}
+#home.large #homeVerse .ar{font-size:27px}
+#home.large #homeVerse .dua-ar{font-size:25px}
+#home.large #homeVerse .tr{font-size:15.5px}
 #home.snug{padding-bottom:8px}
 #home.snug .home-wrap{--gap:9px}
 #home.snug .daily{padding:8px}

@@ -89,21 +89,31 @@ let shown = null, painted = '';
 
 // Always there and always whole, the Arabic with its translation: in smaller and smaller type until the home screen stays on one
 // screen; on a very small one, it scrolls.
-/** Everything on one screen, whatever the phone and its bars: measured, step by step, no more than needed. First the spaces (snug),
-then the text of the card (tight), the top (slim), the text again (tiny), and what can be spared (least). What is left goes to the spaces. */
-const STEPS = ['snug', 'tight', 'slim', 'tiny', 'least'], GAP = 18;
+/** Everything on one screen, whatever the phone, its bars and the size of its text: measured, step by step, no more than needed.
+First the spaces (snug), then the text of the card (tight), the top (slim), the text again (tiny), what can be spared (least), and on
+the smallest phones all of it a little smaller. On a tall one, larger letters and more air, down to the bar at the bottom. */
+const STEPS = ['snug', 'tight', 'slim', 'tiny', 'least'], SMALLEST = 0.7; // smaller than that (a phone on its side), the page scrolls
 export function fitCard() {
-  const home = $('home'), box = $('homeVerse'), wrap = home.querySelector('.home-wrap');
-  box.hidden = !shown;
+  const home = $('home'), wrap = home.querySelector('.home-wrap'), fits = () => home.scrollHeight <= home.clientHeight + 1;
+  $('homeVerse').hidden = !shown;
   if (home.hidden) return;
-  wrap.style.removeProperty('--gap');
-  for (let n = 0; n <= STEPS.length; n++) {
-    STEPS.forEach((name, i) => { home.classList.toggle(name, i < n); });
-    if (home.scrollHeight <= home.clientHeight + 1) break;
+  wrap.removeAttribute('style'); home.style.zoom = '';
+  home.classList.remove('large', ...STEPS);
+  const tight = STEPS.some(name => { if (fits()) return true; home.classList.add(name); return false; }) || fits();
+  if (!tight) {
+    let zoom = 1;
+    while (!fits() && zoom > SMALLEST) { zoom -= 0.02; home.style.zoom = zoom; }
+    if (!fits()) home.style.zoom = '';
+    return;
   }
-  const parts = [...wrap.children].filter(x => x.offsetHeight), css = getComputedStyle(home);
-  const free = home.getBoundingClientRect().bottom - parseFloat(css.paddingBottom) - parts.at(-1).getBoundingClientRect().bottom, gap = parseFloat(getComputedStyle(wrap).rowGap);
-  if (free > 1 && gap < GAP) wrap.style.setProperty('--gap', `${Math.min(GAP, gap + Math.floor(free / (parts.length - 2)))}px`); // the times sit on the sky: no space there
+  const roomy = !home.classList.contains(STEPS[0]);
+  if (roomy) { home.classList.add('large'); if (!fits()) home.classList.remove('large'); }
+  const parts = [...wrap.children].filter(x => x.offsetHeight), gap = parseFloat(getComputedStyle(wrap).rowGap);
+  let free = home.getBoundingClientRect().bottom - parseFloat(getComputedStyle(home).paddingBottom) - parts.at(-1).getBoundingClientRect().bottom;
+  const give = (name, now, most, times) => { const more = Math.floor(Math.min(most - now, free / times)); if (more > 0) { wrap.style.setProperty(name, `${now + more}px`); free -= more * times; } };
+  give('--gap', gap, roomy ? 22 : 18, parts.length - 2); // the times sit on the sky: no space there
+  if (!roomy) return;
+  give('--sky', 0, 60, 1); give('--tile', 0, 9, 2); give('--air', 0, 16, 2); give('--gap', parseFloat(wrap.style.getPropertyValue('--gap')) || gap, 34, parts.length - 2);
 }
 function putCard(c) {
   shown = c;

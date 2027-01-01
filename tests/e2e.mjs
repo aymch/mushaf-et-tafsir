@@ -1176,16 +1176,16 @@ const tests = {
   },
   async 'the home screen fits the phone, its bars included'() {
     const kahf = { s: 18, every: 'friday', date: '2026-12-25', at: 304, done: true }, set = { set: true, date: '2026-12-25', from: 57, at: 57, goal: 5 }, free = { date: '2026-12-25', pages: [] };
-    // [width, height, bar of the time, bar of the buttons]: the first one is the phone of the author
-    await Promise.all([[384, 832, 33, 48], [360, 780, 28, 48], [412, 915, 36, 24], [360, 740, 24, 48]].map(async ([w, h, top, bottom]) => {
-      const { page: p, context } = await open({ prayerCity: 'paris', rev: 5 }, { w, h, hour: 10, day: 25, sky: [['heavyrain', 2, 5], ['heavyrain', 2, 5]] }), at = `${w} × ${h}`;
+    // [width, height, bar of the time, bar of the buttons, size of the text in the settings of the phone]: the first one is the phone of the author
+    await Promise.all([[384, 832, 33, 48], [360, 780, 28, 48], [412, 915, 36, 24], [360, 740, 24, 48], [360, 640, 24, 48], [320, 568, 20, 0], [430, 932, 59, 34], [480, 1060, 40, 24], [384, 832, 33, 48, 130], [360, 740, 24, 48, 130]].map(async ([w, h, top, bottom, letters = 100]) => {
+      const { page: p, context } = await open({ prayerCity: 'paris', rev: 5 }, { w, h, hour: 10, day: 25, sky: [['heavyrain', 2, 5], ['heavyrain', 2, 5]] }), at = `${w} × ${h}, ${letters} %`;
       await p.clock.setSystemTime(new Date(2026, 11, 25, 11, 5)); // the second hour of a heavy rain: its longest invocation
       for (const [name, surahs, reading] of [['rain and Al-Kahf read', [kahf], null], ['everything', [{ ...kahf, done: false, at: 294 }], set]]) {
         await p.evaluate(([k, v]) => localStorage.setItem(k, v), [`${K}journey-v1`, JSON.stringify({ reading, free, surahs })]); await p.reload();
-        await p.addStyleTag({ content: `:root{padding:${top}px 0 ${bottom}px!important}` }); await p.evaluate(() => dispatchEvent(new Event('resize')));
+        await p.addStyleTag({ content: `:root{padding:${top}px 0 ${bottom}px!important;-webkit-text-size-adjust:${letters}%!important}` }); await p.evaluate(() => dispatchEvent(new Event('resize')));
         await p.waitForSelector('#splash', { state: 'detached' }); await until(async () => (await text(p, '#homeSky')).includes('5') && (await text(p, '#homeVerse')).includes(surahs[0].done ? 'les dunes' : 'entre les deux vendredis'));
-        const room = () => p.evaluate(() => { const n = document.querySelector('#home'), last = [...document.querySelectorAll('.home-wrap > *')].at(-1).getBoundingClientRect(); return [n.scrollHeight - n.clientHeight, Math.round(n.getBoundingClientRect().bottom - last.bottom), n.className, document.querySelector('.home-wrap').style.cssText]; });
-        check(`${at}, ${name}: nothing to scroll`, await until(async () => (await room())[0] <= 1), await room()); const l = await layout(p); check(`${at}, ${name}: nothing cut`, sound(l), l); await shot(p, `fit-${w}x${h}-${surahs[0].done ? 'rain' : 'all'}`);
+        const room = () => p.evaluate(() => { const n = document.querySelector('#home'), last = [...document.querySelectorAll('.home-wrap > *')].at(-1).getBoundingClientRect(); return [n.scrollHeight - n.clientHeight, Math.round(n.getBoundingClientRect().bottom - last.bottom), n.className.replace('gutter screen', ''), n.style.zoom, document.querySelector('.home-wrap').style.cssText]; });
+        check(`${at}, ${name}: nothing to scroll`, await until(async () => (await room())[0] <= 1) && (await room())[1] <= 60, await room()); const l = await layout(p); check(`${at}, ${name}: nothing cut`, sound(l), l); await shot(p, `fit-${w}x${h}${letters > 100 ? '-big' : ''}-${surahs[0].done ? 'rain' : 'all'}`);
       }
       await context.close();
     }));
