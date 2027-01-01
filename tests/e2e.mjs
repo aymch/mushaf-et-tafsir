@@ -471,7 +471,7 @@ const tests = {
     await context.close();
   },
   async 'position'() {
-    for (const [name, latitude, longitude, method, town] of [['Cairo', 30.05, 31.24, 'Egyptian', 'Le Caire (EG)'], ['Jakarta', -6.2, 106.8, 'MWL', '(ID)'], ['Namur', 50.467, 4.867, 'BEL', 'Namur (BE)'], ['Metz', 49.119, 6.176, 'FR16', 'Metz (FR)'], ['Utrecht', 52.0907, 5.1214, 'Turkey', '(NL)'], ['Gabès', 33.8815, 10.0982, 'Tunisia', '(TN)'], ['Aachen, next to Belgium', 50.7753, 6.0839, 'Turkey', '(DE)']]) {
+    for (const [name, latitude, longitude, method, town] of [['Cairo', 30.05, 31.24, 'Egyptian', 'Le Caire (EG)'], ['Jakarta', -6.2, 106.8, 'MWL', '(ID)'], ['Namur', 50.467, 4.867, 'BEL', 'Namur (BE)'], ['Metz', 49.119, 6.176, 'FR16', 'Metz (FR)'], ['Utrecht', 52.0907, 5.1214, 'Turkey', '(NL)'], ['Gabès', 33.8815, 10.0982, 'Tunisia', '(TN)'], ['Oran', 35.6971, -0.6308, 'Algeria', '(DZ)'], ['Oujda, next to Algeria', 34.6814, -1.9086, 'Morocco', '(MA)'], ['Aachen, next to Belgium', 50.7753, 6.0839, 'Turkey', '(DE)']]) {
       const { page: p, context, outside, weather } = await open({}, { geolocation: { latitude, longitude }, permissions: ['geolocation'] });
       await p.waitForSelector('#prayerDay > span');
       check(`town found by itself near ${name}`, (await text(p, '#prayerPlace')).includes(town), await text(p, '#prayerPlace'));

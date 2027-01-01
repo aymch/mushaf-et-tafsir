@@ -102,7 +102,7 @@ Avant de dire qu'une modification est terminée : `npm run lint && npm test`.
   Belgique : 18° / 17°, d’après les calendriers publiés à Bruxelles (comparés le 25 décembre 2026, voir `method.js`).
   Pays-Bas et Allemagne : la Diyanet (demande de l’auteur), qui y a d’autres règles qu’en Turquie au-dessus de 47° (`diyanet` dans `method.js`) : ‘Isha à 16°, et l’été une part de la profondeur du soleil à minuit ; mesuré sur ses calendriers de 2027, 3 minutes au plus, 10 l’été pour Fajr et ‘Isha.
   Tunisie (capture de l’auteur) : 18° et 18°, Dhuhr + 7 minutes, Maghrib + 3, ‘Isha + 1 (`TUNISIA`), d’après les horaires du ministère repris par Muslim Pro et des médias tunisiens ; seulement en Tunisie, pas chez ses voisins.
-  Pas encore vérifiés : Maroc (19° / 17° selon la presse, 18° / 17° dans l’app) et Algérie ; les sites qui les donnent se contredisent, il faut une capture sûre pour chacun.
+  Maroc et Algérie (captures de l’auteur), de même : Maroc 19° / 17°, lever − 3, Dhuhr + 5, Maghrib + 5 (`MOROCCO`, horaires des Habous, quatre villes) ; Algérie 18° / 17°, Dhuhr + 1, Maghrib + 4 (`ALGERIA`, horaires officiels du Ramadan 2026 dans 19 wilayas). Le Maroc est à l’heure GMT toute l’année depuis le 20 septembre 2026.
   Méthodes : `method.js` (sans interface). « Caler sur ma mosquée » a été retiré à la demande de l’auteur (`rev` 5 dans `state.js` : retour au calcul du pays). L’API de Mawaqit est privée : ne pas l’utiliser sans leur accord écrit.
   Aucune ville par défaut : tant que `prefs.prayerCity` est vide et sans GPS, l’app demande le lieu et n’affiche aucun horaire.
   Rappels : une notification datée par prière (`plan.js`), sur 30 jours (12 sur iOS, limité à 64), renouvelées à chaque ouverture.

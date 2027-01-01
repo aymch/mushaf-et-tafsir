@@ -613,12 +613,31 @@ assert.ok((AWAY * Math.SQRT2 / 1000) ** 2 > 3);
 {
   const clock = d => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Tunis' }), minutes = t => +t.slice(0, 2) * 60 + +t.slice(3), tunis = [36.8065, 10.1815];
   assert.equal(methodNear(...tunis, 'TN'), 'Tunisia'); assert.equal(methodNear(33.88, 10.1, 'TN'), 'Tunisia', 'Gabès');
-  assert.equal(methodNear(35.9, 14.5, 'MT'), 'MWL', 'Malta does not take the minutes of Tunisia'); assert.equal(methodNear(36.75, 3.06, 'DZ'), 'MWL', 'nor Algiers');
+  assert.equal(methodNear(35.9, 14.5, 'MT'), 'MWL', 'Malta does not take the minutes of Tunisia');
   const near = (day, keys, times) => { const x = timesOf(...tunis, new Date(`${day}T12:00`), { prayerMethod: 'Tunisia', prayerMadhab: 'shafi' }); keys.forEach((k, i) => assert.ok(Math.abs(minutes(clock(x[k])) - minutes(times[i])) <= 1, `Tunis ${day} ${k}: ${clock(x[k])} / ${times[i]}`)); };
   for (const line of ['2027-01-01 05:59 12:30 14:55 17:16 18:47', '2027-01-09 06:00 12:33 15:02 17:23 18:53', '2027-01-15 05:59 12:36 15:07 17:29 18:58', '2027-01-22 05:57 12:38 15:13 17:37 19:05', '2027-01-31 05:53 12:40 15:22 17:46 19:13', '2026-12-01 05:41 12:15 14:45 17:06 18:35', '2026-12-06 05:45 12:17 14:44 17:05 18:36']) {
     const [day, ...times] = line.split(' '); near(day, ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'], times);
   }
   for (const line of ['2026-02-19 05:36 18:06', '2026-02-28 05:25 18:15', '2026-03-10 05:11 18:24', '2026-03-20 04:56 18:33']) { const [day, ...times] = line.split(' '); near(day, ['fajr', 'maghrib'], times); }
+}
+
+// Morocco: the times of the Habous, all in GMT (priere.ma in January 2027, madar21.com in December, almosaly.com in June); Algeria: dzmeteo.com, and the official first day of Ramadan 2026 (ten minutes before Fajr, then Maghrib)
+{
+  const six = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'], minutes = t => +t.slice(0, 2) * 60 + +t.slice(3);
+  const near = (method, timeZone, name, [lat, lng], day, keys, times, most) => {
+    const x = timesOf(lat, lng, new Date(`${day}T12:00`), { prayerMethod: method, prayerMadhab: 'shafi' });
+    keys.forEach((k, i) => { const t = x[k].toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone }); assert.ok(Math.abs(minutes(t) - minutes(times[i])) <= most, `${name} ${day} ${k}: ${t} / ${times[i]}`); });
+  };
+  const casablanca = [33.5731, -7.5898], rabat = [34.0209, -6.8416], algiers = [36.7538, 3.0588];
+  assert.equal(methodNear(...casablanca, 'MA'), 'Morocco'); assert.equal(methodNear(34.68, -1.91, 'MA'), 'Morocco', 'Oujda, closer to Algeria'); assert.equal(methodNear(...algiers, 'DZ'), 'Algeria');
+  assert.equal(methodNear(36.72, -4.42, 'ES'), 'MWL', 'Málaga does not take the minutes of Morocco'); assert.equal(methodNear(39.57, 2.65, 'ES'), 'MWL', 'nor Palma those of Algeria');
+  for (const [name, place, line] of [
+    ['Casablanca', casablanca, '2027-01-01 06:01 07:31 12:39 15:15 17:38 18:57'], ['Casablanca', casablanca, '2026-12-01 05:44 07:14 12:24 15:03 17:27 18:45'], ['Casablanca', casablanca, '2026-12-15 05:53 07:24 12:31 15:05 17:29 18:48'],
+    ['Rabat', rabat, '2027-01-01 05:58 07:30 12:36 15:11 17:33 18:53'], ['Rabat', rabat, '2026-06-01 03:28 05:14 12:30 16:11 19:37 21:09'],
+    ['Tangier', [35.7595, -5.834], '2027-01-01 05:56 07:29 12:32 15:02 17:26 18:46'], ['Agadir', [30.4278, -9.5981], '2027-01-01 06:04 07:31 12:47 15:30 17:53 19:09'],
+  ]) { const [day, ...times] = line.split(' '); near('Morocco', 'UTC', name, place, day, six, times, 2); }
+  for (const line of ['2027-01-01 06:28 08:01 12:52 15:25 17:46 19:10', '2027-01-07 06:29 08:01 12:54 15:29 17:51 19:15']) { const [day, ...times] = line.split(' '); near('Algeria', 'Africa/Algiers', 'Algiers', algiers, day, six, times, 1); }
+  for (const [name, place, fajr, maghrib] of [['Algiers', algiers, '06:06', '18:36'], ['Oran', [35.6971, -0.6308], '06:20', '18:52'], ['Constantine', [36.365, 6.6147], '05:51', '18:22'], ['Béchar', [31.6167, -2.2167], '06:26', '19:03'], ['Tamanrasset', [22.785, 5.5228], '05:52', '18:40'], ['Adrar', [27.8743, -0.2939], '06:17', '18:59']]) near('Algeria', 'Africa/Algiers', name, place, '2026-02-19', ['fajr', 'maghrib'], [fajr, maghrib], 1);
 }
 
 // prayer reminders: each one at the time of its own day, none in the past
